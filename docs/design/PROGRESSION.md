@@ -328,7 +328,7 @@ Score = lives left × life value + gold + tower value.
 | Life value | The level's Normal starting gold (RULES 12.3) divided by 5, rounded down. The same on Relaxed and in the level's Twist. 1-1 starts with 200 gold, so each life is worth 40. 8-6 starts with 1000, so each life is worth 200. |
 | Gold | The gold held at the win, the last wave's clear bonus included. |
 | Tower value | What the Sell button would pay for every tower on the map at the win (RULES 4.6). No build phase is open at the win, so that is 70% of everything paid for them, rounded down per tower. A damaged tower counts at its damaged sell value (RULES 8.9). |
-| Relaxed | The whole score is halved, rounded down. |
+| Relaxed | The whole score is halved, rounded down. Bart kept this rule on 2026-12-03: a clean Relaxed win may outscore a Normal win that kept few lives. |
 
 All of it is whole numbers, so the same game always gives the same score.
 
@@ -652,7 +652,7 @@ For the architect's A13. Each is a change request through the DM. None is decide
 Each has the answer this file uses. Bart decides.
 
 1. The top tier rises through region 9 (4, then 5, then 6 from 9-6), or is 6 from 9-1? **Recommend rising.** Each new tier comes alone first, as each creature does, and region 9 still ends at 6. The DM decided on 2026-12-03: rising, with tier 6 on 9-6 (EXPANSION2 8.2), provisional for Bart.
-2. Relaxed halves the score, and each level keeps one best? **Recommend yes.** One plain rule, and a good Normal win stays above a Relaxed one (2.4).
+2. Relaxed halves the score, and each level keeps one best? **Recommend yes.** One plain rule, and a good Normal win stays above a Relaxed one (2.4). Bart decided on 2026-12-03: as written (2.2).
 3. Twists keep their own best and stay out of the totals? **Recommend yes.**
 4. The Advanced run first appears once 9-6 is cleared, when the player has used all six tiers? **Recommend yes.** It then needs no teaching of its own.
 5. Does a daily run open the Advanced offer? **Recommend no**, to follow Bart's words "a second game of roguelite". The other answer is harmless too.

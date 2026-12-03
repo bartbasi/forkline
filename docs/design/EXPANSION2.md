@@ -2,7 +2,7 @@
 
 Owner: game designer. 2026-12-03. Draft for Bart.
 
-Status: complete draft, not yet approved by Bart. Every name and every number in this file is provisional until Bart has seen it. The calls I made while Bart was asleep are in 15, each with my recommendation. Numbers are starting targets for the balance bots, as the first numbers of RULES.md and EXPANSION.md were.
+Status: complete draft. Bart approved its names on 2026-12-03 (13). He has not yet approved the rest, and every number in this file is provisional until he has seen it. The calls I made while Bart was asleep are in 15, each with my recommendation. Numbers are starting targets for the balance bots, as the first numbers of RULES.md and EXPANSION.md were.
 
 Folded into RULES.md, 2026-12-03 (task G11). The DM accepted this file for the build, provisional until Bart sees it, and docs/design/RULES.md now holds its rules: sections 3.10, 3.11, 5.17, 6.7 and 8.9, and lines added across the rest, among them 3.1, 3.4, 3.5, 7, 8.1 to 8.8, 12, 13, 14.2, 14.3 and 14.9. Everyone builds from RULES.md. Where the two differ, RULES.md wins. This file keeps the long tables RULES.md points to (6, 7, 8, 10, 11) and the reasons. Changed here in G11:
 
@@ -14,6 +14,8 @@ Folded into RULES.md, 2026-12-03 (task G11). The DM accepted this file for the b
 - My own calls while folding, each listed in the G11 report: 4.6 now says which maps may hold two feature kinds; the Gnawler, Pickpocket and Dartling first come in band 3 packs, since a band 2 pack has no room to show one as new (11.3), so the pack with tower damage that A13c 15.24 puts in band 2 must come in band 3, a contract change request (11.1); the check of 12.2 points to RULES 12.6.
 
 Changed in E9.1, when region 9's numbers went into data/stats/ (2026-12-03): the Patch Crew's tiers 4 to 6 mend 4, 4 and 5, not 4, 5 and 5, so tier 6 changes a number (6.18).
+
+Changed after Bart's decisions of 2026-12-03: he approved every name in 13, so 13 and question 1 of 15 no longer call them provisional.
 
 Bart's request, 2026-12-02: "add another 8 Regions in addition to the 8 regions we have (doubling the size of the campaign). In the additional 8 regions each region should introduce 2 new tower types, longer maps, new enemies, and each progressive region should be more difficult requiring a more logical strategy." He also asked that in regions 9 to 16 every tower can upgrade through 6 tiers instead of 3, and that towers can be damaged there: a damaged tower needs gold to repair, and sells for less.
 
@@ -1566,7 +1568,7 @@ RULES 12.6 and PROGRESSION 6.1 hold, with these additions. Together they show th
 
 ## 13. Names
 
-All provisional until Bart sees them. Ids are lowercase with underscores, as today. I checked each against docs/art/NAMES.md and the ids in data/stats/: none is in use, and none shares a first word with a tower, path or creature already in the game, except where noted.
+Bart approved these names on 2026-12-03. Ids are lowercase with underscores, as today. I checked each against docs/art/NAMES.md and the ids in data/stats/: none is in use, and none shares a first word with a tower, path or creature already in the game, except where noted.
 
 ### 13.1 Regions
 
@@ -1604,7 +1606,7 @@ All provisional until Bart sees them. Ids are lowercase with underscores, as tod
 
 Notes:
 
-- "Kite Post" shares "Post" with the Sling Post and the Woodpecker Post. That is a building word, like "Cottage", and the shapes differ. The art director may rename.
+- "Kite Post" shares "Post" with the Sling Post and the Woodpecker Post. That is a building word, like "Cottage", and the shapes differ.
 - "Tinker's Shed" has an apostrophe. Its id has none.
 - I avoided "Pepper" (the Spice Kitchen is a pepper mill), "Beacon" (the Beacon Lantern), "Loft" (the Longbow Loft), "Night" (the Night Bell), "Hush" (the Hush Bell) and "Great Bow" style names that echo the Giant Bow.
 - The Rooster Coop has the region 16 rooster. The Weather Vane must not carry a rooster on top, so the two never look alike (art director).
@@ -1694,7 +1696,7 @@ Statuses, ticks and saves:
 
 Each has my recommendation. Bart is asleep, so I made each call and marked it provisional.
 
-1. **Names.** All of 13 are provisional. Recommended: Bart sees the list with the art director's silhouettes, as at hard stop B.
+1. **Names.** Recommended: Bart sees the list of 13 with the art director's silhouettes, as at hard stop B. Bart approved every name on 2026-12-03, the Drumkin included.
 2. **One creature in regions 9, 13 and 16.** Recommended: keep. Region 9 already teaches three tiers and tower damage, region 13 a feature and a gate rule, and region 16 is the exam. Fourteen creatures and eight bosses is close to Bart's "new enemies" in every region.
 3. **Repairs only between waves.** A13 assumed during waves too. Recommended: build phases only, for one thumb play and calm planning (5.5).
 4. **Tower attack damage not scaled by strength.** Recommended: yes, so a bite means the same everywhere (5.2).

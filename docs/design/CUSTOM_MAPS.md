@@ -11,6 +11,8 @@ This file gives the player-facing rules of the map maker. It keeps the DM's call
 
 The data shape, storage and load checks are in docs/ARCHITECTURE.md, change block A13, section 15.9. Where this file needs that section to change, the request is in section 10. Where Bart's words left a choice open, the choice made here is marked **Provisional** and listed again in section 9 with a recommendation. Every number is a starting target. Folded into RULES.md, 2026-12-03 (task G11). The DM accepted this file for the build, provisional until Bart sees it. RULES 20 now holds the map maker's rules of play, its limits and its unlock rule, and points here for the screens, the editor, the checks and the strings. Everyone builds from RULES.md. Where the two differ, RULES.md wins. Changed here in G11: the `limits` and `crowded` lines take creature names from the data (3.3, 5.2, and 5.2's notes); the Potlid and the Drumkin get per-wave limits, as contract block A13c sets them (3.6, 5.2); hilltops and stepping stones are not offered yet, as A13c decided (4.7); no level of regions 9 to 16 can be copied (1.4); tower damage counts creatures that burst (1.3, 4.1, 4.6, 8); and sections 9 and 10 are answered by contract blocks A13b and A13c.
 
+Changed after Bart's decisions of 2026-12-03 and the editor's build (U14b, U14c). A map whose top tier is above 3 allows at most 12 towers (Bart), with its play check row (5.2) and Setup's two refusals (4.1, 4.2). A new map starts at tier 3 when more than 12 towers are unlocked (the DM's call; 1.4, 4.1, 4.3, 9 question 15). The strings the editor added join 2.1, 2.7, 4.1 and 8: the lines for a failed write, "Not unlocked yet", the tower limit lines, the sheets' Close, Done and Cancel buttons, and the place of the Info section. Contract block A13d builds the limit (docs/ARCHITECTURE.md 15.9, 15.26).
+
 ## Contents
 
 1. Where it lives
@@ -69,7 +71,7 @@ A sheet over the list, like a level card.
 | Rows | 11, all ground |
 | Waves | One: 6 Scamps from entrance A, starting at 0 s, 1.5 s apart, strength 100% |
 | Towers | Every unlocked tower allowed |
-| Top tier | The highest the player has unlocked (4.3) |
+| Top tier | The highest the player has unlocked, or 3 when more than 12 towers are unlocked (4.3) |
 | Starting gold | 300 |
 | Gates | 0 |
 
@@ -113,7 +115,7 @@ A sheet over the list, like a level card.
 | The name | Tap to rename (1.5). |
 | "Undo" | Takes back the last change (2.6). Off when there is nothing to undo. |
 | Tabs | "Map", "Waves" and "Setup". |
-| Status line | On every tab. "Ready to play." or the first problem (section 5), with "+2 more" when there are more. A tap opens "What to fix" (5.1). |
+| Status line | On every tab. "Ready to play." or the first problem (section 5), with "+2 more" when there are more. A tap opens "What to fix" (5.1). After a write fails, it says so instead (2.7). |
 | "Play" | Starts the map (6.1). Off until the map is ready. |
 | Best line | Only while the map has a best: "Changing this map clears its best score of 4,500." |
 
@@ -212,6 +214,8 @@ A refusal changes nothing. Its message shows in the status line until the next t
 
 - **Provisional:** there is no Save button. The map keeps every change by itself. It is written when the player leaves the editor, taps Play, or the phone switches away from the game. If the app closes during an edit, the map keeps every change up to that moment.
 - A map that is not ready is kept as it is, and shows "Not ready to play" in the list.
+- If a write fails, the last good copy stays on disk, and the editor keeps the changes while it is open. Until a later write works, the status line says "This map could not be saved. Your changes stay while this editor is open." Play writes the map first, so it does not start then, and the status line says the same.
+- Done and the back button write the map too. If that write fails, they ask first. Title "Leave without saving?", line "This map could not be saved. If you leave, your latest changes are lost.", buttons "Leave" and "Keep editing".
 - Any change to the map, its waves or its setup clears the map's best score. Renaming does not. If every change is undone before the player leaves, the best stays.
 - Opening the editor on the map with the saved custom game asks first. Title "Edit this map?", line "Your saved game on it ends. Nothing from it is recorded.", buttons "Edit map" and "Keep saved game". So a score never lands on a changed map.
 
@@ -305,26 +309,34 @@ Each minus and plus button moves along a list. Holding one repeats it. A value t
 | "Rows" | 8 to 13 | 11 |
 | "Starting gold" | 100 to 1,000 by 50; then 1,500 to 10,000 by 500; then 15,000 to 50,000 by 5,000 | 300 |
 | "Gates" | 0 to 3 | 0 |
-| "Towers up to tier" | 3 to the highest unlocked tier (4.3). The row shows only once tier 4 is unlocked. | The highest unlocked |
+| "Towers up to tier" | 3 to the highest unlocked tier (4.3). The row shows only once tier 4 is unlocked. | The highest unlocked, or 3 when more than 12 towers are unlocked |
 | "Lives" | None. Always 20. | 20 |
-| "Towers" | On or off for each unlocked tower | All on |
+| "Towers" | On or off for each unlocked tower. At most 12 on while the top tier is above 3 (4.2). | All on |
 
 - Under Rows: "Rows are added and taken away at the bottom." Taking rows away removes what was on them. Undo brings it back.
 - Under Gates: "Each gate needs a socket on the map."
 - Under Lives: "Every map starts with 20 lives."
 - Under the Towers heading: "Pick the towers you can build on this map." Each tower shows its silhouette, its name and a check box whose tick is a shape. They come in the campaign's order.
+- While the top tier is above 3, the next line says "Above tier 3, a map allows at most 12 towers." (4.2).
+- A tower row that cannot be ticked because of that limit shows a lock in place of its check box, and the line "Limit of 12 towers reached" under the tower's name.
+- A tower the map allows that the player has not unlocked, which only a changed file can hold, is listed after the others with the line "Not unlocked yet" under its name, so the player can untick it. Once unticked, it leaves the list.
 - When the waves bring a creature that hurts towers (4.6): "Towers can be damaged on this map, because its waves bring creatures that hurt towers."
 - A starting gold that is not on the list, such as one from a file, is kept, as in 3.5.
 
 ### 4.2 Towers
 
 - Any unlocked tower can be allowed. At least one must be (section 5).
+- While the top tier is above 3, a map allows at most 12 towers, as a level of regions 9 to 16 offers at most 12 (RULES 12.2), so the tower pictures stay sharp (Bart, 2026-12-03). At tier 3 there is no such limit.
+- Setup keeps a map inside the limit with two refusals. A refusal changes nothing and is not a change for Undo. Its reason shows under the Towers heading until the next change, and the refusal sound plays, once for a held plus. In the second message, 13 stands for the count.
+  - A tick that would make a 13th tower while the top tier is above 3: "That would be tower 13. Untick one first."
+  - A step of the top tier from 3 to 4 while more than 12 towers are ticked: "13 towers are ticked. Above tier 3, a map allows at most 12. Untick some first." The plus stays on, so a tap can say why. Lowering the tier is always allowed.
+- A map saved with more than 12 towers above tier 3 before this limit still loads. The play check says what to fix (5.2).
 - Allowed towers play exactly as in the campaign, up to the map's top tier.
 
 ### 4.3 Top tier
 
 - Towers go up to tier 3 unless the map says more. Tiers 4, 5 and 6 can be picked once unlocked (4.7).
-- A new map takes the highest tier the player has unlocked. A copied level keeps its own top tier.
+- A new map takes the highest tier the player has unlocked, or 3 when more than 12 towers are unlocked, so it allows every unlocked tower and starts inside the limit of 4.2 (the DM's call, 2026-12-03). A copied level keeps its own top tier.
 - There is no cap below tier 3. Lower caps come from Twists and third stars, which custom maps do not have.
 
 ### 4.4 Lives
@@ -397,6 +409,7 @@ A tower, creature, boss or map feature can be used once the player has cleared a
 | 11 | `slides` | A slide that is not in a straight run of 2 or more, all pointing along the run | "Ice slides come in straight runs of 2 or more, all pointing along the run." | That run |
 | 12 | `towers` | No tower allowed | "Allow at least one tower in Setup." | None |
 | 12 | `towers` | A tower that is not unlocked | "This map allows a tower you have not unlocked: Snow Fort." | None |
+| 12 | `towers` | A top tier above 3 and more than 12 towers allowed (a map saved before the limit of 4.2, or a changed file) | "Above tier 3, a map allows at most 12 towers. This one allows 13. Turn some off in Setup." | None |
 | 13 | `tiers` | A top tier above the highest unlocked | "This map lets towers reach tier 5, which you have not unlocked." | None |
 | 14 | `waves` | No wave | "Add a wave." | None |
 | 14 | `waves` | A wave with no group | "Wave 3 has no creatures. Add a group or delete the wave." | Opens wave 3 |
@@ -492,8 +505,10 @@ Numbers of 1,000 and more are written with commas, as everywhere. Sample values 
 | Editor top | "Done", "Undo" |
 | Editor tabs | "Map", "Waves", "Setup" |
 | Editor bottom | "Play", "Ready to play.", "+2 more" |
-| Problems list title | "What to fix" |
+| Problems list | "What to fix", "Close" |
 | Best line | "Changing this map clears its best score of 4,500." |
+| A failed write | "This map could not be saved. Your changes stay while this editor is open." |
+| Leaving after a failed write | "Leave without saving?" "This map could not be saved. If you leave, your latest changes are lost." Buttons "Leave", "Keep editing". |
 | Tools | "Road", "Build spot", "Socket", "Entrance", "Village", "Erase", "Tunnel", "Bridge", "Ice slide", "Stumps" |
 | Hint: Road | "Tap or drag to lay road. Roads are one tile wide." |
 | Hint: Build spot | "Tap or drag to add build spots for towers." |
@@ -509,11 +524,13 @@ Numbers of 1,000 and more are written with commas, as everywhere. Sample values 
 | Waves tab | "Wave 3", "Strength 120%", "Add a wave", "A map has at most 40 waves." |
 | One wave | "Wave 3", "Strength", "120%", "Creatures have 120% of their usual health and gold." "Creatures have their usual health and gold." "Creatures: 46 of at most 120." "Each Puffball counts as 4." (built from the data, 3.3) |
 | One wave, groups | "12 from entrance A. Starts at 6 s, 1.5 s apart." |
-| One wave, buttons | "Add a group", "Copy wave", "Delete wave", "A wave has at most 8 groups." |
+| One wave, buttons | "Add a group", "Copy wave", "Delete wave", "Done", "A wave has at most 8 groups." |
 | Group sheet | "Group", "Creature", "How many", "Entrance", "Starts", "Gap", "6 s into the wave", "1.5 s apart", "The last one comes at 13.5 s.", "Delete group", "Done" |
-| Creature picker | "Pick a creature", "Flies", "Bosses" |
+| Creature picker | "Pick a creature", "Flies", "Bosses", "Cancel" |
 | Setup rows | "Rows", "Starting gold", "Gates", "Towers up to tier", "Lives", "Towers" |
 | Setup lines | "Rows are added and taken away at the bottom." "Each gate needs a socket on the map." "Every map starts with 20 lives." "Pick the towers you can build on this map." "Towers can be damaged on this map, because its waves bring creatures that hurt towers." |
+| Setup, tower rows | "Not unlocked yet" (a tower the player has not unlocked). "Limit of 12 towers reached" (a row that cannot be ticked, with a lock) |
+| Setup, the tower limit | "Above tier 3, a map allows at most 12 towers." Refusals: "That would be tower 13. Untick one first." "13 towers are ticked. Above tier 3, a map allows at most 12. Untick some first." |
 | Checks | The messages of 5.2 |
 | Continue card | "Map: Twin Forks. Wave 3 of 10." or "Map: Twin Forks. Ready to start." |
 | Start over question | "Start a new game?" "Your saved game on the map Twin Forks ends. Nothing from it is recorded." Buttons "Start new game", "Keep saved game" (the existing question and buttons) |
@@ -521,7 +538,7 @@ Numbers of 1,000 and more are written with commas, as everywhere. Sample values 
 | End panel | "Map won", "Map lost", "Lives left: 14", the score lines of PROGRESSION 2.6, "Play again", "Try again", "Edit map", "My maps" |
 | Scores, My maps tab | As PROGRESSION 5.5: the name, then "Best: 4,500" or "No score yet" |
 
-**Provisional:** an Info screen section, shown once the map maker is built, titled "Map maker":
+**Provisional:** the Info screen's last section, after "The daily", titled "Map maker":
 
 - "Once you have 12 stars, the map maker lets you make your own maps. Lay roads, build spots, sockets, entrances and the village, then set the waves, the towers and the starting gold."
 - "You can use every tower, creature and map feature from the campaign levels you have cleared. The editor's status line says what a map still needs before you can play it."
@@ -547,7 +564,7 @@ Each has the answer this file uses. Bart decides. Until he does, the DM accepted
 12. An entrance keeps its letter, and a new one takes the first free letter (2.4)? **Recommend yes.** Wave groups never change entrance by surprise.
 13. The editor shows no route lines (2.2)? **Recommend yes for now.** The `no_route` check catches a broken map, and the first build phase of Play shows every line. Lines in the editor are suggestion S2.
 14. Starting gold up to 50,000 (4.1)? **Recommend yes.** Tier 6 towers cost about 1,500 each in all (PROGRESSION 1.3), so filling all 32 build spots at tier 6 costs about 48,000. A sandbox map can afford it.
-15. A new map's top tier is the highest the player has unlocked (4.3)? **Recommend yes.** A player who has reached tier 6 expects to use it.
+15. A new map's top tier is the highest the player has unlocked (4.3)? **Recommend yes.** A player who has reached tier 6 expects to use it. Since Bart's limit of 12 towers above tier 3 (2026-12-03), a new map starts at tier 3 when more than 12 towers are unlocked, so it allows every tower and starts inside the limit (the DM's call, 4.3).
 16. The hard shape rules of tunnels, bridges and slides are checked, but the level design guides are not (5.1)? **Recommend yes.** RULES 3.6 to 3.8 state them as rules of the map, every map the player has met keeps them, and the socket rule keeps a gate breaker from working out of reach inside a tunnel. The map art already draws any grid safely (docs/art/EXPANSION2_LOOK.md), so this is about maps that read right, not about crashes. The guides are about campaign puzzles.
 17. Levels taller than 13 rows cannot be copied (1.4)? **Recommend yes** while custom maps stop at 13 rows. That leaves out all 48 levels of regions 9 to 16, which have 14 to 20 rows (EXPANSION2 3.1).
 18. PROGRESSION 5.5's provisional line, "a test play inside the map maker records nothing", no longer applies, since there is no test play. **Recommend** dropping that line when Bart approves this file. Dropped in G11, on the DM's call.
