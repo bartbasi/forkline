@@ -57,6 +57,9 @@ var health_label: Label = null
 var health_bar: HealthBar = null
 ## The "Build up now" value of a Lighthouse, or null. It changes with every hit, so it is written in place.
 var build_label: Label = null
+## The "Growth now" value of a Treehouse, or null. It changes after a wave, a knock-out or a repair, so it is
+## written in place too.
+var growth_label: Label = null
 ## "On a hilltop: reaches 0.5 tiles further." under the numbers, or null when the tower is not on a hilltop
 ## or has no reach (EXPANSION2 4.4).
 var hilltop_label: Label = null
@@ -212,6 +215,7 @@ func refresh() -> void:
 	shown["doze_ms"] = int(numbers.get("doze_ms", 0)) > 0
 	# The build up changes with every hit: it is written in place (_update_build).
 	shown.erase("build")
+	shown.erase("growth")
 	if _damage_on():
 		# A hit changes these every few seconds: they are written in place (_update_damage).
 		for key: String in ["health", "repair", "sell"]:
@@ -227,6 +231,8 @@ func refresh() -> void:
 	_update_damage(tower, numbers)
 	if build_label != null:
 		build_label.text = "+%d" % int(numbers.get("build", 0))
+	if growth_label != null:
+		growth_label.text = "%d%%" % int(numbers.get("growth", 0))
 
 
 ## The tapped tower's numbers. Tests replace this to give a tower a doze time.
@@ -260,6 +266,7 @@ func _rebuild(tower: TowerState, numbers: Dictionary, options: Array[Dictionary]
 	permanent_label = null
 	doze_label = null
 	build_label = null
+	growth_label = null
 	hilltop_label = null
 	health_label = null
 	health_bar = null
@@ -307,14 +314,18 @@ func _stats(numbers: Dictionary, type: TowerType) -> Control:
 	grid.columns = 2
 	grid.add_theme_constant_override(&"h_separation", 48)
 	grid.add_theme_constant_override(&"v_separation", 6)
-	var rows: Array[PackedStringArray] = BattleText.tower_rows(numbers, type.kind)
+	var rows: Array[PackedStringArray] = BattleText.tower_rows(numbers, type.kind, false, _damage_on())
 	if int(numbers.get("build_step", 0)) > 0:
 		# The build it has now, beside the numbers it can reach (EXPANSION2 6.3).
 		rows.append(PackedStringArray(["Build up now", "+%d" % int(numbers.get("build", 0))]))
+	if int(numbers.get("growth_step", 0)) > 0:
+		# What it has grown to, beside what it can reach: written in place (refresh).
+		rows.append(PackedStringArray(["Growth now", "%d%%" % int(numbers.get("growth", 0))]))
 	rows.append(PackedStringArray(["Total spent", str(int(numbers["spent"]))]))
 	if wide and not _selling_off():
 		# The narrow side panel leaves it out: the Sell button right below shows the same number.
 		rows.append(PackedStringArray(["Sell value", str(int(numbers["sell"]))]))
+	var wide_rows: Array[StatRow] = []
 	for row: PackedStringArray in rows:
 		var r: StatRow = StatRow.pair(row[0], row[1])
 		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -324,17 +335,27 @@ func _stats(numbers: Dictionary, type: TowerType) -> Control:
 			sell_value_label = r.value_label
 		elif row[0] == "Build up now":
 			build_label = r.value_label
-		grid.add_child(r)
-	if battle.level.is_hilltop(cell) and int(numbers.get("reach", 0)) > 0:
+		elif row[0] == "Growth now":
+			growth_label = r.value_label
+		if BattleText.FULL_WIDTH_ROWS.has(row[0]):
+			wide_rows.append(r)
+		else:
+			grid.add_child(r)
+	var on_hilltop: bool = battle.level.is_hilltop(cell) and int(numbers.get("reach", 0)) > 0
+	if not on_hilltop and wide_rows.is_empty():
+		return grid
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 6)
+	box.add_child(grid)
+	# Words too long for half a column go under the grid, a row each, so none breaks inside a word.
+	for r: StatRow in wide_rows:
+		box.add_child(r)
+	if on_hilltop:
 		# The range above already counts the hilltop (docs/ARCHITECTURE.md 15.20): the line says why.
-		var box: VBoxContainer = VBoxContainer.new()
-		box.add_theme_constant_override(&"separation", 6)
-		box.add_child(grid)
 		hilltop_label = UiKit.label(BattleText.hilltop_line(), &"SoftLabel")
 		hilltop_label.name = "HilltopLabel"
 		box.add_child(hilltop_label)
-		return box
-	return grid
+	return box
 
 
 ## Targeting belongs to attacking towers that aim. A pulse (the Bramble Cottage) aims at nothing,

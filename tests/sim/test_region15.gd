@@ -144,7 +144,7 @@ func test_hostile_libraries_are_refused() -> void:
 	for tower: Dictionary in files[0]["towers"]:
 		if tower["id"] == "library":
 			tower["kind"] = "quiet"
-	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard, vane or hush"))
+	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard, vane, hush or crow"))
 
 
 func test_hostile_fox_dens_are_refused() -> void:

@@ -174,7 +174,7 @@ func test_a_gatecrasher_breaks_the_gate_on_its_own_route_rules_7_7() -> void:
 	assert_eq(started[0], [arrive, {"kind": &"break_started", "id": 0, "cell": Vector2i(1, 3)}])
 	var broken: Array = Fx.of_kind(log, &"gate_broken")
 	assert_eq(broken.size(), 1)
-	assert_eq(broken[0], [arrive + crasher.break_ms / Sim.MS_PER_TICK, {"kind": &"gate_broken", "cell": Vector2i(1, 3)}])
+	assert_eq(broken[0], [arrive + crasher.break_ms / Sim.MS_PER_TICK, {"kind": &"gate_broken", "cell": Vector2i(1, 3), "sturdy": false}])
 	assert_eq(b.phase, Battle.Phase.WON)
 	assert_eq(b.lives, catalog.rules.start_lives - crasher.lives, "it walked on through the broken gate")
 

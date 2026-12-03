@@ -10,8 +10,10 @@ const FORMAT: int = 1
 ## `mend`, the Tinker's Shed, with region 9; `decoy`, the Gingerbread House, with region 10;
 ## `well`, the Wishing Well, and `hold`, the Cuckoo Clock, with region 12; `guard`, the
 ## Gatehouse, with region 13; `vane`, the Weather Vane, with region 14; `hush`, the Library,
-## with region 15.
-const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright", "mend", "decoy", "well", "hold", "guard", "vane", "hush"]
+## with region 15; `crow`, the Rooster Coop, with region 16.
+const TOWER_KINDS: PackedStringArray = [
+	"attack", "slow", "boost", "fright", "mend", "decoy", "well", "hold", "guard", "vane", "hush", "crow",
+]
 const HITS: PackedStringArray = ["ground", "air", "both"]
 const MAX_TOWERS: int = 32
 const MAX_ENEMIES: int = 128                           # creatures and bosses (docs/ARCHITECTURE.md 15.11)
@@ -28,7 +30,7 @@ const ENEMY_OPTIONAL: PackedStringArray = [
 	"split_gap_ms", "break_ms", "summon", "speed_up", "release", "regrow", "regrow_ms", "mist", "dazzle",
 	"nap_ms", "dig_first_ms", "dig_every_ms", "dig_ms", "grow_pct", "grow_cap_pct", "yawn_ms", "yawn_reach",
 	"doze_ms", "blink_ms", "blink_tiles", "wake_reach", "tower_attack", "cloak", "lend", "cap_pct",
-	"burst", "drum", "steal", "climb", "slippery",
+	"burst", "drum", "steal", "climb", "slippery", "fluff_ms",
 ]
 ## A climber's ways (docs/ARCHITECTURE.md 15.21).
 const CLIMBS: PackedStringArray = ["over", "break"]
@@ -117,7 +119,7 @@ func _read_towers(data: Variant, chk: DataCheck) -> void:
 		type.info = chk.text(item, "info", path, 80)
 		var kind_value: Variant = item.get("kind", "")
 		if not DataCheck.is_string(kind_value) or not TOWER_KINDS.has(String(kind_value)):
-			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard, vane or hush")
+			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard, vane, hush or crow")
 			continue
 		type.kind = StringName(String(kind_value))
 		var tiers: Array = chk.array(item, "tiers", path, 2, 2)
@@ -174,7 +176,7 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 			required.append_array(["hits", "damage", "reload_ms"])
 			optional.append_array(["splash", "targets", "pierce", "slow_pct", "slow_ms", "pulse", "line", "lure_ms",
 				"jumps", "jump_reach", "build_step", "build_max", "build_keep_ms", "peck", "sting", "sting_ms", "whole_map",
-				"pounce_pct"])
+				"pounce_pct", "growth_step", "growth_max"])
 		&"slow":
 			required.append_array(["hits", "slow_pct", "slow_ms"])
 		&"boost":
@@ -207,6 +209,11 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 			# 15.21: the Library. Every tick it hushes the creatures of its hits kind in its ring;
 			# no beat, no targeting.
 			required.append_array(["hits", "hush_ms"])
+		&"crow":
+			# 15.21: the Rooster Coop, a beat tower that sends walkers home. No hits: it acts on
+			# walkers only. No targeting; targets is how many go home at each beat.
+			required.append("reload_ms")
+			optional.append("targets")
 	# docs/ARCHITECTURE.md 15.5: a tower's health, for levels with tower damage.
 	if kind != &"decoy":
 		optional.append("health")
@@ -278,6 +285,11 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 	# Den's pounce.
 	stats.hush_ms = chk.integer(item, "hush_ms", path, 50, 60000, 50)
 	stats.pounce_pct = chk.integer(item, "pounce_pct", path, 101, 1000)
+	# 15.21: the Treehouse's growth, in percent of its damage, for each wave cleared.
+	stats.growth_step = chk.integer(item, "growth_step", path, 1, 100)
+	stats.growth_max = chk.integer(item, "growth_max", path, 1, 1000)
+	if item.has("growth_step") != item.has("growth_max"):
+		chk.fail(path, "growth_step and growth_max come together")
 	# 14.4: one way of attacking at most, with no splash, and one target for pulses and lines.
 	var ways: int = (1 if stats.pulse else 0) + (1 if stats.line > 0 else 0) + (1 if stats.lure_ms > 0 else 0)
 	if ways > 1:
@@ -312,7 +324,8 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 
 ## 14.4: pulse, line and lure_ms are on every stat block of a tower or on none, so its
 ## way of attacking never changes with its tier, tiers 4 to 6 included (15.2). The same
-## for health (15.5), jumps, build_step, peck, sting, whole_map and pounce_pct (15.21).
+## for health (15.5), jumps, build_step, peck, sting, whole_map, pounce_pct and growth_step
+## (15.21).
 static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> void:
 	var blocks: Array[TowerStats] = []
 	blocks.append_array(type._tiers)
@@ -351,6 +364,10 @@ static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> 
 	for block: TowerStats in blocks:
 		if (block.pounce_pct > 0) != (blocks[0].pounce_pct > 0):
 			chk.fail(path, "pounce_pct is on every stat block or on none")
+			break
+	for block: TowerStats in blocks:
+		if (block.growth_step > 0) != (blocks[0].growth_step > 0):
+			chk.fail(path, "growth_step is on every stat block or on none")
 			break
 	# 15.5: health is on every stat block of a tower or on none.
 	for block: TowerStats in blocks:
@@ -441,6 +458,11 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 			type.drum = _read_pair(item["drum"], DataCheck.join(path, "drum"), "pct", 1000, chk)
 		type.steal = chk.integer(item, "steal", path, 1, 100000)
 		type.slippery = chk.boolean(item, "slippery", path)                     # 15.21
+		# 15.21: fluff, in whole ticks as every other creature time. A napping creature does
+		# nothing (DM, 2026-10-27), so the sim engineer's call (S23): no creature naps and fluffs.
+		type.fluff_ms = chk.integer(item, "fluff_ms", path, 50, 60000, 50)
+		if item.has("fluff_ms") and item.has("nap_ms"):
+			chk.fail(path, "a creature that naps cannot fluff")
 		if (type.lives == 0) != item.has("steal"):
 			chk.fail(path, "lives 0 comes only with steal, and steal only with lives 0")
 		# 15.21: a climber walks, and breaks the sturdy gates it meets in its break_ms.

@@ -73,13 +73,16 @@ static func digest(b: Battle) -> Array:
 
 ## An event as the build that made the expected file sent it. S19 added `extra` to
 ## `defeated` and `gold` to `leaked` (docs/ARCHITECTURE.md 15.23); with no Well and no
-## steal they are 0, so they drop here. A value above 0 stays and changes the hash.
+## steal they are 0, so they drop here. S23 added `sturdy` to `gate_broken`; with no
+## Gatehouse it is false, so it drops too. A value above 0, or true, stays and changes the hash.
 static func _as_made(event: Dictionary) -> Dictionary:
 	var out: Dictionary = event.duplicate()
 	if out["kind"] == &"defeated" and out.get("extra", -1) == 0:
 		out.erase("extra")
 	if out["kind"] == &"leaked" and out.get("gold", -1) == 0:
 		out.erase("gold")
+	if out["kind"] == &"gate_broken" and typeof(out.get("sturdy")) == TYPE_BOOL and not out["sturdy"]:
+		out.erase("sturdy")
 	return out
 
 

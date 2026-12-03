@@ -64,3 +64,4 @@ var steal: int = 0                                     # 15.21: at the base it t
 ## &"over", or &"break" to break each as it leaves it; &"" for none. A climber has break_ms.
 var climb: StringName = &""
 var slippery: bool = false                             # 15.21: only the hit on a tower's own pick touches it
+var fluff_ms: int = 0                                  # 15.21: back to full health after this long with no damage; 0 for none

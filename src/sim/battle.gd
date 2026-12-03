@@ -21,7 +21,8 @@ extends RefCounted
 ## stepping stones, the Gatehouse (kind guard) with its sturdy gates, the Dovecote's whole
 ## map, and climbers (15.20, 15.22); from region 14, the Weather Vane (kind vane), which bends
 ## flight lines and makes flyers hover (15.22); from region 15, the Library (kind hush) with its
-## hushes, the Fox Den's pounce, and slippery creatures (15.22).
+## hushes, the Fox Den's pounce, and slippery creatures (15.22); from region 16, the Rooster
+## Coop (kind crow), which sends walkers home, the Treehouse's growth, and fluff (15.22, 15.23).
 
 enum Phase { BUILD, WAVE, WON, LOST }
 const FORMAT: int = 1
@@ -188,7 +189,8 @@ var _has_stones: bool = false                          # the map has stepping st
 var _has_stumps: bool = false                          # the map has twin steps
 var _reach_features: bool = false                      # tunnels or stumps: walkers can be out of reach
 var _has_rings: bool = false                          # a working Bell or Scarecrow stands
-var _has_beats: bool = false                          # a working beat tower stands: a Tinker's Shed (15.22)
+var _has_beats: bool = false                          # a working beat tower stands: a Cuckoo Clock, a Tinker's
+                                                       # Shed or a Rooster Coop (15.22)
 var _keeps_on: bool = false                            # some keep lamp's build up may be fading (15.22)
 var _owing: Array[EnemyState] = []                     # creatures that owe thorns this tick, in id order (15.22)
 var _cloakers: int = 0                                 # creatures with a cloak, on the map (15.22)
@@ -202,6 +204,7 @@ var _has_wells: bool = false                           # a working Wishing Well 
 var _hovers_on: bool = false                           # some flyer may be hovering at a vane (15.22)
 var _has_hushes: bool = false                          # a working Library stands (15.22)
 var _hushes_on: bool = false                           # some creature may be hushed
+var _fluffers: Array[EnemyState] = []                  # creatures that fluff, in id order (15.22)
 # The aura passes, as the wake pass: per cell, a chain of the lenders (then the drummers)
 # whose reach touches it.
 var _aura_head: PackedInt32Array = PackedInt32Array()
@@ -442,6 +445,7 @@ func upgrade_tower(cell: Vector2i, spec: int = -1) -> StringName:
 	_refresh_tower(tower)
 	_keep_damage(tower, old_stats.health)
 	_fit_build(tower, old_stats)
+	_fit_growth(tower)
 	# 5.2: the timer keeps running but never stays above the new reload.
 	tower.reload = mini(tower.reload, tower.stats.reload_ms * 100)
 	_refresh_boosts()
@@ -728,6 +732,7 @@ func tower_numbers(cell: Vector2i) -> Dictionary:
 	numbers["repair"] = _repair_price(tower)
 	numbers["knocked_out"] = tower.knocked_out
 	numbers["build"] = tower.build                      # 15.23: the build up now, 0 without one
+	numbers["growth"] = tower.growth                    # 15.23: the growth now, 0 without one
 	return numbers
 
 
@@ -1089,7 +1094,7 @@ func _begin_release(source: EnemyState, type: StringName, count: int, gap: int, 
 ## heals, break timers. (b) Per creature in id order: regrow, nap and dig, then the fright
 ## and low timers. (c) Per tower in spot order: doze timers, then a keep lamp's build_idle
 ## (15.22). (d) Per creature in id order: yawns. (e) Wake. (f) Lends and drums (15.22).
-## (g) Per creature in id order: hold, rest and hover timers. (i) Tower attacks (15.5). Bubble,
+## (g) Per creature in id order: hold, rest and hover timers. (h) Fluff. (i) Tower attacks (15.5). Bubble,
 ## slow, fright and low timers change only their own creature and
 ## send nothing, and heals and breaks read none of them but a breaker's own slow, so each
 ## runs as its own pass with the same results and events. A pass over a list holds only
@@ -1144,8 +1149,24 @@ func _timer_step() -> void:
 	_work_out_auras()
 	if _holds_on or _hovers_on or _hushes_on:
 		_hold_timers()
+	if not _fluffers.is_empty():
+		_fluff_step()
 	if not _attackers.is_empty():
 		_attack_step()
+
+
+## Step 2(h), fluff (docs/ARCHITECTURE.md 15.22): each creature that fluffs, in id order, counts a
+## tick with no damage, up to its fluff_ticks. At fluff_ticks with health below its max, it is back
+## to full health and `fluffed` is sent. Any damage of 1 or more sets the count to 0 (_hit,
+## _strike, _sting_ticks); a bubble pop is not damage. Out of reach, it takes no damage, so the
+## count runs. No creature naps and fluffs (Catalog).
+func _fluff_step() -> void:
+	for enemy: EnemyState in _fluffers:
+		if enemy.calm_ticks < enemy.fluff_ticks:
+			enemy.calm_ticks += 1
+		if enemy.calm_ticks == enemy.fluff_ticks and enemy.health < enemy.max_health:
+			enemy.health = enemy.max_health
+			_emit({"kind": &"fluffed", "id": enemy.id, "enemy": enemy.type, "pos": enemy.pos})
 
 
 ## Step 2(i), tower attacks (docs/ARCHITECTURE.md 15.5, 15.22): each creature with a tower
@@ -1254,10 +1275,11 @@ func _hurt(tower: TowerState, enemy: EnemyState, damage: int) -> void:
 	if tower.health > 0:
 		return
 	tower.knocked_out = true
-	# It loses what it built up (15.5, 15.22).
+	# It loses what it built up and its growth (15.5, 15.22).
 	tower.build = 0
 	tower.build_id = -1
 	tower.build_idle = 0
+	tower.growth = 0
 	_emit({"kind": &"knocked_out", "cell": tower.cell, "tower": tower.type})
 	_refresh_boosts()
 
@@ -1581,12 +1603,14 @@ func _break_tick(enemy: EnemyState) -> void:
 
 
 ## 7.6: the gate breaks now, open to every walker until the next build phase, and distances
-## are worked out again (7.8).
+## are worked out again (7.8). `sturdy` is true when the gate was sturdy as it broke (a Gatehouse
+## held it, sturdy_pct above 100), for the heavier break sound (DM, S23).
 func _break_gate(gate: GateState) -> void:
+	var sturdy: bool = gate.sturdy_pct > 100
 	gate.broken = true
 	_gates_whole = false
 	_refresh_dist()
-	_emit({"kind": &"gate_broken", "cell": gate.cell})
+	_emit({"kind": &"gate_broken", "cell": gate.cell, "sturdy": sturdy})
 
 
 ## Step 3, rings, towers in spot order: every creature of the right kind in a Bell's
@@ -1688,7 +1712,8 @@ func _hush_step() -> void:
 
 
 ## Step 3, after Bells and Scarecrows: the beat towers, each kind in spot order
-## (docs/ARCHITECTURE.md 15.22): Cuckoo Clocks (region 12), then Tinker's Sheds (region 9). A
+## (docs/ARCHITECTURE.md 15.22): Cuckoo Clocks (region 12), then Tinker's Sheds (region 9), then
+## Rooster Coops (region 16). A
 ## beat runs down 5,000 a tick, 50 ms at rate 100, and no boost ever speeds it. At 0 or less
 ## a tower with something to act on acts and adds its reload; one with nothing waits at 0,
 ## as a pulse does. A knocked out tower does nothing and its timer waits (15.5).
@@ -1719,6 +1744,59 @@ func _beat_step() -> void:
 			continue
 		_reloaded(tower, tower.stats)
 		_emit({"kind": &"mended", "cell": tower.cell, "cells": cells})
+	for tower: TowerState in towers:
+		if tower.kind != &"crow" or tower.knocked_out:
+			continue
+		tower.reload -= Sim.MS_PER_TICK * 100
+		if tower.reload > 0:
+			continue
+		if not _bucket_ok:
+			_bucket(false)                             # again after a crow before it sent some home
+		var sent: Array[EnemyState] = _crow_from(tower)
+		if sent.is_empty():
+			tower.reload = 0
+			continue
+		_reloaded(tower, tower.stats)
+		for enemy: EnemyState in sent:
+			_emit({"kind": &"sent_home", "cell": tower.cell, "tower": tower.type, "spec": tower.spec, "id": enemy.id,
+				"enemy": enemy.type, "pos": enemy.pos})
+			enemy.health = 0
+		_removed = true
+		_compact()
+
+
+## 15.22, Crows: the walkers in the coop's ring that can be hit (in the bucket: not out of reach,
+## not napping) and are not bosses, hidden, cloaked, slippery and held ones included, since
+## crowing is not a hit. Up to `targets` of them with the most health left, a tie to the lower
+## id, in that order; [] for none. Flyers never go home, low ones included: the coop acts on
+## walkers (the sim engineer's call, S23). The caller removes them at once, with no bounty, no
+## lives, and no burst, split or release.
+func _crow_from(coop: TowerState) -> Array[EnemyState]:
+	var stats: TowerStats = coop.stats
+	var reach: int = stats.reach * 200
+	var reach_sq: int = reach * reach
+	var center: Vector2i = Sim.center(coop.cell)
+	var found: Array[EnemyState] = []
+	for cell: int in coop.near_cells:
+		var i: int = _head[cell]
+		while i >= 0:
+			var enemy: EnemyState = enemies[i]
+			i = _link[i]
+			var d: Vector2i = enemy.pos - center
+			if enemy.health <= 0 or d.x * d.x + d.y * d.y > reach_sq or catalog.enemy(enemy.type).boss:
+				continue
+			found.append(enemy)
+	var sent: Array[EnemyState] = []
+	while sent.size() < stats.targets and not found.is_empty():
+		var best: int = 0
+		for k: int in range(1, found.size()):
+			var a: EnemyState = found[k]
+			var b: EnemyState = found[best]
+			if a.health > b.health or (a.health == b.health and a.id < b.id):
+				best = k
+		sent.append(found[best])
+		found.remove_at(best)
+	return sent
 
 
 ## 15.22, Holds: every creature of the clock's hits kind in its ring that can be hit (the
@@ -1996,7 +2074,7 @@ func _tower_step(reuse: bool = false) -> void:
 			continue
 		# 15.22: a Lighthouse adds its build up before the Bakery bonus. It has one target
 		# and no splash (15.21).
-		var bonus: int = tower.got_damage
+		var bonus: int = _shot_bonus(tower, stats)
 		if stats.build_step > 0:
 			bonus += _build_up(tower, stats, enemies[picks[0]].id)
 		_fired(tower, picks)
@@ -2093,6 +2171,7 @@ func _sting_ticks() -> void:
 			if enemy.cap_pct > 0:
 				taken = mini(taken, _cap_of(enemy))
 			enemy.health -= taken
+			enemy.calm_ticks = 0                       # 15.22, Fluff: damage starts the count again
 			if enemy.health <= 0:
 				_downed = true
 		if enemy.sting_ticks == 0:
@@ -2129,8 +2208,18 @@ func _strike(enemy: EnemyState, damage: int) -> void:
 	if enemy.cap_pct > 0:
 		taken = mini(taken, _cap_of(enemy))
 	enemy.health -= taken
+	enemy.calm_ticks = 0                               # 15.22, Fluff: damage starts the count again
 	if enemy.health <= 0:
 		_downed = true
+
+
+## What a shot adds to its tower's damage before armor: the best Bakery bonus (8.6), and for a
+## Treehouse its growth (15.22), which multiplies the damage before the bonus. So the damage a
+## hit deals is Sim.pct_half_up(damage, 100 + growth) plus the bonus.
+static func _shot_bonus(tower: TowerState, stats: TowerStats) -> int:
+	if tower.growth <= 0:
+		return tower.got_damage
+	return tower.got_damage + Sim.pct_half_up(stats.damage, 100 + tower.growth) - stats.damage
 
 
 ## 5.2: a shot adds the reload time, and at most one shot a tick, so a timer still below
@@ -2168,10 +2257,11 @@ func _pulse(tower: TowerState, stats: TowerStats) -> void:
 		tower.reload = 0
 		return
 	_reloaded(tower, stats)
+	var bonus: int = _shot_bonus(tower, stats)
 	victims.sort()
 	_fired(tower, victims)
 	for index: int in victims:
-		_hit(index, stats, tower.got_damage)
+		_hit(index, stats, bonus)
 
 
 ## 5.14: the line from the tower's center through the target, as long as the tower's
@@ -2190,10 +2280,11 @@ func _line_shot(tower: TowerState, stats: TowerStats, target: int) -> void:
 		victims = _without_slippery(_line_victims(a, end, d, n, stats), target)
 	if not victims.has(target):
 		victims.append(target)
+	var bonus: int = _shot_bonus(tower, stats)
 	victims.sort()
 	_fired(tower, victims, end)
 	for index: int in victims:
-		_hit(index, stats, tower.got_damage)
+		_hit(index, stats, bonus)
 
 
 ## docs/ARCHITECTURE.md 15.22, Jumps (the Firefly Jar): after the hit on its target, the
@@ -2204,9 +2295,10 @@ func _line_shot(tower: TowerState, stats: TowerStats, target: int) -> void:
 ## still lets the spark jump on. One `fired` lists the target and the jumps in hit order,
 ## ahead of what the hits send. Only the bucket cells within a jump's reach are read.
 func _chain_shot(tower: TowerState, stats: TowerStats, target: int) -> void:
+	var bonus: int = _shot_bonus(tower, stats)
 	var at: int = _events.size()
 	var hit: Array[int] = [target]
-	_hit(target, stats, tower.got_damage)
+	_hit(target, stats, bonus)
 	var reach: int = stats.jump_reach * 200
 	var reach_sq: int = reach * reach
 	var last: int = target
@@ -2215,7 +2307,7 @@ func _chain_shot(tower: TowerState, stats: TowerStats, target: int) -> void:
 		if next < 0:
 			break
 		hit.append(next)
-		_hit(next, stats, tower.got_damage)
+		_hit(next, stats, bonus)
 		last = next
 	if record_events:
 		_fired(tower, hit)
@@ -2442,7 +2534,7 @@ func _health_events(enemy: EnemyState) -> void:
 		_begin_release(enemy, type.release["enemy"], type.release["count"], int(type.release["gap_ms"]) / Sim.MS_PER_TICK, tick + 1)
 
 
-## Step 7: wave checks (4.1, 4.5, 8.1).
+## Step 7: wave checks (4.1, 4.5, 8.1). A cleared wave first grows the Treehouses (15.22).
 func _wave_step() -> void:
 	var on_map: PackedInt32Array = _on_map if _releases.is_empty() else _on_map.duplicate()
 	for release: Release in _releases:
@@ -2451,6 +2543,7 @@ func _wave_step() -> void:
 		if on_map[w] > 0 or not _spawned_all(w, tick - _wave_start[w]):
 			continue
 		running.erase(w)
+		_grow_treehouses()
 		var bonus: int = _clear_bonus(w)
 		gold = mini(gold + bonus, BIG)
 		_wave_risk.erase(w)
@@ -2482,6 +2575,22 @@ func _wave_step() -> void:
 		gold = mini(gold + interest, BIG)
 		_emit({"kind": &"interest", "gold": interest})
 	_emit({"kind": &"build_started", "wave": waves_started})
+
+
+## 15.22, Growth: each tower with growth_step raises its growth by it, up to its growth_max:
+## always without tower damage, and only at full health with it, so never while knocked out.
+## No event: the render and the panels read growth.
+func _grow_treehouses() -> void:
+	for tower: TowerState in towers:
+		var stats: TowerStats = tower.stats
+		if stats.growth_step > 0 and not _damaged(tower):
+			tower.growth = mini(tower.growth + stats.growth_step, stats.growth_max)
+
+
+## A tower's growth after its stats changed (an upgrade or a card; 15.22): kept, at most the
+## new growth_max, and 0 on stats with no growth.
+static func _fit_growth(tower: TowerState) -> void:
+	tower.growth = mini(tower.growth, tower.stats.growth_max) if tower.stats.growth_step > 0 else 0
 
 
 # Combat.
@@ -2753,6 +2862,7 @@ func _hit(index: int, stats: TowerStats, bonus: int) -> void:
 	if enemy.cap_pct > 0:
 		taken = mini(taken, _cap_of(enemy))
 	enemy.health -= taken
+	enemy.calm_ticks = 0                               # 15.22, Fluff: damage starts the count again
 	if enemy.health <= 0:
 		_downed = true
 	if stats.peck > 0:
@@ -2860,7 +2970,8 @@ func _effects_changed() -> void:
 		_refresh_tower(tower)
 		_keep_damage(tower, old_stats.health)
 		_fit_build(tower, old_stats)
-		if tower.kind == &"attack" or tower.kind == &"mend" or tower.kind == &"hold":
+		_fit_growth(tower)
+		if tower.kind == &"attack" or tower.kind == &"mend" or tower.kind == &"hold" or tower.kind == &"crow":
 			tower.reload = mini(tower.reload, tower.stats.reload_ms * 100)
 	_refresh_boosts()
 	for enemy: EnemyState in enemies:
@@ -3125,7 +3236,7 @@ func _refresh_boosts() -> void:
 		tower.boosting = 0
 		if (tower.kind == &"slow" or tower.kind == &"fright") and not tower.knocked_out:
 			_has_rings = true
-		if (tower.kind == &"mend" or tower.kind == &"hold") and not tower.knocked_out:
+		if (tower.kind == &"mend" or tower.kind == &"hold" or tower.kind == &"crow") and not tower.knocked_out:
 			_has_beats = true
 		if tower.kind == &"well" and not tower.knocked_out:
 			_has_wells = true
@@ -3375,6 +3486,7 @@ func _derive(enemy: EnemyState) -> void:
 	enemy.breaker = enemy.break_ms > 0
 	enemy.climb = data.climb
 	enemy.slippery = data.slippery
+	enemy.fluff_ticks = data.fluff_ms / Sim.MS_PER_TICK
 	enemy.watched = not data.speed_up.is_empty() or not data.release.is_empty()
 	enemy.mist = data.mist
 	enemy.dazzle = data.dazzle
@@ -3519,6 +3631,8 @@ func _track(enemy: EnemyState) -> void:
 		_lenders.append(enemy)
 	if not data.drum.is_empty():
 		_drummers.append(enemy)
+	if enemy.fluff_ticks > 0:
+		_fluffers.append(enemy)
 
 
 func _place(enemy: EnemyState) -> void:
@@ -3593,6 +3707,8 @@ func _compact() -> void:
 		_lenders = _alive(_lenders)
 	if not _drummers.is_empty():
 		_drummers = _alive(_drummers)
+	if not _fluffers.is_empty():
+		_fluffers = _alive(_fluffers)
 
 
 static func _alive(list: Array[EnemyState]) -> Array[EnemyState]:
@@ -3679,6 +3795,8 @@ func to_data() -> Dictionary:
 			tower_item["build_id"] = tower.build_id
 		if tower.build_idle != 0:
 			tower_item["build_idle"] = tower.build_idle
+		if tower.growth != 0:
+			tower_item["growth"] = tower.growth          # 15.23: a Treehouse's growth, only when not 0
 		tower_out.append(tower_item)
 	var enemy_out: Array = []
 	for enemy: EnemyState in enemies:
@@ -3705,6 +3823,8 @@ func to_data() -> Dictionary:
 			item["blink_at"] = enemy.blink_at
 		if _damage and not type.tower_attack.is_empty():
 			item["attack_left"] = enemy.attack_left      # 15.5: only with tower damage
+		if type.fluff_ms > 0:
+			item["calm_ticks"] = enemy.calm_ticks        # 15.23: on a creature that fluffs, always
 		# 15.23: pecks and a sting, each only when not 0.
 		if enemy.pecks != 0:
 			item["pecks"] = enemy.pecks
@@ -3975,8 +4095,8 @@ func _load_towers(data: Variant, chk: DataCheck) -> void:
 		if _damage:
 			keys.append("health")
 		# 14.7: doze_ticks is optional, 0 when missing, so older saves load. 15.23: so are the
-		# three build up keys, checked against the tower below.
-		if not chk.object(list[i], path, keys, ["doze_ticks", "build", "build_id", "build_idle"]) or not chk.ok():
+		# three build up keys and growth, checked against the tower below.
+		if not chk.object(list[i], path, keys, ["doze_ticks", "build", "build_id", "build_idle", "growth"]) or not chk.ok():
 			return
 		var item: Dictionary = list[i]
 		var tower: TowerState = TowerState.new()
@@ -4017,7 +4137,21 @@ func _load_towers(data: Variant, chk: DataCheck) -> void:
 			tower.health = chk.integer(item, "health", path, 0, tower.stats.health)
 			tower.knocked_out = tower.health == 0
 		_load_build(tower, item, path, chk)
+		_load_growth(tower, item, path, chk)
 		towers.append(tower)
+
+
+## 15.23: a Treehouse's growth, on towers with growth_step only, 0 to growth_max. As play leaves
+## it, a knocked out tower has none (the sim engineer's call, S23, as for the build up).
+func _load_growth(tower: TowerState, item: Dictionary, path: String, chk: DataCheck) -> void:
+	if not item.has("growth"):
+		return
+	if tower.stats.growth_step <= 0:
+		chk.fail(path + ".growth", "is not a key of this tower")
+		return
+	tower.growth = chk.integer(item, "growth", path, 0, tower.stats.growth_max)
+	if tower.knocked_out and tower.growth != 0:
+		chk.fail(path + ".growth", "a knocked out tower has no growth")
 
 
 ## 15.23: a Lighthouse's build up, on towers with build_step only: build 0 to build_max;
@@ -4076,6 +4210,9 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 		# and refused anywhere else.
 		if _damage and not type.tower_attack.is_empty():
 			keys.append("attack_left")
+		# 15.23: calm_ticks is required on a creature that fluffs, and refused anywhere else.
+		if type.fluff_ms > 0:
+			keys.append("calm_ticks")
 		# 14.7: keys any creature may hold are optional, 0 when missing, so older saves load.
 		var optional: PackedStringArray = ENEMY_OPTIONAL.duplicate()
 		optional.append_array(ENEMY_IF_SET)
@@ -4165,8 +4302,8 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 		_hushes_on = _hushes_on or enemy.hush_ticks > 0
 
 
-## 14.7: regrow, nap, dig, yawn and blink, each between ticks as play leaves it; and the
-## attack timer of 15.5.
+## 14.7: regrow, nap, dig, yawn and blink, each between ticks as play leaves it; the attack
+## timer of 15.5; and the fluff count of 15.23.
 func _load_own_timers(enemy: EnemyState, type: EnemyType, item: Dictionary, path: String, chk: DataCheck) -> void:
 	if type.regrow > 0:
 		enemy.regrow_at = chk.integer(item, "regrow_at", path, tick, tick + type.regrow_ms / Sim.MS_PER_TICK, 1, tick)
@@ -4186,6 +4323,13 @@ func _load_own_timers(enemy: EnemyState, type: EnemyType, item: Dictionary, path
 	if _damage and not type.tower_attack.is_empty():
 		var most_left: int = int(type.tower_attack["every_ms"]) * 100
 		enemy.attack_left = chk.integer(item, "attack_left", path, 1, most_left, 1, most_left)
+	# 15.23: the fluff count, 0 to fluff_ms / 50. As play leaves it, a creature at the full count
+	# is at full health: the timers step fluffs it, and only damage, which sets the count to 0,
+	# takes health away after that (the sim engineer's call, S23).
+	if type.fluff_ms > 0:
+		enemy.calm_ticks = chk.integer(item, "calm_ticks", path, 0, enemy.fluff_ticks)
+		if enemy.calm_ticks == enemy.fluff_ticks and enemy.health < enemy.max_health:
+			chk.fail(path + ".calm_ticks", "a creature at the full count is at full health")
 
 
 ## 15.23: pecks 0 to MAX_PECKS; a sting 0 to MAX_STING with 0 to 1,200 ticks left, both 0 or

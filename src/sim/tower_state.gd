@@ -25,6 +25,9 @@ var knocked_out: bool = false                          # worked out: tower damag
 var build: int = 0
 var build_id: int = -1
 var build_idle: int = 0
+## The Treehouse's growth (docs/ARCHITECTURE.md 15.22), on towers with growth_step only: the
+## percent its damage has grown, 0 to its growth_max. Saved when not 0.
+var growth: int = 0
 
 ## Internal to src/sim/, worked out again whenever towers or card effects change:
 ## cell indexes a walker in reach could stand on, the tower's own stats with card
@@ -32,7 +35,7 @@ var build_idle: int = 0
 ## Bakery, how many attacking towers it reaches.
 var near_cells: PackedInt32Array = PackedInt32Array()
 var kind: StringName = &"attack"                       # the tower type's kind: attack, slow, boost, fright, mend, decoy, well,
-                                                       # hold, guard, vane or hush
+                                                       # hold, guard, vane, hush or crow
 var stats: TowerStats = null
 var got_pct: int = 0
 var got_damage: int = 0

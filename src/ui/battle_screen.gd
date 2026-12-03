@@ -987,7 +987,8 @@ func _handle(events: Array[Dictionary]) -> void:
 
 ## Route lines show through the whole build phase and hide during waves (RULES 7.5).
 func _sync_routes() -> void:
-	var sig: Array = [battle.phase, battle.waves_started, battle.closed_cells(), _route_towers()]
+	# A waiting risk card changes the routes too (RULES 7.5, contract 4.8): Gateless Night, Flock, Crasher Escort.
+	var sig: Array = [battle.phase, battle.waves_started, battle.closed_cells(), _route_towers(), battle.risk_waiting.size()]
 	if sig == _routes_sig:
 		return
 	_routes_sig = sig

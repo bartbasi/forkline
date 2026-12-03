@@ -45,6 +45,8 @@ var hover_ms: int = 0                                  # Whirling Vane: a flyer 
 var hush_ms: int = 0                                   # Library: how long a hush lingers once given, 0 for none (15.21)
 var pounce_pct: int = 0                                # Fox Den: damage times this over 100 against a slowed, held, hovering
                                                        # or frightened creature, 101 to 1,000; 0 for none (15.21)
+var growth_step: int = 0                               # Treehouse: growth, in percent of its damage, for each wave
+var growth_max: int = 0                                # cleared, up to growth_max; 0 for none (15.21)
 
 
 ## The tower numbers the UI shows (docs/ARCHITECTURE.md 3.1, 14.6).
@@ -59,7 +61,7 @@ func numbers() -> Dictionary:
 		"build_step": build_step, "build_max": build_max, "build_keep_ms": build_keep_ms, "thorns": thorns,
 		"peck": peck, "sting": sting, "sting_ms": sting_ms, "well_pct": well_pct, "hold_ms": hold_ms,
 		"sturdy_pct": sturdy_pct, "whole_map": whole_map, "hover_ms": hover_ms, "hush_ms": hush_ms,
-		"pounce_pct": pounce_pct,
+		"pounce_pct": pounce_pct, "growth_step": growth_step, "growth_max": growth_max,
 	}
 
 
@@ -103,4 +105,6 @@ func copy() -> TowerStats:
 	out.hover_ms = hover_ms
 	out.hush_ms = hush_ms
 	out.pounce_pct = pounce_pct
+	out.growth_step = growth_step
+	out.growth_max = growth_max
 	return out

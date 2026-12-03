@@ -38,6 +38,20 @@ const VANES_TEXT: PackedStringArray = [
 	"The dotted line shows each bend during a build phase. A tower built or sold later does not change flyers already in the air. Some of these towers also make a flyer hover over them for a moment. A hovering flyer stands still and does not attack.",
 ]
 
+## The paragraph on hushes, added to "Creatures" once the catalog holds a tower that hushes (EXPANSION2 6.13).
+## Fixed text, so it names no tower.
+const HUSH_TEXT: String = "Some towers hush the creatures in their ring. A hushed creature cannot hurt towers, and a hushed creature that is defeated does not burst. It still walks, breaks gates, heals and summons. A hush lingers a moment after the creature leaves the ring."
+
+## The paragraph on slippery creatures, added to "Creatures" once the catalog holds one (EXPANSION2 7.2).
+const SLIPPERY_TEXT: String = "Slippery creatures take only the hit a tower aims at them. Splash on others, pulses, the rest of a line, jumps, stings and thorns slide off. Slows, fright, holds and hushes still work, so every wave of them needs some aimed towers."
+
+## The paragraph on sending home, added to "Creatures" once the catalog holds a tower that does (EXPANSION2 6.15).
+## Fixed text, so it names no tower.
+const SENT_HOME_TEXT: String = "Some towers crow now and then. The walker with the most health in their ring runs home. It leaves the map at once: no gold, no lives lost, and it does not burst or split. A boss or a flyer is never sent home, and neither is a creature that is out of reach."
+
+## The paragraph on fluffing, added to "Creatures" once the catalog holds a creature that fluffs (EXPANSION2 7.2).
+const FLUFF_TEXT: String = "Some creatures fluff. One that takes no damage for a few seconds fluffs back to full health. Any hit, sting or thorn starts the count again, so leave no gaps between your towers."
+
 ## The Repairs page (EXPANSION2 5.9). It shows only when some level has tower damage, so the guide
 ## stays as it was until the player reaches those levels.
 const REPAIRS: Dictionary = {"title": "Repairs", "text": [
@@ -171,6 +185,14 @@ func _sections(rules: Dictionary) -> Array[Dictionary]:
 		(sections[_index_of(sections, "Flyers and gate breakers")]["text"] as Array).append(CLIMBERS_TEXT)
 	if _content.vanes:
 		(sections[_index_of(sections, "Flyers and gate breakers")]["text"] as Array).append_array(VANES_TEXT)
+	if _content.hushes:
+		(sections[_index_of(sections, "Creatures")]["text"] as Array).append(HUSH_TEXT)
+	if _content.slippery:
+		(sections[_index_of(sections, "Creatures")]["text"] as Array).append(SLIPPERY_TEXT)
+	if _content.crows:
+		(sections[_index_of(sections, "Creatures")]["text"] as Array).append(SENT_HOME_TEXT)
+	if _content.fluffs:
+		(sections[_index_of(sections, "Creatures")]["text"] as Array).append(FLUFF_TEXT)
 	if _content.tower_damage:
 		# After Upgrades: damage and repairs belong with what towers cost to keep (EXPANSION2 5.9).
 		sections.insert(_index_of(sections, "Targeting"), REPAIRS)

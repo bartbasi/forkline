@@ -31,6 +31,7 @@ const Wx: GDScript = preload("res://tests/sim/fixtures/region12_fixtures.gd")
 const Mx: GDScript = preload("res://tests/sim/fixtures/region13_fixtures.gd")
 const Kx: GDScript = preload("res://tests/sim/fixtures/region14_fixtures.gd")
 const Bx: GDScript = preload("res://tests/sim/fixtures/region15_fixtures.gd")
+const Ax: GDScript = preload("res://tests/sim/fixtures/region16_fixtures.gd")
 
 const COPIES: int = 3
 ## How far above its base a case's ratio may go before the test fails.
@@ -879,6 +880,54 @@ func test_time_per_tick_with_region_15() -> void:
 		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
 	assert_true(m["peak"] >= 200, "about 240 at the peak: %d" % m["peak"])
 	_report("region 15", m, 150, 100, 5.00)
+
+
+## Region 16 (docs/ARCHITECTURE.md 15.25, S23): the tall map of 15.15 with all 32 spots built
+## at tiers 4 to 6, with tower damage: Rooster Coops of both paths sending walkers home,
+## Treehouses of both paths grown to their most, Sling Posts, Firefly Jars and Tinker's Sheds;
+## each wave brings Old Midnight, who stomps, wraps itself in night and calls Fluffles, among
+## Fluffles that fluff back between the towers, and Scamps. About 230 live over two waves. Its
+## base ratio was measured on the dev PC on 2026-12-03 (4.44, peak
+## 233).
+func _build_region_16() -> Battle:
+	var files: Array = Ax.stats_files()
+	var paces: Dictionary = {"fluffle": {"health": 150}, "scamp": {"health": 150},
+		"old_midnight": {"speed": 40, "health": 300, "lives": 1}}
+	for item: Dictionary in files[1]["enemies"]:
+		if paces.has(item["id"]):
+			item.merge(paces[item["id"]], true)
+	var stats: Catalog = Catalog.from_data(files[0], files[1], files[2])
+	var groups: Array = [Fx.group("old_midnight", 1), Fx.group("fluffle", 80, 0, 100), Fx.group("scamp", 39, 50, 150)]
+	var waves: Array = [{"strength": 1000, "groups": groups}, {"strength": 1000, "groups": groups}]
+	var b: Battle = Ax.battle(Tf.TALL_GRID, waves, true, {}, stats)
+	if b == null:
+		return null
+	b.start_lives = 100000
+	b.lives = 100000
+	var kinds: Array[StringName] = [&"sling_post", &"treehouse", &"rooster_coop", &"firefly_jar", &"treehouse",
+		&"tinkers_shed", &"sling_post", &"treehouse"]
+	var k: int = 0
+	for cell: Vector2i in b.level.spots:
+		var type: StringName = kinds[k % kinds.size()]
+		k += 1
+		assert_eq(b.place_tower(cell, type), Battle.DONE, "%s at %s" % [type, cell])
+		var top: int = 4 + k % 3
+		for tier: int in range(2, top + 1):
+			assert_eq(b.upgrade_tower(cell, k % 2 if tier == 3 else -1), Battle.DONE, "%s to tier %d" % [type, tier])
+		var tower: TowerState = b.tower_at(cell)
+		tower.growth = tower.stats.growth_max
+	return b
+
+
+func test_time_per_tick_with_region_16() -> void:
+	var m: Dictionary = _measure(_build_region_16, 150, 4000)
+	if m.is_empty():
+		return
+	var kinds: Dictionary = m["kinds"]
+	for kind: StringName in [&"fired", &"defeated", &"sent_home", &"tower_hit", &"released"]:
+		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
+	assert_true(m["peak"] >= 200, "about 230 at the peak: %d" % m["peak"])
+	_report("region 16", m, 150, 100, 4.45)
 
 
 func test_time_per_tick_in_the_crowded_expansion_case() -> void:

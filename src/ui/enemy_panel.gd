@@ -138,12 +138,12 @@ func _fill_special(enemy: EnemyState, type: EnemyType) -> void:
 		special_box.remove_child(old)
 		old.free()
 	var numbers: Dictionary = battle.enemy_numbers(enemy.id)
-	for row: PackedStringArray in BattleText.creature_rows(type, enemy.max_health, int(numbers.get("steal", 0)), battle.level.tower_damage):
+	for row: PackedStringArray in BattleText.creature_rows(type, enemy.max_health, int(numbers.get("steal", 0)), battle.level.tower_damage, battle.catalog):
 		special_box.add_child(StatRow.pair(row[0], row[1]))
 
 
 ## What the numbers leave out: the time left dug under, the max health a grower began with, and whether a
-## walker is on stepping stones.
+## walker is on stepping stones, whether its cloak is night, and the time left before a hurt creature that fluffs is whole.
 func _more() -> Dictionary:
 	var enemy: EnemyState = battle.enemy_with_id(enemy_id)
 	if enemy == null:
@@ -153,6 +153,8 @@ func _more() -> Dictionary:
 		"dig_ms": enemy.dig_ticks * Sim.MS_PER_TICK,
 		"grown_from": enemy.start_health if type.grow_pct > 0 else 0,
 		"on_stones": not enemy.flying and battle.level.feature_at(Sim.cell_of(enemy.pos)) == LevelData.Feature.STONES,
+		"night": type.id == BattleText.NIGHT_BOSS,
+		"fluff_ms": maxi(type.fluff_ms - enemy.calm_ticks * Sim.MS_PER_TICK, 0) if type.fluff_ms > 0 and enemy.health < enemy.max_health else 0,
 	}
 
 

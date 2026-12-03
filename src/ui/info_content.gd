@@ -22,6 +22,14 @@ var tower_damage: bool = false
 var climbers: bool = false
 ## True when the catalog holds a tower that bends the flight of flyers, so the guide says how it does.
 var vanes: bool = false
+## True when the catalog holds a tower that hushes creatures, so the guide says what a hush does.
+var hushes: bool = false
+## True when the catalog holds a slippery creature, so the guide says what slips off it.
+var slippery: bool = false
+## True when the catalog holds a tower that sends walkers home, so the guide says what that does.
+var crows: bool = false
+## True when the catalog holds a creature that fluffs back to full health, so the guide says how.
+var fluffs: bool = false
 
 
 ## The content of a game. A null game, or one with no catalog, shows nothing.
@@ -33,10 +41,14 @@ static func from_game(game: GameData) -> InfoContent:
 		if Silhouettes.has_tower(id):
 			content.towers.append(id)
 			content.vanes = content.vanes or game.catalog.tower(id).kind == &"vane"
+			content.hushes = content.hushes or game.catalog.tower(id).kind == &"hush"
+			content.crows = content.crows or game.catalog.tower(id).kind == &"crow"
 	for id: StringName in game.catalog.enemy_ids():
 		if not Silhouettes.has_enemy(id):
 			continue
 		content.climbers = content.climbers or game.catalog.enemy(id).climb != &""
+		content.slippery = content.slippery or game.catalog.enemy(id).slippery
+		content.fluffs = content.fluffs or game.catalog.enemy(id).fluff_ms > 0
 		if game.catalog.enemy(id).boss:
 			content.bosses.append(id)
 		else:

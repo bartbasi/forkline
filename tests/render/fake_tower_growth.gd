@@ -4,4 +4,3 @@ extends TowerState
 ## A tower with the growth the Treehouse has (S23, docs/ARCHITECTURE.md 15.22), for render checks. When the sim has
 ## it, delete this line and the fixture reads the sim's own.
 
-var growth: int = 0

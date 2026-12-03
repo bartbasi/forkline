@@ -109,7 +109,7 @@ func _show_tower(id: StringName) -> void:
 	_head(GlyphIcon.new(180.0).show_tower(id, 1, -1), type.name, "Costs %d" % type.stats(1, -1).cost)
 	info_label = UiKit.label(type.info)
 	_page.add_child(info_label)
-	_page.add_child(_rows(BattleText.tower_rows(type.stats(1, -1).numbers(), type.kind, true)))
+	_page.add_child(_rows(BattleText.tower_rows(type.stats(1, -1).numbers(), type.kind, true, battle.level.tower_damage)))
 
 
 func _show_enemy(id: StringName, wave: int) -> void:
@@ -138,7 +138,7 @@ func _show_enemy(id: StringName, wave: int) -> void:
 		PackedStringArray(["Gold when defeated", str(bounty)]),
 	]
 	# What it does to towers, its cloak, lend, drum, cap and steal: nothing for a creature without them.
-	rows.append_array(BattleText.creature_rows(type, health, steal, battle.level.tower_damage))
+	rows.append_array(BattleText.creature_rows(type, health, steal, battle.level.tower_damage, battle.catalog))
 	_page.add_child(_rows(rows))
 
 

@@ -780,8 +780,8 @@ static func from_data(data: Variant, catalog: Catalog) -> Battle   # null when a
 - `create` returns null when the level or the catalog is missing, or when the Twist has more than 8 effects, fails `Modifiers.check` for use `twist`, has fixed gates that are not sockets of the level, outnumber the gates given (the level's, or the Twist's `set_gates`) or seal, or when any wave with the Twist alone (no risk card) passes a wave effect ceiling of 5.6, so no battle starts that no save of could load. Real data never does that: a level file holds at most 2 Twist effects, `LevelData.check` checks its fixed gates, and every real level's Twist stays far inside the ceilings (tests/save/). So a null is a bug.
 - `twist_effects`, `card_effects` and `risk_waiting` hold checked effects as plain data: ints, bools, Strings (ids included), and cells as `[column, row]` arrays. `gates_open` is true from the start of a wave whose risk card holds `gates_open` until the next build phase begins, even after that wave is cleared.
 - Tower numbers (`numbers`, `before`, `after` and `tower_numbers`) hold the tower's own stats with card effects: `damage`, `reload_ms`, `reach`, `splash`, `targets`, `pierce`, `slow_pct`, `slow_ms`, `hits_ground`, `hits_air`, `boost_pct`, `boost_damage`. `tower_numbers` adds `got_pct` and `got_damage` (the best Bakery boosts it gets), `boosting` (towers a Bakery boosts now), `spent`, `sell` and `aim`. The UI works out the rate as `(100 + got_pct) * 1000 / (100 * reload_ms)` attacks a second (RULES 5.2, 9.3). A12 adds the numbers of 14.6.
-- `enemy_numbers(id)`: `health`, `max_health`, `armor`, `speed` (now, with slows and effects), `base_speed`, `flying`, `lives`, `bounty`, `heal`, `slow_pct`, `slow_ms` (left), `bubble` (up), `bubble_ms` (until it is back), `breaking_ms` (left, 0 when not breaking). RULES 9.4. A12 adds the statuses of 14.6.
-- `wave_preview(index)`: one row per group in spawn order, `{"enemy": StringName, "count": int, "entrance": int (1 based), "health": int, "bounty": int, "heal": int}`, at that wave's strength with the Twist and, for the next wave, a waiting risk card applied (RULES 9.1).
+- `enemy_numbers(id)`: `health`, `max_health`, `armor`, `speed` (now, with slows and effects), `base_speed`, `flying`, `lives`, `bounty`, `heal`, `slow_pct`, `slow_ms` (left), `bubble` (up), `bubble_ms` (until it is back), `breaking_ms` (left, 0 when not breaking). RULES 9.4. A12 adds the statuses of 14.6, and A13c those of 15.23.
+- `wave_preview(index)`: one row per group in spawn order, `{"enemy": StringName, "count": int, "entrance": int (1 based), "health": int, "bounty": int, "heal": int}`, at that wave's strength with the Twist and, for the next wave, a waiting risk card applied (RULES 9.1). A13c adds `steal` (15.23).
 - `result()["stars"]` holds bits: 1 for star 1, 2 for star 2, 4 for star 3 (2.7).
 - `stars_possible()` (phase 7, for 2.7's stars during play): 0 once LOST. Otherwise bit 1, plus bit 2 on Normal while lives are at least `star2_lives`, plus bit 4 on Normal while the level's `star3` rule is not yet broken. For `no_lives_lost`, `towers_at_most`, `tower_ban`, `gates_at_most`, `tier_at_most`, `kinds_at_most` and `gates_whole` that means the record so far still meets the rule (2.7). For `early_calls_at_least` it means the early calls so far plus the waves not yet started can still reach N; in BUILD one fewer, since the next wave starts from a build phase. Once WON it equals `result()["stars"]`. On Relaxed it is at most 1.
 - `loses_star3(action, tower, tier)` (phase 7): true only while bit 4 is in `stars_possible()` and the action would break it. `&"build"`: placing one more `tower` breaks `towers_at_most` with N towers standing, `tower_ban` of that tower, and `kinds_at_most` with N kinds built when `tower` is not one of them. `&"upgrade"`: a tower reaching `tier` breaks `tier_at_most` below `tier`. `&"gate"`: one more gate placed breaks `gates_at_most` with N already placed; the star is lost only if a wave starts that way. Every other action and kind gives false. Neither query changes anything.
@@ -803,7 +803,7 @@ var stats: TowerStats                                  # its own stats with card
 var got_pct: int                                       # the best Bakery rate boost it gets; 0 for Bells and Bakeries
 var got_damage: int                                    # the best Bakery damage bonus it gets; 0 for Bells and Bakeries
 var boosting: int                                      # a Bakery: the attacking towers it boosts now; 0 for other towers
-# A12 adds doze_ticks (14.5)
+# A12 adds doze_ticks (14.5); A13 adds knocked_out (15.5); A13c adds build, build_id, build_idle and growth (15.22)
 
 class_name EnemyState extends RefCounted               # src/sim/enemy_state.gd
 var id: int
@@ -827,11 +827,13 @@ var breaking: int                                      # 1/100 ms of breaking le
 var pos: Vector2i                                      # sub-units, after this tick
 var prev_pos: Vector2i                                 # sub-units, after the last tick (A12: or where it landed after a jump, 14.3)
 # A12 adds out_of_reach, hidden, awake, nap_ticks, napped, fright_pct, fright_ticks, low_ticks, dig_ticks and start_health (14.5)
+# A13 adds attack_left (15.5); A13c adds the creature state of 15.22
 
 class_name GateState extends RefCounted                # src/sim/gate_state.gd
 var cell: Vector2i
 var fixed: bool                                        # cannot be moved or removed
 var broken: bool                                       # broken; mends, closed, when the next build phase begins
+# A13c adds sturdy_pct (15.22)
 ```
 
 Refunds (RULES 4.6): a purchase in a build phase goes into `spent_now`. A purchase during a wave, paused or not, goes into `spent_before`. When a wave starts, `spent_now` moves into `spent_before`. A sale refunds `spent_now` plus `spent_before * refund_pct / 100`, rounded down.
@@ -888,7 +890,7 @@ Each event is a Dictionary with `"kind"` and the fields below. Commands add even
 | `&"gate_placed"`, `&"gate_removed"` | `cell: Vector2i` (a move is a removal, then a placement) |
 | `&"won"`, `&"lost"` | none |
 
-A12 adds `napped`, `woke`, `burrowed`, `surfaced`, `blinked` and `yawned`, and says what a pulse's and a line's `fired` lists (14.6). A13 adds `tower_hit`, `knocked_out` and `repaired` (15.5). A13c adds `mended`, `thorns`, `held`, `burst`, `hushed`, `climbed`, `sent_home` and `fluffed`, and fields in `defeated` and `leaked` (15.23).
+A12 adds `napped`, `woke`, `burrowed`, `surfaced`, `blinked` and `yawned`, and says what a pulse's and a line's `fired` lists (14.6). A13 adds `tower_hit`, `knocked_out` and `repaired` (15.5). A13c adds `mended`, `thorns`, `held`, `burst`, `hushed`, `climbed`, `sent_home` and `fluffed`, and fields in `defeated`, `leaked` and (A13e) `gate_broken` (15.23).
 
 ### 3.2 How render and UI read the sim and send commands
 
@@ -1481,6 +1483,7 @@ First picks the smallest, Last the largest, and Strong the highest max health wi
  "fly": bool}                  # the next wave has flyers from this entrance
 ```
 
+- A13c adds `steps` and `fly_via`, and lines for climbers and for flyers a vane bends (15.23).
 - "The next wave" includes the Twist and a waiting risk card. With `gates_open` waiting, the lines show every gate open: `walk` ignores the gates and `cracks` is empty (RULES 14.5).
 - The lines show during every build phase and hide during waves. The UI shows `routes(closed_cells())`. While a gate is dragged over a socket, it shows `routes()` for the would-be closed set; over a socket where `seals()` is true, it calls `MapView.show_refused()` instead.
 - The render draws `walk` solid, `break` dashed with a crack on each gate in `cracks`, and `fly` as a dotted straight line from the entrance to the base (`MapArt.Route`).
@@ -2481,7 +2484,7 @@ Bart asked on 2026-12-02 (CLAUDE.md, the three lines of that day) for:
 - a scoreboard for each of campaign, roguelite, daily and custom maps, on this phone only;
 - towers that creatures can damage in regions 9 to 16.
 
-The game designers wrote docs/design/EXPANSION2.md (G8, whose contract requests A13c settles in 15.19 to 15.25), PROGRESSION.md (G9) and CUSTOM_MAPS.md (G10, whose contract requests A13b settles in 15.9), all drafts for Bart. RULES.md takes each in once it is approved (G12 and G11 in 15.18). RULES.md wins on every rule, as everywhere in this contract. A13d (15.26) records the contract requests of the build itself.
+The game designers wrote docs/design/EXPANSION2.md (G8, whose contract requests A13c settles in 15.19 to 15.25), PROGRESSION.md (G9) and CUSTOM_MAPS.md (G10, whose contract requests A13b settles in 15.9), all drafts for Bart. RULES.md takes each in once it is approved (G12 and G11 in 15.18). RULES.md wins on every rule, as everywhere in this contract. A13d (15.26) and A13e (15.27) record the contract requests of the build itself.
 
 This block holds the contract changes. It does not wait for the design numbers: it fixes shapes, ids, limits, classes, signals and save fields. Where a design detail is still open, it names an assumption and leaves a hook, marked **(assumption)**. G12 and G11 confirm each one or send a contract change request through the DM. A choice the architect made where the brief and the designs are silent is marked **(architect)**. Bart has not seen these yet. "PROGRESSION 3.2" means section 3.2 of PROGRESSION.md. Where this block differs from sections 1 to 14 it wins, and those sections point here with "A13". The build plan is 15.18.
 
@@ -2548,12 +2551,12 @@ Limits: star3 `tier_at_most` takes 1 to one below the level's `top_tier`, so 1 o
 
 **(architect)** A map of 13 rows or fewer is sized as 7.4 says and looks and behaves exactly as today: it never scrolls. A taller map takes the cell a 13 row map would get (`Layout.FIT_ROWS`, 13), raised to at least `Layout.MIN_TOUCH` (160 px) where the slot's width allows. It fills its slot and scrolls up and down. So a tall map's cells are 154 px on the Fold5 cover (49 dp; the width allows no more), about 167 px on the inner screen in landscape (58 dp), 154 px on a 20:9 phone (58 dp) and 160 px on a 16:9 phone (49 dp). That is at least 48 dp on every screen in 7.4's table. A 13 row map on a 16:9 phone stays at 44 dp, as 7.4 accepted.
 
-- **MapScroll** (src/ui/map_scroll.gd, ui-engineer, internal to src/ui/) is a pure RefCounted that holds the scroll. Its range runs from 0, with row 0 at the top of the slot, to the map's height plus the bottom room less the slot's height. The bottom room is the dock's steady height (the folded strip and its gap) in portrait, and 0 in landscape, so the last row can rise above the strip. For a map of 13 rows or fewer the range is 0. It keeps the offset in rows, so after a resize the same rows stay in view, clamped. The map editor does not use it: custom maps have at most 13 rows and never scroll (15.9, A13b).
+- **MapScroll** (src/ui/map_scroll.gd, ui-engineer, internal to src/ui/) is a pure RefCounted that holds the scroll. Its range runs from 0, with row 0 at the top of the slot, to the map's height plus the bottom room less the slot's height. The bottom room is 0 in landscape. In portrait it is what the foot of the screen can cover, so the last row can rise above it: the dock's folded strip and its gap; plus the Repair all bar on a level with `tower_damage` (U12a); plus the hint banner and its gap on a level with a hint, or in a Twist, whose rule shows in the same banner (U15, A13e). Each part is fixed for the level, so the range never changes when the bar or the banner comes and goes. For a map of 13 rows or fewer the range is 0. It keeps the offset in rows, so after a resize the same rows stay in view, clamped. The map editor does not use it: custom maps have at most 13 rows and never scroll (15.9, A13b).
 - **Input.** A finger that moves 24 px (`TapButton.DEADZONE`) or more scrolls the map up and down, following the finger 1:1. The exception is a finger that went down on a socket where a gate drag can begin in a build phase: that stays a gate drag (`_maybe_begin_drag`). A finger that lifts within 24 px taps, as today, so tap to build does not change. No fling and no sideways scroll.
 - **The view never moves on its own** and follows no creature. Two exceptions. The sheet pan of today (the selected cell stays above an open sheet) adds to the scroll and goes back when the sheet closes. At a level's first start, the hint's cell, if it has one, is scrolled into view.
 - A level, fresh or resumed, opens with row 0 at the top of the slot.
 - Route lines, range rings, the selection, the hint mark and creature taps live in the map's own space, so they scroll with it. `MapView.cell_at()` and `enemy_at()` already read the global transform.
-- **The dock** (portrait). There is never room under a map that scrolls, so by 7.4's rule every build phase starts with the preview folded into its strip, and a tap opens it over the map as today. The hint goes to the top of the dock (7.4's choices 1 and 3), never over map rows, because rows move. For a map that scrolls, 7.4's promise of what stays in sight becomes: every cell can be scrolled fully into view between the HUD and the strip.
+- **The dock** (portrait). There is never room under a map that scrolls, so by 7.4's rule every build phase starts with the preview folded into its strip, and a tap opens it over the map as today. The hint goes to the top of the dock (7.4's choices 1 and 3), never over map rows, because rows move. For a map that scrolls, 7.4's promise of what stays in sight becomes: every cell can be scrolled fully into view between the HUD and the dock, the hint banner and the Repair all bar included when they show (A13e).
 - **Folding**, or any resize during a wave, pauses as 7.5 says. `apply_layout` sets the scroll up again on the same rows, clamped.
 - A gate goes only onto a socket in view: scroll first, then drag or tap.
 - BattleScreen moves the map through the position it already sets for the sheet pan (`map_view.position`), so a scroll redraws nothing. The map area clips: nothing of the map draws over the HUD, the camera cutout or the side column.
@@ -2589,13 +2592,13 @@ EXPANSION2 5 designs this, and A13c settles it against EXPANSION2 14.1 (15.19). 
 - **Nothing scales.** Attack and burst damage are the same at every wave strength, and so is tower health. A hit takes its `damage` off a tower's health, never below 0. Working means not knocked out.
 - **Reach** runs from the creature's center to the tower's cell center, compared squared: within reach is a squared distance of at most `(reach * 200)^2` sub-units.
 - **Picks.** `nearest`: the working tower nearest the creature within reach, a tie to the first in spot order. `costly`: the working tower within reach with the most `spent_now + spent_before`, then the nearer, then spot order. `all`: every working tower within reach, in spot order. A `nearest` or `costly` pick takes a working `decoy` within reach first: the nearest one, a tie to spot order (S17).
-- **The attack timer.** `EnemyState.attack_left`, in 1/100 ms, starts at `every_ms * 100` when the creature appears. In step 2(i) (15.22) of every tick, that one included, each creature with `tower_attack`, in id order, runs it down by `50 * (100 - slow_pct)`, as a breaker's timer runs (RULES 7.7), unless it is napping, held (S19) or hovering (S21). So with no slow the first attack comes in its `every_ms / 50`th tick. At 0 or less it adds `every_ms * 100`, so between ticks it is 1 to `every_ms * 100`, and a creature attacks at most once a tick. Then it attacks, unless it is out of reach or hushed (S22): then that attack is lost, and a hushed one sends `hushed`. An attack with no tower within reach does nothing. Drums and stones never speed the timer.
+- **The attack timer.** `EnemyState.attack_left`, in 1/100 ms, starts at `every_ms * 100` when the creature appears. In step 2(i) (15.22) of every tick, that one included, each creature with `tower_attack`, in id order, runs it down by `50 * (100 - slow_pct)`, as a breaker's timer runs (RULES 7.7), unless it is napping, held (S19) or hovering (S21). So with no slow the first attack comes in its `every_ms / 50`th tick. At 0 or less it adds `every_ms * 100`, so between ticks it is 1 to `every_ms * 100`, and a creature attacks at most once a tick. Then it attacks, unless it is out of reach or hushed (S22): then that attack is lost. A hushed one sends `hushed` only when the attack would have hit a tower (A13e). An attack with no tower within reach does nothing. Drums and stones never speed the timer.
 - **Knocked out**, not destroyed. At 0 health a tower is knocked out at once: the `knocked_out` event, its build up and growth go to 0 (15.22), and the Bakery boosts, and from S20 the sturdy gates, are worked out again. It stays on its spot and still counts for every star rule. It does nothing: no shot, ring, boost, mend, hold, hush, crow, vane bend, sturdy gate or Well bonus, and as a decoy it draws no attack. It gets no boost, is never picked by an attack, and is never mended. Its reload timer waits. It can be repaired, sold and aimed. Upgrading it is refused with `&"knocked_out"`, which comes before `&"top_tier"`. The UI says "Repair it first."
 - **Repair.** `repair_tower(cell)` works only in BUILD, and repairs fully. Its price is `repair_cost(cell)`: `(spent_now + spent_before) * repair_pct * (max health - health)` over `100 * max health`, rounded up, and 0 at full health. So a tower with more gold in it costs more to repair (PROGRESSION 1.7). The product stays below 2 * 10^18: the spent gold below 2 * 10^9, `repair_pct` at most 1,000 and max health at most `MAX_TOWER_STAT`. The price is not added to `spent_now` or `spent_before`, so refunds do not change. The score counts damage once: as the gold a repair took, or as a damaged tower's lower sell value (15.6). Repairing a knocked out tower works the boosts and the sturdy gates out again. Refusals, in this order: `&"over"`, `&"no_tower"`, `&"not_damaged"`, `&"repairs_locked"` (outside BUILD, paused or not; the UI says "Repairs wait until the wave is over."), `&"too_poor"`.
 - **Repair all.** `repair_all()` repairs every damaged tower, knocked out ones included, all or nothing, for `repair_all_cost()`, the sum of their `repair_cost`. Refusals, in this order: `&"over"`, `&"not_damaged"` (no tower is damaged), `&"repairs_locked"`, `&"too_poor"`. It sends one `repaired` for each tower, in spot order.
 - **Selling.** `sell_value(cell)` is today's refund less `repair_cost(cell)`, never below 0. So it pays what repairing and then selling would.
 - **Nothing repairs by itself.** A build phase repairs nothing.
-- **Bursts** (S19). In the defeats step, after its bounty, a defeated creature with `burst` hits every working tower within the burst's reach, in spot order, unless it is hushed: then nothing lands and `hushed` is sent. A creature that naps, leaks or goes home does not burst. Bursts give no thorns.
+- **Bursts** (S19). In the defeats step, after its bounty, a defeated creature with `burst` sends `burst` and hits every working tower within the burst's reach, in spot order, unless it is hushed: then nothing lands, and `hushed` is sent in place of `burst`, whether or not a tower is in reach (A13e). A creature that naps, leaks or goes home does not burst. Bursts give no thorns.
 - **Decoys and thorns** (S17): 15.22.
 
 ```gdscript
@@ -2939,8 +2942,8 @@ const GROUP_MAX: int = 120
 const BOSS_GROUP_MAX: int = 2
 const MAX_BOSSES: int = 2
 const MAX_HIGH_TIER_TOWERS: int = 12                   # A13d: the most towers a map offers when its top_tier is above 3
-const WAVE_LIMITS: Dictionary[StringName, int] = {&"mender": 20, &"hootling": 6, &"mistwisp": 6}
-                                                       # A13c: S18 adds &"potlid": 6 and S19 &"drumkin": 6, in that order
+const WAVE_LIMITS: Dictionary[StringName, int] = {&"mender": 20, &"hootling": 6, &"mistwisp": 6, &"potlid": 6, &"drumkin": 6}
+                                                       # A13c: potlid came with S18 and drumkin with S19, in that order
 const CHARS: String = ".#Go1234BTX^v<>PQ"              # A13c: the grid characters a format 1 map may hold; never follows GRID_CHARS
 const PLAIN: String = ".#Go1234B"                      # always unlocked
 const FEATURES: Array[String] = ["T", "X", "^v<>", "PQ"]   # the features the map maker offers, each unlocked whole
@@ -3311,10 +3314,10 @@ towers.json `kind` adds 8 support kinds. A support tower has no targeting (`set_
 | `mend` | Tinker's Shed | reach, reload_ms, mend (1 to 100,000) | mend_all (true or false) |
 | `decoy` | Gingerbread House | health | thorns (1 to 100,000) |
 | `well` | Wishing Well | reach, well_pct (1 to 1,000) | |
-| `hold` | Cuckoo Clock | reach, hits, reload_ms, hold_ms (50 to 60,000) | |
+| `hold` | Cuckoo Clock | reach, hits, reload_ms, hold_ms (50 to 60,000, a multiple of 50) | |
 | `guard` | Gatehouse | reach, sturdy_pct (101 to 1,000) | |
-| `vane` | Weather Vane | reach | hover_ms (50 to 60,000) |
-| `hush` | Library | reach, hits, hush_ms (50 to 60,000) | |
+| `vane` | Weather Vane | reach | hover_ms (50 to 60,000, a multiple of 50) |
+| `hush` | Library | reach, hits, hush_ms (50 to 60,000, a multiple of 50) | |
 | `crow` | Rooster Coop | reach, reload_ms | targets (1 to 3) |
 
 Attack blocks gain optional fields:
@@ -3349,7 +3352,7 @@ enemies.json, new optional fields (EXPANSION2 7.1 to 7.3):
 | cap_pct | 1 to 100 | No hit, sting tick or thorns take more than this percent of its max health |
 | climb | `"over"` or `"break"`; needs `break_ms`; walkers only | It climbs closed gates that are not sturdy; `"break"` breaks each as it leaves it |
 | slippery | true or false | Only aimed hits touch it |
-| fluff_ms | 50 to 60,000 | Back to full health after this long with no damage |
+| fluff_ms | 50 to 60,000, a multiple of 50; not with `nap_ms` (S23: a napping creature does nothing) | Back to full health after this long with no damage |
 
 - `lives` becomes 0 to 1,000.
 - Release checks add: a summoned creature has no `lend` and no `drum`, for the reason it has no `heal` (2.6): the save tallies do not count summons, and `MAX_AURAS` (15.23) bounds lenders and drummers.
@@ -3389,20 +3392,20 @@ The rules (EXPANSION2 5 to 7). "Can be hit" keeps 14.5's meaning: not out of rea
 - **Pecks.** A hit that no bubble blocks adds `peck` to the creature's `pecks` after its damage, at most `MAX_PECKS`, 3,000. Armor is `max(0, data armor + Twist armor_add + lent - pecks)`, worked out whenever one of them changes. A tower with `peck` aims at creatures with armor above 0 first.
 - **Stings.** A hit that no bubble blocks, on a creature that is not slippery, leaves a sting: a stronger `sting` replaces the one it has, an equal one keeps the longer time, a weaker one changes nothing, and `sting_ticks` becomes `sting_ms / 50`. At the start of the towers step, each creature with `sting_ticks` above 0, in id order, runs it down by 1. When the result is a multiple of 10, a tick lands: `max(1, sting - armor)`, then fright and cap, never blocked by a bubble, and nothing while it cannot be hit. At 0 the sting ends. The Bakery bonus adds to the hit, not the ticks. A tower with `sting` aims at creatures with no sting first.
 - **Wells** (`well`). A defeated creature (not one that naps) pays its bounty, after `bounty_pct` effects, plus `bounty * well_pct / 100`, rounded down, for the best working Well whose reach holds its center. Gold stays at most BIG. `defeated` carries the Well's part in `extra`.
-- **Holds** (`hold`, beat). It acts on the creatures of its `hits` kind in its ring that can be hit and are not held, hovering or resting: each gets `hold_ticks = hold_ms / 50`, a boss `hold_ms / 100`. `held` lists the first `HEAL_EVENT_IDS` of them. While `hold_ticks` is above 0 the creature does not move, its attack and break timers stop, and a due blink is lost, as a napping one's. When `hold_ticks` reaches 0, `rest_ticks` becomes `REST_TICKS`, 40. A hold is not a slow: a wake does not end it.
+- **Holds** (`hold`, beat). It acts on the creatures of its `hits` kind in its ring that can be hit and are not held, hovering or resting: each gets `hold_ticks = hold_ms / 50`, a boss `hold_ms / 100`. A boss whose `hold_ms / 100` is 0 is passed over: no hold, no rest and no place in `held` (S19, A13e). `held` lists the first `HEAL_EVENT_IDS` of them. While `hold_ticks` is above 0 the creature does not move, its attack and break timers stop, and a due blink is lost, as a napping one's. When `hold_ticks` reaches 0, `rest_ticks` becomes `REST_TICKS`, 40. A hold is not a slow: a wake does not end it.
 - **Sturdy gates** (`guard`). A gate is sturdy with the best `sturdy_pct` of the working Gatehouses whose reach holds its socket's center, and 100 otherwise. `GateState.sturdy_pct`, and the same for any socket in `routes()`, are worked out whenever a tower or a gate changes (built, upgraded, sold, knocked out, repaired, a card, a gate placed or moved) and on load. A breaker's timer runs down by `50 * (100 - slow_pct) * 100 / sturdy_pct`, which is today's rate at 100 and never below 50, because slows stop at 90 and `sturdy_pct` at 1,000. A change mid-break changes the rate at once and keeps the time so far.
 - **Whole map.** A tower with `whole_map` can aim at any creature on the map that it can hit and aim at, and every map cell is near it.
-- **Vanes** (`vane`). When a flyer appears (from an entrance, a release or a summon), its straight line from A to the base's center B is fixed, with `n` its length. The first working vane whose center V is within its reach of that segment bends it. Within reach uses the line test of 14.5 step 4, with E = D = B - A and r = reach * 200. First means the smallest `(V - A) . D` clamped to 0 to `D . D`, a tie to spot order. A bent line has two legs, A to V and V to B, each measured with `Sim.isqrt`, and `fly_length` is their sum; a leg of length 0 bends nothing. `fly_via` holds V's cell. The flyer's place is on the first leg while `flown` is at most its length, then on the second. A vane with `hover_ms` also sets `hover_ticks` to `hover_ms / 50` (a boss `hover_ms / 100`). The flyer that reaches V with `hover_ticks` above 0 stops there for the rest of that move and is hovering. `hover_ticks` runs down in step 2(g) only while it hovers, and at 0 the flyer flies on. The line, the bend and the hover stay for the flyer's life, whatever happens to the vane. Targeting reads `fly_length - flown` (4.7).
-- **Hushes** (`hush`). Every tick, each creature of its `hits` kind in its ring that can be hit gets `hush_ticks = maxi(hush_ticks, hush_ms / 50)`. A hushed creature's attacks and burst are lost (15.5), and nothing else changes: it still moves, breaks gates, heals and summons.
-- **Crows** (`crow`, beat). It acts on the walkers in its ring that can be hit and are not bosses, hidden, cloaked and slippery ones included: up to `targets` of them with the most health left, a tie to the lower id, go home. Going home removes the creature at once, with no bounty, no lives, no burst, split or release, and `sent_home` is sent. It is gone for its wave.
+- **Vanes** (`vane`). When a flyer appears (from an entrance, a release or a summon), its straight line from A to the base's center B is fixed, with `n` its length. The first working vane whose center V is within its reach of that segment bends it. Within reach uses the line test of 14.5 step 4, with E = D = B - A and r = reach * 200. First means the smallest `(V - A) . D` clamped to 0 to `D . D`, a tie to spot order. A bent line has two legs, A to V and V to B, each measured with `Sim.isqrt`, and `fly_length` is their sum. A vane whose center is A or B would make a leg of 0, so the pick passes over it and the next vane may bend the line (S21, A13e): a flyer released at a vane's center flies on, and a vane further along can still bend it. `fly_via` holds V's cell. The flyer's place is on the first leg while `flown` is at most its length, then on the second. A vane with `hover_ms` also sets `hover_ticks` to `hover_ms / 50` (a boss `hover_ms / 100`). The flyer that reaches V with `hover_ticks` above 0 stops there for the rest of that move and is hovering. `hover_ticks` runs down in step 2(g) only while it hovers, and at 0 the flyer flies on. The line, the bend and the hover stay for the flyer's life, whatever happens to the vane. Targeting reads `fly_length - flown` (4.7).
+- **Hushes** (`hush`). Every tick, each creature of its `hits` kind in its ring that can be hit gets `hush_ticks = maxi(hush_ticks, hush_ms / 50)`. A hushed creature's attacks and burst are lost (15.5). `hushed` is sent for a lost attack that would have hit a tower, and in place of `burst` (S22, A13e). Nothing else changes: it still moves, breaks gates, heals and summons.
+- **Crows** (`crow`, beat). It acts on the walkers in its ring that can be hit and are not bosses, hidden, cloaked, slippery and held ones included: up to `targets` of them with the most health left, a tie to the lower id, go home. It never acts on a flyer, low ones included (S23, A13e). Going home removes the creature at once, with no bounty, no lives, no burst, split or release, and `sent_home` is sent. It is gone for its wave.
 - **Pounce.** Against a creature that is slowed, held, hovering or frightened, a tower with `pounce_pct` deals `Sim.pct_half_up(damage + bonus, pounce_pct)` before armor. It aims at such creatures first.
-- **Growth** (Treehouse). Its damage is `Sim.pct_half_up(damage, 100 + growth)`, card effects already in `damage`, and then the Bakery bonus. When a wave is cleared, each tower with `growth_step` raises `growth` by `growth_step`, up to `growth_max`: always without `tower_damage`, and only at full health with it. An upgrade keeps it, at most the new `growth_max`.
+- **Growth** (Treehouse). Every hit of its shots, of every kind (plain, splash, pulse, line or jump), deals `Sim.pct_half_up(damage, 100 + growth)`, card effects already in `damage`, and then the Bakery bonus (S23, A13e). When a wave is cleared, each tower with `growth_step` raises `growth` by `growth_step`, up to `growth_max`: always without `tower_damage`, and only at full health with it. An upgrade keeps it, at most the new `growth_max`.
 - **Steal.** A creature with `steal` that reaches the base costs no lives and takes its steal (15.21). `leaked` carries it in `gold`, 0 for every other creature.
 - **Cloak.** A cloak stops only aiming (S17, A13d). A tower can aim at a creature with `cloak` only when the creature's center is within `cloak` of the tower's center, compared squared; a hilltop adds nothing to that. Everything that does not aim still reaches it: splash, pulses, the rest of a line, jumps, rings, sting ticks and thorns. The creature's own attacks do not change.
 - **Lend and drum** (step 2(f)). A creature's `lent` is the best `lend.armor` among the other creatures with `lend` whose reach holds its center, and its `drum_pct` the best `drum.pct` the same way. A lender out of reach still lends; a napping one gives nothing (DM, 2026-10-27: a napping creature does nothing). Load works them out from the loaded positions, so the panels read right. Nothing in a tick reads them before step 2(f) works them out again, so a loaded game plays on as an unbroken one.
 - **Cap.** After armor, fright and pounce, the damage of one hit, sting tick or thorns is at most `maxi(1, Sim.pct_half_up(max_health, cap_pct))`.
 - **Climb.** A climber walks the breaker route (`EnemyState.breaker` is true). At a center whose next node is a closed gate: when the gate's `sturdy_pct` is above 100 it stops and breaks it as a breaker does, in its `break_ms`; otherwise it walks on into the gate's cell, sending `climbed`, and the gate stays closed for everyone else. A `"break"` climber breaks the gate as it leaves that cell's center (`gate_broken`, distances worked out again). A climber breaking a gate that stops being sturdy stops breaking and climbs it.
-- **Slippery.** Only the hits on a tower's own picks touch it. A splash's other victims, pulses, the rest of a line, jumps, sting ticks and thorns skip it, and an aimed hit leaves it no sting. Rings and crows still work.
+- **Slippery.** Only the hits on a tower's own picks touch it. A splash's other victims, pulses, the rest of a line, jumps, sting ticks and thorns skip it, and an aimed hit leaves it no sting. Rings, holds, hushes and crows still reach it (A13e).
 - **Fluff.** In step 2(h), `calm_ticks` rises by 1, at most `fluff_ms / 50`. Any damage of 1 or more sets it to 0. When it is at `fluff_ms / 50` and health is below max, health becomes its max and `fluffed` is sent.
 - **Speed.** `amount = rate * (100 - slow_pct) * (100 + drum_pct) * stone / 100,000,000`, where `stone` is `STONE_PCT` for a walker whose center is on a stone when its move starts, and 100 otherwise. Without drums and stones this is exactly today's move, and the product stays below 1.3 * 10^15. A blink ignores drums and stones.
 
@@ -3411,7 +3414,7 @@ Constants: `Battle.MAX_AURAS` 40, `MAX_PECKS` 3,000, `HILLTOP_REACH` 50, `STONE_
 Tick order (RULES 8.1, 14.5, EXPANSION2 7.5). Today's steps keep their letters, and the new ones come after them:
 
 1. Spawns: as today. A flyer's line, bend and hover are fixed as it appears.
-2. Timers. (a) Each creature in id order, as today: bubble, slow, heal, break timer; a held creature's break timer stops, and the rate counts `sturdy_pct`. (b) Each creature in id order, as today: regrow, nap, dig, then the fright and low timers. Old Midnight's cloak is a dig, so it runs here with Burrowbelly's (request 18). EXPANSION2 7.5 lists it later in step 2, and G12 writes it here in RULES.md. (c) Each tower in spot order: `doze_ticks`, and a keep lamp's `build_idle`, run down. (d) Yawns. (e) Wake. (f) Lends and drums. (g) Each creature in id order: hold, rest, hush and hover timers. (h) Fluff. (i) Each creature with `tower_attack`, in id order: its attack timer and a due attack (15.5). A tower at 0 health is knocked out at once.
+2. Timers. (a) Each creature in id order, as today: bubble, slow, heal, break timer; a held creature's break timer stops, and the rate counts `sturdy_pct`. (b) Each creature in id order, as today: regrow, nap, dig, then the fright and low timers. Old Midnight's cloak is a dig, so it runs here with Burrowbelly's (request 18). EXPANSION2 7.5 lists it later in step 2, and G12 writes it here in RULES.md. (c) Each tower in spot order: `doze_ticks`, and a keep lamp's `build_idle`, run down. (d) Yawns. (e) Wake. (f) Lends and drums. (g) Each creature in id order: hush, hold or rest, and hover timers. (h) Fluff. (i) Each creature with `tower_attack`, in id order: its attack timer and a due attack (15.5). A tower at 0 health is knocked out at once.
 3. Rings: Bells and Scarecrows in spot order, as today. Then Libraries, Cuckoo Clocks, Tinker's Sheds and Rooster Coops, each kind in spot order. A creature sent home leaves at once.
 4. Movement: each creature in id order. Napping, held and hovering creatures stay. A due blink comes first, then the move with drums and stones, climbs, and a flyer's legs and hover.
 5. Towers: sting ticks, then owed thorns, each in creature id order. Then hiding. Then attacking towers in spot order, skipping dozing and knocked out ones.
@@ -3428,12 +3431,13 @@ New events:
 | `&"thorns"` | `id: int`, `enemy: StringName`, `pos: Vector2i`: owed thorns land on it |
 | `&"held"` | `cell` (the clock), `ids: Array[int]` (the first `HEAL_EVENT_IDS` held, in id order) |
 | `&"burst"` | `id`, `enemy`, `pos`. A `tower_hit` follows for each tower it reaches. |
-| `&"hushed"` | `id`, `enemy`, `pos`: an attack or a burst was lost to a hush |
+| `&"hushed"` | `id`, `enemy`, `pos`: a hush took an attack that would have hit a tower, or took a burst. For a burst it is sent in place of `burst` (S22, A13e). |
 | `&"climbed"` | `id`, `cell` (the gate): a climber starts its step onto a closed gate |
 | `&"sent_home"` | `cell` (the Rooster Coop), `tower: StringName` and `spec: int` (-1 below tier 3), as `fired` has them (A13d), `id`, `enemy`, `pos` |
 | `&"fluffed"` | `id`, `enemy`, `pos` |
 
-- `defeated` adds `extra: int`, the Well's part of `gold`, 0 for none. `leaked` adds `gold: int`, what a steal took, 0 for none.
+- `defeated` always carries `extra: int`, the Well's part of `gold`, 0 for none. `leaked` always carries `gold: int`, what a steal took, 0 for none (S19, A13e).
+- `gate_broken` always carries `sturdy: bool`, true when the gate's `sturdy_pct` was above 100 as it broke, for the heavier break sound (S23, A13e).
 - `tower_hit` carries `tower: StringName`, the type id of the tower hit (15.5, A13d).
 - `fired`: a Firefly Jar lists its target and its jumps in hit order. A Kite Post is a line, as 14.6 says.
 
@@ -3441,8 +3445,9 @@ Queries:
 
 - Every `numbers()` dictionary adds the stat fields of 15.21, 0 or false when absent: `jumps`, `jump_reach`, `mend`, `mend_all`, `build_step`, `build_max`, `build_keep_ms`, `thorns`, `peck`, `sting`, `sting_ms`, `well_pct`, `hold_ms`, `sturdy_pct`, `whole_map`, `hover_ms`, `hush_ms`, `pounce_pct`, `growth_step` and `growth_max`, beside 15.5's `max_health`. `reach` counts the cell's hilltop (15.20).
 - `tower_numbers(cell)` adds `build` and `growth`, now.
-- `enemy_numbers(id)` adds `held_ms`, `hushed_ms` and `hover_ms` (time left, 0 when not), `sting` and `sting_ms` (left), `pecks`, `lent` and `drum_pct`. `armor` is the armor now, with the lend and the pecks, and `speed` counts drums and stones.
-- `routes(closed)` entries (4.8) add `steps: Array[Vector2i]` and `fly_via: Vector2i`. `break` also shows when the next wave has a climber from that entrance. On that route `cracks` holds the closed gates that a breaker or a `"break"` climber from that entrance would break, and the sturdy ones that an `"over"` climber must break; `steps` holds the other closed gates that an `"over"` climber would climb. So a gate that a climber and a breaker both reach shows the crack. `fly_via` is the cell of the vane that would bend a flyer from that entrance now, or (-1, -1).
+- `enemy_numbers(id)` adds `held_ms`, `hushed_ms` and `hover_ms` (time left, 0 when not; `hover_ms` is above 0 only while the flyer hovers, not while a hover still waits ahead of it), `sting` and `sting_ms` (left), `pecks`, `lent`, `drum_pct` and `steal`. `armor` is the armor now, with the lend and the pecks, and `speed` counts drums and stones.
+- `wave_preview(index)` rows add `steal: int`, the take at that wave's strength, 0 for none (S19, A13e). `enemy_numbers` gives `steal` the same way, at the creature's wave.
+- `routes(closed)` entries (4.8) add `steps: Array[Vector2i]` and `fly_via: Vector2i`, so an entry is `{"entrance", "walk", "break", "cracks", "steps", "fly", "fly_via"}`, in that order (S20, S21, A13e). routes() now reads the towers too (Gatehouses and vanes), so the UI asks again when one of those changes (built, upgraded, sold, knocked out or repaired). `break` also shows when the next wave has a climber from that entrance. On that route `cracks` holds the closed gates that a breaker or a `"break"` climber from that entrance would break, and the sturdy ones that an `"over"` climber must break; `steps` holds the other closed gates that an `"over"` climber would climb. So a gate that a climber and a breaker both reach shows the crack. `fly_via` is the cell of the vane that would bend a flyer from that entrance now, or (-1, -1).
 
 Refusals: `&"repairs_locked"` (15.5). The support kinds refuse `set_aim` with `&"no_aim"`.
 
@@ -3458,15 +3463,15 @@ Saves keep 14.7's rules: exact keys, all or nothing, every format still 1.
 | Field | Rule |
 |---|---|
 | attack_left | 1 to the creature's `every_ms * 100` |
-| calm_ticks | 0 to `fluff_ms / 50` |
+| calm_ticks | 0 to `fluff_ms / 50`; at `fluff_ms / 50` only at full health (A13e) |
 | hold_ticks, rest_ticks | 0 to 1,200 and 0 to `REST_TICKS`, never both above 0 |
 | hush_ticks | 0 to 1,200 |
-| fly_via, hover_ticks | flyers only. `fly_via` a cell inside the map whose bend gives two legs above 0, and `flown` then 0 to the bent `fly_length`. `hover_ticks` 0 to 1,200, only with `fly_via`, and above 0 only while `flown` is at most the first leg. |
-| sting, sting_ticks | 0 to 100,000 and 0 to 1,200; both 0 or both above 0 |
+| fly_via, hover_ticks | flyers only. `fly_via` a build spot inside the map (S21, A13e) whose bend gives two legs above 0, and `flown` then 0 to the bent `fly_length`. `hover_ticks` 0 to 1,200, only with `fly_via`, and above 0 only while `flown` is at most the first leg. A flyer with `flown` equal to the first leg and `hover_ticks` above 0 is hovering, and a hovering flyer holds no `hold_ticks` (S21, A13e). |
+| sting, sting_ticks | 0 to 100,000 and 0 to 1,200; both 0 or both above 0; a slippery creature holds none (S22, A13e) |
 | pecks | 0 to `MAX_PECKS` |
 | towers' build, build_id, build_idle | on towers with `build_step` only. `build` 0 to `build_max`; `build_id` -1 to 2^31 - 1, only without `build_keep_ms`; `build_idle` 0 to `build_keep_ms / 50`, only with it. As play leaves them (S17, A13d): `build_id` below `next_id`; `build` above 0 only with `build_id` 0 or more (no keep) or `build_idle` above 0 (keep); a knocked out tower holds none of the three. |
-| towers' growth | on towers with `growth_step` only; 0 to `growth_max` |
-| walkers | `_load_step` (14.3) lets a climber stand on a closed gate's cell |
+| towers' growth | on towers with `growth_step` only; 0 to `growth_max`; a knocked out tower holds none (A13e) |
+| walkers | `_load_step` (14.3): a climber may be on a step into a closed gate's cell, and an `"over"` climber on a step out of one too. A `"break"` climber broke the gate it stepped off, and no walker stands still at a closed gate's center. |
 | at once | A fourth tally beside the summoners', healers' and wakers': creatures with `lend` or `drum`. The `max_waves_running` largest add up to at most `MAX_AURAS`, 40. `Battle.create` refuses a level past it, as for the others (15.9). Real levels and runs stay far below: at most 6 Potlids and 6 Drumkins a wave (EXPANSION2 7.8), and no risk card adds either. |
 
 Older saves keep loading: they hold none of these keys, A13c shortens no time and lowers no count they are checked against, and the data of regions 1 to 8 does not change. S8's and S13's fixtures load and play on equal.
@@ -3524,7 +3529,7 @@ static func draw_growth(canvas: CanvasItem, center: Vector2, size: float, steps:
 
 **UI** (ui-engineer; U12a, then U15 to U22): EXPANSION2 5.9's damage strings (U12a); a panel row for each new number, with before and after values on upgrades (RULES 9.5); the hilltop line; "Whole map" in the range row; "Growth" with "30% of 50%"; the creature panel's statuses from `enemy_numbers` and its tower attack rows from the data; the level card's tower list; InfoScreen's new towers, creatures and bosses from the data, and hilltops and stepping stones, whose names are fixed text (14.1).
 
-**Audio** (audio-engineer; each E{r}.0): a `fired` sound for each new attacking tower and its paths, and a sound or a deliberate silence for `mended`, `thorns`, `held`, `burst`, `hushed`, `climbed`, `sent_home`, `fluffed`, and a `leaked` with `gold` above 0. Frequent ones stay quiet and limited, as pops are.
+**Audio** (audio-engineer; each E{r}.0): a `fired` sound for each new attacking tower and its paths, and a sound or a deliberate silence for `mended`, `thorns`, `held`, `burst`, `hushed`, `climbed`, `sent_home`, `fluffed`, and a `leaked` with `gold` above 0. Frequent ones stay quiet and limited, as pops are. As built (A13e): a `defeated` with `extra` above 0 is a coin pop, a `gate_broken` with `sturdy` true a heavier break, `sent_home` picks its crow by `spec`, `burst` and `spawned` may pick by `enemy`, and a burster's own `tower_hit` events are silent, because its `burst` sounds for them all.
 
 **Performance** (section 9, 15.15):
 
@@ -3583,5 +3588,47 @@ Found while checking, and fixed in place:
 Two points where the DM's list and the code differ, and the contract follows the code: `draw_growth()` takes `size`, the cell side as `draw_tower()` takes it, where the list said `cell`; and `GROWTH_ACORNS` is an `Array[Vector2]` of 3 places, not a count.
 
 Tests landed with the code: tests/sim/ `tower_hit`'s `tower` and region 10's rows; tests/save/ the `many` case at its edges and in its order, `new_map` past 12 unlocked towers, and `SHAPE_CODES`; tests/ui/ Setup's two refusals and an older map of 20 towers; tests/theme/ `draw_climb` in four directions; tests/audio/ the crow by `spec`. S23 adds `sent_home`'s fields to its tests/sim/ rows.
+
+Owners: no new path, so the table in CLAUDE.md does not change.
+
+### 15.27 A13e: the requests of regions 12 to 16
+
+The architect, 2026-12-03. The DM listed the contract change requests of the sim steps S19 to S23 (regions 12 to 16), of U15, and of the sounds for those regions, and asked whether 15.24 already draws the Advanced run's pack with tower damage from band 3 (EXPANSION2 11.1). Each was checked against the code in the working tree, and the sections named were edited in place, marked A13e.
+
+| # | From | Request | Answer | Where |
+|---|---|---|---|---|
+| 1 | S19 | `steal` in `wave_preview` rows and in `enemy_numbers` | Accepted: the take at that wave's strength, 0 for none | 3.1, 15.23 |
+| 2 | S19 | A boss hold that rounds to 0 ticks is skipped | Accepted: no hold, no rest and no place in `held` | 15.22 |
+| 3 | S19 | `hold_ms` is a multiple of 50 | Accepted. Catalog asks the same of `hover_ms`, `hush_ms` and `fluff_ms`, so every `/ 50` in 15.22 is exact. | 15.21 |
+| 4 | S19 | `defeated` always carries `extra`, and `leaked` always carries `gold` | Accepted, 0 for none, so no reader needs a default | 15.23 |
+| 5 | S20 | `routes()` entries hold `entrance`, `walk`, `break`, `cracks`, `steps` and `fly` | Accepted, in that order, with S21's `fly_via` last | 4.8, 15.23 |
+| 6 | S21 | The vane pick passes over a vane that would make a leg of 0 | Accepted, as the code does it: the next vane along may bend the line, where the old words left it straight | 15.22 |
+| 7 | S21 | A loaded `fly_via` must be a build spot | Accepted | 15.23 |
+| 8 | S21 | `enemy_numbers`' `hover_ms` is above 0 only while the flyer hovers | Accepted: a hover still ahead shows 0 | 15.23 |
+| 9 | S21 | A hovering flyer cannot be saved with a hold | Accepted: no clock holds a hovering creature | 15.23 |
+| 10 | S22 | `hushed` is sent when a lost attack would have hit a tower, and in place of `burst` for a hushed burster | Accepted. A hushed attack with no tower in reach sends nothing, since it would have hit nothing. A hushed burster sends `hushed` even with no tower in reach. | 15.5, 15.22, 15.23 |
+| 11 | S22 | A loaded slippery creature holds no sting | Accepted, as play leaves it | 15.23 |
+| 12 | S23 | `gate_broken` gains `sturdy: bool` | Accepted: always sent, true when the gate was sturdy as it broke. The audio plays a heavier break for it. | 3.1, 15.23, 15.25 |
+| 13 | S23 | Crows pass over flyers, low ones included | Accepted: RULES 5.15 keeps a low flyer a flyer for every rule but aiming and hitting, and crowing is neither | 15.22 |
+| 14 | S23 | Growth multiplies the damage, rounded half up, before the Bakery bonus, for every shot kind | Accepted | 15.22 |
+| 15 | U15 | On 14 and 15 row maps with a hint or Twist, the scroll's bottom room also holds the hint banner | Accepted, as the code does it: on every map that scrolls, in portrait. 15.4 also lacked U12a's room for the Repair all bar, now added. | 15.4 |
+| 16 | audio | The sounds of regions 12 to 16 | 15.25 now says what was built: a coin pop for `extra`, the sturdy break, the crow by `spec`, `burst` and `spawned` by `enemy`, and a burster's own hits silent | 15.25 |
+
+Already the contract, and the code matches, so nothing was edited for these: S19's `held_ms` and `drum_pct`, at most 6 Drumkins a wave on a custom map, and lenders and drummers sharing `MAX_AURAS` (15.9, 15.23); S20's stones (at most 8, straight runs of at most 3, never beside a tunnel, bridge, slide or stump tile, and none on a custom map), `sturdy_pct` worked out and never saved, the two climbs and `climbed`, a knocked out Gatehouse counting for nothing at once, and `whole_map` (15.20 to 15.23); S22's `hushed_ms`; S23's `sent_home` and `fluffed` fields and the `growth` and `calm_ticks` keys (15.23). The band 3 pack of EXPANSION2 11.1 has been the contract since b79caf2 (15.7, 15.24, 15.25), and src/run/ draws it that way. EXPANSION2.md still quotes the old band 2 words in its opening notes and in 11.1.
+
+Found while checking, and fixed in place:
+
+- Catalog refuses `fluff_ms` beside `nap_ms`, since a napping creature does nothing (15.21).
+- Load refuses growth on a knocked out tower, and a creature at the full calm count below full health, as play leaves neither (15.23).
+- The load row for walkers says what `_load_step` lets a climber do (15.23).
+- Holds and hushes reach slippery creatures, as rings and crows do (15.22).
+- Step 2(g) lists the timers in the order the code runs them. They touch different fields, so nothing played changes (15.22).
+- routes() reads the towers now, so the UI draws the lines again when a vane or a Gatehouse changes (15.23).
+- 15.4's promise for a map that scrolls now names the dock with the hint banner and the Repair all bar, not only the strip.
+- 3.1 and 4.8 point to what A13 and A13c add: `steal`, the new state of TowerState, EnemyState and GateState, `gate_broken`'s field, and routes()'s keys. 15.9's `WAVE_LIMITS` line shows the Potlid and Drumkin entries as landed.
+
+Two points where the DM's list and the code differ, and the contract follows the code: U15's bottom room holds the hint banner on every map taller than 13 rows, not only those of 14 and 15 (the only tall maps so far), and it holds the Repair all bar's room too; and Catalog asks a multiple of 50 of four times, not only of `hold_ms`.
+
+Tests landed with the code: tests/sim/ region 12's boss hold that rounds to 0 and the `gold` of every other leak; region 13's `sturdy` on `gate_broken` and routes() with climbs and cracks; region 14's leg of 0, `fly_via` last in routes(), and hostile bends and hovers (a road cell, a hold while hovering); region 15's hushes with and without a tower in reach, the hushed burster, and a slippery creature with a sting; region 16's growth before the Bakery bonus, the creatures that go home and those that never do, and hostile growth and fluff saves; tests/audio/ the sturdy break; tests/ui/ the real tree check that every cell of a tall map scrolls clear of the dock and the hint.
 
 Owners: no new path, so the table in CLAUDE.md does not change.

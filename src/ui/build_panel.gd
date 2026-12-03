@@ -195,7 +195,7 @@ func _rebuild(options: Array[Dictionary]) -> void:
 	column.add_child(name_label)
 	info_label = UiKit.label(type.info, &"SoftLabel")
 	column.add_child(info_label)
-	column.add_child(_rows(BattleText.tower_rows(chosen["numbers"], type.kind, true)))
+	column.add_child(_rows(BattleText.tower_rows(chosen["numbers"], type.kind, true, battle.level.tower_damage)))
 	hilltop_label = null
 	if battle.level.is_hilltop(cell) and int(chosen["numbers"].get("reach", 0)) > 0:
 		# The reach above already counts the hilltop (docs/ARCHITECTURE.md 15.20): the line says why.

@@ -129,7 +129,7 @@ func test_hostile_vanes_are_refused() -> void:
 	for tower: Dictionary in files[0]["towers"]:
 		if tower["id"] == "weather_vane":
 			tower["kind"] = "wind"
-	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard, vane or hush"))
+	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard, vane, hush or crow"))
 
 
 func test_a_kite_post_is_a_line_for_flyers_in_the_data() -> void:

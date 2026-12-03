@@ -166,7 +166,7 @@ func test_hostile_gatehouses_are_refused() -> void:
 	for tower: Dictionary in files[0]["towers"]:
 		if tower["id"] == "gatehouse":
 			tower["kind"] = "wall"
-	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard, vane or hush"))
+	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard, vane, hush or crow"))
 
 
 func test_hostile_dovecotes_are_refused() -> void:
@@ -540,7 +540,7 @@ func test_highstep_breaks_each_gate_as_it_leaves_its_center() -> void:
 	assert_eq(climbed[1], {"kind": &"climbed", "id": 0, "cell": SOCKET})
 	assert_eq(b.closed_cells(), [SOCKET] as Array[Vector2i], "closed while it stands on it")
 	var broke: Array = _until(b, &"gate_broken")
-	assert_eq(broke[1], {"kind": &"gate_broken", "cell": SOCKET})
+	assert_eq(broke[1], {"kind": &"gate_broken", "cell": SOCKET, "sturdy": false})
 	assert_true(broke[0] >= 20 and broke[0] <= 21, "a tile on, as it leaves the center: %d" % broke[0])
 	var step: EnemyState = b.enemy_with_id(0)
 	assert_eq(step.from_cell, SOCKET, "it has just stepped off")
@@ -567,6 +567,7 @@ func test_highstep_breaks_a_sturdy_gate_in_two_seconds_times_the_gatehouse() -> 
 	assert_eq(started[1].get("cell", NONE), SOCKET)
 	var broke: Array = _until(b, &"gate_broken")
 	assert_eq(broke[0], 80, "2.0 s times 2")
+	assert_eq(broke[1], {"kind": &"gate_broken", "cell": SOCKET, "sturdy": true}, "a sturdy gate breaks as one (S23)")
 
 
 func test_routes_show_climbs_and_cracks() -> void:

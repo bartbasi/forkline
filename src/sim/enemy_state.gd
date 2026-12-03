@@ -79,6 +79,7 @@ var climb: StringName = &""                            # the type's climb (15.22
 var thorns: int = 0                                    # thorns owed this tick, landing in the towers step; 0 between ticks
 var fly_leg: int = 0                                   # flyers: the first leg of a bent line, A to the vane; 0 when straight
 var slippery: bool = false                             # the type's slippery (15.22): only aimed hits touch it
+var fluff_ticks: int = 0                               # the type's fluff_ms / 50 (15.22), 0 for none
 ## Internal and saved: ticks until a popped bubble is back (0 when up), the tick of
 ## the next summon batch (0 for none), the tick of the next heal (0 for none), the
 ## speed ups taken so far, whether its health release has begun, and the tick of its
@@ -116,3 +117,7 @@ var drum_pct: int = 0
 ## hushed (0 to 1,200). A Library in reach sets it again every tick, so it lingers its hush_ms
 ## after the creature leaves the ring. A hushed creature's tower attacks and burst are lost.
 var hush_ticks: int = 0
+## Region 16 (docs/ARCHITECTURE.md 15.22), saved on a creature that fluffs: ticks with no damage,
+## 0 to its fluff_ticks. Any damage of 1 or more sets it to 0. At fluff_ticks it is back to full
+## health.
+var calm_ticks: int = 0
