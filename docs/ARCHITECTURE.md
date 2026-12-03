@@ -1,10 +1,10 @@
 # Forkline: Architecture
 
-Owner: architect. Status: revised for phase 7, and brought up to the built sim (S1), the run code (R1, R2), the saves (S2), the run segments (L4), the Twist and run screens (U2), the rules alignment (G1), the run tuning (G3), the security fixes (S4, R4, S5) and the ceilings on stacked effects (S6, S7), 2026-10-25; then to the perk rule (G5, R5), the QA round 3 fixes (docs/reviews/qa-2026-10-26.md), the Fold5 frame times (V2) and the shot rework (commit a68c16c), 2026-10-26; then section 13 marked up to B5, with what is in progress or next, and brought up to the wave start save (QA 2026-10-27 m1), the shot polish and the release build (P2), 2026-10-27. Then change block A12 (section 14), 2026-10-27: the expansion to 8 regions, with its build plan at the end of section 13. Then A12 brought up to S8, A2, R6, S9, A3, V3, U4 and S10a, the V3 follow-up, and the Fold5 rerun (docs/render/perf-fold5-2026-10-27.md), with those steps and G6 marked done in section 13, 2026-10-27. Then A12 amended, 2026-10-28: the music setting, Restart and finger scrolling (3.5, 3.6, 3.8, 5.5, 7.4), the perf test's ratio rule (9.2), the Silhouettes lists (14.9), the doze, grower and tier rules (14.5, 14.7, 14.8), the wake pass (14.12), and a note on `no_lives_lost` (14.6). Then change block A13 (section 15), 2026-12-02: the second expansion to 16 regions, with six tiers, taller maps that scroll, tower damage, the level score, the Advanced run, custom maps and the scoreboards, and its build plan in 15.18. Sections 2 to 14 point to it with "A13". Then A13 amended (A13b), 2026-12-03: custom maps as docs/design/CUSTOM_MAPS.md asks (15.9), with the hard map rules in MapShape, and the build plan's S15, U14, L9, G10 and G11 (15.18).
+Owner: architect. Status: revised for phase 7, and brought up to the built sim (S1), the run code (R1, R2), the saves (S2), the run segments (L4), the Twist and run screens (U2), the rules alignment (G1), the run tuning (G3), the security fixes (S4, R4, S5) and the ceilings on stacked effects (S6, S7), 2026-10-25; then to the perk rule (G5, R5), the QA round 3 fixes (docs/reviews/qa-2026-10-26.md), the Fold5 frame times (V2) and the shot rework (commit a68c16c), 2026-10-26; then section 13 marked up to B5, with what is in progress or next, and brought up to the wave start save (QA 2026-10-27 m1), the shot polish and the release build (P2), 2026-10-27. Then change block A12 (section 14), 2026-10-27: the expansion to 8 regions, with its build plan at the end of section 13. Then A12 brought up to S8, A2, R6, S9, A3, V3, U4 and S10a, the V3 follow-up, and the Fold5 rerun (docs/render/perf-fold5-2026-10-27.md), with those steps and G6 marked done in section 13, 2026-10-27. Then A12 amended, 2026-10-28: the music setting, Restart and finger scrolling (3.5, 3.6, 3.8, 5.5, 7.4), the perf test's ratio rule (9.2), the Silhouettes lists (14.9), the doze, grower and tier rules (14.5, 14.7, 14.8), the wake pass (14.12), and a note on `no_lives_lost` (14.6). Then change block A13 (section 15), 2026-12-02: the second expansion to 16 regions, with six tiers, taller maps that scroll, tower damage, the level score, the Advanced run, custom maps and the scoreboards, and its build plan in 15.18. Sections 2 to 14 point to it with "A13". Then A13 amended (A13b), 2026-12-03: custom maps as docs/design/CUSTOM_MAPS.md asks (15.9), with the hard map rules in MapShape, and the build plan's S15, U14, L9, G10 and G11 (15.18). Then A13 amended again (A13c), 2026-12-03: docs/design/EXPANSION2.md's contract requests settled (15.19), tower damage as it designs it (15.5), hilltops and stepping stones (15.20), the 16 towers and 22 creatures and bosses in the data, the sim, the saves, the runs and the screens (15.21 to 15.25), and the build plan rewritten region by region (15.18).
 
 This is the contract every agent builds against: folders and owners, ids and data files, every public class with its methods and data shapes, routing, saves, resume, orientation, outbound links, the performance budget, the tests, the build plans for phase 5 (section 11), phase 7 and the expansion (section 13), the expansion's changes (section 14), and the second expansion's changes with their build plan (section 15). Do not invent a public method that another area must call. If you need a change here, put it in your report for the DM.
 
-Sources: docs/BRIEF.md, CLAUDE.md (with Bart's hard stop A decisions), docs/design/RULES.md and docs/art/NAMES.md, and for section 14 docs/design/EXPANSION.md and docs/art/EXPANSION_LOOK.md, and for section 15 Bart's requests of 2026-12-02 in CLAUDE.md, docs/design/PROGRESSION.md and docs/design/CUSTOM_MAPS.md (drafts), with EXPANSION2.md to come. RULES.md holds every game rule and number, and it wins over this document on every rule. If the two disagree, this document has a bug: report it. "RULES 7.3" means section 7.3 of RULES.md.
+Sources: docs/BRIEF.md, CLAUDE.md (with Bart's hard stop A decisions), docs/design/RULES.md and docs/art/NAMES.md, and for section 14 docs/design/EXPANSION.md and docs/art/EXPANSION_LOOK.md, and for section 15 Bart's requests of 2026-12-02 in CLAUDE.md, docs/design/PROGRESSION.md, docs/design/CUSTOM_MAPS.md, docs/design/EXPANSION2.md and docs/art/EXPANSION2_LOOK.md (drafts Bart has not seen yet). RULES.md holds every game rule and number, and it wins over this document on every rule. If the two disagree, this document has a bug: report it. "RULES 7.3" means section 7.3 of RULES.md.
 
 Parts marked (phase 7) belong to the roguelite mode, the daily challenge or Twists. They are built in phase 7, in the order of section 13.
 
@@ -768,7 +768,8 @@ func next_wave_info() -> Dictionary                    # {"refusal": StringName 
 func result() -> Dictionary                            # {"won": bool, "stars": int, "lives_left": int, "waves_cleared": int}; won and stars only once WON
 func stars_possible() -> int                           # phase 7: the star bits a win from this moment could still earn (below)
 func loses_star3(action: StringName, tower: StringName = &"", tier: int = 0) -> bool   # phase 7: would this action break star 3 (below)
-# A13 adds score(), repair_tower() and repair_cost(), and more in result() and the tower numbers (15.5, 15.6)
+# A13 adds score(), repair_tower() and repair_cost(), and more in result() and the tower numbers (15.5, 15.6);
+# A13c adds repair_all() and repair_all_cost() (15.5), and more in the numbers and routes() (15.23)
 
 # Save (section 5.6). All or nothing.
 func to_data() -> Dictionary
@@ -845,7 +846,7 @@ Refunds (RULES 4.6): a purchase in a build phase goes into `spent_now`. A purcha
 | `&"too_poor"` | Not enough gold. |
 | `&"no_tower"` | No tower there. |
 | `&"top_tier"`, `&"tier_cap"` | Already tier 3, or a Twist caps the tier. A13: the level's top tier, and the order (15.2). |
-| `&"not_damaged"`, `&"knocked_out"` | A13 (15.5): nothing to repair, or a knocked out tower cannot be upgraded. |
+| `&"not_damaged"`, `&"knocked_out"`, `&"repairs_locked"` | A13 (15.5): nothing to repair, or a knocked out tower cannot be upgraded. A13c: a repair outside BUILD. The UI says "Repairs wait until the wave is over." |
 | `&"pick_spec"`, `&"bad_spec"` | Tier 2 to 3 needs spec 0 or 1; other steps take -1. |
 | `&"no_selling"` | A Twist forbids selling. |
 | `&"no_aim"` | Bells and Bakeries have no targeting, and since A12 neither do Scarecrows and pulse towers (14.5). |
@@ -887,7 +888,7 @@ Each event is a Dictionary with `"kind"` and the fields below. Commands add even
 | `&"gate_placed"`, `&"gate_removed"` | `cell: Vector2i` (a move is a removal, then a placement) |
 | `&"won"`, `&"lost"` | none |
 
-A12 adds `napped`, `woke`, `burrowed`, `surfaced`, `blinked` and `yawned`, and says what a pulse's and a line's `fired` lists (14.6). A13 adds `tower_hit`, `knocked_out` and `repaired` (15.5).
+A12 adds `napped`, `woke`, `burrowed`, `surfaced`, `blinked` and `yawned`, and says what a pulse's and a line's `fired` lists (14.6). A13 adds `tower_hit`, `knocked_out` and `repaired` (15.5). A13c adds `mended`, `thorns`, `held`, `burst`, `hushed`, `climbed`, `sent_home` and `fluffed`, and fields in `defeated` and `leaked` (15.23).
 
 ### 3.2 How render and UI read the sim and send commands
 
@@ -2480,9 +2481,9 @@ Bart asked on 2026-12-02 (CLAUDE.md, the three lines of that day) for:
 - a scoreboard for each of campaign, roguelite, daily and custom maps, on this phone only;
 - towers that creatures can damage in regions 9 to 16.
 
-The game designers write docs/design/EXPANSION2.md (in progress), PROGRESSION.md (G9, a draft for Bart) and CUSTOM_MAPS.md (G10, a draft for Bart, whose contract requests A13b settles in 15.9). RULES.md takes each in once it is approved (G8 and G11 in 15.18). RULES.md wins on every rule, as everywhere in this contract.
+The game designers wrote docs/design/EXPANSION2.md (G8, whose contract requests A13c settles in 15.19 to 15.25), PROGRESSION.md (G9) and CUSTOM_MAPS.md (G10, whose contract requests A13b settles in 15.9), all drafts for Bart. RULES.md takes each in once it is approved (G12 and G11 in 15.18). RULES.md wins on every rule, as everywhere in this contract.
 
-This block holds the contract changes. It does not wait for the design numbers: it fixes shapes, ids, limits, classes, signals and save fields. Where a design detail is still open, it names an assumption and leaves a hook, marked **(assumption)**. G8 and G11 confirm each one or send a contract change request through the DM. A choice the architect made where the brief and the designs are silent is marked **(architect)**. Bart has not seen these yet. "PROGRESSION 3.2" means section 3.2 of PROGRESSION.md. Where this block differs from sections 1 to 14 it wins, and those sections point here with "A13". The build plan is 15.18.
+This block holds the contract changes. It does not wait for the design numbers: it fixes shapes, ids, limits, classes, signals and save fields. Where a design detail is still open, it names an assumption and leaves a hook, marked **(assumption)**. G12 and G11 confirm each one or send a contract change request through the DM. A choice the architect made where the brief and the designs are silent is marked **(architect)**. Bart has not seen these yet. "PROGRESSION 3.2" means section 3.2 of PROGRESSION.md. Where this block differs from sections 1 to 14 it wins, and those sections point here with "A13". The build plan is 15.18.
 
 ### 15.1 Ids (2.2)
 
@@ -2512,7 +2513,7 @@ towers.json (game-designer): each path in `specs` may hold `high_tiers`, exactly
 - Both paths of a tower hold `high_tiers`, or neither, so a tower has 3 tiers or 6. Each block follows its kind's stat block rules (2.6, 14.4), and `cost` is the price of that step. The rule that `pulse`, `line` and `lure_ms` are on every block or on none (14.4) covers these blocks too.
 - Every tower has tiers 4 to 6 (PROGRESSION 1.1). So E9.1 gives `high_tiers` to the 10 towers of regions 1 to 8, and every new tower has them from the start.
 
-The level's top tier **(architect: in the level, not in campaign.json or rules.json, because a saved battle holds its level, so a resumed game keeps its top tier)**. LevelData gains the optional key `top_tier`, 3 to 6, default 3. PROGRESSION 1.2 gives 4 on 9-1 and 9-2, 5 on 9-3 and 9-4, and 6 from 9-5 on. Regions 1 to 8 leave it out. `LevelData.to_data()` writes the key only when it is not 3, so regions 1 to 8, normal run maps and the tier 0 golden hashes do not change by a byte.
+The level's top tier **(architect: in the level, not in campaign.json or rules.json, because a saved battle holds its level, so a resumed game keeps its top tier)**. LevelData gains the optional key `top_tier`, 3 to 6, default 3. EXPANSION2 8.2, as the DM settled it on 2026-12-03, gives 4 on 9-1 and 9-2, 5 on 9-3 to 9-5, and 6 from 9-6 on (PROGRESSION 1.2 had 6 from 9-5). Regions 1 to 8 leave it out. `LevelData.to_data()` writes the key only when it is not 3, so regions 1 to 8, normal run maps and the tier 0 golden hashes do not change by a byte.
 
 ```gdscript
 # TowerType (sim-engineer)
@@ -2561,29 +2562,41 @@ Limits: star3 `tier_at_most` takes 1 to one below the level's `top_tier`, so 1 o
 
 ### 15.5 Tower damage (2.4, 2.6, 3.1)
 
-EXPANSION2.md designs this. The contract gives the engine and its save shape. The marked rules are the architect's starting point, for G8 to confirm or change.
+EXPANSION2 5 designs this, and A13c settles it against EXPANSION2 14.1 (15.19). S14 builds this section, except bursts (S19) and decoys and thorns (S17), which come with their regions (15.18). Each rule names the step that adds what it reads, when that is not S14.
 
-**The switch.** LevelData gains the optional key `tower_damage`, true or false, default false, written by `to_data()` only when true. When it is false nothing in this section happens and none of its keys is saved. Following PROGRESSION 3.4, tower damage comes with the creatures that cause it: a level, run map or custom map has `tower_damage` exactly when some creature it can bring has `tower_attack`, counting what creatures summon, split into or release.
+**The switch.** LevelData gains the optional key `tower_damage`, true or false, default false, written by `to_data()` only when true. When it is false nothing in this section happens: no creature attacks towers or bursts, and none of its keys is saved. Following PROGRESSION 3.4, tower damage comes with the creatures that cause it: a level, run map or custom map has `tower_damage` exactly when some creature it can bring hurts towers, which `Catalog.hurts_towers()` says for each creature, counting what it summons, splits into or releases.
 
-- Campaign levels: the level designer sets it, and tests/levels/ checks the rule above.
+- Campaign levels: the level designer sets it, and tests/levels/ checks the rule above. EXPANSION2 8.3 puts it on every level from 9-4 on.
 - Advanced run maps: MapAssembler sets it (15.7).
 - Custom maps: `CustomMap.level_data(catalog)` sets it (15.9).
-- `RunData.check` refuses `tower_attack` on any creature or boss of tiers 0 to `NORMAL_TIERS` (15.7). So regions 1 to 8, normal runs and the daily never have it, as Bart asked.
+- `RunData.check` refuses a creature or boss of tiers 0 to `NORMAL_TIERS` that hurts towers (15.7). So regions 1 to 8, normal runs and the daily never have it, as Bart asked. The two run clauses need `hurts_towers()`, so they land with R7 when S14 is in, and otherwise with E9.1's roguelite part, before any data hurts towers.
 
 **Data** (game-designer; the sim-engineer checks it):
 
-- towers.json: `health`, 1 to 100,000, on every stat block of a tower or on none. That bound keeps the repair price's product below 2 * 10^17. Where health does not grow with tier (PROGRESSION 4.2 recommends that), every block holds the same number. A level with `tower_damage` offers only towers with `health` (`LevelData.check`). In such a battle, `add_effects` refuses an `add_tower` for a tower without it (`&"bad_effect"`).
-- enemies.json: `tower_attack`, an object of `damage` (1 to 100,000), `reach` (1 to 1,000, in the units of tower reach) and `every_ms` (50 to 600,000, a multiple of 50), missing for none. EXPANSION2.md says which creatures have it.
-- rules.json: `repair_pct`, 0 to 1,000 (below).
+- towers.json: `health`, 1 to 100,000, on every stat block of a tower or on none, and on every block of a `decoy` (15.21). EXPANSION2 5.3: 100 at every tier, more for the Gingerbread House. A level with `tower_damage` offers only towers with `health` (`LevelData.check`). In such a battle, `add_effects` refuses an `add_tower` for a tower without it (`&"bad_effect"`).
+- enemies.json, optional (EXPANSION2 5.2, 7.3):
 
-**The rules.**
+| Field | Limits | Meaning |
+|---|---|---|
+| tower_attack | `damage` 1 to 100,000; `reach` 1 to 1,000, in the units of tower reach; `every_ms` 50 to 600,000, a multiple of 50; `pick` `"nearest"`, `"costly"` or `"all"` | It attacks towers within `reach` of its center, on its timer (below) |
+| burst | `damage` 1 to 100,000; `reach` 1 to 1,000 | When it is defeated, every working tower within `reach` takes `damage` (S19) |
 
-- A tower is built with the full health of its tier. An upgrade raises its health by the rise in max health, so the damage taken stays **(assumption)**.
-- **Attacks** come last in the timers step, as 2(f) after the wake (14.5). For each creature with `tower_attack`, in id order, when `tower_at <= tick`: `tower_at` moves on by `every_ms / 50`, whether it hits or not. Unless the creature is napping, out of reach or dug under, it hits the nearest tower that is not knocked out and whose center is within `reach` of the creature's center (distances squared; a tie goes to the tower first in spot order). The tower loses `damage` at the creature's wave strength, rounded half up, at least 1, as a heal scales **(assumption)**. At 0 or less the tower is knocked out: health 0, the `knocked_out` event, and the Bakery boosts worked out again. The first attack comes `every_ms` after the creature appears, as a first heal does. No chance is involved: this order settles every tie (3.1).
-- **Knocked out**, not destroyed **(assumption)**. The tower stays on its spot and still counts for star rules. It does not fire, ring, frighten or boost, and it gets no boost. Its reload timer waits. It can be repaired, sold and aimed. It cannot be upgraded until it is repaired: `&"knocked_out"`, which comes before `&"top_tier"`.
-- **Repair.** `repair_tower(cell)` works in BUILD and WAVE, paused or not, like every tower command, and repairs fully. Repairing a knocked out tower works the boosts out again. Its price is `repair_cost(cell)`: `(spent_now + spent_before) * repair_pct * (max health - health)` over `100 * max health`, rounded up, and 0 at full health. So a tower with more gold in it costs more to repair (PROGRESSION 1.7). The price is not added to `spent_now` or `spent_before`, so refunds do not change. Refusals: `&"over"`, `&"no_tower"`, `&"not_damaged"` and `&"too_poor"`.
-- **Selling.** `sell_value(cell)` is today's refund less `repair_cost(cell)`, never below 0, so selling a damaged tower pays what repairing and then selling it would **(assumption)**.
-- A build phase repairs nothing by itself **(assumption)**.
+- rules.json: `repair_pct`, 0 to 1,000 (EXPANSION2 5.5: 40).
+
+**The rules** (EXPANSION2 5.2 to 5.6):
+
+- **Health.** A tower is built with the full health of its tier. When its max health changes, by an upgrade or a card, the damage taken stays: health becomes the new max less the damage, at least 1 **(architect: only a card that lowers health could take it lower)**. A knocked out tower stays at 0.
+- **Nothing scales.** Attack and burst damage are the same at every wave strength, and so is tower health. A hit takes its `damage` off a tower's health, never below 0. Working means not knocked out.
+- **Reach** runs from the creature's center to the tower's cell center, compared squared: within reach is a squared distance of at most `(reach * 200)^2` sub-units.
+- **Picks.** `nearest`: the working tower nearest the creature within reach, a tie to the first in spot order. `costly`: the working tower within reach with the most `spent_now + spent_before`, then the nearer, then spot order. `all`: every working tower within reach, in spot order. A `nearest` or `costly` pick takes a working `decoy` within reach first: the nearest one, a tie to spot order (S17).
+- **The attack timer.** `EnemyState.attack_left`, in 1/100 ms, starts at `every_ms * 100` when the creature appears. In step 2(i) (15.22) of every tick, that one included, each creature with `tower_attack`, in id order, runs it down by `50 * (100 - slow_pct)`, as a breaker's timer runs (RULES 7.7), unless it is napping, held (S19) or hovering (S21). So with no slow the first attack comes in its `every_ms / 50`th tick. At 0 or less it adds `every_ms * 100`, so between ticks it is 1 to `every_ms * 100`, and a creature attacks at most once a tick. Then it attacks, unless it is out of reach or hushed (S22): then that attack is lost, and a hushed one sends `hushed`. An attack with no tower within reach does nothing. Drums and stones never speed the timer.
+- **Knocked out**, not destroyed. At 0 health a tower is knocked out at once: the `knocked_out` event, its build up and growth go to 0 (15.22), and the Bakery boosts, and from S20 the sturdy gates, are worked out again. It stays on its spot and still counts for every star rule. It does nothing: no shot, ring, boost, mend, hold, hush, crow, vane bend, sturdy gate or Well bonus, and as a decoy it draws no attack. It gets no boost, is never picked by an attack, and is never mended. Its reload timer waits. It can be repaired, sold and aimed. Upgrading it is refused with `&"knocked_out"`, which comes before `&"top_tier"`. The UI says "Repair it first."
+- **Repair.** `repair_tower(cell)` works only in BUILD, and repairs fully. Its price is `repair_cost(cell)`: `(spent_now + spent_before) * repair_pct * (max health - health)` over `100 * max health`, rounded up, and 0 at full health. So a tower with more gold in it costs more to repair (PROGRESSION 1.7). The product stays below 2 * 10^18: the spent gold below 2 * 10^9, `repair_pct` at most 1,000 and max health at most `MAX_TOWER_STAT`. The price is not added to `spent_now` or `spent_before`, so refunds do not change. The score counts damage once: as the gold a repair took, or as a damaged tower's lower sell value (15.6). Repairing a knocked out tower works the boosts and the sturdy gates out again. Refusals, in this order: `&"over"`, `&"no_tower"`, `&"not_damaged"`, `&"repairs_locked"` (outside BUILD, paused or not; the UI says "Repairs wait until the wave is over."), `&"too_poor"`.
+- **Repair all.** `repair_all()` repairs every damaged tower, knocked out ones included, all or nothing, for `repair_all_cost()`, the sum of their `repair_cost`. Refusals, in this order: `&"over"`, `&"not_damaged"` (no tower is damaged), `&"repairs_locked"`, `&"too_poor"`. It sends one `repaired` for each tower, in spot order.
+- **Selling.** `sell_value(cell)` is today's refund less `repair_cost(cell)`, never below 0. So it pays what repairing and then selling would.
+- **Nothing repairs by itself.** A build phase repairs nothing.
+- **Bursts** (S19). In the defeats step, after its bounty, a defeated creature with `burst` hits every working tower within the burst's reach, in spot order, unless it is hushed: then nothing lands and `hushed` is sent. A creature that naps, leaks or goes home does not burst. Bursts give no thorns.
+- **Decoys and thorns** (S17): 15.22.
 
 ```gdscript
 # TowerStats
@@ -2592,17 +2605,25 @@ var health: int                                        # 0 when the tower has no
 var health: int                                        # with tower_damage: 0 (knocked out) to its max health; otherwise 0 and unused
 var knocked_out: bool                                  # worked out: tower_damage is on and health is 0
 # EnemyType
-var tower_attack: Dictionary                           # {"damage": int, "reach": int, "every_ms": int}; {} for none
+var tower_attack: Dictionary                           # {"damage": int, "reach": int, "every_ms": int, "pick": StringName}; {} for none
+var burst: Dictionary                                  # {"damage": int, "reach": int}; {} for none (S19)
+# EnemyState
+var attack_left: int                                   # 1/100 ms to its next attack; saved with tower_damage (15.23)
+# Catalog
+func hurts_towers(id: StringName) -> bool              # the creature, or one it summons, splits into or releases, has tower_attack
+                                                       # or (from S19) burst; each id looked at once; false for an unknown id
 # Battle
 func repair_tower(cell: Vector2i) -> StringName
 func repair_cost(cell: Vector2i) -> int                # 0 at full health, with no tower, or without tower_damage
+func repair_all() -> StringName
+func repair_all_cost() -> int                          # the sum of repair_cost over every tower; 0 when none is damaged
 ```
 
-- **Events:** `&"tower_hit"` with `cell: Vector2i`, `id: int` (the creature), `enemy: StringName`, `damage: int` and `health: int` (what is left); `&"knocked_out"` with `cell` and `tower: StringName`; `&"repaired"` with `cell`, `tower` and `gold: int`.
-- **Queries:** the tower numbers (`numbers`, `before`, `after` and `tower_numbers`) add `max_health`, the stat block's `health`. `tower_numbers(cell)` also adds `health` (now) and `repair` (the price now), both 0 without `tower_damage`. The UI shows health only when `battle.level.tower_damage` is true.
-- **Refusals** (3.1) add `&"not_damaged"` and `&"knocked_out"`.
-- **Saves:** with `tower_damage`, every tower saves `health` (0 to its max) and every creature with `tower_attack` saves `tower_at` (`tick` to `tick` plus `every_ms / 50`). Both are required there and refused in any other battle, the exact key rule of 14.7. A save from before A13 has no `tower_damage`, so it loads unchanged.
-- **Cost:** a due attack loops over the towers, at most 32. A crowded wave makes a few hundred checks a tick, and a tampered save at most 4,000 times 32, so no new ceiling is needed.
+- **Events:** `&"tower_hit"` with `cell: Vector2i`, `id: int` (the creature), `enemy: StringName`, `damage: int` (the health lost) and `health: int` (what is left), for an attack or a burst; `&"knocked_out"` with `cell` and `tower: StringName`; `&"repaired"` with `cell`, `tower` and `gold: int`. 15.23 lists the rest of A13c's events.
+- **Queries:** the tower numbers (`numbers`, `before`, `after` and `tower_numbers`) add `max_health`, the stat block's `health`. `tower_numbers(cell)` also adds `health` (now), `repair` (the price now) and `knocked_out`, 0 or false without `tower_damage`. The UI shows health only when `battle.level.tower_damage` is true.
+- **Refusals** (3.1) add `&"not_damaged"`, `&"knocked_out"` and `&"repairs_locked"`.
+- **Saves:** with `tower_damage`, every tower saves `health` (0 to its max) and every creature with `tower_attack` saves `attack_left` (1 to `every_ms * 100`). Both are required there and refused in any other battle, the exact key rule of 14.7. A save from before A13 has no `tower_damage`, so it loads unchanged.
+- **Cost:** an attack loops over the towers, at most 32. A crowded wave makes a few hundred checks a tick, and a tampered save at most 4,000 times 32, so no new ceiling is needed.
 
 ### 15.6 The score (3.1)
 
@@ -2637,7 +2658,7 @@ run.json gains an optional key, `advanced`. The values are PROGRESSION 3's:
 | start_gold | 0 to 100,000, a multiple of 10 | Normal starting gold. Relaxed follows `relaxed_gold_pct`, as for any level. |
 
 - Without the key, no Advanced run is offered. It lands with E9.1, beside r9_l6, so every build before that ships with runs as they are today.
-- `RunData.check` adds: no creature or boss of tiers 0 to `NORMAL_TIERS` has `tower_attack` (15.5); and when the `advanced` key is there, every tower a run can hold (run.json `towers`, and the tower of every tower card) has 6 tiers and `health`. So R7 can land before E9.1 with no data change.
+- `RunData.check` adds: no creature or boss of tiers 0 to `NORMAL_TIERS` hurts towers (`Catalog.hurts_towers()`, 15.5); and when the `advanced` key is there, every tower a run can hold (run.json `towers`, and the tower of every tower card) has 6 tiers and `health`. So R7 can land before E9.1 with no data change.
 
 **Tiers.** `RunData.MAX_TIERS` becomes 12: tiers 5 to 12 are regions 9 to 16, added at E9.1 to E16.1 in the shape of 14.8. `RunData.NORMAL_TIERS` is 4. Normal runs and the daily use at most tier 4, so nothing of regions 9 to 16 reaches them (Bart; PROGRESSION 3.3). `DailyRecord` checks its `tier` against `NORMAL_TIERS`, which is 4 as before. An Advanced run uses the player's whole tier, so tiers 5 to 12 as their regions are cleared, with their towers, creatures, bosses, cards and features.
 
@@ -2663,7 +2684,8 @@ var advanced: Dictionary                               # the run.json key as che
 # MapAssembler
 static func assemble(run_seed: int, data: RunData, catalog: Catalog, tier: int = 0, advanced: bool = false) -> LevelData
     # The same plan as a normal run's. Advanced: every strength times strength_pct (rounded half up), start_gold from
-    # the key, "top_tier": 6, and "tower_damage": true when a creature or boss of the run's tiers 0 to tier has tower_attack
+    # the key, "top_tier": 6, and "tower_damage": true when a creature or boss of the run's tiers 0 to tier hurts towers
+    # (Catalog.hurts_towers()); from tier 5, band 2 draws only packs that hurt towers (A13c, 15.24)
 # RunSession
 static func start(run_seed: int, day: String, relaxed: bool, pool: Array[StringName], data: RunData, catalog: Catalog, tier: int = 0, advanced: bool = false) -> RunSession
     # also null for an Advanced run with a day or without data.advanced, and for a normal run or daily above NORMAL_TIERS
@@ -2752,14 +2774,14 @@ A custom map is made of the level shape's own keys (2.4), so it becomes a level 
  "best": 2750}
 ```
 
-- `level_data(catalog)` adds `"format": 1`, `"id"` (the map's id, or `"map_0"` for a map never saved, which no saved game accepts), `"name"`, `"strength": 100`, `"star3": {"kind": "no_lives_lost"}` and `"top_tier"` when it is above 3. From S14 it also adds `"tower_damage": true` when a creature its waves bring has `tower_attack`, counting what creatures summon, split into or release (15.5). No hint and no Twist. `star3` is there only because the level shape needs it, as on a run map: custom maps have no stars.
+- `level_data(catalog)` adds `"format": 1`, `"id"` (the map's id, or `"map_0"` for a map never saved, which no saved game accepts), `"name"`, `"strength": 100`, `"star3": {"kind": "no_lives_lost"}` and `"top_tier"` when it is above 3. From S14 it also adds `"tower_damage": true` when a creature its waves bring hurts towers (`Catalog.hurts_towers()`, which counts what creatures summon, split into or release, and bursts; 15.5). No hint and no Twist. `star3` is there only because the level shape needs it, as on a run map: custom maps have no stars.
 - Played on Normal only: 20 lives (rules.json `start_lives`) and the map's gold. No Relaxed, no stars, no hint and no Twist (CUSTOM_MAPS 4.4, 6.1).
 - The play content of a map is its `grid`, `start_gold`, `gates`, `top_tier`, `towers` and `waves`: everything in `to_data()` but `format`, `id`, `name` and `best`.
 
 **The load check**, `CustomMap.from_data`, accepts a map still being made, so a map that is not yet playable is kept. All or nothing:
 
 - `format` 1. `id` is `map_<n>`, n from 1 to `MAX_MAPS`, equal to its file's name. `name` follows the name rule below.
-- `grid`: `ROWS_MIN` to `ROWS_MAX` rows, 8 to 13, of 7 characters of `LevelData.GRID_CHARS`. The editor draws the whole map, so a taller one never reaches it. Nothing else about the map is checked here: not the routes, the entrances, the home or the counts.
+- `grid`: `ROWS_MIN` to `ROWS_MAX` rows, 8 to 13, of 7 characters of `CHARS` (A13c). `CHARS` is format 1's own list, the grid characters before A13c, and does not follow `LevelData.GRID_CHARS`, so A13c's `H` and `S` do not widen what a format 1 map may hold (the format rule below). The editor draws the whole map, so a taller one never reaches it. Nothing else about the map is checked here: not the routes, the entrances, the home or the counts.
 - `start_gold` 0 to 100,000; `gates` 0 to 3; `top_tier` 3 to 6; `towers` 0 to `LevelData.MAX_TOWER_KINDS` ids with no repeats.
 - `waves`: 0 to `MAX_WAVES`, each with 0 to `MAX_GROUPS` groups and a `strength` of 50 to 1,000, read as 100 when missing and always written. Each group has the shape and limits of 2.4, except `entrance`: 1 to 4 here, because a map in progress may send creatures from an entrance it does not have yet. The play check matches it to the map.
 - Ids must be well formed. Unknown ones load, and the play check refuses them.
@@ -2809,7 +2831,7 @@ A custom map is made of the level shape's own keys (2.4), so it becomes a level 
 | 15 | `creatures` | `locked` | A creature or boss not in `unlocked["creatures"]` | wave, id |
 | 16 | `features` | `locked` | A grid character not in `unlocked["chars"]` | feature: its kind; cells: every tile of that kind |
 | 17 | `limits` | `bosses` | A wave whose groups bring more than `MAX_BOSSES` bosses | wave, count, limit |
-| 17 | `limits` | `creature` | A wave whose groups bring more of one creature than `WAVE_LIMITS` allows. The creatures are tried in `WAVE_LIMITS` order (`mender`, `hootling`, `mistwisp`, as CUSTOM_MAPS 5.2 lists them), each through the waves in order. | wave, id, count, limit |
+| 17 | `limits` | `creature` | A wave whose groups bring more of one creature than `WAVE_LIMITS` allows. The creatures are tried in `WAVE_LIMITS` order (`mender`, `hootling`, `mistwisp`, as CUSTOM_MAPS 5.2 lists them, then A13c's `potlid` and `drumkin`, 15.24), each through the waves in order. | wave, id, count, limit |
 | 18 | `crowded` | `spawn` | A wave that spawns more than `LevelData.SPAWN_BOUND`, counted as 2.4 counts | wave, count, limit |
 | 18 | `crowded` | `save` | The last step: `Battle.create` refuses the level | |
 | 19 | `invalid` | `level` | The last step: `LevelData.from_data` refuses the level. A bug. | |
@@ -2856,7 +2878,7 @@ The level design guides stay in tests/levels/ only: a tunnel's share of a route,
 - `towers`: the towers those levels offer. `creatures`: the creatures and bosses their wave groups bring. Both in campaign order of first appearance (levels in campaign order, then `towers` in file order, groups in wave order), so the pickers need no sort.
 - `chars`: `PLAIN` always (scenery, road, socket, spot, entrances 1 to 4, the home), plus every group in `FEATURES` that any of those grids uses, whole: the four slide arrows together, and both stump letters together.
 - `top_tier`: the highest `top_tier` among those levels, and 3 when none is higher.
-- `FEATURES` lists the features the map maker offers. A feature that EXPANSION2.md adds joins it only by amendment, with a tool (CUSTOM_MAPS 4.7). Until then a map with it shows `features`, and a level with it cannot be copied.
+- `FEATURES` lists the features the map maker offers. A feature that EXPANSION2.md adds joins it only by amendment, with a tool (CUSTOM_MAPS 4.7). A13c adds none: `H` and `S` are not in `CHARS`, so no map holds them and a level with them cannot be copied (15.20). Adding them later takes a tool, `CHARS` and a new map format.
 
 **The editor's limits** are CustomMap constants. `problems()` checks them, except the row count, which `from_data` checks because the editor draws the whole map. So a later change to the other limits never stops a saved map from loading.
 
@@ -2868,13 +2890,13 @@ The level design guides stay in tests/levels/ only: a tunnel's share of a route,
 | `GROUP_MAX` | 120: the most one group's stepper offers | the UI; past it, `crowded` |
 | `BOSS_GROUP_MAX` | 2: a boss group holds 1 or 2 | the UI; past it, `limits` |
 | `MAX_BOSSES` | 2 bosses in one wave's groups | `limits` |
-| `WAVE_LIMITS` | `mender` 20, `hootling` 6 and `mistwisp` 6 in one wave | `limits` |
+| `WAVE_LIMITS` | `mender` 20, `hootling` 6 and `mistwisp` 6 in one wave; A13c adds `potlid` 6 (S18) and `drumkin` 6 (S19), 15.24 | `limits` |
 
 - They count a wave's own groups, not what a boss summons or releases (CUSTOM_MAPS 3.6). Two waves at once then stay inside every save tally of 5.6 and 14.7: at most 4 bosses, so at most 4 that summon (8 allowed); 40 healers (40 allowed); and 6 Hootlings and 2 Glimmertoads a wave, so 16 that wake (40 allowed).
 - A creature with no row, such as a new healer from EXPANSION2.md, is still safe: the last step's `Battle.create` refuses a map that could pass a tally, as `crowded` (`save`). EXPANSION2.md adds a row for a creature that needs a message of its own (CUSTOM_MAPS 3.6).
 - The value lists of CUSTOM_MAPS 3.5 and 4.1 (strength, times, gold) are the UI's. Each sits inside the level shape's limits (2.4), so neither check needs them.
 - The painting refusals of CUSTOM_MAPS 2.5 read `Sim.MAX_ENTRANCES`, `LevelData.MAX_SPOTS`, `LevelData.MAX_SOCKETS`, `MapShape.MAX_TUNNEL_TILES` and `MapShape.MAX_BRIDGES`. The letters `P` and `Q` allow two stump pairs.
-- **Every custom battle can be saved.** `Battle.create` gains S7's rule for the at once tallies: it returns null for a level whose waves, each with all its groups still to come, pass the tallies of 5.6 and 14.7 (8 that summon, 40 that heal, 40 that wake), counted as `Battle.from_data` counts them. So no battle starts that a save of could not load. Real levels never come near them (tests/save/).
+- **Every custom battle can be saved.** `Battle.create` gains S7's rule for the at once tallies: it returns null for a level whose waves, each with all its groups still to come, pass the tallies of 5.6 and 14.7 (8 that summon, 40 that heal, 40 that wake, and from S18 40 that lend or drum, 15.23), counted as `Battle.from_data` counts them. So no battle starts that a save of could not load. Real levels never come near them (tests/save/).
 
 **New maps and copies** (CUSTOM_MAPS 1.4):
 
@@ -2914,6 +2936,8 @@ const GROUP_MAX: int = 120
 const BOSS_GROUP_MAX: int = 2
 const MAX_BOSSES: int = 2
 const WAVE_LIMITS: Dictionary[StringName, int] = {&"mender": 20, &"hootling": 6, &"mistwisp": 6}
+                                                       # A13c: S18 adds &"potlid": 6 and S19 &"drumkin": 6, in that order
+const CHARS: String = ".#Go1234BTX^v<>PQ"              # A13c: the grid characters a format 1 map may hold; never follows GRID_CHARS
 const PLAIN: String = ".#Go1234B"                      # always unlocked
 const FEATURES: Array[String] = ["T", "X", "^v<>", "PQ"]   # the features the map maker offers, each unlocked whole
 var id: StringName                                     # &"map_1" to &"map_50"; &"" until first saved
@@ -3013,14 +3037,14 @@ What keeps every existing save loading:
 | `RunData.MAX_TIERS` | 4 | 12 |
 | Progress entries | 512 | no change: 96 levels and about 200 seen ids |
 
-- The build panel offers any number of towers in a grid that scrolls with a finger drag, every button at least `MIN_TOUCH`, in both layouts at both Fold5 sizes. Recommendation for EXPANSION2.md: at most 12 towers on a level, which tests/levels/ can check, because each offered tower takes up to ten looks in the map's atlas (15.13).
-- New creature abilities and new map features from EXPANSION2.md get their own amendment, as 14.4 to 14.6 did, landed by an engine step before their region's E{r}.1. `LevelData.GRID_CHARS` and `ROAD_CHARS`, `MapArt.ROAD_CHARS`, `RunSegments.ROAD_CHARS` and `RunData.TIER_FEATURES` grow then.
+- The build panel offers any number of towers in a grid that scrolls with a finger drag, every button at least `MIN_TOUCH`, in both layouts at both Fold5 sizes. At most 12 towers on a level, as EXPANSION2 8.2 accepts, checked by tests/levels/, because each offered tower takes up to ten looks in the map's atlas (15.13).
+- EXPANSION2.md's new creature abilities and map features are A13c (15.19 to 15.25), landed region by region by the engine steps S16 to S23 before each region's E{r}.1 (15.18). `LevelData.GRID_CHARS` and `ROAD_CHARS`, `MapArt.ROAD_CHARS`, `RunSegments.ROAD_CHARS` and `RunData.TIER_FEATURES` grow with them (15.20).
 - The campaign map needs nothing new from the data (15.14).
 
 ### 15.12 Theme (3.9; art-director)
 
 - `Silhouettes.draw_tower` draws tiers 1 to 6, with spec 0 or 1 from tier 3 on. Recommendation (PROGRESSION suggestion S1): tiers 4 to 6 are the tier 3 path's look plus a mark that grows with the tier, one to three small pennants, so each tier reads by shape and the atlas grows little. The art director's call, in docs/art/EXPANSION2_LOOK.md.
-- `MARKS` adds `&"damaged"`, for a tower at half health or less, and `&"knocked_out"`. Each is a shape, never only a color.
+- `MARKS` adds `&"damaged"`, for a tower at half health or less, and `&"knocked_out"`. Each is a shape, never only a color. A13c adds seven more, region by region, and two overlays (15.25).
 - Each region's towers, paths, creatures and bosses join Silhouettes' `TOWERS`, `SPECS`, `CREATURES` and `BOSSES`, and its ground joins MapArt's `GROUNDS`, with their Palette tokens and contrast pairs (E{r}.0).
 - `MapArt.draw_ground` and the other map draws handle any grid of 8 to 20 rows of `GRID_CHARS` without an error, valid map or not, because the editor draws maps in progress.
 
@@ -3045,11 +3069,11 @@ ui-engineer:
 - **Taller maps** (15.4), **the map maker** (15.9) and **ScoreScreen** (15.8).
 - InfoScreen adds the new towers, creatures and bosses, and the rules of tiers 4 to 6, tower damage, Advanced runs, custom maps and scoreboards, from RULES.
 
-audio-engineer: a sound or a deliberate silence for `tower_hit`, `knocked_out` and `repaired`, and a `fired` sound for each region's new towers and paths (E{r}.0).
+audio-engineer: a sound or a deliberate silence for `tower_hit`, `knocked_out` and `repaired`, and a `fired` sound for each region's new towers and paths (E{r}.0). A13c's events and the region by region UI: 15.25.
 
 ### 15.15 Performance (section 9)
 
-The planned peak rises from 200 to 240 live creatures: two full waves of 120. Maps grow to 20 rows and 32 towers. Recommendation for EXPANSION2.md: waves of regions 9 to 16 aim for 100 creatures or fewer, counting splits. The bound stays 120 (2.4).
+The planned peak rises from 200 to 240 live creatures: two full waves of 120. Maps grow to 20 rows and 32 towers. EXPANSION2 7.8 takes the recommendation: at most 80 creatures a wave on maps of up to 16 rows and 100 on taller ones, counting splits. The bound stays 120 (2.4). A13c's costs: 15.25.
 
 The budget on the Fold5, at 3x on both screens, on a 20 row map at its most crowded wave, while scrolling and through a fold mid-wave:
 
@@ -3082,7 +3106,7 @@ Checked in tests/save/:
 |---|---|---|
 | tests/sim/ | sim-engineer | `high_tiers` and its checks; upgrades to tier 6, the refusal order at top tiers 3 to 6 and under a Twist cap, `upgrade_options` at every tier, the spec kept, the star queries; `top_tier` read, and written only when not 3; star3 caps below the top tier; 20 row maps: routing, the seal check and the line method at the far corner; tower damage: every rule of 15.5 at its edges, the tick order, the events, the queries, the repair and sell prices, `add_tower` refused in a damage battle; the score: every part, Relaxed, a Twist, 0 unless won, its ceiling, equal after a save and load mid-wave; `Battle.create` refusing the at once tallies; the pre-A13 fixture and S8's load and play on equal; hostile saves for every new key; snapshot, restore and continue equal to an uninterrupted run at tier 6 and with tower damage; MapShape (A13b): every case of its table at its edges (tunnels of 1, 4 and 5 tiles, a bend, a fork, a dead end, a socket beside, 6 and 7 tunnel tiles; a bridge on the edge, one short of road, two side by side, 3 and 4 bridges; a slide pointing off the map and at scenery, runs of 1 and 2 tiles, a bend, mixed arrows), its order, and no entry on any real level or run map; `LevelData.of_grid` on hostile grids, never a crash; the perf case (15.15) |
 | tests/save/ | sim-engineer | Scores: shape, defaults, hostile files, every ceiling, the run order with Relaxed halves and ties, the same day kept once, the daily record merged at launch, `advanced_open` at both edges of the window and the slack; CustomMap (as A13b settled it): maps in progress load, 8 to 13 rows (7 and 14 refused), `top_tier`, a group's entrance 1 to 4, every strength written out; hostile maps; names (characters outside the set, runs of spaces, 25 characters); every `problems()` code and case with its details and in order, `no_route` only after codes 1 and 2, the last step only on an empty list, an unknown id as `locked`; a map at each editor limit and one past it; `unlocked()`: whole features, the plain characters, the top tier, campaign order; `new_map`'s defaults; `from_level` on every campaign level, each copy it makes with no problems when that level's content is unlocked, null for the rest; `matches()`: equal, after a rename, after a change to the play content, and a reused id; the map store: 50 slots, the lowest free id, the id set only on a good write, a damaged map skipped and deleted, a locked map and a newer format left alone, never a crash; the `custom` saved game round trip at top tiers 3 to 6 and its refusals; GameData with 16 regions and `advanced.level`; the sizes of 15.16 and the launch time |
-| tests/levels/ | level-designer | `top_tier` as PROGRESSION 1.2 sets it, and none on regions 1 to 8; every tower a level offers has its tiers; `tower_damage` exactly when a creature the level can bring has `tower_attack`, with towers that have health; the row counts of EXPANSION2.md; at most 12 towers a level, if EXPANSION2.md agrees; every map rule of 14.13 on taller maps; from L9, the hard rules of tunnels, bridges and slides through MapShape, with the guides kept in the fixture (15.9) |
+| tests/levels/ | level-designer | `top_tier` as EXPANSION2 8.2 sets it (15.2), and none on regions 1 to 8; every tower a level offers has its tiers; `tower_damage` exactly when a creature the level can bring hurts towers (`Catalog.hurts_towers()`), with towers that have health; the row counts of EXPANSION2.md; at most 12 towers a level and the six rules of EXPANSION2 8.2; A13c's rows in 15.25; every map rule of 14.13 on taller maps; from L9, the hard rules of tunnels, bridges and slides through MapShape, with the guides kept in the fixture (15.9) |
 | tests/run/ | roguelite-engineer | `advanced` and its checks; `NORMAL_TIERS`; `assemble` with and without `advanced`, strengths and gold included; `RunSession.advanced` saved, missing and refused; the golden test |
 | tests/theme/ | art-director | Tiers 1 to 6 inside their boxes and distinct; the two marks; `draw_ground` on hostile grids; each region's cast and ground (E{r}.0) |
 | tests/render/ | render-engineer | A 20 row fixture: clipping at the top, middle and bottom of the scroll, `cell_at` and `enemy_at` after a scroll, the ground under its texture cap; tier 4 to 6 looks; damage bars and marks only with `tower_damage`; no node leak |
@@ -3100,61 +3124,412 @@ Goal: Bart's requests of 2026-12-02 on main, region by region, with the game shi
 Ground rules:
 
 - **Engine first, then content.** The engine steps prove themselves on fixtures, so no real data waits on them. Regions 1 to 8 play exactly as before after each one: the tier 0 golden test, S8's and S13's old saves and every older test pass.
-- **Nothing new shows to a player until its data or screen is in.** An Advanced run needs run.json's `advanced`, a region needs campaign.json, and the map maker and the scoreboards show once U13 and U14 land. They need nothing from the regions, so they run beside the expansion.
+- **Nothing new shows to a player until its data or screen is in.** An Advanced run needs run.json's `advanced` and U12b, a region needs campaign.json, and the map maker and the scoreboards show once U13 and U14 land. They need nothing from the regions, so they run beside the expansion.
+- **Each region lands on its own** (A13c). Its own engine steps land before its content: a sim step, a render step, a UI step, and its looks and sounds. No step builds a rule before the region that first needs it.
 - **The region loop** of A12 then runs for regions 9 to 16 in order. A region's content may be built while the region before it is tuned, but its pass waits for that tuning.
-- New creature abilities and map features get an amendment and an engine step before their region (15.11).
 - Names stay provisional until Bart sees them (CLAUDE.md), so they never hold up a step. An id is fixed when it lands and does not follow a later rename (15.1).
-- The DM checks each new region on the Fold5, on both screens, scrolling and folding mid-wave, once U11, U12, V6 and V7 are in.
+- The DM checks each new region on the Fold5, on both screens, scrolling and folding mid-wave, once U11, U12a, V6 and V7 are in.
 - At most four agents at once. Sizes: S is a short task, M a normal one, L a large one that the DM may split where the row says.
-- Labels: commits already use S12, G7, U6 to U9, A9 and L8, so this plan goes on at S13, G8, U10, V6, A4, AU2, R7, B8, L9, QA6 and SEC4. The campaign map, the DM's task U7, is U10 here, because commit ed4ec27 is already called U7. The DM's commits call PROGRESSION.md G9 (9ac6343) and CUSTOM_MAPS.md G10 (6f6676e), so CUSTOM_MAPS.md's fold into RULES.md is G11.
+- Labels: commits already use S12, G7, U6 to U9, A9 and L8, so this plan goes on at S13, U10, V6, A4, AU2, R7, B8, L9, QA6 and SEC4. The campaign map, the DM's task U7, is U10 here, because commit ed4ec27 is already called U7. The DM's commits call EXPANSION2.md G8 (dd9d84b), PROGRESSION.md G9 (9ac6343) and CUSTOM_MAPS.md G10 (6f6676e). So CUSTOM_MAPS.md's fold into RULES.md is G11, and the fold of EXPANSION2.md, PROGRESSION.md and tower damage is G12. A13c splits U12 into U12a and U12b, and adds S16 to S23, V9 to V16, U15 to U22 and SEC5.
 
 Engine steps:
 
 | Step | Agent | Size | Builds | Depends on | Done when |
 |---|---|---|---|---|---|
-| **U10** | ui-engineer (in progress) | M | The campaign map (15.14) | this contract | its tests/ui/ rows; screenshots at both Fold5 sizes |
-| **G8** | game-designer | M | RULES.md with EXPANSION2.md, PROGRESSION.md and tower damage folded in, confirming or changing each assumption of 15.2 and 15.5 to 15.8; the rules.json numbers of 15.5 and 15.6 | the approved design files | The DM checks RULES.md against section 15. Any difference is a contract change request. |
+| **U10** | ui-engineer (done, 40e5372) | M | The campaign map (15.14) | this contract | its tests/ui/ rows; screenshots at both Fold5 sizes |
+| **G8** | game-designer (done, dd9d84b) | L | docs/design/EXPANSION2.md. A13c settles its contract requests (15.19). | PROGRESSION.md | the DM checked it; A13c answered its 14.1 |
 | **S13** | sim-engineer (in progress) | L | First, with today's build: a mid-wave game_level.json fixture. Then 15.2 and 15.3: `high_tiers`, `TowerType.top_tier()`, LevelData's `top_tier`, tiers in Battle, the new tier limits, `MAP_ROWS_MAX` 20, `MAX_SPOTS` 32, `MAX_TOWER_KINDS` 32, enemies 128, `region_stars` 16 | this contract | its tests/sim/ rows; both old saves load and play on equal |
-| **A4** | art-director | M | 15.12 for every region: tiers 4 to 6, the two marks, `draw_ground` on any grid. Then docs/art/EXPANSION2_LOOK.md | this contract; EXPANSION2.md for the look file | tests/theme/; one sheet of tiers 1 to 6 of two towers, with both marks |
+| **A4** | art-director (look file done, a83bc2a) | M | 15.12 for every region: tiers 4 to 6, the two marks, `draw_ground` on any grid. Then docs/art/EXPANSION2_LOOK.md, whose part two plans each region's E{r}.0 | this contract | tests/theme/; one sheet of tiers 1 to 6 of two towers, with both marks |
 | **AU2** | audio-engineer | S | Sounds or deliberate silences for the three events of 15.5. The names are fixed here, so it needs no sim | this contract | tests/audio/ |
-| **S15** | sim-engineer | L | 15.8 to 15.10 in src/save/: Scores; CustomMap as A13b settled it (the load check, `problems()` with its cases and details, `unlocked()`, `new_map`, `from_level`, `matches`, `level_data(catalog)`); the map store; SavedGame `custom` at top tiers 3 to 6; GameData with 16 regions. In src/sim/: MapShape and `LevelData.of_grid`, and `Battle.create`'s at once rule (15.9). The DM may split MapShape, `of_grid` and `problems()` off as S15b. | S13; G10 | the tests/save/ rows, and the tests/sim/ rows for MapShape and `of_grid` |
-| **R7** | roguelite-engineer | M | 15.7 in src/run/ | S13 | the tests/run/ rows; the golden test |
+| **R7** | roguelite-engineer | M | 15.7 in src/run/. Its two tower damage clauses land here when S14 is in, and otherwise with E9.1 (15.5). | S13 | the tests/run/ rows; the golden test |
 | **V6** | render-engineer | M | 15.4 and 15.13 for taller maps and the tier looks | S13, A4 | tests/render/; screenshots of a 20 row fixture scrolled to the middle, on both screens |
 | **U11** | ui-engineer | M | 15.4: MapScroll, scrolling in BattleScreen, the dock and hint on maps that scroll. The DM integrates it with V6. | S13, U10 | its tests/ui/ rows; screenshots at the top, middle and bottom, at both Fold5 sizes |
-| **S14** | sim-engineer | L | 15.5 and 15.6: tower damage and the score, and the perf case (15.15); GameData's check of `advanced.level` (15.7). The DM lands it with G8's rules.json keys as one step. | S15, R7, G8 | its tests/sim/ and tests/save/ rows |
+| **S14** | sim-engineer | L | 15.5 as A13c settled it, except bursts (S19) and decoys and thorns (S17): health, the three picks, the attack timer, knock-outs, `repair_tower`, `repair_all` and their prices and refusals, selling, the events, queries and save keys; `Catalog.hurts_towers()`; 15.6, the score; and the perf case (15.15). The DM lands it with three rules.json keys in one step, `repair_pct` 40, `score_life_pct` 20 and `score_relaxed_pct` 50, written by the game designer or granted in S14's brief. | S13 | its tests/sim/ and tests/save/ rows |
+| **G12** | game-designer | M | RULES.md with EXPANSION2.md, PROGRESSION.md and tower damage folded in, as section 15 settles them, with the requests of EXPANSION2_LOOK 14 to the designer (the knocked out wording, the marks, the vane, the acorns, and the Drumkin if Bart takes it) | G8, G9, this amendment | The DM checks RULES.md against section 15. Any difference is a contract change request. |
+| **S15** | sim-engineer | L | 15.8 to 15.10 in src/save/: Scores; CustomMap as A13b and A13c settled it (the load check with `CHARS`, `problems()` with its cases and details, `unlocked()`, `new_map`, `from_level`, `matches`, `level_data(catalog)`); the map store; SavedGame `custom` at top tiers 3 to 6; GameData with 16 regions. In src/sim/: MapShape and `LevelData.of_grid`, and `Battle.create`'s at once rule (15.9). With S14 in, `level_data()` sets `tower_damage` through `hurts_towers()`; otherwise S14 adds that. The DM may split MapShape, `of_grid` and `problems()` off as S15b. | S13; G10 | the tests/save/ rows, and the tests/sim/ rows for MapShape and `of_grid` |
 | **U13** | ui-engineer | M | ScoreScreen (15.8), read only, on fixture scores | S15 | its tests/ui/ rows; screenshots |
 | **G10** | game-designer (done, 6f6676e) | S | docs/design/CUSTOM_MAPS.md. A13b settles its contract requests (15.9). | a free slot | the DM checked it; A13b answered section 10 |
-| **G11** | game-designer | S | CUSTOM_MAPS.md's short section into RULES.md (its limits and unlock rule), and its `limits` lines reworded within 2.1 (15.9) | G10; Bart's answers to CUSTOM_MAPS 9, or the DM's go ahead | as G8 |
+| **G11** | game-designer | S | CUSTOM_MAPS.md's short section into RULES.md (its limits and unlock rule), and its `limits` lines reworded within 2.1 (15.9) | G10; Bart's answers to CUSTOM_MAPS 9, or the DM's go ahead | as G12 |
 | **L9** | level-designer | S | tests/levels/fixtures/map_rules.gd takes its hard rules of tunnels, bridges and slides from MapShape and keeps the level design guides, so each rule is written once (15.9, 15.17) | S15 (or S15b) | tests/levels/ pass and check the same rules as before |
 | **V7** | render-engineer | S | 15.13 for tower damage | S14, A4 | tests/render/ |
-| **U12** | ui-engineer | L | 15.14: the tower panel for tiers 4 to 6 and damage, star sentences, the scrolling build panel, the score on EndPanel and LevelCard, the Advanced offer on RunCard with `App.clock_source`, the run end lines, recording at every end (15.8), the Continue card's name for an Advanced run. The DM may split damage off. | S14, R7, U13 | its tests/ui/ rows; screenshots |
-| **B8** | balance-analyst | M | The bots (PROGRESSION 6): tiers 4 to 6 in the plain mixed recipe, tall and wide searches, repairs and selling under damage, the score in every report, Advanced runs at every tier | S14, R7 | the bots play fixtures with each; a trial report |
-| **U14** | ui-engineer | L | The map maker (15.9 and CUSTOM_MAPS.md): the Map maker button; MapsScreen with the list, the map card, Copy and Copy a level; MapEditor with tap and drag painting and no scrolling, the tools and their refusals, Waves, Setup, Undo, the status line, What to fix and the marks; the writes after every change; the best rule; playing, restarting and resuming a custom map, the `custom` saved game in the App, its Continue card and end panel, and the win check; and the My maps board. The DM may split it: the list, card and play first, then the editor. | S14, S15, U12, U13; G10 with Bart's answers or the DM's go ahead | its tests/ui/ rows; screenshots of the editor at 8 and 13 rows on both Fold5 screens, with every tool and every paintable cell reachable on the cover, and of the list, the map card and a custom map's end panel |
+| **U12a** | ui-engineer | M | 15.14 for tiers and damage: the tower panel for tiers 4 to 6; with tower damage, the health row, Repair with its price, Repair all beside the call button, their refusal lines and the knocked out lines (EXPANSION2 5.9); the star sentences; the scrolling build panel; the level card's line "Creatures here can damage towers."; the How to play page "Repairs" | S14 | its tests/ui/ rows; screenshots |
+| **U12b** | ui-engineer | M | 15.14 for scores and Advanced runs: the score on EndPanel and LevelCard, the Advanced offer on RunCard with `App.clock_source`, the run end lines, recording at every end (15.8), and the Continue card's name for an Advanced run | S14, S15, R7, U13 | its tests/ui/ rows; screenshots |
+| **B8** | balance-analyst | M | The bots (PROGRESSION 6): tiers 4 to 6 in the plain mixed recipe, tall and wide searches, repairs as EXPANSION2 12.2 plays them (Repair all when it can pay, else in spot order) and selling under damage, the score in every report, Advanced runs at every tier | S14, R7 | the bots play fixtures with each; a trial report |
+| **U14** | ui-engineer | L | The map maker (15.9 and CUSTOM_MAPS.md): the Map maker button; MapsScreen with the list, the map card, Copy and Copy a level; MapEditor with tap and drag painting and no scrolling, the tools and their refusals, Waves, Setup, Undo, the status line, What to fix and the marks; the writes after every change; the best rule; playing, restarting and resuming a custom map, the `custom` saved game in the App, its Continue card and end panel, and the win check; and the My maps board. The DM may split it: the list, card and play first, then the editor. | S14, S15, U12b, U13; G10 with Bart's answers or the DM's go ahead | its tests/ui/ rows; screenshots of the editor at 8 and 13 rows on both Fold5 screens, with every tool and every paintable cell reachable on the cover, and of the list, the map card and a custom map's end panel |
 
-Suggested waves, at most four agents each. The DM starts a step once what it depends on is in:
+**Each region's engine steps** (A13c). They land before the region's content, E{r}.1. Every sim step adds its region's rules with their tests/sim/ rows (15.25), its save keys to the hostile saves, a game saved mid-wave with its towers and creatures that plays on equal to an unbroken one, and its towers and creatures to the perf case (15.15). Every render step draws its region's shots, marks and effects from fixtures, with no node leak. Every UI step adds its numbers to the tower and creature panels (RULES 9.3 to 9.5) and its towers, creatures and feature to InfoScreen. E{r}.0 is the art director's part of EXPANSION2_LOOK.md for the region (M): its towers at every look, its creatures and boss, its scenery, and the extras below, with the audio engineer's sounds beside it (S).
 
-1. Now: U10 (running), S13, A4, AU2. G8 as soon as the design files are approved; it can take AU2's place.
-2. After S13: S15, R7, V6 and U11.
-3. After S15, R7 and G8: S14 and U13, and L9 and G11 when a slot opens.
-4. After S14: U12, V7 and B8. Then U14, beside the region loop.
+| Region | Sim (sim-engineer) | Render (render-engineer) | UI (ui-engineer) | E{r}.0 extras |
+|---|---|---|---|---|
+| 9 | **S16** (M): chain jumps (Firefly Jar); support kinds and beat towers, with kind `mend` (Tinker's Shed); GameData's check of `advanced.level` (15.7), which needs R7. The Gnawler and Rumblefoot need only S14 and today's release. | **V9** (S): the spark's zigzag; hammer sparks on `mended`; bites and stomp rings | **U15** (S): jumps and mends; a creature's tower attack rows; the level card's tower list | spark, mend, bite and stomp sounds |
+| 10 | **S17** (L): `H` and hilltops (15.20); the Lighthouse's build up; kind `decoy`, decoys first and thorns; cloak | **V10** (S): the beam, wider with build up; crumb bursts and thorn stars; the Lobber's arc; range rings on hilltops | **U16** (S): the hilltop line; build up; thorns; cloak | MapArt's `H`; beam, thorn and throw sounds |
+| 11 | **S18** (L): pecks and `MAX_PECKS`; stings; lend, `MAX_AURAS` and `potlid` in `WAVE_LIMITS`; the hit cap | **V11** (S): wood chips; stings; the three marks | **U17** (S): pecks, stings, lent armor, the cap | marks `stung`, `pecked`, `lent` |
+| 12 | **S19** (L): kind `well`; kind `hold` with its rest; bursts in `hurts_towers()`; drums, in `MAX_AURAS`, and `drumkin` in `WAVE_LIMITS`; steal and `lives` 0 | **V12** (S): coins; bursts; the two marks | **U18** (S): extra gold, holds, bursts, drums, the steal | marks `held`, `drummed`; cuckoo, chime, burst and steal sounds |
+| 13 | **S20** (L): `S` and stepping stones (15.20); kind `guard` and sturdy gates; `whole_map`; climbing and `steps` in `routes()`. `ROAD_CHARS` gains `S`, and tests in tests/sim/, tests/run/ and tests/theme/ pin it to one value, so the DM lands S20 with the one line changes of `MapArt.ROAD_CHARS` and `RunSegments.ROAD_CHARS` in one step. | **V13** (M): sturdy gates; the climb icon; climbs; dove streaks; no ring for the whole map | **U19** (S): "Whole map", sturdy gates, climbers | MapArt's `S`; `draw_sturdy`; the climb sound |
+| 14 | **S21** (M): kind `vane`, bent lines, hovers and `fly_via` in `routes()`. The Kite Post is a `line` with `hits` `air`, which the data already allows. | **V14** (M): bent flight lines and the hover ring; `held` while hovering; the kite ribbon; the Dropper's drop | **U20** (S): the vane's reach and hover | none beyond the cast |
+| 15 | **S22** (M): kind `hush`; pounce; slippery. The Goldnose and Grabblepaws use S14's `costly` pick. | **V15** (S): the hush mark and ring; the fox's streak | **U21** (S): hush, pounce, slippery | mark `hushed`; the "shh" |
+| 16 | **S23** (M): kind `crow`; Treehouse growth; fluff. Old Midnight needs only S14, today's dig and today's summon. | **V16** (S): `night` for Old Midnight; acorns; going home; `draw_growth`; fluff | **U22** (S): crows, growth, fluff | mark `night`; `draw_growth`; crow and fluff sounds |
 
 The region loop, for each region r from 9 to 16, at content tier r - 4:
 
 | Step | Agent | Size | Builds | Depends on | Done when |
 |---|---|---|---|---|---|
-| **E{r}.0** | art-director, with the audio-engineer beside | M, then S | The region's looks from EXPANSION2_LOOK.md: its 2 towers at every tier, its creatures, boss and ground, and any new feature; the `fired` sounds of its towers | A4, AU2; the region's part of EXPANSION2_LOOK.md | tests/theme/, tests/audio/ |
-| **E{r}.1** | game-designer first, then roguelite-engineer and level-designer side by side | S, then S and L | As A12's E{r}.1, plus: the new towers with `high_tiers` and `health`. E9.1 also gives both to the 10 older towers and writes `region_stars` with 16 values. Levels r{r}_l1 to r{r}_l6 with their `top_tier` and `tower_damage`, and tier r - 4 in run.json. E9.1 also adds run.json's `advanced`. The DM integrates the three as one step. | S13, S14, S15, R7, V6, V7, U11, U12, B8; E{r}.0; E{r-1}.1 | GameData loads with no problems; tests/levels/ and tests/run/, the golden test included |
-| **E{r}.2** | balance-analyst | M | The pass: every level and Twist so far (RULES 12.6), with scores; runs at tiers 0 and 4; Advanced runs at tier r - 4; the daily; the most crowded new wave as a saved game | E{r}.1, B8, E{r-1}.3 | the report |
+| **E{r}.0** | art-director, with the audio-engineer beside | M, then S | The region's looks and sounds in the table above | A4 and AU2 | tests/theme/, tests/audio/ |
+| **E{r}.1** | game-designer first, then roguelite-engineer and level-designer side by side | S, then S and L | As A12's E{r}.1, plus: the region's towers with `high_tiers` and `health`, and its creatures with the fields of 15.21. E9.1 also gives `high_tiers` and `health` to the 10 older towers and writes `region_stars` with 16 values. Levels r{r}_l1 to r{r}_l6 with their `top_tier`, `tower_damage` and tower lists (EXPANSION2 8.2), and tier r - 4 in run.json with its packs, cards and segments (EXPANSION2 11, 15.24). E9.1 also adds run.json's `advanced`; the offer shows once U12b is in too. The DM integrates the three as one step. | the region's sim, render and UI steps and E{r}.0; E{r-1}.1; for E9.1 also S14, S15, R7, V6, V7, U11 and U12a | GameData loads with no problems; tests/levels/ and tests/run/, the golden test included |
+| **E{r}.2** | balance-analyst | M | The pass: every level and Twist so far (RULES 12.6), with scores and EXPANSION2 12.2's checks; runs at tiers 0 and 4; Advanced runs at tier r - 4; the daily; the most crowded new wave as a saved game | E{r}.1, B8, E{r-1}.3 | the report |
 | **E{r}.3** | game-designer | M | Tuning from E{r}.2 | E{r}.2 | RULES.md and data/stats/ in one step, with a list of level changes |
 | **E{r}.4** | level-designer | S | The level changes | E{r}.3 | tests/levels/ |
+
+**Who works when.** One agent a column, so never more than four at once:
+
+| Column | Steps, in order |
+|---|---|
+| sim-engineer | S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23 |
+| render-engineer | V6, V7, then V9 to V16 in region order, then V8 |
+| ui-engineer | U11, U12a, U13, U12b, U15, then U14 and U16 to U22, each region's step before its E{r}.1 |
+| the fourth slot | R7, AU2 (if not done), G12, B8, L9, G11, then E9.0 to E16.0 as slots free up, and each region's E{r}.1 to E{r}.4 |
+
+What can run beside the steps now open:
+
+| Step | Can run beside it | Waits for it |
+|---|---|---|
+| S14 | R7, V6 and U11; then G12, AU2, G11 and the E{r}.0 steps as slots free up | V7, U12a, B8 (with R7), U12b, and the rest of the sim column |
+| S15 | R7, V6, U11, V7, U12a, B8, G12, G11, AU2 and the E{r}.0 steps | U13, L9, U12b, U14, and S16 onward |
+| R7 | S14 or S15, V6, U11, G12, AU2, the E{r}.0 steps | B8, U12b, S16 (its GameData check), E9.1 |
+| V6 | S14 or S15, R7, U11, G12, AU2, the E{r}.0 steps | V7 and the rest of the render column, E9.1 |
+| U11 | S14 or S15, R7, V6, G12, AU2, the E{r}.0 steps | U12a and the rest of the ui column, E9.1 |
+
+- **Right after S13** the sim engineer starts S14, which needs nothing else and opens V7, U12a and B8, the steps region 9 waits on. S15 needs only S13 and G10, so the DM may take it first to bring the map maker and scoreboards sooner; then S14 adds the `tower_damage` rule to `CustomMap.level_data()`.
+- The E{r}.0 steps need only A4 and AU2, so the art director can run ahead of the sim column, region by region.
+- The sim column stays ahead of the content: each region's sim step lands while the region before it is built and tuned. When a column has nothing ready, its slot goes to the fourth column's next step. E{r}.1's roguelite and level parts take two slots, so a small render or UI step waits then.
 
 Last:
 
 | Step | Agent | Size | Builds | Depends on | Done when |
 |---|---|---|---|---|---|
 | **B9** | balance-analyst | M | The final reports: all 96 levels and every Twist, runs at tiers 0 and 4, Advanced runs at every tier from 5 to 12, and the daily at tiers 0 to 4 | E16.4 | every bar met, or the misses listed for the game designer |
-| **V8** | render-engineer | S | The Fold5 at the most crowded wave B9 finds, on a 20 row map, at 3x on both screens, scrolling, with a fold mid-wave (15.15) | V7, B9 | the numbers within 15.15 |
-| **QA6** | qa-reviewer | M | All of A13 on the Fold5: taller maps, tiers, damage, scores, Advanced runs, the map maker, the scoreboards and the campaign map; a save from the build before A13; the launch time | U14, E16.4 | a QA report in docs/reviews/ |
+| **V8** | render-engineer | S | The Fold5 at the most crowded wave B9 finds, on a 20 row map, at 3x on both screens, scrolling, with a fold mid-wave (15.15) | V16, B9 | the numbers within 15.15 |
+| **QA6** | qa-reviewer | M | All of A13 on the Fold5: taller maps, tiers, damage, scores, Advanced runs, the map maker, the scoreboards and the campaign map; every new tower, creature, boss and feature; a save from the build before A13; the launch time | U14, E16.4 | a QA report in docs/reviews/ |
 | **SEC4** | security-reviewer | M | Custom map files and names, the play check on hostile maps, scores.json, the clock and every new save key, against tampered files | S14, S15, R7, U14 | a security report in docs/reviews/ |
+| **SEC5** | security-reviewer | M | Every save key and data field of A13c against tampered files: the creature and tower keys of 15.23, `fly_via`, `MAX_AURAS`, `MAX_PECKS`, and the checks of the new kinds and fields | S23 | a security report in docs/reviews/ |
 
 The second expansion is done when all tests pass; the bots meet RULES 12.6 for all 96 levels and their Twists, the run bars at tiers 0 and 4, and PROGRESSION 6.3's bars for Advanced runs; the tier 0 golden test passes; the old saves load; the Fold5 holds 60 fps at the most crowded wave on a 20 row map on both screens while scrolling; killing the app mid-wave in every mode, custom maps included, resumes at that moment; and every Critical and High review finding is fixed.
+
+### 15.19 A13c: the answers to EXPANSION2 14.1
+
+The architect, 2026-12-03, with the DM's calls of that day, while Bart sleeps. The DM follows EXPANSION2 15's recommendations under Bart's approval of 2026-10-28 (CLAUDE.md), so Bart's answers can still change any of these. "EXPANSION2 5.2" means section 5.2 of EXPANSION2.md. Sections 15.20 to 15.25 hold the contract that follows from them.
+
+| # | Request | Answer | Why |
+|---|---|---|---|
+| 1 | Repairs only in a build phase | Accepted. New refusal `&"repairs_locked"` (15.5). | Calm, one thumb play, the same rule as gates. |
+| 2 | Repair all | Accepted: `repair_all()` and `repair_all_cost()`, all or nothing | One tap never leaves the player guessing. |
+| 3 | Attack damage not scaled by strength | Accepted. Tower health does not scale either. | A bite means the same on every level. |
+| 4 | A countdown attack timer | Accepted: `attack_left`, run as a breaker's timer, in place of `tower_at` | A slow stays neutral on bites per tile walked. |
+| 5 | Three picks | Accepted: `pick` is `nearest`, `costly` or `all` | One field and one switch in the attack. |
+| 6 | Bursts | Accepted: `burst`, counted by the switch through `Catalog.hurts_towers()` | It reuses the attack's hit and the defeats step. |
+| 7 | Decoys and thorns | Accepted, with a change: a creature's owed thorns land as one hit of their sum, or are lost (15.22) | One number a creature, not a list. Only a stomp can hit two fences at once, and then the sum meets armor and the cap once. Owed thorns are always 0 between ticks, so they are never saved. |
+| 8 | Knock-outs reset build up and growth | Accepted | A knocked out tower does nothing, so it keeps nothing it built. |
+| 9 | `health` in `tower_add` | Accepted, at least 1 on a tower that has health | Extra Icing needs it, and the floor keeps 0 where a tower has no health. |
+| 10 | A13's other assumptions | Confirmed. 15.5 now states them as rules. | The design keeps them as A13 assumed. |
+| 11 | Lives 0 and a gold take | Accepted: `lives` 0 only with `steal` | Any other creature at 0 lives would be a data mistake. |
+| 12 | Cloak | Accepted, as a check for each tower and creature when a tower aims | The same result as working it out with hiding, with no new state. |
+| 13 | Lend and drum | Accepted: worked out in step 2(f), never saved, bounded by `MAX_AURAS` | Nothing to save, and the tally bounds a tampered save. |
+| 14 | The hit cap | Accepted, applied last | One clamp at the end of each hit. |
+| 15 | Climbing | Accepted, with two rules of the architect's: a `break` climber breaks the gate as it leaves the gate's center, and a climber breaking a gate that stops being sturdy stops and climbs it | Walkers decide at centers, and "a sturdy gate cannot be climbed" stays true at every tick. |
+| 16 | Slippery | Accepted | Only a filter on which hits land. |
+| 17 | Fluff | Accepted: `calm_ticks`, saved | The count must survive a resume. |
+| 18 | Old Midnight's cloak | Accepted: today's dig fields, events and place in the tick (2(b)). The render draws the `night` mark for it by its id (15.25). | No new rule. |
+| 19 | Sixteen towers | Accepted: 8 new kinds and the attack fields of 15.21 | Each is a branch on `kind` or an optional field, checked like today's. |
+| 20 | A tower list for each level | Accepted with no new key: `towers` already holds it. tests/levels/ checks at most 12 and the six rules of EXPANSION2 8.2. | LevelData already lists what a level offers. |
+| 21 | `H` and `S` | Accepted (15.20). The map maker does not offer them yet. | New map characters need a custom map format bump (15.9). |
+| 22 | Speeds multiply | Accepted, in one integer product | Without drums and stones it is exactly today's move. |
+| 23 | Flight lines bent by a vane | Accepted: fixed at spawn, two legs, `fly_via` saved | At most 3 roots a flyer. |
+| 24 to 26 | Statuses, tick order, saves | Accepted (15.22, 15.23) | Nothing of regions 1 to 8 changes, so every older save loads. |
+
+The DM's calls of 2026-12-03:
+
+- Tier 6 first comes on 9-6, as EXPANSION2 8.2 says, not 9-5 (15.2).
+- Both growth exceptions of EXPANSION2 6.18 stand: the Wishing Well grows slower, and the Tall Vane's reach grows past 0.5 tiles. They are data only, and the checks allow both.
+- Everything else follows EXPANSION2 15's recommendations. None breaks a contract rule.
+
+The designer's questions that touch the contract:
+
+- **Q15, rows in view.** Full rows a tall map shows in portrait above the folded strip (7.4, 15.4): 12 on the Fold5 cover at the test insets and 13 in immersive mode; 13 on the inner screen, in landscape with no strip; 10 on a 20:9 phone, with 154 px cells; and 10 on a 16:9 phone, with 160 px cells. The Fold5 is the design target (7.4), so stretches stay within 11 rows **(architect)**. On other phones a stretch may need a short scroll.
+- **Q14, dead cards.** The Tinker's Shed, Gingerbread House and Gatehouse cards are tiers 5, 6 and 9, so only Advanced runs hold them. Their content always has tower damage (the Gnawler, tier 5) and a gate breaker (the Gatecrasher, tier 0), so EXPANSION2 11.2's rule holds by itself. What keeps the first two useful in a given run is EXPANSION2 11.1's pack rule (15.24).
+- **Q16 to Q18** (a hush never stops breaking, stones are not a slow, Treehouses grow only at full health): as recommended (15.22).
+
+The requests of docs/art/EXPANSION2_LOOK.md 14 to the contract (the art director, a83bc2a):
+
+| # | Request | Answer |
+|---|---|---|
+| L1 | Seven marks at the end of `Silhouettes.MARKS` | Accepted: `stung`, `pecked`, `held`, `hushed`, `lent`, `drummed` and `night`. Each E{r}.0 adds its own at the end, so older marks keep their numbers (15.25). A hovering creature shows `held`, so there is no hover mark. |
+| L2 | A sturdy gate overlay | Accepted: `MapArt.draw_sturdy()`, drawn over a closed or fixed gate whose `sturdy_pct` is above 100 (15.25) |
+| L3 | A Treehouse growth overlay | Accepted: `Silhouettes.draw_growth()`, 0 to 3 acorns (15.25) |
+| L4 | `H` and `S` in the grid characters and in MapArt | Accepted (15.20) |
+
+**Names.** EXPANSION2_LOOK 6 renames the Drumkin to the Drumkin, id `drumkin` (DM, 2026-12-03, provisional until Bart sees the names). No data held the old id, so this contract writes `drumkin` throughout.
+
+### 15.20 Hilltops and stepping stones (2.3, 3.1, 14.2)
+
+| Character | Kind | Feature | Rule |
+|---|---|---|---|
+| `H` | SPOT | NONE | A build spot on a knoll. A tower there has `Battle.HILLTOP_REACH`, 50, more on its `reach` (EXPANSION2 4.4). |
+| `S` | ROAD | `STONES` | Stepping stones. A walker whose center is on one when its move starts moves at `Battle.STONE_PCT`, 50, percent (EXPANSION2 4.5). |
+
+- `LevelData.GRID_CHARS` becomes `".#Go1234BTX^v<>PQHS"` and `ROAD_CHARS` `"#G1234BTX^v<>PQS"`. `Feature.STONES` comes last, so the other features keep their numbers. LevelData gains `hilltops: Array[Vector2i]`, in cell order, and `is_hilltop(cell) -> bool`. A hilltop is in `spots` too, so `MAX_SPOTS` counts it. tests/sim/test_road_chars.gd learns that `H` is a spot.
+- **Routing** does not change (EXPANSION2 4.2): a stone is one node with the usual steps, and a hilltop is not road.
+- **The hilltop** goes into the tower's own `TowerState.stats.reach` when that reach is above 0, so it covers every reach a tower has: range, rings, boost reach, mends, holds, hushes, crows, Wells, vanes, the Gatehouse's reach and a line's length. A Dovecote and a Gingerbread House have no reach, so a hilltop gives them nothing, as EXPANSION2 4.4 says. Battle's stat cache key adds the hilltop. The `numbers()` of a cell (build options, upgrade options and tower numbers) count its hilltop, so the panels show the reach the tower has there, and the UI adds the hilltop line when `level.is_hilltop(cell)`.
+- **Stones** are not a slow: no slow slot and no slow mark, a wake does not end them, and a Fox Den does not count them. Flyers fly over, and a blink ignores them (15.22, Speed).
+- **MapShape** (15.9) adds two codes after `slides`, and the custom map play check reads neither:
+
+| Code | Case | Rule | cells |
+|---|---|---|---|
+| `hilltops` | `many` | At most `MAX_HILLTOPS`, 4 | none |
+| `hilltops` | `share` | At most a quarter of the map's spots, hilltops included, are hilltops | none |
+| `stones` | `run` | Stone tiles joined north, south, east or west are one run: straight, 1 to `MAX_STONE_RUN`, 3, tiles | the run's tiles |
+| `stones` | `touch` | No stone tile is next to a tunnel, bridge, slide or stump tile | the stone, then that tile |
+| `stones` | `many` | At most `MAX_STONES`, 8, stone tiles | none |
+
+- The level design guides stay in tests/levels/: each hilltop watches a fork or a bend; each stone run lies on some gate placement's shortest route; a stones map has a placement that keeps walkers off the stones and one that sends them over; region 15's two feature kinds never touch (EXPANSION2 4.4 to 4.7).
+- **Run maps** (roguelite-engineer): `RunData.TIER_FEATURES` becomes `"TX^v<>PQHS"`. RunSegments counts `H` as a spot from E10.1, and its `ROAD_CHARS` takes `S` with S20.
+- **MapArt** (art-director): `ROAD_CHARS` takes `S` with S20. `draw_ground` draws `H` as a knoll with a flat top that stands higher than a spot (E10.0) and `S` as round flat stones with water around them (E13.0). For a run map, `ground_of` takes `H` to `saltwind_heights` and `S` to `tenfords`, in 14.9's first feature character rule.
+- **Custom maps** do not offer them: `CustomMap.CHARS` leaves them out (15.9).
+
+### 15.21 Stats data (2.6, 14.4; the game designer writes the data, the sim engineer the checks)
+
+towers.json `kind` adds 8 support kinds. A support tower has no targeting (`set_aim` refuses it with `&"no_aim"`), is never boosted by a Bakery and never dozes. Each block also holds `cost` and, as 15.5 says, `health`:
+
+| Kind | Tower | Required | Optional |
+|---|---|---|---|
+| `mend` | Tinker's Shed | reach, reload_ms, mend (1 to 100,000) | mend_all (true or false) |
+| `decoy` | Gingerbread House | health | thorns (1 to 100,000) |
+| `well` | Wishing Well | reach, well_pct (1 to 1,000) | |
+| `hold` | Cuckoo Clock | reach, hits, reload_ms, hold_ms (50 to 60,000) | |
+| `guard` | Gatehouse | reach, sturdy_pct (101 to 1,000) | |
+| `vane` | Weather Vane | reach | hover_ms (50 to 60,000) |
+| `hush` | Library | reach, hits, hush_ms (50 to 60,000) | |
+| `crow` | Rooster Coop | reach, reload_ms | targets (1 to 3) |
+
+Attack blocks gain optional fields:
+
+| Field | Limits | Tower | Meaning |
+|---|---|---|---|
+| jumps, jump_reach | 1 to 10; 1 to 1,000. Both or neither. | Firefly Jar | Its hit jumps on |
+| build_step, build_max | 1 to 100,000 each. Both or neither. | Lighthouse | The build up |
+| build_keep_ms | 50 to 60,000; only with build_step | Sweeping Lamp | The build up carries across creatures until this long with no hit |
+| peck | 1 to 1,000 | Woodpecker Post | Armor each hit takes away for good |
+| sting, sting_ms | 1 to 100,000; 500 to 60,000, a multiple of 500. Both or neither. | Nettle Hut | The sting a hit leaves |
+| whole_map | true or false | Dovecote | Its range is the whole map. Its blocks have no `reach`. |
+| pounce_pct | 101 to 1,000 | Fox Den | Damage times this over 100 against a slowed, held, hovering or frightened creature |
+| growth_step, growth_max | 1 to 100; 1 to 1,000. Both or neither. | Treehouse | Growth, in percent of its damage, for each wave cleared |
+
+Checks, beside those of 2.6, 14.4 and 15.2:
+
+- `reach` is required on every kind but `decoy`, and on attack blocks without `whole_map`. A `whole_map` block holds no `reach`.
+- `jumps`, `build_step`, `peck`, `sting`, `whole_map`, `pounce_pct` and `growth_step` are on every block of a tower or on none, as `pulse`, `line` and `lure_ms` are, so a tower's way of attacking never changes with its tier. `mend_all`, `thorns`, `hover_ms` and `build_keep_ms` may belong to one path.
+- `jumps` and `build_step` come with one target and none of `splash`, `pulse`, `line` and `lure_ms`. `whole_map` comes with none of `splash`, `pulse`, `line` and `lure_ms`. A block holds at most one of `lure_ms`, `peck`, `sting` and `pounce_pct`, the fields that say whom a tower aims at first.
+- `TowerStats` gains a field for each, and `numbers()` returns them, 0 or false when absent. `TowerType.kind` may be any of the 12 kinds.
+
+enemies.json, new optional fields (EXPANSION2 7.1 to 7.3):
+
+| Field | Limits | Meaning |
+|---|---|---|
+| tower_attack, burst | 15.5 | It hurts towers |
+| steal | 1 to 100,000 | At the base it takes this much gold, at its wave's strength, rounded half up, at most the gold held. Only with `lives` 0, and `lives` 0 only with `steal`. |
+| cloak | 1 to 1,000 | Only a tower within this reach of it can aim at it |
+| lend | `armor` 1 to 1,000; `reach` 1 to 1,000 | Every other creature within `reach` has `armor` more |
+| drum | `pct` 1 to 1,000; `reach` 1 to 1,000 | Every other creature within `reach` moves `pct` percent faster |
+| cap_pct | 1 to 100 | No hit, sting tick or thorns take more than this percent of its max health |
+| climb | `"over"` or `"break"`; needs `break_ms`; walkers only | It climbs closed gates that are not sturdy; `"break"` breaks each as it leaves it |
+| slippery | true or false | Only aimed hits touch it |
+| fluff_ms | 50 to 60,000 | Back to full health after this long with no damage |
+
+- `lives` becomes 0 to 1,000.
+- Release checks add: a summoned creature has no `lend` and no `drum`, for the reason it has no `heal` (2.6): the save tallies do not count summons, and `MAX_AURAS` (15.23) bounds lenders and drummers.
+- `EnemyType` gains a field for each, with `tower_attack`, `burst`, `lend` and `drum` as checked Dictionaries, {} for none, and `climb` as a StringName, `&""` for none.
+
+rules.json gains only `repair_pct` (15.5). The hilltop's reach, the stones' pace and the hold's rest are Battle constants **(architect: RULES numbers no balance pass has to tune; a later amendment may move them to rules.json with a save plan)**.
+
+**Cards.** `tower_add` takes the stat `health` (Extra Icing, EXPANSION2 11.2). `Modifiers.tower_stats` keeps `health` and `reach` at 0 on a block that has none, and at least 1 on a block that has them. `RunCards.has_stat` offers `health` and `reach` only for a tower whose blocks hold them. The kept effect ceilings of 5.6 count `health`.
+
+### 15.22 The sim: rules and tick order (3.1, 14.5; sim-engineer)
+
+New state, read only outside src/sim/:
+
+| State | Field | Saved |
+|---|---|---|
+| Attack timer | `EnemyState.attack_left: int` | with `tower_damage` (15.5) |
+| Held, resting | `hold_ticks`, `rest_ticks: int` | yes |
+| Hushed | `hush_ticks: int` | yes |
+| Bent line, hover | `fly_via: Vector2i`, the vane's cell, (-1, -1) for none; `hover_ticks: int` | yes |
+| Hovering | `hovering: bool`: at the bend with `hover_ticks` above 0 | no: movement and load |
+| Stung | `sting`, `sting_ticks: int` | yes |
+| Pecked | `pecks: int` | yes |
+| Calm | `calm_ticks: int` | yes |
+| Lent, drummed | `lent`, `drum_pct: int` | no: step 2(f) and load |
+| Owed thorns | `thorns: int`, internal | no: always 0 between ticks |
+| Build up | `TowerState.build`, `build_id` (-1 for none), `build_idle: int` | yes |
+| Growth | `TowerState.growth: int` | yes |
+| Sturdy | `GateState.sturdy_pct: int`, 100 when not sturdy | no: worked out |
+
+The rules (EXPANSION2 5 to 7). "Can be hit" keeps 14.5's meaning: not out of reach and not napping. A knocked out tower does nothing in any step.
+
+- **Beat towers** (`mend`, `hold`, `crow`) act in the rings step on a timer kept in `TowerState.reload` and saved as today. It runs down 5,000 a tick (50 ms at rate 100; no boost), as an attacking tower's reload does. At 0 or less, a tower with something to act on acts and adds `reload_ms * 100`; one with nothing to act on waits at 0, as a pulse tower does (14.5).
+- **Jumps.** After the hit on its target, the hit jumps up to `jumps` times. Each jump goes to the nearest creature to the center of the one just hit, within `jump_reach`, that the tower can hit, that can be hit, is not slippery, is above 0 health and was not hit by this shot; a tie goes to the lower id. Each jump is a full hit (bubble, armor, fright, cap), on hidden and cloaked creatures too. `fired` lists the target and the jumps in hit order.
+- **Mend** (beat). It mends the working towers other than itself whose centers are within its reach and that are damaged: with `mend_all` every one, otherwise the one with the lowest health as a share of its max (compare `health * other_max`), a tie to spot order. Each gains `mend`, up to its max. `mended` lists them.
+- **Build up** (Lighthouse). A hit continues the build up when the tower has `build_keep_ms` and its `build_idle` is above 0, or has none and its target is `build_id`. A continuing hit first raises `build` by `build_step`, up to `build_max`; any other hit sets `build` to 0. Then `build_id` becomes the target (no keep) or `build_idle` becomes `build_keep_ms / 50` (keep), and the hit deals its damage plus `build`. In step 2(c), each keep tower's `build_idle` above 0 runs down by 1, and at 0 its `build` goes to 0. An upgrade keeps `build`, at most the new `build_max`; the step onto a keep path sets `build_id` to -1, and `build_idle` to `build_keep_ms / 50` when `build` is above 0 **(architect: EXPANSION2 6.3 says the Sweeping Lamp's build up stays from one creature to the next; this reads it as growing on every hit inside the keep time)**.
+- **Decoys and thorns** (`decoy`). Decoys first: 15.5. Each time an attack hits a decoy with `thorns`, the hit that knocks it out included, the attacker owes `thorns`. Owed thorns land at the start of the towers step of the same tick as one hit of their sum, with bubble, armor, fright and cap counting, and `thorns` is sent. When the attacker has left the map, cannot be hit, or is slippery, they are lost **(architect)**.
+- **Pecks.** A hit that no bubble blocks adds `peck` to the creature's `pecks` after its damage, at most `MAX_PECKS`, 3,000. Armor is `max(0, data armor + Twist armor_add + lent - pecks)`, worked out whenever one of them changes. A tower with `peck` aims at creatures with armor above 0 first.
+- **Stings.** A hit that no bubble blocks, on a creature that is not slippery, leaves a sting: a stronger `sting` replaces the one it has, an equal one keeps the longer time, a weaker one changes nothing, and `sting_ticks` becomes `sting_ms / 50`. At the start of the towers step, each creature with `sting_ticks` above 0, in id order, runs it down by 1. When the result is a multiple of 10, a tick lands: `max(1, sting - armor)`, then fright and cap, never blocked by a bubble, and nothing while it cannot be hit. At 0 the sting ends. The Bakery bonus adds to the hit, not the ticks. A tower with `sting` aims at creatures with no sting first.
+- **Wells** (`well`). A defeated creature (not one that naps) pays its bounty, after `bounty_pct` effects, plus `bounty * well_pct / 100`, rounded down, for the best working Well whose reach holds its center. Gold stays at most BIG. `defeated` carries the Well's part in `extra`.
+- **Holds** (`hold`, beat). It acts on the creatures of its `hits` kind in its ring that can be hit and are not held, hovering or resting: each gets `hold_ticks = hold_ms / 50`, a boss `hold_ms / 100`. `held` lists the first `HEAL_EVENT_IDS` of them. While `hold_ticks` is above 0 the creature does not move, its attack and break timers stop, and a due blink is lost, as a napping one's. When `hold_ticks` reaches 0, `rest_ticks` becomes `REST_TICKS`, 40. A hold is not a slow: a wake does not end it.
+- **Sturdy gates** (`guard`). A gate is sturdy with the best `sturdy_pct` of the working Gatehouses whose reach holds its socket's center, and 100 otherwise. `GateState.sturdy_pct`, and the same for any socket in `routes()`, are worked out whenever a tower or a gate changes (built, upgraded, sold, knocked out, repaired, a card, a gate placed or moved) and on load. A breaker's timer runs down by `50 * (100 - slow_pct) * 100 / sturdy_pct`, which is today's rate at 100 and never below 50, because slows stop at 90 and `sturdy_pct` at 1,000. A change mid-break changes the rate at once and keeps the time so far.
+- **Whole map.** A tower with `whole_map` can aim at any creature on the map that it can hit and aim at, and every map cell is near it.
+- **Vanes** (`vane`). When a flyer appears (from an entrance, a release or a summon), its straight line from A to the base's center B is fixed, with `n` its length. The first working vane whose center V is within its reach of that segment bends it. Within reach uses the line test of 14.5 step 4, with E = D = B - A and r = reach * 200. First means the smallest `(V - A) . D` clamped to 0 to `D . D`, a tie to spot order. A bent line has two legs, A to V and V to B, each measured with `Sim.isqrt`, and `fly_length` is their sum; a leg of length 0 bends nothing. `fly_via` holds V's cell. The flyer's place is on the first leg while `flown` is at most its length, then on the second. A vane with `hover_ms` also sets `hover_ticks` to `hover_ms / 50` (a boss `hover_ms / 100`). The flyer that reaches V with `hover_ticks` above 0 stops there for the rest of that move and is hovering. `hover_ticks` runs down in step 2(g) only while it hovers, and at 0 the flyer flies on. The line, the bend and the hover stay for the flyer's life, whatever happens to the vane. Targeting reads `fly_length - flown` (4.7).
+- **Hushes** (`hush`). Every tick, each creature of its `hits` kind in its ring that can be hit gets `hush_ticks = maxi(hush_ticks, hush_ms / 50)`. A hushed creature's attacks and burst are lost (15.5), and nothing else changes: it still moves, breaks gates, heals and summons.
+- **Crows** (`crow`, beat). It acts on the walkers in its ring that can be hit and are not bosses, hidden, cloaked and slippery ones included: up to `targets` of them with the most health left, a tie to the lower id, go home. Going home removes the creature at once, with no bounty, no lives, no burst, split or release, and `sent_home` is sent. It is gone for its wave.
+- **Pounce.** Against a creature that is slowed, held, hovering or frightened, a tower with `pounce_pct` deals `Sim.pct_half_up(damage + bonus, pounce_pct)` before armor. It aims at such creatures first.
+- **Growth** (Treehouse). Its damage is `Sim.pct_half_up(damage, 100 + growth)`, card effects already in `damage`, and then the Bakery bonus. When a wave is cleared, each tower with `growth_step` raises `growth` by `growth_step`, up to `growth_max`: always without `tower_damage`, and only at full health with it. An upgrade keeps it, at most the new `growth_max`.
+- **Steal.** A creature with `steal` that reaches the base costs no lives and takes its steal (15.21). `leaked` carries it in `gold`, 0 for every other creature.
+- **Cloak.** A tower can aim at a creature with `cloak` only when the creature's center is within `cloak` of the tower's center, compared squared. Splash, pulses, lines, jumps and rings still reach it.
+- **Lend and drum** (step 2(f)). A creature's `lent` is the best `lend.armor` among the other creatures with `lend` whose reach holds its center, and its `drum_pct` the best `drum.pct` the same way. A lender out of reach still lends; a napping one gives nothing (DM, 2026-10-27: a napping creature does nothing). Load works them out from the loaded positions, so the panels read right. Nothing in a tick reads them before step 2(f) works them out again, so a loaded game plays on as an unbroken one.
+- **Cap.** After armor, fright and pounce, the damage of one hit, sting tick or thorns is at most `maxi(1, Sim.pct_half_up(max_health, cap_pct))`.
+- **Climb.** A climber walks the breaker route (`EnemyState.breaker` is true). At a center whose next node is a closed gate: when the gate's `sturdy_pct` is above 100 it stops and breaks it as a breaker does, in its `break_ms`; otherwise it walks on into the gate's cell, sending `climbed`, and the gate stays closed for everyone else. A `"break"` climber breaks the gate as it leaves that cell's center (`gate_broken`, distances worked out again). A climber breaking a gate that stops being sturdy stops breaking and climbs it.
+- **Slippery.** Only the hits on a tower's own picks touch it. A splash's other victims, pulses, the rest of a line, jumps, sting ticks and thorns skip it, and an aimed hit leaves it no sting. Rings and crows still work.
+- **Fluff.** In step 2(h), `calm_ticks` rises by 1, at most `fluff_ms / 50`. Any damage of 1 or more sets it to 0. When it is at `fluff_ms / 50` and health is below max, health becomes its max and `fluffed` is sent.
+- **Speed.** `amount = rate * (100 - slow_pct) * (100 + drum_pct) * stone / 100,000,000`, where `stone` is `STONE_PCT` for a walker whose center is on a stone when its move starts, and 100 otherwise. Without drums and stones this is exactly today's move, and the product stays below 1.3 * 10^15. A blink ignores drums and stones.
+
+Constants: `Battle.MAX_AURAS` 40, `MAX_PECKS` 3,000, `HILLTOP_REACH` 50, `STONE_PCT` 50, `REST_TICKS` 40. `MapShape.MAX_HILLTOPS` 4, `MAX_STONE_RUN` 3, `MAX_STONES` 8.
+
+Tick order (RULES 8.1, 14.5, EXPANSION2 7.5). Today's steps keep their letters, and the new ones come after them:
+
+1. Spawns: as today. A flyer's line, bend and hover are fixed as it appears.
+2. Timers. (a) Each creature in id order, as today: bubble, slow, heal, break timer; a held creature's break timer stops, and the rate counts `sturdy_pct`. (b) Each creature in id order, as today: regrow, nap, dig, then the fright and low timers. Old Midnight's cloak is a dig, so it runs here with Burrowbelly's (request 18). EXPANSION2 7.5 lists it later in step 2, and G12 writes it here in RULES.md. (c) Each tower in spot order: `doze_ticks`, and a keep lamp's `build_idle`, run down. (d) Yawns. (e) Wake. (f) Lends and drums. (g) Each creature in id order: hold, rest, hush and hover timers. (h) Fluff. (i) Each creature with `tower_attack`, in id order: its attack timer and a due attack (15.5). A tower at 0 health is knocked out at once.
+3. Rings: Bells and Scarecrows in spot order, as today. Then Libraries, Cuckoo Clocks, Tinker's Sheds and Rooster Coops, each kind in spot order. A creature sent home leaves at once.
+4. Movement: each creature in id order. Napping, held and hovering creatures stay. A due blink comes first, then the move with drums and stones, climbs, and a flyer's legs and hover.
+5. Towers: sting ticks, then owed thorns, each in creature id order. Then hiding. Then attacking towers in spot order, skipping dozing and knocked out ones.
+6. Defeats: naps, then bounties with Wells, bursts, splits and boss health events.
+7. Wave checks: a cleared wave grows the Treehouses, then as today.
+
+### 15.23 Events, queries, refusals and saves (3.1, 4.8, 5.6, 14.6, 14.7)
+
+New events:
+
+| kind | Fields |
+|---|---|
+| `&"mended"` | `cell: Vector2i` (the Tinker's Shed), `cells: Array[Vector2i]` (the towers mended, in spot order) |
+| `&"thorns"` | `id: int`, `enemy: StringName`, `pos: Vector2i`: owed thorns land on it |
+| `&"held"` | `cell` (the clock), `ids: Array[int]` (the first `HEAL_EVENT_IDS` held, in id order) |
+| `&"burst"` | `id`, `enemy`, `pos`. A `tower_hit` follows for each tower it reaches. |
+| `&"hushed"` | `id`, `enemy`, `pos`: an attack or a burst was lost to a hush |
+| `&"climbed"` | `id`, `cell` (the gate): a climber starts its step onto a closed gate |
+| `&"sent_home"` | `cell` (the Rooster Coop), `id`, `enemy`, `pos` |
+| `&"fluffed"` | `id`, `enemy`, `pos` |
+
+- `defeated` adds `extra: int`, the Well's part of `gold`, 0 for none. `leaked` adds `gold: int`, what a steal took, 0 for none.
+- `fired`: a Firefly Jar lists its target and its jumps in hit order. A Kite Post is a line, as 14.6 says.
+
+Queries:
+
+- Every `numbers()` dictionary adds the stat fields of 15.21, 0 or false when absent: `jumps`, `jump_reach`, `mend`, `mend_all`, `build_step`, `build_max`, `build_keep_ms`, `thorns`, `peck`, `sting`, `sting_ms`, `well_pct`, `hold_ms`, `sturdy_pct`, `whole_map`, `hover_ms`, `hush_ms`, `pounce_pct`, `growth_step` and `growth_max`, beside 15.5's `max_health`. `reach` counts the cell's hilltop (15.20).
+- `tower_numbers(cell)` adds `build` and `growth`, now.
+- `enemy_numbers(id)` adds `held_ms`, `hushed_ms` and `hover_ms` (time left, 0 when not), `sting` and `sting_ms` (left), `pecks`, `lent` and `drum_pct`. `armor` is the armor now, with the lend and the pecks, and `speed` counts drums and stones.
+- `routes(closed)` entries (4.8) add `steps: Array[Vector2i]` and `fly_via: Vector2i`. `break` also shows when the next wave has a climber from that entrance. On that route `cracks` holds the closed gates that a breaker or a `"break"` climber from that entrance would break, and the sturdy ones that an `"over"` climber must break; `steps` holds the other closed gates that an `"over"` climber would climb. So a gate that a climber and a breaker both reach shows the crack. `fly_via` is the cell of the vane that would bend a flyer from that entrance now, or (-1, -1).
+
+Refusals: `&"repairs_locked"` (15.5). The support kinds refuse `set_aim` with `&"no_aim"`.
+
+Saves keep 14.7's rules: exact keys, all or nothing, every format still 1.
+
+- Creature keys that are optional, 0 when missing, and written only when not 0, so a battle with none of them saves byte for byte as before **(architect)**: `hold_ticks`, `rest_ticks`, `hush_ticks`, `pecks`, `sting` and `sting_ticks`; on flyers only, `fly_via` (written when the line bends) and `hover_ticks`.
+- Creature keys required on their kind and refused on any other: `attack_left` on a creature with `tower_attack` in a battle with `tower_damage` (15.5); `calm_ticks` on a creature with `fluff_ms`.
+- Tower keys: `health` (15.5). On towers with `build_step`, `build` and either `build_id` (without a keep) or `build_idle` (with one); on towers with `growth_step`, `growth`. Each is optional and written only when not 0, `build_id` when not -1.
+- Never saved, worked out on load: `lent`, `drum_pct`, `hovering`, `thorns` (0), `sturdy_pct` and the hilltop's reach.
+
+`Battle.from_data` adds these checks, all or nothing:
+
+| Field | Rule |
+|---|---|
+| attack_left | 1 to the creature's `every_ms * 100` |
+| calm_ticks | 0 to `fluff_ms / 50` |
+| hold_ticks, rest_ticks | 0 to 1,200 and 0 to `REST_TICKS`, never both above 0 |
+| hush_ticks | 0 to 1,200 |
+| fly_via, hover_ticks | flyers only. `fly_via` a cell inside the map whose bend gives two legs above 0, and `flown` then 0 to the bent `fly_length`. `hover_ticks` 0 to 1,200, only with `fly_via`, and above 0 only while `flown` is at most the first leg. |
+| sting, sting_ticks | 0 to 100,000 and 0 to 1,200; both 0 or both above 0 |
+| pecks | 0 to `MAX_PECKS` |
+| towers' build, build_id, build_idle | on towers with `build_step` only. `build` 0 to `build_max`; `build_id` -1 to 2^31 - 1, only without `build_keep_ms`; `build_idle` 0 to `build_keep_ms / 50`, only with it. |
+| towers' growth | on towers with `growth_step` only; 0 to `growth_max` |
+| walkers | `_load_step` (14.3) lets a climber stand on a closed gate's cell |
+| at once | A fourth tally beside the summoners', healers' and wakers': creatures with `lend` or `drum`. The `max_waves_running` largest add up to at most `MAX_AURAS`, 40. `Battle.create` refuses a level past it, as for the others (15.9). Real levels and runs stay far below: at most 6 Potlids and 6 Drumkins a wave (EXPANSION2 7.8), and no risk card adds either. |
+
+Older saves keep loading: they hold none of these keys, A13c shortens no time and lowers no count they are checked against, and the data of regions 1 to 8 does not change. S8's and S13's fixtures load and play on equal.
+
+### 15.24 Runs, the daily and custom maps (2.10, 3.4, 15.7, 15.9)
+
+roguelite-engineer:
+
+- run.json's tiers 5 to 12 are EXPANSION2 11.1's, one at each E{r}.1. A tier's `grid` takes 0 to 10 characters of `RunData.TIER_FEATURES`: tier 6 `"H"`, tier 9 `"S"`.
+- `RunData.check` refuses a creature or boss of tiers 0 to `NORMAL_TIERS` that hurts towers (15.5), and MapAssembler sets `tower_damage` when one of the run's tiers 0 to its tier holds one (15.7). Both ask `Catalog.hurts_towers()`.
+- **A pack with tower damage** (EXPANSION2 11.1). An Advanced run of tier 5 or more draws its band 2 pack only from the band 2 packs whose creatures or boss hurt towers **(architect: the simplest rule that guarantees one; the roguelite engineer may propose another through the DM)**. `RunData.check` makes sure tier 5 has one, the Gnawler's, so every higher tier does too. Normal runs and the daily do not change, so the golden test holds.
+- Cards: the 16 tower cards and 16 perks of EXPANSION2 11.2, with today's effect types and `tower_add` `health` (15.21). No new effect type.
+- The daily does not change (EXPANSION2 11.4).
+
+sim-engineer, custom maps (15.9):
+
+- `CustomMap.CHARS` holds the 17 characters a map may hold, without `H` and `S`.
+- `WAVE_LIMITS` gains `potlid` 6 with S18 and `drumkin` 6 with S19, after `mistwisp`, so the `limits` order is mender, hootling, mistwisp, potlid, drumkin. Two waves then bring at most 24 of them and 4 bosses, inside `MAX_AURAS`, and a player who adds too many reads a line about that creature, not `crowded`. G11 or a later fold adds the two lines to RULES.md.
+- `level_data()` sets `tower_damage` through `hurts_towers()`, so bursts count.
+- New towers and creatures unlock as any others (CUSTOM_MAPS 4.7).
+
+### 15.25 Theme, render, UI, audio, performance and tests
+
+**Theme** (art-director; each E{r}.0, as docs/art/EXPANSION2_LOOK.md part two plans it, its section 13 in order):
+
+- Silhouettes' `TOWERS`, `SPECS`, `CREATURES`, `BOSSES` and `FLYERS` take each region's cast. The Dropper, Dartling and Squallwing are flyers. A tower at tier 6 has ten looks (15.13).
+- `MARKS` gains, each at the end when its region lands, so older marks keep their numbers: `stung`, `pecked` and `lent` (E11.0); `held` and `drummed` (E12.0); `hushed` (E15.0); `night` (E16.0). Each is a shape, never only a color. Cloaked, slippery and capped creatures show it in their own look.
+- MapArt draws `H` (E10.0) and `S` (E13.0) as part of the ground (15.20).
+
+```gdscript
+# MapArt (E13.0)
+static func draw_sturdy(canvas: CanvasItem, center: Vector2, cell: float, across: bool) -> void
+    # stone pillars at the gate posts; drawn over draw_gate_at's CLOSED or FIXED look; across as there
+# Silhouettes (E16.0)
+static func draw_growth(canvas: CanvasItem, center: Vector2, size: float, steps: int) -> void
+    # acorns in a Treehouse's crown, over draw_tower; steps is growth / growth_step, any value from 0 up,
+    # drawn as 0 to 3 acorns; center and size as draw_tower's
+```
+
+**Render** (render-engineer; V9 to V16), from the sim's state and events only, as EXPANSION2_LOOK 13 and 14 ask:
+
+- Shots, one drawn shot per `fired`, so the cap of 96 holds: the spark's zigzag through `at`; the Lighthouse's beam, wider and brighter with `build`; pecks with wood chips; stings; a dove's streak; the Kite's ribbon to `to`; the fox's pounce; acorns.
+- Tower attacks, from `tower_hit` and its `enemy`: Gnawler bites, the Lobber's pebble arc, the Dropper's drop, and one stomp ring for each stomping creature in a tick, however many towers it hits. A crumb burst when a decoy is hit.
+- Marks: `stung` while `sting_ticks` is above 0, `pecked` with `pecks` above 0, `lent` with `lent` above 0, `held` while `hold_ticks` is above 0 or while hovering, `drummed` with `drum_pct` above 0, `hushed` while `hush_ticks` is above 0. Old Midnight while dug is drawn as `night` in place of the creature, where a digger shows `dug`; the render knows it by its id, `old_midnight`.
+- Effects: `mended` (a hammer spark on each tower), `thorns`, `burst`, `climbed`, `sent_home` (a hop away in a puff, never hurt), `fluffed`, and coins for a `defeated` with `extra` above 0. `draw_growth` on each Treehouse with `growth` above 0.
+- Gates and lines: `draw_sturdy` on each gate whose `sturdy_pct` is above 100. A climb icon on each gate in a route's `steps`, as the crack is drawn on each gate in `cracks`; `routes()` never lists a gate in both, so the crack wins where both creatures reach it. A flight line bent at `fly_via` shows only bent, with a small dotted ring at the bend when the vane there has `hover_ms`.
+- A range ring counts the hilltop, since it reads `stats.reach`. A `whole_map` tower has none.
+
+**UI** (ui-engineer; U12a, then U15 to U22): EXPANSION2 5.9's damage strings (U12a); a panel row for each new number, with before and after values on upgrades (RULES 9.5); the hilltop line; "Whole map" in the range row; "Growth" with "30% of 50%"; the creature panel's statuses from `enemy_numbers` and its tower attack rows from the data; the level card's tower list; InfoScreen's new towers, creatures and bosses from the data, and hilltops and stepping stones, whose names are fixed text (14.1).
+
+**Audio** (audio-engineer; each E{r}.0): a `fired` sound for each new attacking tower and its paths, and a sound or a deliberate silence for `mended`, `thorns`, `held`, `burst`, `hushed`, `climbed`, `sent_home`, `fluffed`, and a `leaked` with `gold` above 0. Frequent ones stay quiet and limited, as pops are.
+
+**Performance** (section 9, 15.15):
+
+- No cost when absent, as in 14.12: no aura pass without a lender or a drummer, no attack loop without an attacker, no sting loop while nothing is stung, no stone check on a map without stones, and a cloak check only for a cloaked creature already in reach.
+- The aura pass marks each cell with the lenders and drummers whose reach touches it and measures a creature only against its cell's, as the wake pass does (14.12). `MAX_AURAS` bounds it in a tampered save.
+- A jump reads only the bucket cells within its reach. A bend costs at most 3 roots, once per flyer. A Dovecote reads every bucket cell, as a tower whose reach covers the map would. A creature sent home has left the map, for S10a's bucket reuse rule (14.12).
+- EXPANSION2 7.8's limits, checked by tests/levels/: at most 80 creatures a wave on maps of up to 16 rows and 100 on taller ones, counting splits, and at most 6 Potlids, 6 Drumkins and 6 Leafcloaks a wave.
+- Each of S16 to S23 adds its region's towers and creatures to the perf case of 15.15. V8 measures the most crowded wave of regions 9 to 16 on the Fold5.
+
+**Tests** (section 10), beside 15.17. Each sim, render and UI step adds the rows of its region.
+
+| Folder | Owner | Adds |
+|---|---|---|
+| tests/sim/ | sim-engineer | Every rule of 15.5 and 15.22 at its edges: the picks and decoys; the attack timer under slows, holds, hovers and naps; lost attacks; knock-outs and both repairs with each refusal; bursts and hushes; thorns summed and lost; jumps; mends; build ups with and without a keep; pecks to `MAX_PECKS`; sting ticks; Wells; holds and rests; sturdy rates mid-break; the whole map; bends (none, one, two vanes in reach, a tie, a leg of 0) and hovers; crows; pounces; growth; steals; cloaks; lends and drums with `MAX_AURAS`; caps; climbs (over, break, sturdy, sturdy lost mid-break); slippery; fluff; speeds; hilltops, stones and MapShape's new codes; the tick order; the events; the queries; `hurts_towers()` through releases; hostile saves for every key of 15.23; games saved mid-wave and played on equal, with each region's towers and creatures; the perf case |
+| tests/save/ | sim-engineer | `CustomMap.CHARS` refuses `H` and `S`; the new `WAVE_LIMITS` rows; `Battle.create` refusing a map past `MAX_AURAS`; real levels and runs far below `MAX_AURAS`, as for `MAX_WAKERS` |
+| tests/levels/ | level-designer | EXPANSION2 3.3, 4.4 to 4.7, 7.8 and 8.2 on regions 9 to 16: rows, tower lists, `tower_damage` through `hurts_towers()`, hilltops and stones through MapShape with the guides, and the wave limits |
+| tests/run/ | roguelite-engineer | Tiers 5 to 12; `TIER_FEATURES`; `H` as a spot in segments; the band 2 pack rule from tier 5; the golden test |
+| tests/theme/ | art-director | Each region's cast and marks; `H` and `S`; `ground_of`; `draw_sturdy` across and side on; `draw_growth` at 0, 1, 3 and 1,000 steps |
+| tests/render/ | render-engineer | Each region's shots, marks and effects; one stomp ring for a stomp on many towers; `night` for Old Midnight while dug; sturdy gates, the climb icon and bent flight lines with the hover ring; no node leak |
+| tests/ui/ | ui-engineer | The damage panels, Repair and Repair all with each refusal line; each region's rows; the hilltop line; "Whole map"; the level card's tower list |
+| tests/audio/ | audio-engineer | Each new event kind and `fired` sound |
+
+Owners: no new path. Everything here lands in a path its owner already holds (15.17), so the table in CLAUDE.md does not change. S20's `ROAD_CHARS` lines in src/run/ and src/theme/ land by their owners, or by a grant in S20's brief (15.18).
