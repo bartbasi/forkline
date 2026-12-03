@@ -29,6 +29,14 @@ extends Node2D
 ## grower is drawn larger as it grows, up to 1.5 times. Hidden, frightened, awake and napping
 ## creatures wear a small mark, and a dozing tower wears the doze mark (MapStatus). A blink or a hop
 ## shows as a snap, never a streak: the sim puts `prev_pos` at the landing.
+##
+## Tower damage (15.5, 15.13), only in a battle with `tower_damage`. A tower below full health wears
+## a short bar under its feet, its length the health left, and from half health the `damaged` crack.
+## A knocked out tower is drawn dim, with the crack and the turning ring of stars (`knocked_out`).
+## One of the two marks, never both. The marks go over the tower like the doze mark (MapStatus).
+## `tower_hit` knocks the tower: a creature that bites shows teeth, one that stomps shows one ring and
+## dust at its feet however many towers it hits. `knocked_out`, `repaired` and `mended` have small
+## effects of their own. Maps without tower damage run none of it.
 
 const CELL: float = 128.0
 ## Sub-units of the sim to local pixels.
@@ -42,9 +50,21 @@ const HEAL_MARKS: int = 6
 ## The recoil of a tower that fires: seconds, squash and lean in radians, by shot look (the order
 ## of MapShots.Look). The catapult kicks hardest and slowest, the sling quickest.
 const KICK_SECONDS: float = 0.15
-const KICK_TIME: Array[float] = [0.14, 0.2, 0.32, 0.32, 0.2, 0.26, 0.24, 0.28, 0.3, 0.38, 0.3, 0.28, 0.34, 0.2]
-const KICK_SQUASH: Array[float] = [0.07, 0.1, 0.14, 0.14, 0.07, 0.1, 0.11, 0.13, 0.15, 0.18, 0.1, 0.12, 0.16, 0.03]
-const KICK_LEAN: Array[float] = [0.03, 0.05, 0.1, 0.1, 0.04, 0.06, 0.0, 0.0, 0.0, 0.14, 0.0, 0.0, 0.0, 0.0]
+const KICK_TIME: Array[float] = [0.14, 0.2, 0.32, 0.32, 0.2, 0.26, 0.24, 0.28, 0.3, 0.38, 0.3, 0.28, 0.34, 0.2, 0.2]
+const KICK_SQUASH: Array[float] = [0.07, 0.1, 0.14, 0.14, 0.07, 0.1, 0.11, 0.13, 0.15, 0.18, 0.1, 0.12, 0.16, 0.03, 0.05]
+const KICK_LEAN: Array[float] = [0.03, 0.05, 0.1, 0.1, 0.04, 0.06, 0.0, 0.0, 0.0, 0.14, 0.0, 0.0, 0.0, 0.0, 0.0]
+## A tower that is hit, knocked out or repaired: how long it jolts, how far it squashes and leans.
+const HIT_KICK: Vector3 = Vector3(0.26, 0.08, 0.07)
+const OUT_KICK: Vector3 = Vector3(0.4, 0.15, 0.0)
+const REPAIR_KICK: Vector3 = Vector3(0.34, 0.1, 0.0)
+## A knocked out tower is drawn this dark, and its ring of stars turns this many frames a second.
+const KNOCKED_DIM: Color = Color(0.5, 0.5, 0.56, 1.0)
+const STAR_FPS: float = 5.0
+## A creature bites a tower when it attacks one nearest, on foot, from no farther than this (cells,
+## hundredths). Farther throwers and flyers only knock.
+const BITE_REACH_MAX: int = 200
+## The most towers one `mended` shows a hammer on.
+const MEND_MARKS: int = 8
 ## A breaker stands at the center of the cell before its gate, one tile away.
 const BREAK_REACH: int = Sim.UNIT * 13 / 10
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
@@ -89,6 +109,9 @@ class TowerView:
 	var kick_lean: float = 0.0
 	var gen: int = 0
 	var at_rest: bool = true
+	## Drawn dim (knocked out), and what its damage overlay shows this frame.
+	var dim: bool = false
+	var item: MapStatus.TowerItem = MapStatus.TowerItem.new()
 
 
 class CreatureView:
@@ -181,6 +204,11 @@ var _real_dt: float = 0.0
 var _frozen: bool = false
 var _boosted: Array[Vector2] = []
 var _dozing: Array[Vector2] = []
+## The level has tower damage (15.5), and the towers that wear a bar or a mark this frame.
+var _damage: bool = false
+var _tower_items: Array[MapStatus.TowerItem] = []
+## The creatures whose stomp ring this call of play_events already drew.
+var _stomped: Dictionary[int, bool] = {}
 ## Bit masks of the status marks (Silhouettes.MARKS) in MapStatus.Item.marks.
 var _bit_hidden: int = 0
 var _bit_napping: int = 0
@@ -225,6 +253,7 @@ func setup(new_battle: Battle, region: StringName = &"lantern_hill") -> void:
 	_bit_awake = _mark_bit(&"awake")
 	_bit_low = _mark_bit(&"low")
 	_lures = false
+	_damage = level.tower_damage
 	_ground_id = MapArt.ground_of(region, level.grid)
 	_ground = MapGround.new()
 	add_child(_ground)
@@ -281,7 +310,7 @@ func setup(new_battle: Battle, region: StringName = &"lantern_hill") -> void:
 	_prepared = Vector2i(-1, -1)
 	_prepare_atlas()
 	_atlas.add_marks()
-	_atlas.add_status_marks()
+	_atlas.add_status_marks(_damage)
 	_atlas.add_shot_pieces()
 	_atlas.add_gates()
 	_atlas.add_route_pieces()
@@ -378,6 +407,7 @@ func play_events(events: Array[Dictionary]) -> void:
 	_arrival_ids.clear()
 	_arrival_pos.clear()
 	_arrival_time.clear()
+	_stomped.clear()
 	for e: Dictionary in events:
 		if e.get("kind") == &"fired":
 			_on_fired(e)
@@ -415,6 +445,14 @@ func play_events(events: Array[Dictionary]) -> void:
 				_on_gate_broken(e["cell"] as Vector2i)
 			&"wave_cleared":
 				_on_wave_cleared(int(e.get("gold", 0)))
+			&"tower_hit":
+				_on_tower_hit(e)
+			&"knocked_out":
+				_on_knocked_out(e["cell"] as Vector2i)
+			&"repaired":
+				_on_repaired(e["cell"] as Vector2i)
+			&"mended":
+				_on_mended(e)
 			_:
 				continue
 		handled[kind] = int(handled.get(kind, 0)) + 1
@@ -529,6 +567,21 @@ func creature_alpha(id: int) -> float:
 	return v.alpha if v != null else -1.0
 
 
+## What the tower on `cell` shows of its health: `dim`, `bar` (the health left from 0 to 1, or -1 for
+## no bar) and `mark` (&"", &"damaged" or &"knocked_out"). Empty for a cell with no tower.
+func tower_damage_look(cell: Vector2i) -> Dictionary:
+	var v: TowerView = _towers.get(cell)
+	if v == null:
+		return {}
+	var shown: bool = _tower_items.has(v.item)
+	var mark: StringName = &""
+	if shown and v.item.mark == MapStatus.MARK_DAMAGED:
+		mark = &"damaged"
+	elif shown and v.item.mark == MapStatus.MARK_KNOCKED_OUT:
+		mark = &"knocked_out"
+	return {"dim": v.dim, "bar": v.item.hp if shown else -1.0, "mark": mark, "frame": v.item.frame if shown else 0}
+
+
 ## Where a creature is drawn, in local pixels (its center, not its feet).
 func creature_center(id: int) -> Vector2:
 	var v: CreatureView = _creatures.get(id)
@@ -613,8 +666,9 @@ func _advance_clock(alpha: float) -> void:
 
 func _sync_towers() -> void:
 	_dozing.clear()
+	_tower_items.clear()
 	for t: TowerState in battle.towers:
-		if t.doze_ticks > 0:
+		if t.doze_ticks > 0 and not t.knocked_out:
 			_dozing.append(_tower_center(t.cell))
 		var v: TowerView = _towers.get(t.cell)
 		if v == null:
@@ -624,6 +678,8 @@ func _sync_towers() -> void:
 			v.born_t = _fx_time
 		v.gen = _gen
 		_animate_tower(v)
+		if _damage:
+			_note_damage(v, t)
 	if _towers.size() > battle.towers.size():
 		var stale: Array[Vector2i] = []
 		for cell: Vector2i in _towers:
@@ -632,6 +688,28 @@ func _sync_towers() -> void:
 		for cell: Vector2i in stale:
 			_release_sprite(_towers[cell].sprite)
 			_towers.erase(cell)
+
+
+## What a tower shows of its health (15.5): dim when knocked out; a bar when it is below full health;
+## the `damaged` crack from half health, or the stars when it is out, never both.
+func _note_damage(v: TowerView, t: TowerState) -> void:
+	var out: bool = t.knocked_out
+	if out != v.dim:
+		v.dim = out
+		v.sprite.modulate = KNOCKED_DIM if out else Color.WHITE
+	var most: int = t.stats.health if t.stats != null else 0
+	if most <= 0 or (t.health >= most and not out):
+		return
+	var it: MapStatus.TowerItem = v.item
+	it.center = _tower_center(t.cell)
+	it.hp = float(t.health) / float(most)
+	if out:
+		it.mark = MapStatus.MARK_KNOCKED_OUT
+		it.frame = int(_fx_time * STAR_FPS) & 3
+	else:
+		it.mark = MapStatus.MARK_DAMAGED if t.health * 2 <= most else MapStatus.MARK_NONE
+		it.frame = 0
+	_tower_items.append(it)
 
 
 func _add_tower(t: TowerState) -> TowerView:
@@ -1088,6 +1166,9 @@ func _on_fired(e: Dictionary) -> void:
 	if look == MapShots.Look.THORNS:
 		_fire_pulse(cell, ids, ats)
 		return
+	if look == MapShots.Look.SPARK:
+		_fire_spark(cell, tier, spec, ids, ats)
+		return
 	if MapShots.is_line(look):
 		_fire_line(e, look, cell, ids, ats)
 		return
@@ -1104,6 +1185,22 @@ func _on_fired(e: Dictionary) -> void:
 		_arrival_ids[id] = maxf(float(_arrival_ids.get(id, 0.0)), arrives)
 		_arrival_pos.append(to)
 		_arrival_time.append(arrives)
+
+
+## The Firefly Jar's spark: one bolt, a zigzag from the jar through each creature in hit order (the
+## target, then its jumps). The bolt is one drawn shot, and a crackle shows on each creature as it
+## reaches it.
+func _fire_spark(cell: Vector2i, tier: int, spec: int, ids: Array, ats: Array) -> void:
+	if ids.is_empty():
+		return
+	var from: Vector2 = MapShots.muzzle(&"firefly_jar", cell, tier, spec)
+	var points: PackedVector2Array = PackedVector2Array()
+	for i: int in ids.size():
+		points.append(Vector2(ats[i] as Vector2i) * PX_PER_SUB)
+	var times: PackedFloat32Array = _shots.launch_spark(from, points, _fx_time)
+	for i: int in ids.size():
+		var before: Vector2 = from if i == 0 else points[i - 1]
+		_note_arrival(int(ids[i]), points[i], times[i], i, MapShots.Look.SPARK, (points[i] - before).angle())
 
 
 ## The Bramble Cottage's pulse: one ring of thorns that opens out from the cottage to its reach, and a
@@ -1268,6 +1365,81 @@ func _on_wave_cleared(gold: int) -> void:
 		_shots.add_coin(home + Vector2((float(i) - 1.0) * 0.22 * CELL, 0.0), _fx_time + 0.12 * float(i), 1.1)
 
 
+## A tower was hit (15.5): it jolts away from the creature. A creature that attacks every tower in
+## reach (a stomp) makes one ring and one cloud of dust at its feet, however many towers it hits, and
+## a puff on each tower. One that bites on foot shows teeth over the tower. A burst, a throw or a drop
+## shows a small flash and a puff on the tower.
+func _on_tower_hit(e: Dictionary) -> void:
+	var cell: Vector2i = e["cell"]
+	var at: Vector2 = _tower_center(cell)
+	var id: int = int(e["id"])
+	var attacker: CreatureView = _find_view(id)
+	var tv: TowerView = _towers.get(cell)
+	if tv != null:
+		tv.kick_t = _fx_time
+		tv.kick_dur = HIT_KICK.x
+		tv.kick_squash = HIT_KICK.y
+		tv.kick_lean = HIT_KICK.z * (-1.0 if attacker != null and attacker.center.x > at.x else 1.0)
+	var type: EnemyType = battle.catalog.enemy(e["enemy"])
+	var attack: Dictionary = type.tower_attack if type != null else {}
+	if attack.is_empty():
+		_sparkles.burst(at, MapSparkles.Kind.DUST, 0.6)
+		_shots.add_hit(at, _fx_time, 1.0, MapShots.Look.PEBBLE, 0.0)
+	elif attack["pick"] == &"all":
+		_sparkles.burst(_ground_px(cell), MapSparkles.Kind.DUST, 0.5)
+		if not _stomped.has(id):
+			_stomped[id] = true
+			var feet: Vector2 = at
+			if attacker != null:
+				feet = Vector2(attacker.center.x, attacker.center.y + attacker.feet)
+			_shots.add_pulse(feet, _fx_time, float(int(attack["reach"])) / 100.0 * CELL, MapShots.Hue.STOMP)
+			_sparkles.burst(feet, MapSparkles.Kind.DUST, 1.4)
+	elif not type.flying and int(attack["reach"]) <= BITE_REACH_MAX:
+		_shots.add_bite(at, _fx_time)
+	else:
+		_sparkles.burst(at, MapSparkles.Kind.DUST, 0.6)
+		_shots.add_hit(at, _fx_time, 1.0, MapShots.Look.PEBBLE, 0.0)
+
+
+## A tower is knocked out: it jolts hard and a cloud of dust and a few twinkles rise from it. The dim
+## look, the crack and the stars show from the next frame.
+func _on_knocked_out(cell: Vector2i) -> void:
+	var tv: TowerView = _towers.get(cell)
+	if tv != null:
+		tv.kick_t = _fx_time
+		tv.kick_dur = OUT_KICK.x
+		tv.kick_squash = OUT_KICK.y
+		tv.kick_lean = OUT_KICK.z
+	_sparkles.burst(_ground_px(cell), MapSparkles.Kind.DUST, 1.3)
+	_sparkles.burst(_tower_center(cell) + Vector2(0.0, -CELL * 0.5), MapSparkles.Kind.BUBBLE, 0.5)
+
+
+## A tower is repaired: a hop, a build sparkle at its foot and a "+" that rises from it.
+func _on_repaired(cell: Vector2i) -> void:
+	var tv: TowerView = _towers.get(cell)
+	if tv != null:
+		tv.kick_t = _fx_time
+		tv.kick_dur = REPAIR_KICK.x
+		tv.kick_squash = REPAIR_KICK.y
+		tv.kick_lean = REPAIR_KICK.z
+	_sparkles.burst(_ground_px(cell), MapSparkles.Kind.BUILD, 0.8)
+	_shots.add_plus(_tower_center(cell), _fx_time)
+
+
+## A Tinker's Shed mends: a hammer taps over each tower it mended (the first MEND_MARKS), a little
+## later each, and the shed itself gives a small jolt.
+func _on_mended(e: Dictionary) -> void:
+	var cells: Array = e["cells"]
+	for i: int in mini(cells.size(), MEND_MARKS):
+		_shots.add_hammer(_tower_center(cells[i] as Vector2i), _fx_time + 0.06 * float(i))
+	var shed: TowerView = _towers.get(e["cell"] as Vector2i)
+	if shed != null:
+		shed.kick_t = _fx_time
+		shed.kick_dur = REPAIR_KICK.x
+		shed.kick_squash = 0.06
+		shed.kick_lean = 0.0
+
+
 func _is_boss(id: StringName) -> bool:
 	var type: EnemyType = battle.catalog.enemy(id)
 	return type != null and type.boss
@@ -1400,6 +1572,8 @@ func _sync_layers() -> void:
 		if t.kind == &"attack" and (t.got_pct > 0 or t.got_damage > 0):
 			_boosted.append(_center_px(t.cell))
 	_status.set_items(_status_items, _boosted, _dozing)
+	if _damage:
+		_status.set_towers(_tower_items)
 
 
 ## A shot follows its target while the target is still on the map. A pumpkin or a rocket comes down
@@ -1484,6 +1658,8 @@ func _clear() -> void:
 	_status_items.clear()
 	_boosted.clear()
 	_dozing.clear()
+	_tower_items.clear()
+	_stomped.clear()
 	_crack_cells.clear()
 	_crack_progress.clear()
 	_break_total.clear()

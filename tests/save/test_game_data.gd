@@ -240,3 +240,22 @@ func test_only_listed_segments_are_read() -> void:
 func _grow_index(d: Dictionary) -> void:
 	for i: int in 300:
 		(d["segments"] as Array).append("seg_%d" % i)
+
+
+## docs/ARCHITECTURE.md 15.5, 15.6: the three rules keys of S14 are read, and a file
+## without one of them, or with one out of range, is a problem with no catalog.
+func test_rules_hold_the_repair_and_score_keys() -> void:
+	var game: GameData = GameData.load_from(root)
+	assert_true(game.problems.is_empty(), str(game.problems))
+	assert_eq([game.catalog.rules.repair_pct, game.catalog.rules.score_life_pct, game.catalog.rules.score_relaxed_pct], [40, 20, 50])
+	for change: Callable in [
+		func(d: Dictionary) -> void: d.erase("repair_pct"),
+		func(d: Dictionary) -> void: d.erase("score_life_pct"),
+		func(d: Dictionary) -> void: d["score_relaxed_pct"] = 101,
+		func(d: Dictionary) -> void: d["repair_pct"] = 1e300,
+	]:
+		before_each()
+		_edit_json("stats/rules.json", change)
+		game = GameData.load_from(root)
+		assert_true(_has_problem(game, "rules.json"), str(game.problems))
+		assert_null(game.catalog)

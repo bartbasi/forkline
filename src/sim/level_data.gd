@@ -25,7 +25,7 @@ const STAR3_FIELDS: Dictionary = {
 const REQUIRED: PackedStringArray = [
 	"format", "id", "name", "grid", "start_gold", "gates", "strength", "towers", "star3", "waves",
 ]
-const OPTIONAL: PackedStringArray = ["hint", "twist", "top_tier"]
+const OPTIONAL: PackedStringArray = ["hint", "twist", "top_tier", "tower_damage"]
 ## A level's top tier (docs/ARCHITECTURE.md 15.2): 3 unless the file sets 4 to 6.
 const TOP_TIER_MIN: int = 3
 const TOP_TIER_MAX: int = 6
@@ -51,6 +51,7 @@ var twist_name: String = ""
 var twist_text: String = ""
 var twist_effects: Array[Dictionary] = []
 var top_tier: int = TOP_TIER_MIN                       # 3 to 6 (15.2)
+var tower_damage: bool = false                         # creatures can damage towers here (15.5)
 
 
 static func check(data: Variant, catalog: Catalog) -> PackedStringArray:
@@ -107,6 +108,9 @@ func to_data() -> Dictionary:
 	# 15.2: written only when not 3, so a level from before A13 keeps its shape byte for byte.
 	if top_tier != TOP_TIER_MIN:
 		out["top_tier"] = top_tier
+	# 15.5: written only when true, for the same reason.
+	if tower_damage:
+		out["tower_damage"] = true
 	return out
 
 
@@ -205,6 +209,13 @@ func _read(data: Variant, catalog: Catalog, chk: DataCheck) -> void:
 		else:
 			towers.append(tower_id)
 	top_tier = chk.integer(top, "top_tier", "", TOP_TIER_MIN, TOP_TIER_MAX, 1, TOP_TIER_MIN)
+	tower_damage = chk.boolean(top, "tower_damage", "")
+	if tower_damage:
+		# 15.5: a level with tower damage offers only towers with health.
+		for tower_id: StringName in towers:
+			var first: TowerStats = catalog.tower(tower_id).stats(1, -1)
+			if first == null or first.health <= 0:
+				chk.fail("towers", "%s has no health, and this level has tower damage" % tower_id)
 	_read_star3(top.get("star3", null), catalog, chk)
 	if top.has("hint"):
 		_read_hint(top["hint"], grid_ok, chk)
@@ -422,3 +433,43 @@ func _check_spawn_bound(catalog: Catalog, chk: DataCheck) -> void:
 			total += count * (1 + type.split_count)
 		if total > SPAWN_BOUND:
 			chk.fail("waves[%d]" % w, "spawns %d creatures; at most %d" % [total, SPAWN_BOUND])
+
+
+## Only the grid and what it gives (rows, base, entrances, sockets, spots), unchecked, for
+## MapShape and RoadMap on a map in progress (docs/ARCHITECTURE.md 15.9). Never played. Null
+## unless it has Sim.MAP_ROWS_MIN to Sim.MAP_ROWS_MAX rows of 7 GRID_CHARS. With two homes,
+## the first in reading order; entrances by number, each number's first cell, up to the
+## first number missing. Every other field keeps its default.
+static func of_grid(lines: PackedStringArray) -> LevelData:
+	if lines.size() < Sim.MAP_ROWS_MIN or lines.size() > Sim.MAP_ROWS_MAX:
+		return null
+	for line: String in lines:
+		if line.length() != Sim.MAP_COLUMNS:
+			return null
+		for c: int in Sim.MAP_COLUMNS:
+			if GRID_CHARS.find(line[c]) < 0:
+				return null
+	var level: LevelData = new()
+	level.grid = lines.duplicate()
+	level.rows = lines.size()
+	var by_number: Dictionary[int, Vector2i] = {}
+	for r: int in level.rows:
+		for c: int in Sim.MAP_COLUMNS:
+			var cell: Vector2i = Vector2i(c, r)
+			match level.kind_at(cell):
+				Kind.SOCKET:
+					level.sockets.append(cell)
+				Kind.SPOT:
+					level.spots.append(cell)
+				Kind.BASE:
+					if level.base == Vector2i(-1, -1):
+						level.base = cell
+				Kind.ENTRANCE:
+					var number: int = level.grid[r].unicode_at(c) - 48
+					if not by_number.has(number):
+						by_number[number] = cell
+	for number: int in range(1, Sim.MAX_ENTRANCES + 1):
+		if not by_number.has(number):
+			break
+		level.entrances.append(by_number[number])
+	return level

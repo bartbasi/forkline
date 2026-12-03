@@ -9,8 +9,9 @@ extends RefCounted
 ## Everything is drawn in the map's local space: cell (column, row) covers
 ## [column * cell, (column + 1) * cell] by [row * cell, (row + 1) * cell]. The
 ## grid is the level file's rows, one character per cell (`.` ground, `#` road,
-## `G` road with a socket, `o` build spot, `1` to `4` entrance, `B` base, and
-## the features: `T` tunnel, `X` bridge, `^ v < >` ice slide, `P Q` stumps).
+## `G` road with a socket, `o` build spot, `H` build spot on a hilltop, `1` to
+## `4` entrance, `B` base, and the features: `T` tunnel, `X` bridge, `^ v < >`
+## ice slide, `P Q` stumps, `S` stepping stones).
 ##
 ## Roads are sandy bands through the cell centers. A cell where the road turns
 ## draws a quarter circle of radius half a cell, so turns are round. Forks and
@@ -28,11 +29,17 @@ const GROUNDS: Array[StringName] = [&"lantern_hill", &"millbrook", &"willow_fen"
 	&"copper_gorge", &"saltwind_heights", &"heatherfold", &"fairmeadow", &"tenfords", &"breezy_downs", &"blossomvale", &"dawnreach"]
 ## The road characters, the same as LevelData.ROAD_CHARS (contract 14.2).
 const ROAD_CHARS: String = "#G1234BTX^v<>PQ"
+## Stepping stones (contract 15.20), drawn as road ahead of the sim. ROAD_CHARS
+## takes `S` in one step with the sim's S20, because tests in three areas pin
+## that string; this keeps the drawing the same before and after.
+const _STONES: String = "S"
 ## A run map's ground: the region of its first feature character.
 const _FEATURE_GROUND: Dictionary[String, StringName] = {
 	"T": &"hollow_lanes", "X": &"russet_orchards",
 	"^": &"frostpine_ridge", "v": &"frostpine_ridge", "<": &"frostpine_ridge", ">": &"frostpine_ridge",
 	"P": &"starglen", "Q": &"starglen",
+	"H": &"saltwind_heights",
+	"S": &"tenfords",
 }
 const _SLIDES: String = "^v<>"
 
@@ -43,6 +50,16 @@ const ROAD_EDGE_WIDTH: float = 0.62
 const SPOT_DROP: float = 0.2
 const SPOT_RX: float = 0.4
 const SPOT_RY: float = 0.22
+## A hilltop's spot stands this much higher than a plain one, on a knoll of
+## these half sizes (local units, 100 a cell).
+const HILL_RISE: float = 0.08
+const KNOLL_RX: float = 47.0
+const KNOLL_RY: float = 27.0
+## Stepping stones: each stone's half sizes and its place along the road's
+## line from the cell center (local units, 100 a cell).
+const STONE_RX: float = 10.0
+const STONE_RY: float = 6.5
+const STONE_STEP: float = 27.0
 const ENTRANCE_LETTERS: String = "ABCD"
 
 const _DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
@@ -54,7 +71,8 @@ const _OVERLAP: float = 0.03
 ## The ground to draw a map on. `region` when it is one of GROUNDS. Otherwise
 ## (a run map, region &"") the region of the first feature character in
 ## reading order: T Hollow Lanes, X Russet Orchards, ^ v < > Frostpine Ridge,
-## P Q Starglen. With no feature, Lantern Hill.
+## P Q Starglen, H (a hilltop) Saltwind Heights, S (stepping stones) Tenfords.
+## With no feature, Lantern Hill.
 static func ground_of(region: StringName, grid: PackedStringArray) -> StringName:
 	if GROUNDS.has(region):
 		return region
@@ -68,7 +86,7 @@ static func ground_of(region: StringName, grid: PackedStringArray) -> StringName
 ## Draws everything that does not move: the ground of `ground` (one of
 ## GROUNDS; any other id draws Lantern Hill) with its scenery, roads, ice
 ## slides with their chevrons, the road under a bridge and through a tunnel,
-## spots, socket posts, entrance thickets and the base. Gates, route lines and
+## stepping stones, spots, hilltops, socket posts, entrance thickets and the base. Gates, route lines and
 ## the feature layer (draw_features) are drawn separately. With a font, each
 ## entrance gets its letter (A to D) on a sign.
 static func draw_ground(canvas: CanvasItem, grid: PackedStringArray, cell: float, font: Font = null, ground: StringName = &"lantern_hill") -> void:
@@ -139,12 +157,16 @@ static func ground_into(pen: InkPen, grid: PackedStringArray, cell: float, groun
 				FeatureArt.chevrons(pen, _center(at, cell), cell, _slide_dir(ch))
 			elif ch == "X":
 				FeatureArt.bridge_shadow(pen, _center(at, cell), cell)
+			elif ch == _STONES:
+				_stones_into(pen, grid, at, cell, Palette.ground_color(g, "ROAD_EDGE"))
 			elif _is_road(ch) and ch != "T" and _is_straight(grid, at) and g != &"willow_fen":
 				_cobbles(pen, at, cell, Palette.ground_color(g, "ROAD_DOT"))
 			if ch == "G":
 				_socket_posts(pen, grid, at, cell)
 			elif ch == "o":
 				_spot_into(pen, _center(at, cell), cell)
+			elif ch == "H":
+				_hilltop_into(pen, _center(at, cell), cell)
 	# Scenery, back to front.
 	for r: int in rows:
 		for c: int in cols:
@@ -197,6 +219,81 @@ static func _spot_into(pen: InkPen, center: Vector2, cell: float) -> void:
 		var a: float = TAU * float(k) / 4.0 + PI / 4.0
 		var p: Vector2 = Vector2(cos(a) * 33.0, sin(a) * 17.0)
 		pen.detail(p * 0.8, p * 1.12, 2.0, Color(Palette.PAD_EDGE, 0.7))
+	pen.line_px = line
+
+
+## A hilltop `H` (docs/art/EXPANSION2_LOOK.md 10.1): the build spot raised
+## HILL_RISE on a flat topped knoll a little wider than the spot, with a dark
+## cliff face below the knoll's front edge down to the bottom of the cell, and
+## a few cracks in it. In one flat color it is a spot on a ledge, taller than
+## any spot around it. The cell center does not move, so a tower on it is
+## drawn as on a spot, its pennants hanging over the cliff face.
+static func _hilltop_into(pen: InkPen, center: Vector2, cell: float) -> void:
+	var line: float = pen.line_px
+	pen.line_px = clampf(cell * 0.025, 1.2, 4.0)
+	pen.begin(center, cell / 100.0)
+	var top: Vector2 = Vector2(0.0, SPOT_DROP * 100.0 - HILL_RISE * 100.0)
+	var face: PackedVector2Array = InkPen.arc_pts(top, KNOLL_RX, KNOLL_RY, 0.0, PI, 16)
+	face.append(Vector2(-KNOLL_RX + 3.0, 49.0))
+	face.append(Vector2(KNOLL_RX - 3.0, 49.0))
+	pen.poly(face, Palette.KNOLL_FACE)
+	for crack: PackedVector2Array in [
+			PackedVector2Array([Vector2(-36, 28), Vector2(-33, 36), Vector2(-36, 43), Vector2(-33, 48)]),
+			PackedVector2Array([Vector2(-12, 39), Vector2(-14, 44), Vector2(-11, 48)]),
+			PackedVector2Array([Vector2(20, 37), Vector2(23, 42), Vector2(21, 48)]),
+			PackedVector2Array([Vector2(40, 24), Vector2(37, 32), Vector2(40, 38), Vector2(38, 46)])]:
+		pen.detail_path(crack, 1.8, Palette.INK_LINE)
+	pen.ellipse(top, KNOLL_RX, KNOLL_RY, Palette.KNOLL)
+	pen.detail_path(InkPen.arc_pts(top, KNOLL_RX - 3.0, KNOLL_RY - 3.0, 0.15, PI - 0.15, 12), 2.0, Palette.KNOLL_FACE.lightened(0.3))
+	pen.line_px = line
+	_spot_into(pen, center - Vector2(0.0, HILL_RISE * cell), cell)
+
+
+## Stepping stones `S` (docs/art/EXPANSION2_LOOK.md 10.2): a stream crosses
+## the road. The sand inside the road's edges becomes dark water, following
+## the road through the cell, so the road's border still runs along both
+## sides; a bank line marks each end where the water meets sand. Three flat
+## round stones sit along the road's line, smaller and darker than a spot,
+## each with a darker side below, and pale ripple arcs round each. Never pale
+## dots or chevrons on the water, which slides and flight lines own.
+static func _stones_into(pen: InkPen, grid: PackedStringArray, at: Vector2i, cell: float, bank: Color) -> void:
+	var line: float = pen.line_px
+	pen.line_px = clampf(cell * 0.025, 1.2, 4.0)
+	pen.begin(_center(at, cell), cell / 100.0)
+	var dirs: Array[Vector2i] = _road_dirs(grid, at)
+	var half: float = ROAD_WIDTH * 50.0
+	# The road's line through the cell, as the road band draws it.
+	var spine: PackedVector2Array = PackedVector2Array()
+	if dirs.size() == 2 and dirs[0] != -dirs[1]:
+		spine = _quarter_arc(Vector2.ZERO, Vector2(dirs[0]) * 50.0, Vector2(dirs[1]) * 50.0, 100.0, 12)
+	else:
+		var axis: Vector2 = Vector2(0, 1) if _road_runs_vertically(grid, at) else Vector2(1, 0)
+		spine = PackedVector2Array([-axis * 50.0, axis * 50.0])
+	if dirs.size() == 2:
+		pen.path(spine, half * 2.0, Palette.STREAM, false)
+	else:
+		for d: Vector2i in dirs:
+			pen.path(PackedVector2Array([Vector2.ZERO, Vector2(d) * 50.0]), half * 2.0, Palette.STREAM, false)
+		pen.circle(Vector2.ZERO, half, Palette.STREAM, false)
+	# The banks: where the water meets sand at the edge of the cell.
+	for d: Vector2i in dirs:
+		if _char(grid, at + d) != _STONES:
+			var side: Vector2 = Vector2(-d.y, d.x) * (half - 1.0)
+			var edge: Vector2 = Vector2(d) * 49.0
+			pen.detail(edge - side, edge + side, 2.4, bank)
+	var lengths: PackedFloat32Array = _cumulative(spine)
+	var total: float = lengths[lengths.size() - 1]
+	for k: int in 3:
+		var t: float = total * 0.5 + (float(k) - 1.0) * STONE_STEP
+		var p: Vector2 = _point_at(spine, lengths, t)
+		var q: Vector2 = _point_at(spine, lengths, t + 1.0)
+		var across: Vector2 = Vector2(-(q - p).normalized().y, (q - p).normalized().x)
+		var c: Vector2 = p + across * (3.0 if k == 1 else -3.0)
+		pen.detail_path(InkPen.arc_pts(c + Vector2(0, 2), STONE_RX + 5.0, STONE_RY + 4.0, PI * 0.1, PI * 0.9, 8), 1.8, Palette.RIPPLE)
+		pen.detail_path(InkPen.arc_pts(c + Vector2(-2, 0), STONE_RX + 4.0, STONE_RY + 3.0, PI * 1.05, PI * 1.3, 4), 1.6, Palette.RIPPLE)
+		pen.ellipse(c + Vector2(0, 3), STONE_RX, STONE_RY, Palette.STEP_STONE_SIDE)
+		pen.ellipse(c, STONE_RX, STONE_RY, Palette.STEP_STONE)
+		pen.detail_path(InkPen.arc_pts(c, STONE_RX - 3.5, STONE_RY - 2.5, PI * 1.1, PI * 1.5, 5), 1.4, Palette.STEP_STONE.lightened(0.3))
 	pen.line_px = line
 
 
@@ -274,6 +371,81 @@ static func gate_into(pen: InkPen, center: Vector2, cell: float, across: bool, l
 				pen.stroke(-d * 26.0 + Vector2(0, -8), d * 26.0 + Vector2(0, -8), 7.0, Palette.HEART)
 		Gate.OPEN:
 			_open_gate(pen, across)
+
+
+## A sturdy gate (docs/art/EXPANSION2_LOOK.md 10.3, contract 15.25): a square
+## stone pillar round the foot of each gate post, a wider dark capstone on
+## each and iron straps across them. Drawn over draw_gate_at()'s CLOSED or
+## FIXED look, with the same `center`, `cell` and `across`. The pillars are
+## wider than the wooden posts, so a sturdy gate reads in one flat color too.
+## A fixed gate's padlock still shows: side on, the near pillar covers only
+## its right edge.
+static func draw_sturdy(canvas: CanvasItem, center: Vector2, cell: float, across: bool) -> void:
+	sturdy_into(InkPen.new(canvas), center, cell, across)
+
+
+## Draws the sturdy pillars with `pen`. Internal to src/theme/ and its tests.
+static func sturdy_into(pen: InkPen, center: Vector2, cell: float, across: bool) -> void:
+	pen.line_px = clampf(cell * 0.03, 1.2, 5.0)
+	pen.begin(center, cell / 100.0)
+	if across:
+		for x: float in [-33.0, 33.0]:
+			_pillar(pen, Vector2(x, 15), 8.0)
+	else:
+		# The far post first: the near one stands in front of it.
+		_pillar(pen, Vector2(13, 19), 6.5)
+		_pillar(pen, Vector2(-13, 25), 6.5)
+
+
+## One stone pillar `half` units each side, its foot at `foot`, 21 units tall
+## under a capstone 3 units wider each side.
+static func _pillar(pen: InkPen, foot: Vector2, half: float) -> void:
+	pen.box(foot.x - half, foot.y - 21.0, foot.x + half, foot.y + 1.0, Palette.STONE)
+	pen.detail(foot + Vector2(-half + 1.5, -11), foot + Vector2(half - 1.5, -11), 1.2, Palette.STONE_DARK)
+	pen.detail(foot + Vector2(0, -11), foot + Vector2(0, -1), 1.2, Palette.STONE_DARK)
+	for y: float in [-17.0, -5.0]:
+		pen.detail(foot + Vector2(-half - 0.5, y), foot + Vector2(half + 0.5, y), 2.2, Palette.IRON)
+	pen.box(foot.x - half - 3.0, foot.y - 26.0, foot.x + half + 3.0, foot.y - 21.0, Palette.STONE_DARK)
+
+
+## The climb icon (docs/art/EXPANSION2_LOOK.md 10.4): an arched arrow that
+## hops over a gate, for the route line of a climber. `center` is the gate's
+## cell center and `dir` the step the route takes across the gate. On a road
+## that runs across the screen the arch rises over the gate from the near side
+## and comes down on the far side, the arrowhead on the side the route goes.
+## On a road that runs up and down it rises from one foot, over the gate's top
+## and down to the other, the arrowhead where the route lands. FLOUR in an ink
+## casing, the weight of the breakers' crack. The crack is a zigzag going down,
+## the hop an arch going over. Where a breaker and a climber both reach a gate
+## the render draws only the crack.
+static func draw_climb(canvas: CanvasItem, center: Vector2, cell: float, dir: Vector2i) -> void:
+	climb_into(InkPen.new(canvas), center, cell, dir)
+
+
+## Draws the climb icon with `pen`. Internal to src/theme/ and its tests.
+static func climb_into(pen: InkPen, center: Vector2, cell: float, dir: Vector2i) -> void:
+	pen.line_px = cell * 0.025
+	pen.begin(center, cell / 100.0)
+	var start: Vector2 = Vector2(-26, 0)
+	var end: Vector2 = Vector2(26, 0)
+	var rise: float = 86.0
+	if dir.y != 0 and dir.x == 0:
+		start = Vector2(-12, -14) if dir.y > 0 else Vector2(-12, 30)
+		end = Vector2(12, 30) if dir.y > 0 else Vector2(12, -14)
+		rise = 92.0
+	elif dir.x < 0:
+		start = Vector2(26, 0)
+		end = Vector2(-26, 0)
+	var ctrl: Vector2 = (start + end) * 0.5 + Vector2(0, -rise)
+	var arch: PackedVector2Array = PackedVector2Array()
+	for i: int in 15:
+		var t: float = 0.9 * float(i) / 14.0
+		arch.append(start * (1.0 - t) * (1.0 - t) + ctrl * 2.0 * t * (1.0 - t) + end * t * t)
+	pen.path(arch, 5.0, Palette.FLOUR)
+	var along: Vector2 = (end - ctrl).normalized()
+	var side: Vector2 = Vector2(-along.y, along.x)
+	var tip: Vector2 = end + along * 6.0
+	pen.poly(PackedVector2Array([tip, end - along * 11.0 + side * 10.0, end - along * 7.0, end - along * 11.0 - side * 10.0]), Palette.FLOUR)
 
 
 # Route lines.
@@ -599,7 +771,7 @@ static func _char(grid: PackedStringArray, at: Vector2i) -> String:
 
 
 static func _is_road(ch: String) -> bool:
-	return ch.length() == 1 and ROAD_CHARS.contains(ch)
+	return ch.length() == 1 and (ROAD_CHARS.contains(ch) or ch == _STONES)
 
 
 ## A slide's way out: ^ north, v south, < west, > east.

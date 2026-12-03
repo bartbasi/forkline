@@ -46,13 +46,15 @@ static func _remove_tree(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 
-## Removes every file a test left in its folder.
+## Removes every file a test left in its folder, and every folder inside it (the maps folder).
 static func wipe(tag: String) -> void:
 	var path: String = dir(tag)
 	if not DirAccess.dir_exists_absolute(path):
 		return
 	for file_name: String in DirAccess.get_files_at(path):
 		DirAccess.remove_absolute(path + file_name)
+	for sub: String in DirAccess.get_directories_at(path):
+		_remove_tree(path + sub + "/")
 
 
 ## A built, laid out App on the cover screen. The saves go to a folder of their own.

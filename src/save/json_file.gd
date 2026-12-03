@@ -102,8 +102,11 @@ static func write_text(path: String, text: String, backup_of: String = "") -> bo
 	return DirAccess.rename_absolute(tmp_path, path) == OK
 
 
-## Removes one file if it is there. True when it is gone afterwards.
+## Removes one file if it is there. True when it is gone afterwards. Like write_text it
+## touches nothing outside user://, so a wrong folder can never delete project files.
 static func remove(path: String) -> bool:
+	if not path.begins_with("user://") or path.contains(".."):
+		return false
 	if not FileAccess.file_exists(path):
 		return true
 	return DirAccess.remove_absolute(path) == OK

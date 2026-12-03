@@ -23,6 +23,7 @@ var line: int = 0                                      # line width in hundredth
 var lure_ms: int = 0                                   # a flyer it hits is low this long, 0 for none (RULES 5.15)
 var fright_pct: int = 0                                # a fright tower's fright, with fright_ms left (RULES 5.13)
 var fright_ms: int = 0
+var health: int = 0                                    # its max health with tower damage; 0 when it has none (15.5)
 
 
 ## The tower numbers the UI shows (docs/ARCHITECTURE.md 3.1, 14.6).
@@ -33,6 +34,7 @@ func numbers() -> Dictionary:
 		"hits_ground": hits_ground, "hits_air": hits_air,
 		"boost_pct": boost_pct, "boost_damage": boost_damage,
 		"pulse": pulse, "line": line, "lure_ms": lure_ms, "fright_pct": fright_pct, "fright_ms": fright_ms,
+		"max_health": health,
 	}
 
 
@@ -57,4 +59,5 @@ func copy() -> TowerStats:
 	out.lure_ms = lure_ms
 	out.fright_pct = fright_pct
 	out.fright_ms = fright_ms
+	out.health = health
 	return out

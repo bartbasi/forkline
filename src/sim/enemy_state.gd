@@ -74,3 +74,6 @@ var regrow_at: int = 0
 var dig_at: int = 0
 var yawn_at: int = 0
 var blink_at: int = 0
+## Saved with tower damage, on a creature with tower_attack: 1/100 ms to its next attack,
+## 1 to every_ms * 100 between ticks (docs/ARCHITECTURE.md 15.5).
+var attack_left: int = 0

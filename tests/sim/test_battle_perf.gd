@@ -22,6 +22,8 @@ extends "res://tests/base_test.gd"
 const Fx: GDScript = preload("res://tests/sim/fixtures/sim_fixtures.gd")
 const Tx: GDScript = preload("res://tests/sim/fixtures/tower_fixtures.gd")
 const Cx: GDScript = preload("res://tests/sim/fixtures/creature_fixtures.gd")
+const Tf: GDScript = preload("res://tests/sim/fixtures/tier_fixtures.gd")
+const Dx: GDScript = preload("res://tests/sim/fixtures/damage_fixtures.gd")
 
 const COPIES: int = 3
 ## How far above its base a case's ratio may go before the test fails.
@@ -422,6 +424,53 @@ func _build_crowded_expansion() -> Battle:
 	for item: Array in plan:
 		assert_eq(b.place_tower(item[0], item[1]), Battle.DONE, "%s at %s" % [item[1], item[0]])
 	return b
+
+
+## The case of docs/ARCHITECTURE.md 15.15: a 20 row map (Tf.TALL_GRID) with all 32 spots
+## built at tiers 4 to 6, about 240 live over two waves, and tower attacks on: Biters
+## that bite the nearest tower, Grabbers that take the costly one, a Stomper that hits
+## every tower in reach, and Droppers that fly (damage_fixtures.gd). The towers are of every
+## kind but the far ones sit away from the road, so the crowd lives long enough to measure.
+## Its base ratio was measured on the dev PC on 2026-12-03 (4.10 to 4.21, peak 236).
+func _build_tall_damage() -> Battle:
+	var files: Array = Dx.stats_files()
+	var paces: Dictionary = {
+		"test_biter": {"speed": 90, "health": 150}, "test_grabber": {"speed": 70, "health": 300},
+		"test_stomper": {"speed": 40, "health": 4000}, "test_dropper": {"speed": 100, "health": 120},
+	}
+	for item: Dictionary in files[1]["enemies"]:
+		if paces.has(item["id"]):
+			item.merge(paces[item["id"]], true)
+	var stats: Catalog = Catalog.from_data(files[0], files[1], files[2])
+	var waves: Array = [
+		{"strength": 1000, "groups": [Fx.group("test_biter", 60, 0, 50), Fx.group("test_grabber", 40, 0, 50), Fx.group("test_dropper", 20, 0, 100)]},
+		{"strength": 1000, "groups": [Fx.group("test_stomper", 1), Fx.group("test_grabber", 30, 0, 100), Fx.group("test_biter", 60, 0, 50),
+			Fx.group("test_dropper", 29, 0, 100)]},
+	]
+	var b: Battle = Dx.battle(Tf.TALL_GRID, waves, {"start_gold": 100000}, stats, true)
+	if b == null:
+		return null
+	var kinds: Array[StringName] = [&"sling_post", &"lullaby_bell", &"bakery", &"pumpkin_catapult", &"scarecrow", &"moth_lantern",
+		&"snow_fort", &"bramble_cottage"]
+	var k: int = 0
+	for cell: Vector2i in b.level.spots:
+		var type: StringName = kinds[k % kinds.size()]
+		k += 1
+		assert_eq(b.place_tower(cell, type), Battle.DONE, "%s at %s" % [type, cell])
+		var top: int = 4 + k % 3
+		for tier: int in range(2, top + 1):
+			assert_eq(b.upgrade_tower(cell, k % 2 if tier == 3 else -1), Battle.DONE, "%s to tier %d" % [type, tier])
+	return b
+
+
+func test_time_per_tick_on_a_tall_map_with_tower_attacks() -> void:
+	var m: Dictionary = _measure(_build_tall_damage, 150, 4000)
+	if m.is_empty():
+		return
+	var kinds: Dictionary = m["kinds"]
+	assert_true(kinds.has(&"tower_hit") and kinds.has(&"knocked_out"), "towers were hit and knocked out: %s" % str(kinds.keys()))
+	assert_true(m["peak"] >= 220, "about 240 at the peak: %d" % m["peak"])
+	_report("tall map with tower attacks", m, 150, 100, 4.20)
 
 
 func test_time_per_tick_in_the_crowded_expansion_case() -> void:

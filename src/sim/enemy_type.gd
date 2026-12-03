@@ -45,3 +45,6 @@ var summon: Dictionary = {}
 var speed_up: Dictionary = {}
 ## {"at_pct": int, "enemy": StringName, "count": int, "gap_ms": int}, or {} for none.
 var release: Dictionary = {}
+## docs/ARCHITECTURE.md 15.5: it attacks towers. {"damage": int, "reach": int, "every_ms": int,
+## "pick": StringName (&"nearest", &"costly" or &"all")}, or {} for none.
+var tower_attack: Dictionary = {}

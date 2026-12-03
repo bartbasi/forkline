@@ -2,10 +2,10 @@
 # Free software under the GNU GPL v3 with additional terms: see LICENSE and NOTICE.
 class_name ModeScreen
 extends PageFrame
-## "Play" opens this: Campaign, Roguelite and Daily, with a Continue card on top
+## "Play" opens this: Campaign, Roguelite, Daily and Map maker, with a Continue card on top
 ## when a game is saved. Roguelite and Daily show as locked, with the number of stars
-## they need, until the App says they are open. Once open, the Daily button also shows
-## the day's best and the streak. (A build with no run mode shows "Coming in a later
+## they need, until the App says they are open; Map maker opens with them. Scores is always last. Once open, the
+## Daily button also shows the day's best and the streak. (A build with no run mode shows "Coming in a later
 ## update" instead.) The App fills in the numbers; this screen names no level, region
 ## or tower.
 
@@ -13,11 +13,17 @@ signal continue_pressed()
 signal campaign_pressed()
 signal roguelite_pressed()
 signal daily_pressed()
+signal maps_pressed()
+signal scores_pressed()
 
 var continue_button: TapButton
 var campaign_button: TapButton
 var roguelite_button: TapButton
 var daily_button: TapButton
+## The Map maker button, under Daily (CUSTOM_MAPS 1.1). It opens with the roguelite.
+var maps_button: TapButton
+## The Scores button, always last (PROGRESSION 5.1).
+var scores_button: TapButton
 
 var _slot: VBoxContainer
 var _runs_open: bool = false
@@ -35,6 +41,9 @@ func _init() -> void:
 	campaign_button = UiKit.two_line_button("Campaign", "Hand-built levels. Earn stars to open more.", &"CardButton", &"CardLabel", &"CardMutedLabel")
 	campaign_button.tapped.connect(func() -> void: campaign_pressed.emit())
 	column.add_child(campaign_button)
+	scores_button = UiKit.button("Scores")
+	scores_button.tapped.connect(func() -> void: scores_pressed.emit())
+	column.add_child(scores_button)
 	_build_runs()
 
 
@@ -69,6 +78,9 @@ func set_runs(runs_open: bool, stars: int, stars_needed: int, built: bool = true
 	if daily_button != null:
 		column.remove_child(daily_button)
 		daily_button.queue_free()
+	if maps_button != null:
+		column.remove_child(maps_button)
+		maps_button.queue_free()
 	_build_runs()
 
 
@@ -82,6 +94,11 @@ func _build_runs() -> void:
 	daily_button = _run_card("Daily", daily_line)
 	daily_button.tapped.connect(func() -> void: daily_pressed.emit())
 	column.add_child(daily_button)
+	maps_button = _run_card("Map maker", MapText.MAKER_LINE)
+	maps_button.tapped.connect(func() -> void: maps_pressed.emit())
+	column.add_child(maps_button)
+	# Scores stays at the bottom, under every mode (PROGRESSION 5.1).
+	column.move_child(scores_button, -1)
 
 
 ## The Daily button's second line from the day's best ({} for none) and the shown streak:

@@ -7,8 +7,10 @@ extends "res://tests/base_test.gd"
 
 const CELL: float = 100.0
 const COLS: int = 7
-## The grid characters of LevelData.GRID_CHARS.
-const CHARS: String = ".#Go1234BTX^v<>PQ"
+## The grid characters of LevelData.GRID_CHARS, with the hilltop `H` and the
+## stepping stones `S` of contract 15.20 (steps E10.0 and E13.0) ahead of the
+## sim's list.
+const CHARS: String = ".#Go1234BTX^v<>PQHS"
 
 
 func test_a_20_row_map_draws_every_row_on_every_ground() -> void:
@@ -54,7 +56,8 @@ func test_broken_grids_never_break_a_draw() -> void:
 		PackedStringArray(),
 		PackedStringArray(["", "", "", "", "", "", "", ""]),
 		_fill("#", 8), _fill("G", 13), _fill("1", 20), _fill("B", 8), _fill("T", 20), _fill("X", 9),
-		_fill("^", 10), _fill("<", 8), _fill("P", 8), _fill("Q", 20), _fill("o", 8), _fill("?", 8),
+		_fill("^", 10), _fill("<", 8), _fill("P", 8), _fill("Q", 20), _fill("o", 8), _fill("?", 8), _fill("S", 13), _fill("H", 8),
+		PackedStringArray(["S.S.S.S", ".S.S.S.", "SSS#SSS", "S#S#S#S", "1S..S.S", "S..SB.S", "#S#S#S#", "SS.SS.S"]),
 		PackedStringArray(["^v<>^v<", ">v<^>v<", "TXTXTXT", "XTXTXTX", "1234B12", "PQPQPQP", "G#G#G#G", "QPGTX1B"]),
 		PackedStringArray(["...1...", "...#...", "..#4#..", "...B...", "..TTT..", ".T.T.T.", "..TTT..", "...<..."]),
 		PackedStringArray(["1", "##", "###", "####", "#####", "######", "#######", "########B"]),
@@ -85,6 +88,9 @@ func _draw_everything(grid: PackedStringArray, ground: StringName) -> void:
 			if r < grid.size() and c < grid[r].length() and grid[r][c] == "G":
 				for look: int in MapArt.Gate.size():
 					MapArt.draw_gate(null, grid, at, CELL, look as MapArt.Gate)
+				MapArt.draw_sturdy(null, Vector2(at) * CELL, CELL, MapArt.road_runs_vertically(grid, at))
+				for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i.ZERO]:
+					MapArt.draw_climb(null, Vector2(at) * CELL, CELL, d)
 	var cells: Array[Vector2i] = []
 	for r: int in mini(rows, 20):
 		cells.append(Vector2i(3, r))

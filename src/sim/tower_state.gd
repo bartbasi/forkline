@@ -15,6 +15,9 @@ var reload: int = 0                                    # 1/100 ms until it may f
 var spent_now: int = 0                                 # bought in the current build phase: refunded in full
 var spent_before: int = 0                              # every other purchase: refunded at the refund percent
 var doze_ticks: int = 0                                # ticks of doze left, above 0 while dozing (RULES 6.2, Yawn)
+var health: int = 0                                    # with tower damage: 0 (knocked out) to its max health; otherwise 0
+                                                       # and unused (docs/ARCHITECTURE.md 15.5)
+var knocked_out: bool = false                          # worked out: tower damage is on and health is 0
 
 ## Internal to src/sim/, worked out again whenever towers or card effects change:
 ## cell indexes a walker in reach could stand on, the tower's own stats with card

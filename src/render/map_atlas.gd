@@ -195,12 +195,13 @@ func _add_low(type: StringName) -> void:
 ## One picture for every status mark of Silhouettes.MARKS (four for &"dug", the only one that moves),
 ## each sized to what it draws. A creature mark is drawn for a box of CELL, centered on the creature,
 ## so MapStatus scales it to the creature. The doze mark is drawn for a tower. The &"dug" picture
-## stands on the feet line, so it can take the place of a creature's sprite.
-func add_status_marks() -> void:
+## stands on the feet line, so it can take the place of a creature's sprite. In a battle with tower
+## damage (`damage`) the &"knocked_out" mark has its four frames too, for its turning ring of stars.
+func add_status_marks(damage: bool = false) -> void:
 	if not mark_rects.is_empty():
 		return
 	for mark: StringName in Silhouettes.MARKS:
-		var frames: int = 4 if mark == &"dug" else 1
+		var frames: int = 4 if (mark == &"dug" or (damage and mark == &"knocked_out")) else 1
 		var rects: Array = []
 		for frame: int in frames:
 			var pen: InkPen = InkPen.new(null)

@@ -17,10 +17,12 @@ extends Control
 ## The flow: Play opens the mode screen. Campaign opens the level list and a
 ## level's card. Roguelite and Daily open their run card. A battle starts from a card,
 ## or resumes from the Continue card. One game is saved per mode: a campaign level, a
-## run and a daily. A win records its stars; a level that is left or abandoned records
+## run, a daily and a custom map. A win records its stars; a level that is left or abandoned records
 ## nothing. A run or daily records its counters when it ends, and an abandoned one
 ## counts as lost at its current wave (RULES 14.7).
 
+## The map editor is asked to open on this map (U14b connects it). Nothing opens it until EDITOR_BUILT.
+signal editor_requested(map: CustomMap)
 ## The player turned sound effects on or off in Settings.
 signal sound_changed(on: bool)
 ## The player turned music on or off in Settings.
@@ -35,6 +37,8 @@ signal daily_requested()
 const RUN_STARS_DEFAULT: int = 12
 ## The run mode exists. Roguelite and Daily open with the stars rules.json asks for (RULES 16).
 const RUNS_BUILT: bool = true
+## The map editor exists (U14b flips this). Until then New map and Edit say it comes in the next build.
+const EDITOR_BUILT: bool = false
 ## Two back presses closer than this are one press.
 const BACK_GUARD_MS: int = 150
 
@@ -52,11 +56,15 @@ var date_source: Callable = Callable()
 ## Where a new run's seed comes from: a Callable that returns a whole number from 0 to
 ## 2^32 - 1. Empty means a fresh random draw, the one unseeded draw in the game.
 var seed_source: Callable = Callable()
+## True when the map editor can open. Tests set it to try the editor's doors before it exists.
+var editor_ready: bool = EDITOR_BUILT
 
 var settings: Settings = null
 var progress: Progress = null
 ## The daily's best result and streak.
 var daily_record: DailyRecord = null
+## The level, run and daily scores (scores.json). The Scores screen reads them.
+var scores: Scores = null
 ## Every saved game, most recent first.
 var saved_games: Array[SavedGame] = []
 var probe: PerfProbe = null
@@ -90,6 +98,8 @@ var _end: Dictionary = {}
 var _end_wait: float = 0.0
 var _save_failed: bool = false
 var _last_back_ms: int = -1000
+## True while the App is pulling every screen off to reach the front door, so no list refills on the way.
+var _leaving: bool = false
 
 
 func _ready() -> void:
@@ -146,6 +156,7 @@ func _boot() -> void:
 	settings = store.load_settings()
 	progress = store.load_progress()
 	daily_record = store.load_daily()
+	scores = store.load_scores()
 	saved_games = store.load_games(game)
 	sound_on = settings.sound_on
 	music_on = settings.music_on
@@ -289,6 +300,8 @@ func pop_screen() -> void:
 	var top: ScreenFrame = _stack.back()
 	if top is ModeScreen and progress != null:
 		_fill_mode(top as ModeScreen)
+	elif top is MapsScreen and not _leaving and store != null:
+		_fill_maps(top as MapsScreen)
 
 
 func open_mode() -> void:
@@ -300,6 +313,18 @@ func open_mode() -> void:
 	screen.campaign_pressed.connect(func() -> void: campaign_requested.emit())
 	screen.roguelite_pressed.connect(func() -> void: roguelite_requested.emit())
 	screen.daily_pressed.connect(func() -> void: daily_requested.emit())
+	screen.maps_pressed.connect(open_maps)
+	screen.scores_pressed.connect(open_scores)
+	push_screen(screen)
+
+
+## The Scores screen (RULES 9.8). Read only: it shows the saved results and records nothing.
+func open_scores() -> void:
+	if damaged or scores == null:
+		return
+	var screen: ScoreScreen = ScoreScreen.new()
+	var maps: Array[CustomMap] = store.load_maps() if runs_open else ([] as Array[CustomMap])
+	screen.populate(game, progress, scores, runs_open, ScoreScreen.advanced_cleared(game, progress), maps, _shown_streak(today()))
 	push_screen(screen)
 
 
@@ -368,8 +393,12 @@ func _shown_streak(day: String) -> int:
 
 
 ## "Level 1-2, The Fork. Wave 3 of 8." for the Continue card. A Twist says so: "Level 1-2 Twist".
-## A run says "Roguelite run. Wave 3 of 18." and a daily "Daily 2026-10-24. Wave 3 of 18.".
+## A run says "Roguelite run. Wave 3 of 18." and a daily "Daily 2026-10-24. Wave 3 of 18.". A custom
+## map says "Map: Twin Forks. Wave 3 of 10.".
 func _saved_text(saved: SavedGame) -> String:
+	if saved.mode == SavedGame.CUSTOM:
+		# The battle holds its level, so the name is the map's as it was when the game began.
+		return MapText.continue_text(saved.battle.level.name, saved.battle)
 	if saved.mode != SavedGame.LEVEL:
 		var head: String = "Daily %s" % saved.run.day if saved.mode == SavedGame.DAILY else "Roguelite run"
 		return head + _progress_text(saved.battle)
@@ -722,10 +751,13 @@ func _begin(saved: SavedGame, resumed: bool) -> void:
 	screen.sound_changed.connect(_on_sound_changed)
 	_battle_screen = screen
 	push_screen(screen)
-	screen.setup(saved.battle, audio, progress, region_of(saved))
+	# A custom map never touches the player's progress: its first sights go on a copy.
+	screen.setup(saved.battle, audio, _scratch_progress() if saved.mode == SavedGame.CUSTOM else progress, region_of(saved))
 	screen.set_sound_state(sound_on)
 	if saved.run != null:
 		screen.set_run(saved.run)
+	if saved.mode == SavedGame.CUSTOM:
+		screen.set_custom()
 	audio.set_music(&"battle")
 	if resumed:
 		screen.pause()
@@ -734,9 +766,9 @@ func _begin(saved: SavedGame, resumed: bool) -> void:
 
 
 ## The ground a saved game is played on (docs/ARCHITECTURE.md 14.11): the campaign region that holds
-## its level or Twist, and &"" for a run or daily, whose ground comes from the map's own features.
+## its level or Twist, and &"" for a run, a daily or a custom map, whose ground comes from the map's own features.
 func region_of(saved: SavedGame) -> StringName:
-	if saved.run != null:
+	if saved.run != null or saved.mode == SavedGame.CUSTOM:
 		return &""
 	for region: Dictionary in game.campaign:
 		if (region["levels"] as Array).has(saved.level_id):
@@ -761,7 +793,10 @@ func _on_battle_restart() -> void:
 	_end_saved(saved.mode)
 	if _battle_screen != null and current_screen() == _battle_screen:
 		pop_screen()
-	if saved.run == null:
+	if saved.mode == SavedGame.CUSTOM:
+		# A map starts over on the level it was playing, and records nothing (CUSTOM_MAPS 6.2).
+		start_custom_level(saved.battle.level)
+	elif saved.run == null:
 		start_level(saved.level_id, saved.battle.relaxed, saved.twist)
 	elif saved.run.daily:
 		if not damaged and _battle_screen == null and RUNS_BUILT and runs_open:
@@ -781,8 +816,10 @@ func _leave_to_front_door() -> void:
 	close_all_modals()
 	_end = {}
 	_battle_screen = null
+	_leaving = true
 	while _stack.size() > 1:
 		pop_screen()
+	_leaving = false
 	if audio != null:
 		audio.set_music(&"menu")
 
@@ -794,6 +831,9 @@ func _on_battle_ended(result: Dictionary) -> void:
 		return
 	_active = null
 	_end_saved(saved.mode)
+	if saved.mode == SavedGame.CUSTOM:
+		_custom_ended(saved, result)
+		return
 	if saved.run != null:
 		_run_ended(saved, bool(result.get("abandoned", false)))
 		return
@@ -830,6 +870,9 @@ func _show_end() -> void:
 	close_all_modals()
 	if pending.has("run"):
 		_show_run_end(pending)
+		return
+	if pending.has("map"):
+		_show_map_end(pending)
 		return
 	var id: StringName = pending["level"]
 	var result: Dictionary = pending["result"]
@@ -1045,9 +1088,317 @@ func _run_menu() -> void:
 ## The front door, the mode screen and the level list, with the lists up to date.
 func _show_levels() -> void:
 	_battle_screen = null
+	_leaving = true
 	while _stack.size() > 1:
 		pop_screen()
+	_leaving = false
 	if audio != null:
 		audio.set_music(&"menu")
 	open_mode()
 	_on_campaign()
+
+
+# Custom maps (docs/ARCHITECTURE.md 15.9, CUSTOM_MAPS.md). The map maker opens with the roguelite. A map
+# is always Normal, scores only and has no stars. Nothing here writes the progress, the daily or the
+# scores: a win writes only the map's own best, and only when the stored map still has the content that
+# was played.
+
+## The My maps list, from the map files.
+func open_maps() -> void:
+	if damaged or not runs_open or store == null:
+		return
+	var screen: MapsScreen = MapsScreen.new()
+	_fill_maps(screen)
+	screen.new_requested.connect(request_new_map)
+	screen.copy_level_requested.connect(open_copy_level)
+	screen.map_chosen.connect(open_map_card)
+	push_screen(screen)
+
+
+func _fill_maps(screen: MapsScreen) -> void:
+	screen.populate(game, progress, store.load_maps(), saved_game(SavedGame.CUSTOM))
+
+
+## The map with this id from the files, or null.
+func _stored_map(id: StringName) -> CustomMap:
+	for map: CustomMap in store.load_maps():
+		if map.id == id:
+			return map
+	return null
+
+
+## True when the saved custom game is on this map.
+func _saved_on(id: StringName) -> SavedGame:
+	var saved: SavedGame = saved_game(SavedGame.CUSTOM)
+	return saved if saved != null and saved.level_id == id else null
+
+
+## Pushes the card of a map.
+func open_map_card(id: StringName) -> void:
+	if damaged or not runs_open or store == null:
+		return
+	var map: CustomMap = _stored_map(id)
+	if map == null:
+		return
+	var playable: bool = map.problems(game.catalog, CustomMap.unlocked(game, progress)).is_empty()
+	var card: MapCard = MapCard.new(map, game.catalog, playable, _saved_on(id))
+	card.play_requested.connect(request_start_map.bind(id))
+	card.resume_requested.connect(func() -> void: resume_game(saved_game(SavedGame.CUSTOM)))
+	card.edit_requested.connect(request_edit.bind(id))
+	card.copy_requested.connect(copy_map.bind(id))
+	card.delete_requested.connect(request_delete.bind(id))
+	push_screen(card)
+
+
+## Tells the player something on the map screen that is showing (a refusal, or that the editor is coming).
+func _say_here(text: String) -> void:
+	var top: ScreenFrame = current_screen()
+	if top is MapsScreen:
+		(top as MapsScreen).say(text)
+	elif top is MapCard:
+		(top as MapCard).say(text)
+
+
+# New map, Copy a level, Copy.
+
+## New map: a map with the defaults, in the editor. Until the editor exists it only says so.
+func request_new_map() -> void:
+	if not editor_ready:
+		_say_here(MapText.EDITOR_SOON)
+		return
+	var maps: Array[CustomMap] = store.load_maps()
+	if maps.size() >= CustomMap.MAX_MAPS:
+		_say_here(MapText.FULL)
+		return
+	var map: CustomMap = CustomMap.new_map(MapText.new_name(MapText.names_of(maps)), CustomMap.unlocked(game, progress))
+	if not store.save_map(map):
+		_say_here(MapText.FULL)
+		return
+	_after_new_map(map)
+
+
+func open_copy_level() -> void:
+	if damaged or not runs_open:
+		return
+	var screen: CopyLevelScreen = CopyLevelScreen.new()
+	screen.populate(game, progress)
+	screen.level_chosen.connect(copy_level)
+	push_screen(screen)
+
+
+## Copy a level: a new map from a cleared level, under the level's name, numbered when taken.
+func copy_level(id: StringName) -> void:
+	var level: LevelData = game.levels.get(id)
+	if damaged or not runs_open or level == null or not progress.cleared(id):
+		return
+	var maps: Array[CustomMap] = store.load_maps()
+	var copy: CustomMap = CustomMap.from_level(level, MapText.unique_name(level.name, MapText.names_of(maps)))
+	if copy == null:
+		return
+	if maps.size() >= CustomMap.MAX_MAPS or not store.save_map(copy):
+		_close_map_pages()
+		_say_here(MapText.FULL)
+		return
+	_after_new_map(copy)
+
+
+## Copy, on a map card: the same map under the next free name, with no best.
+func copy_map(id: StringName) -> void:
+	var map: CustomMap = _stored_map(id)
+	if damaged or map == null:
+		return
+	var maps: Array[CustomMap] = store.load_maps()
+	var copy: CustomMap = CustomMap.from_data(map.to_data())
+	if copy == null:
+		return
+	copy.id = &""
+	copy.best = -1
+	copy.name = MapText.unique_name(map.name, MapText.names_of(maps))
+	if maps.size() >= CustomMap.MAX_MAPS or not store.save_map(copy):
+		_say_here(MapText.FULL)
+		return
+	_after_new_map(copy)
+
+
+## A map was made: back to the list, then into the editor, or, before the editor exists, to the new map's card.
+func _after_new_map(map: CustomMap) -> void:
+	_close_map_pages()
+	if editor_ready:
+		open_editor(map)
+	else:
+		open_map_card(map.id)
+
+
+## Takes a map card or the Copy a level page off, so the list shows again.
+func _close_map_pages() -> void:
+	while current_screen() is MapCard or current_screen() is CopyLevelScreen:
+		pop_screen()
+
+
+## Opens the editor on a map. U14b builds the editor and connects this signal.
+func open_editor(map: CustomMap) -> void:
+	editor_requested.emit(map)
+
+
+# Edit and Delete.
+
+## Edit, on a map card: asks first when the saved custom game is on this map, because editing ends it.
+func request_edit(id: StringName) -> void:
+	var map: CustomMap = _stored_map(id)
+	if damaged or map == null:
+		return
+	var saved: SavedGame = _saved_on(id)
+	if saved == null:
+		_edit_map(map)
+		return
+	var dialog: ConfirmDialog = ConfirmDialog.new("Edit this map?", "Your saved game on it ends. Nothing from it is recorded.",
+		"Edit map", "Keep saved game")
+	dialog.confirmed.connect(func() -> void:
+		if saved_game(SavedGame.CUSTOM) == saved:
+			_edit_map(map))
+	open_modal(dialog)
+
+
+func _edit_map(map: CustomMap) -> void:
+	if not editor_ready:
+		_say_here(MapText.EDITOR_SOON)
+		return
+	if _saved_on(map.id) != null:
+		_end_saved(SavedGame.CUSTOM)
+	open_editor(map)
+
+
+## Delete, on a map card: always asks. The map and its best go, and so does a saved game on it.
+func request_delete(id: StringName) -> void:
+	if damaged or _stored_map(id) == null:
+		return
+	var dialog: ConfirmDialog = ConfirmDialog.new("Delete this map?", MapText.delete_line(_saved_on(id) != null), "Delete map", "Keep map")
+	dialog.confirmed.connect(_delete_map.bind(id))
+	open_modal(dialog)
+
+
+func _delete_map(id: StringName) -> void:
+	if _saved_on(id) != null:
+		_end_saved(SavedGame.CUSTOM)
+	store.delete_map(id)
+	_close_map_pages()
+
+
+# Playing a map.
+
+## Play or Start over on a map card. A saved custom game, on any map, ends first, after a question.
+func request_start_map(id: StringName) -> void:
+	var saved: SavedGame = saved_game(SavedGame.CUSTOM)
+	if saved == null:
+		start_map(id)
+		return
+	var dialog: ConfirmDialog = ConfirmDialog.new("Start a new game?", MapText.start_over_line(saved.battle.level.name),
+		"Start new game", "Keep saved game")
+	dialog.confirmed.connect(func() -> void:
+		if _battle_screen == null and saved_game(SavedGame.CUSTOM) == saved:
+			start_map(id))
+	open_modal(dialog)
+
+
+## Starts a map from its first build phase. It needs the play check to pass. The map is written first,
+## so the battle's level is the one on disk.
+func start_map(id: StringName) -> void:
+	if damaged or _battle_screen != null or not runs_open:
+		return
+	var map: CustomMap = _stored_map(id)
+	if map == null or not map.problems(game.catalog, CustomMap.unlocked(game, progress)).is_empty():
+		return
+	if not store.save_map(map):
+		_log_save_failure()
+	var level: LevelData = LevelData.from_data(map.level_data(game.catalog), game.catalog)
+	if level == null:
+		return
+	start_custom_level(level)
+
+
+## Starts a fresh battle on a custom level, always Normal. Any saved custom game ends first.
+func start_custom_level(level: LevelData) -> void:
+	if damaged or _battle_screen != null or level == null or not CustomMap.is_map_id(level.id):
+		return
+	var battle: Battle = Battle.create(level, game.catalog, false, [] as Array[Dictionary])
+	if battle == null:
+		return
+	_end_saved(SavedGame.CUSTOM)
+	var saved: SavedGame = SavedGame.new()
+	saved.mode = SavedGame.CUSTOM
+	saved.level_id = level.id
+	saved.battle = battle
+	_begin(saved, false)
+
+
+## A copy of the progress, for the first sights of a map's game, so playing a map writes nothing to it.
+func _scratch_progress() -> Progress:
+	var copy: Progress = Progress.from_data(progress.to_data()) if progress != null else null
+	return copy if copy != null else Progress.new()
+
+
+## A map's game ended. Abandoning shows nothing. A win records the score as the map's best when the
+## stored map still matches what was played (docs/ARCHITECTURE.md 15.9); a loss records nothing.
+func _custom_ended(saved: SavedGame, result: Dictionary) -> void:
+	if bool(result.get("abandoned", false)):
+		_leave_to_front_door()
+		return
+	var shown: Dictionary = {"result": result, "name": saved.battle.level.name, "level": saved.battle.level,
+		"id": saved.level_id, "previous": -1, "recorded": false}
+	if bool(result.get("won", false)) and result.has("score"):
+		shown.merge(_record_map_best(saved.battle.level, int(result["score"])), true)
+	_end = {"map": shown}
+	_end_wait = end_delay
+	if end_delay <= 0.0 or not is_inside_tree():
+		_show_end()
+	else:
+		set_process(true)
+
+
+## Raises the best of the stored map with this level's id, when that map still has this level's
+## content. {"previous": the best before (-1 for none), "recorded": whether this win counts}. A map that
+## is gone, one that changed, and a write that failed all record nothing.
+func _record_map_best(level: LevelData, score: int) -> Dictionary:
+	var map: CustomMap = _stored_map(level.id)
+	if map == null or not map.matches(level, game.catalog):
+		return {"previous": -1, "recorded": false}
+	var before: int = map.best
+	if score > map.best:
+		map.best = score
+		if not store.save_map(map):
+			_log_save_failure()
+			return {"previous": before, "recorded": false}
+	return {"previous": before, "recorded": true}
+
+
+func _show_map_end(pending: Dictionary) -> void:
+	var shown: Dictionary = pending["map"]
+	var panel: MapEndPanel = MapEndPanel.new(shown["result"], str(shown["name"]), int(shown["previous"]), bool(shown["recorded"]))
+	panel.retry_requested.connect(_map_retry.bind(shown["level"]))
+	panel.edit_requested.connect(_map_edit.bind(shown["id"]))
+	panel.maps_requested.connect(_map_list)
+	open_modal(panel)
+	if audio != null and bool(shown["result"].get("won", false)):
+		audio.play_ui(&"star")
+
+
+## Play again and Try again: a new battle on the level that just ended.
+func _map_retry(level: LevelData) -> void:
+	if _battle_screen != null and current_screen() == _battle_screen:
+		pop_screen()
+	start_custom_level(level)
+
+
+## "My maps" on the end panel: the front door, the mode screen and the map list.
+func _map_list() -> void:
+	_leave_to_front_door()
+	open_mode()
+	open_maps()
+
+
+## "Edit map" on the end panel: the map list, then the editor on this map.
+func _map_edit(id: StringName) -> void:
+	_map_list()
+	var map: CustomMap = _stored_map(id)
+	if map != null:
+		_edit_map(map)

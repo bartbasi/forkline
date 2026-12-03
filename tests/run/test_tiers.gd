@@ -149,7 +149,7 @@ func test_the_fixtures_pass_and_the_real_run_json_lists_tiers_1_to_4() -> void:
 
 
 func test_the_tiers_are_read_in_order() -> void:
-	assert_eq(RunData.MAX_TIERS, 4)
+	assert_eq(RunData.NORMAL_TIERS, 4, "normal runs and the daily use at most 4 (A13, 15.7)")
 	assert_eq(data.tiers.size(), 4)
 	assert_eq(data.tiers[0], {
 		"level": &"r5_l6", "towers": [&"bramble_cottage"], "creatures": [&"mossbud", &"mistwisp"],
@@ -180,8 +180,8 @@ func _drop_tier_4(f: Dictionary) -> void:
 		_drop_pack(f, id)
 
 
-func test_the_fixtures_hold_the_most_tiers() -> void:
-	assert_eq(_tiers(Tx.files()).size(), RunData.MAX_TIERS)
+func test_the_fixtures_hold_the_normal_tiers() -> void:
+	assert_eq(_tiers(Tx.files()).size(), RunData.NORMAL_TIERS)
 
 
 func test_a_tier_may_list_nothing() -> void:

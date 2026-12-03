@@ -102,6 +102,64 @@ static func draw(pen: InkPen, center: Vector2, cell: float, h: int, near_road: b
 					var m: Vector2 = Vector2(float(h % 30) - 15.0, -20)
 					pen.glow(m, 6.0, Palette.GLEN_MOTE, 0.8)
 					pen.detail_circle(m, 1.8, Palette.GLEN_MOTE)
+		&"copper_gorge":
+			if big and kind < 2:
+				_crags(pen, h)
+			elif big and kind < 4:
+				_fern_fan(pen, Vector2(float(h % 9) - 4.0, 26), 1.0)
+			elif big:
+				_fern_fan(pen, Vector2(-14, 22), 0.7)
+				_fern_fan(pen, Vector2(16, 28), 0.6)
+			else:
+				_gorge_bits(pen, h, near_road)
+		&"saltwind_heights":
+			if big and kind < 3:
+				_gorse(pen, h)
+			elif big and kind == 3:
+				_thrift(pen, Vector2(-14, 22), h)
+				_thrift(pen, Vector2(15, 28), h >> 3)
+			elif big:
+				_slate_slabs(pen, h)
+			else:
+				_wind_grass(pen, h, near_road)
+		&"heatherfold":
+			if big and kind < 2:
+				_birches(pen, h)
+			elif big and kind < 4:
+				_heather_mound(pen, h)
+			elif big:
+				_peat_stack(pen, h)
+			else:
+				_moor_bits(pen, h, near_road)
+		&"fairmeadow":
+			if big and kind < 2:
+				_sunflowers(pen, h)
+			elif big and kind < 4:
+				_marigolds(pen, Vector2(float(h % 7) - 3.0, 26), h, 1.0)
+			elif big:
+				_marigolds(pen, Vector2(-12, 24), h, 0.7)
+				_straw(pen, h >> 5, true)
+			else:
+				_straw(pen, h, near_road)
+		&"tenfords":
+			if big and kind < 2:
+				_pollards(pen, h)
+			elif big and kind < 4:
+				_pool(pen, h)
+			elif big:
+				_irises(pen, Vector2(float(h % 9) - 4.0, 28), h)
+			else:
+				_ford_bits(pen, h, near_road)
+		&"breezy_downs":
+			if big and kind < 2:
+				_hawthorn(pen, h)
+			elif big and kind < 4:
+				_cowslips(pen, Vector2(float(h % 9) - 4.0, 28), h, 1.0)
+			elif big:
+				_cowslips(pen, Vector2(-16, 24), h, 0.75)
+				_cowslips(pen, Vector2(16, 30), h >> 3, 0.6)
+			else:
+				_downs_bits(pen, h, near_road)
 		_:
 			if Palette.PLAIN_GROUNDS.has(ground):
 				_plain(pen, h, near_road, kind, ground)
@@ -346,6 +404,449 @@ static func _toadstool(pen: InkPen, foot: Vector2, r: float) -> void:
 	pen.box(foot.x - r * 0.25, foot.y - r * 0.9, foot.x + r * 0.25, foot.y, Palette.GLEN_STEM)
 	pen.poly(InkPen.arc_pts(foot + Vector2(0, -r * 0.8), r, r * 0.75, PI, TAU, 12), Palette.GLEN_CAP)
 	pen.detail_circle(foot + Vector2(-r * 0.3, -r * 1.15), r * 0.15, Palette.GLEN_CAP_GLOW)
+
+
+# 9 Copper Gorge.
+
+## Split rock crags: two angular slabs leaning together and a small one at
+## their foot. No bands and no cap, so they never read as a Lighthouse, and
+## no flat pale oval, so never as a build spot.
+static func _crags(pen: InkPen, h: int) -> void:
+	var flip: float = 1.0 if h % 2 == 0 else -1.0
+	pen.shadow(Vector2(0, 28), 34.0)
+	var slabs: Array[PackedVector2Array] = [
+		PackedVector2Array([Vector2(-28, 28), Vector2(-8, 28), Vector2(6, -40), Vector2(-6, -44)]),
+		PackedVector2Array([Vector2(2, 28), Vector2(26, 28), Vector2(8, -26), Vector2(-4, -22)]),
+		PackedVector2Array([Vector2(20, 28), Vector2(36, 28), Vector2(32, 10), Vector2(22, 6)]),
+	]
+	for slab: PackedVector2Array in slabs:
+		var pts: PackedVector2Array = PackedVector2Array()
+		for p: Vector2 in slab:
+			pts.append(Vector2(p.x * flip, p.y))
+		pen.poly(pts, Palette.COPPER_ROCK)
+		# The shaded face: the slab's right half, darker.
+		pen.detail_poly(PackedVector2Array([(pts[0] + pts[1]) * 0.5 + Vector2(0, -2), pts[1] + Vector2(-2.0 * flip, -2), pts[2] + Vector2(-1.0 * flip, 3), (pts[2] + pts[3]) * 0.5 + Vector2(0, 4)]), Palette.COPPER_ROCK_SHADE)
+	pen.detail_path(PackedVector2Array([Vector2(-16 * flip, 14), Vector2(-12 * flip, 2), Vector2(-14 * flip, -10)]), 1.6, Palette.COPPER_GROUND_DARK)
+	pen.detail_path(PackedVector2Array([Vector2(12 * flip, 20), Vector2(9 * flip, 8)]), 1.6, Palette.COPPER_GROUND_DARK)
+
+
+## A fan of fern fronds rising from one root, bright against the rust.
+static func _fern_fan(pen: InkPen, foot: Vector2, k: float) -> void:
+	pen.shadow(foot, 20.0 * k)
+	for i: int in 5:
+		var a: float = deg_to_rad(-158.0 + 34.0 * float(i))
+		var length: float = (26.0 if i == 2 else 22.0) * k
+		var tip: Vector2 = foot + Vector2(cos(a), sin(a)) * length
+		var n: Vector2 = Vector2(-sin(a), cos(a)) * 5.0 * k
+		var mid: Vector2 = (foot + tip) * 0.5
+		pen.poly(PackedVector2Array([foot, mid + n, tip, mid - n]), Palette.COPPER_FERN)
+		pen.detail(foot, tip, 1.2, Palette.COPPER_FERN_DARK)
+
+
+## Rust chips and fern tufts: small, flat, no outline.
+static func _gorge_bits(pen: InkPen, h: int, near_road: bool) -> void:
+	var n: int = 2 if near_road else 4
+	for k: int in n:
+		var hk: int = (h >> (k * 3)) & 63
+		var p: Vector2 = Vector2(float(hk % 8) - 3.5, float(hk / 8) - 3.5) * 9.0
+		if k % 2 == 0:
+			for d: Vector2 in [Vector2(-5, -6), Vector2(-1, -9), Vector2(3, -8), Vector2(6, -5)]:
+				pen.detail(p, p + d, 2.0, Palette.COPPER_TUFT)
+		else:
+			pen.detail_poly(PackedVector2Array([p + Vector2(-4, 2), p + Vector2(0, -3), p + Vector2(4, 1), p + Vector2(1, 3)]), Palette.COPPER_CHIP)
+
+
+# 10 Saltwind Heights.
+
+## A gorse cushion bent by the wind: low and wide, its windward left side
+## long and smooth, its crown pushed to the right where it drops steeply. A
+## bumpy top, yellow flowers and a darker lee side. Never taller than a third
+## of a cell, so nothing in the region reads as tall (against Copper Gorge's
+## crags, EXPANSION2_LOOK.md 11.3).
+static func _gorse(pen: InkPen, h: int) -> void:
+	var x0: float = float(h % 7) - 3.0
+	pen.shadow(Vector2(x0 + 2.0, 28), 36.0)
+	var top: PackedVector2Array = PackedVector2Array()
+	for i: int in 17:
+		var t: float = float(i) / 16.0
+		var x: float = lerpf(-36.0, 34.0, t)
+		# A long rise to the crown at t 0.75, then a short steep drop.
+		var rise: float = sin(t / 0.75 * PI * 0.5) if t < 0.75 else cos((t - 0.75) / 0.25 * PI * 0.5)
+		var bump: float = 2.0 if i % 2 == 1 else 0.0
+		top.append(Vector2(x0 + x, 28.0 - 24.0 * rise - bump * rise))
+	pen.poly(top, Palette.SALTWIND_GORSE)
+	pen.detail_poly(PackedVector2Array([Vector2(x0 + 16, 26), Vector2(x0 + 24, 8), Vector2(x0 + 31, 18), Vector2(x0 + 32, 26)]), Palette.SALTWIND_GORSE_SHADE)
+	for k: int in 6:
+		var hk: int = (h >> (k * 2)) & 15
+		var p: Vector2 = Vector2(x0 - 24.0 + float(k) * 9.0 + float(hk % 4), 22.0 - float(k) * 2.6 - float(hk / 4) * 1.5)
+		pen.detail_circle(p, 2.6, Palette.SALTWIND_GORSE_FLOWER)
+
+
+## A thrift cushion: a small round tuft with pink flower heads on short
+## stems, all leaning with the wind.
+static func _thrift(pen: InkPen, foot: Vector2, h: int) -> void:
+	pen.shadow(foot + Vector2(0, 2), 14.0)
+	pen.poly(InkPen.arc_pts(foot, 14.0, 8.0, PI, TAU, 10), Palette.SALTWIND_THRIFT_LEAF)
+	for k: int in 3:
+		var base: Vector2 = foot + Vector2(-7.0 + 7.0 * float(k), -6.0)
+		var tip: Vector2 = base + Vector2(3.0 + float((h >> k) & 1), -9.0 + float(k % 2) * 2.0)
+		pen.detail(base, tip, 1.4, Palette.SALTWIND_GORSE_SHADE)
+		pen.detail_circle(tip, 3.4, Palette.SALTWIND_THRIFT)
+
+
+## Flat slate slabs lying in the turf: angular plates with a crack, never an
+## oval (spots are ovals) and never with a dark front face (hilltops have one).
+static func _slate_slabs(pen: InkPen, h: int) -> void:
+	var flip: float = 1.0 if h % 2 == 0 else -1.0
+	for slab: PackedVector2Array in [
+			PackedVector2Array([Vector2(-30, 14), Vector2(-4, 10), Vector2(2, 20), Vector2(-26, 24)]),
+			PackedVector2Array([Vector2(6, 22), Vector2(28, 18), Vector2(34, 28), Vector2(10, 31)])]:
+		var pts: PackedVector2Array = PackedVector2Array()
+		for p: Vector2 in slab:
+			pts.append(Vector2(p.x * flip, p.y))
+		if flip < 0.0:
+			pts.reverse()
+		pen.poly(pts, Palette.SALTWIND_SLATE)
+	pen.detail_path(PackedVector2Array([Vector2(-18 * flip, 12), Vector2(-14 * flip, 17), Vector2(-17 * flip, 22)]), 1.4, Palette.SALTWIND_GROUND_DARK)
+	pen.detail(Vector2(16 * flip, 21), Vector2(20 * flip, 29), 1.4, Palette.SALTWIND_GROUND_DARK)
+	_wind_grass(pen, h >> 4, true)
+
+
+## Grass streaks bent by the wind: long low strokes that rise and lie over
+## to the right, and now and then a thrift head. Small and flat, so they may
+## stand beside a road.
+static func _wind_grass(pen: InkPen, h: int, near_road: bool) -> void:
+	var n: int = 1 if near_road else 3
+	for k: int in n:
+		var hk: int = (h >> (k * 3)) & 63
+		var p: Vector2 = Vector2(float(hk % 8) - 4.5, float(hk / 8) - 3.5) * 9.0
+		for d: Vector2 in [Vector2(0, 0), Vector2(3, 4)]:
+			pen.detail_path(PackedVector2Array([p + d, p + d + Vector2(4, -4), p + d + Vector2(11, -6), p + d + Vector2(17, -5)]), 1.8, Palette.SALTWIND_GRASS)
+		if k == 1:
+			pen.detail_circle(p + Vector2(-2, 5), 2.8, Palette.SALTWIND_THRIFT)
+
+
+# 11 Heatherfold.
+
+## Two or three thin white birches with dark dashes, each with a small airy
+## crown of separate leaf tufts, never one round crown: straight lines and
+## gaps, against Blossomvale's round blossom trees (EXPANSION2_LOOK.md 11.3).
+## A thin pale trunk, never a thick bark log, so no birch reads as a
+## Woodpecker Post.
+static func _birches(pen: InkPen, h: int) -> void:
+	var trees: Array[Vector3] = [Vector3(-14, 30, 68), Vector3(10, 26, 56)]
+	if h % 3 == 0:
+		trees.append(Vector3(27, 31, 40))
+	pen.shadow(Vector2(0, 30), 30.0)
+	for i: int in trees.size():
+		var t: Vector3 = trees[i]
+		var lean: float = 3.0 if i % 2 == 0 else -2.5
+		var foot: Vector2 = Vector2(t.x, t.y)
+		var top: Vector2 = foot + Vector2(lean, -t.z)
+		pen.poly(PackedVector2Array([foot + Vector2(-3, 0), foot + Vector2(3, 0), top + Vector2(1.5, 0), top + Vector2(-1.5, 0)]), Palette.HEATHER_BIRCH)
+		for k: int in 5:
+			var f: float = 0.15 + 0.15 * float(k)
+			var p: Vector2 = foot.lerp(top, f)
+			var w: float = 1.5 + float((h >> (k + i)) & 1)
+			pen.detail(p + Vector2(-w, 0), p + Vector2(w * 0.6, 0), 1.6, Palette.HEATHER_BIRCH_DASH)
+		# The crown: small hanging tufts on short twigs up the top half of the
+		# trunk, left and right in turn, and one at the tip. Spread out, so it
+		# never reads as one round crown or as a palm's fan.
+		for k: int in 6:
+			var side: float = -1.0 if (k + i) % 2 == 0 else 1.0
+			var from: Vector2 = foot.lerp(top, 0.48 + 0.09 * float(k))
+			var reach: float = (7.0 + float((h >> (k + 2 * i)) & 3) * 1.5) * (0.6 + t.z / 150.0)
+			var at: Vector2 = from + Vector2(side * reach, -2.0 - float(k % 2) * 2.0)
+			pen.detail(from, at, 1.2, Palette.HEATHER_BIRCH_DASH)
+			pen.ellipse(at + Vector2(0, 2.5), 3.6, 4.8, Palette.HEATHER_BIRCH_LEAF if k % 2 == 0 else Palette.HEATHER_BIRCH_LEAF_DARK, false)
+		pen.ellipse(top + Vector2(0, -2), 3.2, 4.2, Palette.HEATHER_BIRCH_LEAF, false)
+
+
+## A low, wide heather mound: a bumpy dome much wider than tall, its lee side
+## shaded, flower dots along its top.
+static func _heather_mound(pen: InkPen, h: int) -> void:
+	var c: Vector2 = Vector2(float(h % 7) - 3.0, 28)
+	pen.shadow(c + Vector2(0, 1), 36.0)
+	var top: PackedVector2Array = PackedVector2Array()
+	for i: int in 21:
+		var a: float = PI + PI * float(i) / 20.0
+		var bump: float = 2.0 if i % 2 == 1 and i > 0 and i < 20 else 0.0
+		top.append(c + Vector2(cos(a) * 34.0, sin(a) * (15.0 + bump)))
+	pen.poly(top, Palette.HEATHER_MOUND)
+	pen.detail_poly(PackedVector2Array([c + Vector2(10, -1), c + Vector2(24, -8), c + Vector2(32, -2), c + Vector2(31, 0)]), Palette.HEATHER_MOUND_SHADE)
+	for k: int in 7:
+		var hk: int = (h >> k) & 3
+		var x: float = -26.0 + float(k) * 8.5 + float(hk)
+		var y: float = -sqrt(maxf(0.0, 1.0 - (x / 34.0) * (x / 34.0))) * 12.0 + float(hk % 2) * 3.0
+		pen.detail_circle(c + Vector2(x, y), 2.3, Palette.HEATHER_FLOWER)
+
+
+## A stack of cut peat drying on the moor: three bricks, then two, then one,
+## their cut ends lighter. Square edges, never an oval.
+static func _peat_stack(pen: InkPen, h: int) -> void:
+	var flip: float = 1.0 if h % 2 == 0 else -1.0
+	var x0: float = 4.0 * flip
+	pen.shadow(Vector2(x0, 28), 26.0)
+	for row: Vector2 in [Vector2(3, 28), Vector2(2, 20), Vector2(1, 12)]:
+		var n: int = int(row.x)
+		for k: int in n:
+			var x: float = x0 + (float(k) - float(n - 1) * 0.5) * 13.0
+			pen.box(x - 6.0, row.y - 8.0, x + 6.0, row.y, Palette.HEATHER_PEAT)
+			pen.detail_poly(PackedVector2Array([Vector2(x - 5, row.y - 7), Vector2(x - 1, row.y - 7), Vector2(x - 1, row.y - 1), Vector2(x - 5, row.y - 1)]), Palette.HEATHER_PEAT_CUT)
+	_moor_bits(pen, h >> 4, true)
+
+
+## Moor grass tufts and heather chips: small, flat, no outline, so they may
+## stand beside a road.
+static func _moor_bits(pen: InkPen, h: int, near_road: bool) -> void:
+	var n: int = 2 if near_road else 4
+	for k: int in n:
+		var hk: int = (h >> (k * 3)) & 63
+		var p: Vector2 = Vector2(float(hk % 8) - 3.5, float(hk / 8) - 3.5) * 9.0
+		if k % 2 == 0:
+			for d: Vector2 in [Vector2(-4, -7), Vector2(-1, -10), Vector2(3, -8)]:
+				pen.detail(p, p + d, 1.8, Palette.HEATHER_GRASS)
+		else:
+			for d: Vector2 in [Vector2(0, 0), Vector2(4, -2), Vector2(2, 3)]:
+				pen.detail_circle(p + d, 1.9, Palette.HEATHER_FLOWER)
+
+
+# 12 Fairmeadow. The fair itself (bunting, tents, lanterns, the well, the
+# clock) stays off the map: no red triangle, no stripe, no light and no
+# building, so nothing reads as a tier pennant or a tower
+# (EXPANSION2_LOOK.md 11.2).
+
+## A clump of three sunflowers on tall stems of different heights, a leaf or
+## two on each, their heads turned this way and that. Each head is a ring of
+## pointed petals round a seed disc, drawn as a tilted oval, so it never
+## reads as a creature's round eye.
+static func _sunflowers(pen: InkPen, h: int) -> void:
+	var x0: float = float(h % 7) - 3.0
+	pen.shadow(Vector2(x0, 30), 26.0)
+	var stems: Array[Vector4] = [Vector4(-14, 52, -0.25, 9.5), Vector4(4, 62, 0.15, 11.0), Vector4(18, 42, 0.35, 8.5)]
+	for i: int in stems.size():
+		var st: Vector4 = stems[i]
+		var foot: Vector2 = Vector2(x0 + st.x, 30)
+		var top: Vector2 = foot + Vector2(st.z * 14.0, -st.y)
+		pen.stroke(foot, top, 2.4, Palette.FAIR_LEAF)
+		var mid: Vector2 = foot.lerp(top, 0.45)
+		var side: float = 1.0 if (i + h) % 2 == 0 else -1.0
+		pen.poly(PackedVector2Array([mid, mid + Vector2(7.0 * side, -7), mid + Vector2(14.0 * side, -3), mid + Vector2(7.0 * side, 1)]), Palette.FAIR_LEAF)
+		_sunflower_head(pen, top, st.w, st.z)
+
+
+## One sunflower head centered on `c`, `r` units tall, turned by `turn`.
+static func _sunflower_head(pen: InkPen, c: Vector2, r: float, turn: float) -> void:
+	var squeeze: float = 0.78
+	var petals: PackedVector2Array = PackedVector2Array()
+	for i: int in 24:
+		var a: float = TAU * float(i) / 24.0
+		var k: float = 1.0 if i % 2 == 0 else 0.68
+		petals.append(c + Vector2(cos(a) * r * k * squeeze, sin(a) * r * k).rotated(turn))
+	pen.poly(petals, Palette.FAIR_SUNFLOWER)
+	var disc: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in InkPen.ellipse_pts(Vector2.ZERO, r * 0.45 * squeeze, r * 0.45, 14):
+		disc.append(c + p.rotated(turn))
+	pen.detail_poly(disc, Palette.FAIR_SUNFLOWER_SEED)
+
+
+## A low marigold patch: a cushion of dark leaves, wider than tall, with
+## ruffled orange flower heads along its top.
+static func _marigolds(pen: InkPen, c: Vector2, h: int, k: float) -> void:
+	pen.shadow(c + Vector2(0, 2), 26.0 * k)
+	var top: PackedVector2Array = PackedVector2Array()
+	for i: int in 17:
+		var a: float = PI + PI * float(i) / 16.0
+		var bump: float = 2.0 if i % 2 == 1 else 0.0
+		top.append(c + Vector2(cos(a) * 26.0, sin(a) * (11.0 + bump)) * k)
+	pen.poly(top, Palette.FAIR_MARIGOLD_LEAF)
+	for j: int in 5:
+		var hj: int = (h >> (j * 2)) & 3
+		var x: float = -18.0 + float(j) * 9.0 + float(hj)
+		var y: float = -sqrt(maxf(0.0, 1.0 - (x / 26.0) * (x / 26.0))) * 8.0 + float(hj % 2) * 2.0
+		pen.detail_poly(_ruffle(c + Vector2(x, y) * k, 4.6 * k), Palette.FAIR_MARIGOLD)
+
+
+## A ruffled round flower head `r` units across each way.
+static func _ruffle(c: Vector2, r: float) -> PackedVector2Array:
+	var pts: PackedVector2Array = PackedVector2Array()
+	for i: int in 12:
+		var a: float = TAU * float(i) / 12.0
+		pts.append(c + Vector2(cos(a), sin(a)) * r * (1.0 if i % 2 == 0 else 0.75))
+	return pts
+
+
+## Straw flecks from the fair's carts: short pale strokes lying every way,
+## and now and then a fallen marigold petal. Small and flat, so they may lie
+## beside a road.
+static func _straw(pen: InkPen, h: int, near_road: bool) -> void:
+	var n: int = 2 if near_road else 4
+	for k: int in n:
+		var hk: int = (h >> (k * 3)) & 63
+		var p: Vector2 = Vector2(float(hk % 8) - 3.5, float(hk / 8) - 3.5) * 9.0
+		for d: Vector2 in [Vector2(-5, -2), Vector2(1, -5), Vector2(6, 1)]:
+			var a: float = float((hk + int(d.x)) % 5) * 0.6
+			pen.detail(p + d, p + d + Vector2(cos(a), sin(a)) * 6.0, 1.8, Palette.FAIR_STRAW)
+		if k == 1 and not near_road:
+			pen.detail_circle(p + Vector2(0, 6), 2.2, Palette.FAIR_MARIGOLD)
+
+
+# 13 Tenfords. Switches, sword leaves and water, never a round crown, so it
+# stays apart from Blossomvale for a deuteranope (EXPANSION2_LOOK.md 11.3).
+# Water never touches a road: pools stand only on cells with no road beside
+# them, so the only water on a road is a stepping stone tile.
+
+## One or two pollarded willows: a short thick trunk with a knobbly head, and
+## from the head a broom of thin upright switches fanning out. Unlike Willow
+## Fen's weeping willows, nothing hangs and there is no crown.
+static func _pollards(pen: InkPen, h: int) -> void:
+	var trees: Array[Vector3] = [Vector3(float(h % 7) - 3.0, 30, 1.0)]
+	if h % 3 == 0:
+		trees = [Vector3(-16, 30, 0.85), Vector3(17, 26, 0.7)]
+	pen.shadow(Vector2(0, 30), 30.0)
+	for t: Vector3 in trees:
+		var foot: Vector2 = Vector2(t.x, t.y)
+		var k: float = t.z
+		var head: Vector2 = foot + Vector2(0, -28) * k
+		for i: int in 9:
+			var a: float = deg_to_rad(-34.0 + 8.5 * float(i))
+			var length: float = (40.0 + float((h >> i) & 3) * 2.0 - absf(float(i) - 4.0) * 2.5) * k
+			var tip: Vector2 = head + Vector2(sin(a), -cos(a)) * length
+			pen.stroke(head + Vector2(sin(a), 0) * 4.0 * k, tip, 2.2 * k, Palette.TENFORDS_SWITCH if i % 2 == 0 else Palette.TENFORDS_SWITCH_DARK)
+		pen.poly(PackedVector2Array([foot + Vector2(-6, 0) * k, foot + Vector2(6, 0) * k, head + Vector2(5, 2) * k, head + Vector2(-5, 2) * k]), Palette.TENFORDS_POLLARD)
+		pen.ellipse(head, 9.5 * k, 4.5 * k, Palette.TENFORDS_POLLARD)
+		pen.detail_path(PackedVector2Array([foot + Vector2(-2, -4) * k, foot + Vector2(1, -12) * k, foot + Vector2(-1, -18) * k]), 1.4, Palette.TENFORDS_GROUND_DARK)
+
+
+## A small round pool within the cell: a reedy bank, much wider than tall,
+## dark water inside it, two pale ripple arcs and a few reeds at one end.
+## No stones in it, so it never reads as a stepping stone tile.
+static func _pool(pen: InkPen, h: int) -> void:
+	var c: Vector2 = Vector2(float(h % 7) - 3.0, 14)
+	var flip: float = 1.0 if h % 2 == 0 else -1.0
+	pen.ellipse(c, 34.0, 14.0, Palette.TENFORDS_IRIS_LEAF)
+	pen.ellipse(c + Vector2(0, 1), 28.0, 9.5, Palette.STREAM, false)
+	pen.detail_path(InkPen.arc_pts(c + Vector2(-8.0 * flip, 0), 10.0, 3.0, PI * 1.15, PI * 1.85, 8), 1.8, Palette.RIPPLE)
+	pen.detail_path(InkPen.arc_pts(c + Vector2(9.0 * flip, 4), 7.0, 2.2, PI * 1.15, PI * 1.85, 6), 1.6, Palette.RIPPLE)
+	for i: int in 3:
+		var x: float = (26.0 + float(i) * 3.0) * flip
+		pen.detail(c + Vector2(x, 2), c + Vector2(x + 2.0 * flip, -14.0 - float(i % 2) * 5.0), 1.8, Palette.TENFORDS_SWITCH_DARK)
+
+
+## A clump of flag iris: upright sword leaves of different heights, each far
+## taller than wide, and two or three yellow flowers on stems above them.
+static func _irises(pen: InkPen, foot: Vector2, h: int) -> void:
+	pen.shadow(foot + Vector2(0, 2), 20.0)
+	for i: int in 6:
+		var x: float = foot.x + (float(i) - 2.5) * 5.0
+		var height: float = 28.0 + float((h >> i) & 3) * 3.0 - absf(float(i) - 2.5) * 2.0
+		var lean: float = (float(i) - 2.5) * 2.2
+		pen.poly(PackedVector2Array([Vector2(x - 2.2, foot.y), Vector2(x + 2.2, foot.y), Vector2(x + lean + 1.0, foot.y - height * 0.6),
+			Vector2(x + lean * 1.4, foot.y - height), Vector2(x + lean - 1.0, foot.y - height * 0.6)]), Palette.TENFORDS_IRIS_LEAF)
+	for j: int in 2 + h % 2:
+		var x: float = foot.x - 7.0 + 8.0 * float(j)
+		var top: Vector2 = Vector2(x + float(j) - 1.0, foot.y - 36.0 - float((h >> (j + 3)) & 3) * 2.0)
+		pen.detail(Vector2(x, foot.y - 10.0), top, 1.6, Palette.TENFORDS_SWITCH_DARK)
+		_iris_flower(pen, top)
+
+
+## One flag iris flower centered on `c`: three drooping yellow petals and a
+## small upright one, a few units across. No outline.
+static func _iris_flower(pen: InkPen, c: Vector2) -> void:
+	pen.detail_poly(PackedVector2Array([c + Vector2(-1.5, 0), c + Vector2(0, -6), c + Vector2(1.5, 0)]), Palette.TENFORDS_IRIS)
+	for side: float in [-1.0, 1.0]:
+		pen.detail_poly(PackedVector2Array([c, c + Vector2(4.5 * side, -1), c + Vector2(5.5 * side, 3), c + Vector2(2.0 * side, 3)]), Palette.TENFORDS_IRIS)
+	pen.detail_poly(PackedVector2Array([c + Vector2(-1.8, 0), c + Vector2(1.8, 0), c + Vector2(1, 5), c + Vector2(-1, 5)]), Palette.TENFORDS_IRIS)
+
+
+## Leaf tufts and iris tips: small, flat, no outline, so they may stand
+## beside a road.
+static func _ford_bits(pen: InkPen, h: int, near_road: bool) -> void:
+	var n: int = 2 if near_road else 4
+	for k: int in n:
+		var hk: int = (h >> (k * 3)) & 63
+		var p: Vector2 = Vector2(float(hk % 8) - 3.5, float(hk / 8) - 3.5) * 9.0
+		if k % 2 == 0:
+			for d: Vector2 in [Vector2(-3, -8), Vector2(0, -11), Vector2(3, -8)]:
+				pen.detail(p, p + d, 1.8, Palette.TENFORDS_TUFT)
+		else:
+			pen.detail(p, p + Vector2(1, -9), 1.8, Palette.TENFORDS_IRIS_LEAF)
+			pen.detail_poly(PackedVector2Array([p + Vector2(-1, -9), p + Vector2(1, -14), p + Vector2(3, -9), p + Vector2(1, -7)]), Palette.TENFORDS_IRIS)
+
+
+# 14 Breezy Downs. The wind blows from the left, as on Saltwind Heights: every
+# hawthorn leans right and streams its crown to the right. No pale chalk
+# patch (spots are pale ovals), no sheep (Puffballs) and no blue flower.
+
+## A hawthorn shaped by the wind: its trunk leaning hard downwind, and its
+## crown a long, flat mass streaming off to the right of the trunk's top,
+## clipped short on the windward side, with May blossom along its top. The
+## crown never sits level on the trunk, which would read as a toadstool.
+static func _hawthorn(pen: InkPen, h: int) -> void:
+	var foot: Vector2 = Vector2(-32.0 + float(h % 4), 30)
+	var top: Vector2 = foot + Vector2(26, -34)
+	pen.shadow(Vector2(foot.x + 30.0, 30), 30.0)
+	pen.poly(PackedVector2Array([foot + Vector2(-6, 0), foot + Vector2(6, 0), top + Vector2(3, 1), top + Vector2(-3, -1)]), Palette.DOWNS_THORN_TRUNK)
+	pen.stroke(foot.lerp(top, 0.55), top + Vector2(18, 4), 2.4, Palette.DOWNS_THORN_TRUNK)
+	# The crown: a leafy top edge in small lobes, rising from the clipped
+	# windward end to a low peak and running long and flat downwind, over a
+	# ragged underside.
+	var upper: Array[Vector2] = [Vector2(-8, 0), Vector2(-6, -7), Vector2(1, -13), Vector2(12, -17), Vector2(25, -16), Vector2(36, -12),
+		Vector2(44, -7), Vector2(48, -3)]
+	var lower: Array[Vector2] = [Vector2(48, -3), Vector2(41, 1), Vector2(30, 3), Vector2(18, 4), Vector2(5, 5), Vector2(-5, 3)]
+	var crown: PackedVector2Array = PackedVector2Array()
+	for edge: int in 2:
+		var pts: Array[Vector2] = upper if edge == 0 else lower
+		var lobe: float = 3.0 if edge == 0 else 1.5
+		for i: int in pts.size() - 1:
+			var a: Vector2 = pts[i]
+			var b: Vector2 = pts[i + 1]
+			var out: Vector2 = Vector2(b.y - a.y, a.x - b.x).normalized()
+			var jitter: float = float((h >> (i + edge * 8)) & 1) * 0.6
+			crown.append(top + a)
+			crown.append(top + a.lerp(b, 0.5) + out * (lobe + jitter))
+	pen.poly(crown, Palette.DOWNS_HAWTHORN)
+	pen.detail_poly(PackedVector2Array([top + Vector2(-4, 1), top + Vector2(16, 0), top + Vector2(32, -2), top + Vector2(42, -4), top + Vector2(40, -1),
+		top + Vector2(29, 1), top + Vector2(16, 3), top + Vector2(2, 4)]), Palette.DOWNS_HAWTHORN_SHADE)
+	for k: int in 6:
+		var x: float = -2.0 + 7.5 * float(k) + float((h >> (k + 2)) & 3)
+		var y: float = -12.0 + absf(x - 13.0) * 0.24 + float((h >> k) & 1) * 3.0
+		pen.detail_circle(top + Vector2(x, y), 1.8, Palette.DOWNS_MAY)
+
+
+## A cowslip cluster: a low rosette of crinkled leaves and a few stems, each
+## bending right under a nodding head of small yellow bells.
+static func _cowslips(pen: InkPen, foot: Vector2, h: int, k: float) -> void:
+	pen.shadow(foot + Vector2(0, 2), 18.0 * k)
+	for leaf: Vector3 in [Vector3(-1, -0.25, 15), Vector3(1, -0.2, 16), Vector3(-0.5, -0.8, 11), Vector3(0.6, -0.9, 12)]:
+		var dir: Vector2 = Vector2(leaf.x, leaf.y).normalized()
+		var n: Vector2 = Vector2(-dir.y, dir.x)
+		var tip: Vector2 = foot + dir * leaf.z * k
+		var mid: Vector2 = foot.lerp(tip, 0.5)
+		pen.poly(PackedVector2Array([foot, mid + n * 3.6 * k, tip, mid - n * 3.6 * k]), Palette.DOWNS_COWSLIP_LEAF)
+	for j: int in 2 + h % 2:
+		var base: Vector2 = foot + Vector2(-5.0 + 5.0 * float(j), -4.0) * k
+		var head: Vector2 = base + Vector2(4.0 + float((h >> j) & 3), -22.0 - float((h >> (j + 2)) & 3) * 2.0) * k
+		pen.detail_path(PackedVector2Array([base, base.lerp(head, 0.6) + Vector2(-1.5, 0) * k, head]), 1.6, Palette.DOWNS_COWSLIP_LEAF)
+		for bell: Vector2 in [Vector2(-2, 1), Vector2(2, 0), Vector2(1, 3.5), Vector2(4.5, 2.5)]:
+			var p: Vector2 = head + bell * k
+			pen.detail_poly(PackedVector2Array([p, p + Vector2(1.6, 1.2) * k, p + Vector2(1.2, 4.5) * k, p + Vector2(-1.2, 4.5) * k, p + Vector2(-1.6, 1.2) * k]), Palette.DOWNS_COWSLIP)
+
+
+## Turf combed by the wind: tufts whose blades all lie over to the right, a
+## long low streak behind each, and now and then a cowslip head. Small and
+## flat, no outline, so they may stand beside a road.
+static func _downs_bits(pen: InkPen, h: int, near_road: bool) -> void:
+	var n: int = 1 if near_road else 3
+	for k: int in n:
+		var hk: int = (h >> (k * 3)) & 63
+		var p: Vector2 = Vector2(float(hk % 8) - 4.0, float(hk / 8) - 3.5) * 9.0
+		for d: Vector2 in [Vector2(5, -7), Vector2(9, -5), Vector2(12, -2)]:
+			pen.detail(p, p + d, 1.8, Palette.DOWNS_GRASS)
+		pen.detail(p + Vector2(-12, 1), p + Vector2(-2, 1), 1.4, Palette.DOWNS_GRASS)
+		if k == 1:
+			for bell: Vector2 in [Vector2(-3, -6), Vector2(-1, -4)]:
+				pen.detail_circle(p + bell, 1.6, Palette.DOWNS_COWSLIP)
 
 
 static func _closed(pts: PackedVector2Array) -> PackedVector2Array:

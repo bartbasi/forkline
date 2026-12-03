@@ -9,8 +9,11 @@ extends RefCounted
 ## A run has 6 bands of 3 waves: 18 waves and 17 drafts (2.10). Fixed in code, not data.
 const BANDS: int = 6
 const FORMAT: int = 1
-## Content tiers above tier 0 (docs/ARCHITECTURE.md 14.8).
-const MAX_TIERS: int = 4
+## Content tiers above tier 0 (docs/ARCHITECTURE.md 14.8, 15.7): 1 to 4 are regions 5 to 8, 5 to 12
+## are regions 9 to 16.
+const MAX_TIERS: int = 12
+## The most a normal run or the daily uses. Tiers above it reach only the Advanced run (15.7).
+const NORMAL_TIERS: int = 4
 ## The map feature characters a tier may list (14.2).
 const TIER_FEATURES: String = "TX^v<>PQ"
 const TIER_KEYS: PackedStringArray = ["level", "towers", "creatures", "bosses", "grid"]
@@ -23,6 +26,13 @@ const RUN_KEYS: PackedStringArray = [
 	"format", "strength_start", "strength_step", "start_gold", "gates", "towers", "rows",
 	"spots", "sockets", "bands", "weights", "tiers",
 ]
+## run.json's optional `advanced` block (15.7).
+const RUN_OPTIONAL: PackedStringArray = ["advanced"]
+const ADVANCED_KEYS: PackedStringArray = ["level", "window_s", "slack_s", "min_waves", "strength_pct", "start_gold"]
+const STRENGTH_CEILING: int = 1000
+## From tier 5 an Advanced run draws this band's pack only among packs that hurt towers (15.24).
+const HURT_BAND: int = 3
+const HURT_TIER: int = 5
 const ROW_KINDS: PackedStringArray = ["top", "middle", "bottom"]
 ## The card kinds in draft order (3.4).
 const WEIGHT_KINDS: PackedStringArray = ["tower", "perk", "gate", "economy", "risk"]
@@ -43,6 +53,9 @@ var weights: Dictionary[StringName, int] = {}            # card kind to draft we
 ## The content tiers, tier 1 first (14.8): {"level": StringName, "towers", "creatures",
 ## "bosses": Array[StringName], "grid": String}. Empty until regions 5 to 8 have data.
 var tiers: Array[Dictionary] = []
+## run.json's `advanced` block, checked: {"level": StringName, "window_s", "slack_s", "min_waves",
+## "strength_pct", "start_gold": int}. {} without it, and then no Advanced run exists (15.7).
+var advanced: Dictionary = {}
 
 # The files. Segments, packs and cards keep the order of their files.
 var segment_ids: Array[StringName] = []
@@ -57,6 +70,8 @@ var _bosses: Array[StringName] = []
 var _tower_tiers: Dictionary[StringName, int] = {}
 var _creature_tiers: Dictionary[StringName, int] = {}
 var _feature_tiers: Dictionary[String, int] = {}
+## The packs that use a creature that damages towers, by pack id (15.5, 15.7).
+var _hurting_packs: Dictionary[StringName, bool] = {}
 
 
 ## Every problem in the parsed files; empty when valid. files holds "runs/run.json",
@@ -169,6 +184,33 @@ func boss_ids(tier: int = 0) -> Array[StringName]:
 	return out
 
 
+## True when the pack brings a creature or boss that damages towers, or one that creature
+## summons, splits into or releases. False for an unknown pack.
+func pack_hurts(id: StringName) -> bool:
+	return _hurting_packs.get(id, false)
+
+
+## The content tier a run takes from the player's tier (15.7): an Advanced run takes the whole
+## tier, 0 to the tier count of run.json. A normal run and the daily take at most NORMAL_TIERS.
+func run_tier(player_tier: int, for_advanced: bool) -> int:
+	var most: int = tiers.size() if for_advanced else mini(NORMAL_TIERS, tiers.size())
+	return clampi(player_tier, 0, most)
+
+
+## True when some creature or boss of tiers 0 to `tier` hurts towers (15.5), counting what it
+## summons, splits into or releases. Such a run has `tower_damage`.
+func content_hurts_towers(catalog: Catalog, tier: int) -> bool:
+	for id: StringName in catalog.enemy_ids():
+		if int(_creature_tiers.get(id, 0)) <= tier and catalog.hurts_towers(id):
+			return true
+	return false
+
+
+## A wave's strength in an Advanced run: times pct over 100, rounded half up (15.7).
+static func scaled_strength(strength: int, pct: int) -> int:
+	return (strength * pct + 50) / 100
+
+
 ## [RunData, PackedStringArray of problems].
 static func _build(files: Dictionary, catalog: Catalog) -> Array:
 	var data: RunData = new()
@@ -225,6 +267,9 @@ func _read_all(files: Dictionary, catalog: Catalog, problems: PackedStringArray)
 					_bosses.append(id)
 					break
 	_check_file_keys(files, listed, problems)
+	if plan_ok:
+		_check_hurting(catalog, problems)
+		_check_advanced(catalog, problems)
 
 
 func _read_segments(files: Dictionary, listed: Array[StringName], row_counts: Dictionary, problems: PackedStringArray) -> void:
@@ -272,7 +317,7 @@ func _check_file_keys(files: Dictionary, listed: Array[StringName], problems: Pa
 
 
 func _read_plan(raw: Variant, catalog: Catalog, chk: DataCheck) -> void:
-	if not chk.object(raw, "", RUN_KEYS):
+	if not chk.object(raw, "", RUN_KEYS, RUN_OPTIONAL):
 		return
 	var top: Dictionary = raw
 	chk.integer(top, "format", "", FORMAT, FORMAT)
@@ -304,6 +349,81 @@ func _read_plan(raw: Variant, catalog: Catalog, chk: DataCheck) -> void:
 	_read_bands(top.get("bands", null), catalog, chk)
 	_read_weights(top.get("weights", null), chk)
 	_read_tiers(top.get("tiers", null), catalog, chk)
+	if top.has("advanced"):
+		_read_advanced(top["advanced"], chk)
+
+
+func _read_advanced(raw: Variant, chk: DataCheck) -> void:
+	if not chk.object(raw, "advanced", ADVANCED_KEYS):
+		return
+	var item: Dictionary = raw
+	advanced = {
+		"level": chk.ident(item, "level", "advanced"),
+		"window_s": chk.integer(item, "window_s", "advanced", 60, 86400, 1, 60),
+		"slack_s": chk.integer(item, "slack_s", "advanced", 0, 3600),
+		"min_waves": chk.integer(item, "min_waves", "advanced", 0, BANDS * 3),
+		"strength_pct": chk.integer(item, "strength_pct", "advanced", 100, 1000, 1, 100),
+		"start_gold": chk.integer(item, "start_gold", "advanced", 0, 100000, 10),
+	}
+
+
+## Normal runs and the daily never have tower damage (15.5): no creature or boss of tiers 0 to
+## NORMAL_TIERS may hurt towers. Also works out which packs bring one that does, and checks that
+## tier 5 has a band 3 pack that does (15.24).
+func _check_hurting(catalog: Catalog, problems: PackedStringArray) -> void:
+	for id: StringName in catalog.enemy_ids():
+		var tier: int = int(_creature_tiers.get(id, 0))
+		if tier <= NORMAL_TIERS and catalog.hurts_towers(id):
+			problems.append("run: %s hurts towers, so it must be of a tier above %d" % [id, NORMAL_TIERS])
+	for pack: Dictionary in packs:
+		var hurts: bool = catalog.hurts_towers(pack["boss"])
+		for wave: Variant in pack["waves"]:
+			for group: Variant in (wave as Dictionary)["groups"]:
+				hurts = hurts or catalog.hurts_towers(StringName(String((group as Dictionary)["enemy"])))
+		_hurting_packs[pack["id"]] = hurts
+	if tiers.size() > NORMAL_TIERS and content_hurts_towers(catalog, NORMAL_TIERS + 1):
+		var found: bool = false
+		for pack: Dictionary in packs:
+			if pack["band"] == HURT_BAND and int(pack["tier"]) <= NORMAL_TIERS + 1 and _hurting_packs[pack["id"]]:
+				found = true
+		if not found:
+			problems.append("run: tier %d needs a band %d pack that hurts towers" % [NORMAL_TIERS + 1, HURT_BAND])
+
+
+## With the `advanced` block: every wave of an Advanced run stays at 1000 or below, and every
+## tower a run can hold has 6 tiers and health (15.7). Without it, nothing to check.
+func _check_advanced(catalog: Catalog, problems: PackedStringArray) -> void:
+	if advanced.is_empty():
+		return
+	var pct: int = advanced["strength_pct"]
+	var last: int = strength_start + strength_step * (BANDS * 3 - 2)
+	if scaled_strength(last, pct) > STRENGTH_CEILING:
+		problems.append("advanced.strength_pct: wave %d would be above %d" % [BANDS * 3 - 1, STRENGTH_CEILING])
+	for pack: Dictionary in packs:
+		if pack["band"] != BANDS or (pack["waves"] as Array).size() != 3:
+			continue
+		var boss_strength: int = int(((pack["waves"] as Array)[2] as Dictionary).get("strength", 0))
+		if scaled_strength(boss_strength, pct) > STRENGTH_CEILING:
+			problems.append("advanced.strength_pct: the boss wave of %s would be above %d" % [pack["id"], STRENGTH_CEILING])
+	var held: Array[StringName] = towers.duplicate()
+	for item: Dictionary in cards:
+		if item["kind"] == &"tower" and not held.has(item["tower"]):
+			held.append(item["tower"])
+	for id: StringName in held:
+		var type: TowerType = catalog.tower(id)
+		if type == null:
+			continue
+		if type.top_tier() != 6:
+			problems.append("advanced: %s must have 6 tiers" % id)
+			continue
+		for tier: int in range(1, 7):
+			for spec: int in ([-1] if tier < 3 else [0, 1]):
+				var block: TowerStats = type.stats(tier, spec)
+				# A build whose TowerStats has no `health` yet has no tower damage to check.
+				var health: Variant = block.get(&"health") if block != null else null
+				if typeof(health) == TYPE_INT and int(health) <= 0:
+					problems.append("advanced: %s has no health at tier %d" % [id, tier])
+					break
 
 
 func _read_rows(raw: Variant, chk: DataCheck) -> void:
@@ -366,7 +486,7 @@ func _read_weights(raw: Variant, chk: DataCheck) -> void:
 		chk.fail("weights.economy", "must be above 0, so a draft is never empty")
 
 
-## run.json `tiers` (14.8): 0 to 4 entries, tier 1 first. Each tower, creature, boss and map
+## run.json `tiers` (14.8): 0 to MAX_TIERS entries, tier 1 first. Each tower, creature, boss and map
 ## feature character is listed in at most one tier.
 func _read_tiers(raw: Variant, catalog: Catalog, chk: DataCheck) -> void:
 	var list: Array = chk.array_value(raw, "tiers", 0, MAX_TIERS)

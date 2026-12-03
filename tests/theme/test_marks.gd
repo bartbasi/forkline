@@ -18,7 +18,8 @@ const GRAPHIC_MIN: float = 3.0
 
 
 func test_marks_follow_the_contract() -> void:
-	assert_eq(Silhouettes.MARKS, [&"hidden", &"napping", &"fright", &"awake", &"doze", &"low", &"dug", &"damaged", &"knocked_out"] as Array[StringName])
+	assert_eq(Silhouettes.MARKS, [&"hidden", &"napping", &"fright", &"awake", &"doze", &"low", &"dug", &"damaged", &"knocked_out",
+		&"stung", &"pecked", &"lent", &"held", &"drummed"] as Array[StringName])
 	assert_eq(Silhouettes.TOWER_MARKS, [&"doze", &"damaged", &"knocked_out"] as Array[StringName])
 
 

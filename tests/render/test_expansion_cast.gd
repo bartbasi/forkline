@@ -516,31 +516,138 @@ func test_a_blink_snaps_to_the_landing_with_no_streak() -> void:
 
 # The atlas budget.
 
-func _everything(atlas: MapAtlas) -> void:
-	for t: StringName in Silhouettes.TOWERS:
-		atlas.add_tower_looks(t)
+## What a sheet can hold, from the most to the least bounded (docs/ARCHITECTURE.md 14.10, 15.11, 15.13):
+## a campaign level of regions 1 to 8 has a top tier of 3 and the creatures its waves bring (the real
+## levels are measured below); a campaign level of regions 9 to 16 offers at most MAX_LEVEL_TOWERS
+## towers at up to six tiers; a custom map or an Advanced run may offer any tower and send any creature
+## (LevelData.MAX_TOWER_KINDS and Catalog.MAX_ENEMIES, far above what Silhouettes draws). In every case
+## bake() lowers the sharpness until the sheet fits in MapAtlas.MAX_HEIGHT rows, so no sheet is ever
+## taller. The tests check that, and how sharp the biggest sheets stay. Every tower look has the same
+## tile, so which towers are taken does not matter. A level's waves bring few kinds of creature, counting
+## what they split into or release (19 at most in the real levels): the ones with the biggest boxes are taken.
+const MAX_LEVEL_TOWERS: int = 12
+const MAX_LEVEL_CREATURES: int = 24
+## Regions 1 to 8 are the campaign's first 48 levels.
+const FIRST_REGIONS: int = 8
+## The sharpness the biggest sheet of any kind of battle (all towers at six tiers, every creature) must
+## keep: texels a pixel on the map. Under this the sheet is lowered so far that pictures look soft.
+const SHARPEST_FLOOR: float = 0.5
+
+
+## Adds what a battle on `level` puts on its sheet. A MapView does this itself, so this builds the
+## view, reads its sheet and frees it.
+func _level_sheet(game: GameData, id: StringName) -> MapAtlas:
+	var b: Battle = Battle.create(game.levels[id], game.catalog, false, [])
+	var view: MapView = MapView.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(view)
+	view.setup(b)
+	var atlas: MapAtlas = view.get("_atlas") as MapAtlas
+	_views.append(view)
+	return atlas
+
+
+func _everything(atlas: MapAtlas, top: int = 6) -> void:
+	for i: int in mini(MAX_LEVEL_TOWERS, Silhouettes.TOWERS.size()):
+		atlas.add_tower_looks(Silhouettes.TOWERS[i], top)
 	var ids: Array[StringName] = []
 	ids.append_array(Silhouettes.CREATURES)
 	ids.append_array(Silhouettes.BOSSES)
-	for id: StringName in ids:
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return Silhouettes.enemy_size(a, 100.0) > Silhouettes.enemy_size(b, 100.0))
+	for id: StringName in ids.slice(0, MAX_LEVEL_CREATURES):
 		atlas.add_enemy(id, Silhouettes.is_flyer(id))
+	_add_the_rest(atlas)
+
+
+func _add_the_rest(atlas: MapAtlas) -> void:
 	atlas.add_marks()
-	atlas.add_status_marks()
+	atlas.add_status_marks(true)
 	atlas.add_shot_pieces()
 	atlas.add_gates()
 	atlas.add_route_pieces()
 
 
-func test_every_look_and_creature_fits_the_sheet_at_the_inner_screens_sharpness() -> void:
-	var atlas: MapAtlas = MapAtlas.new()
-	_everything(atlas)
-	assert_true(atlas.height_at(INNER_SCALE) <= MapAtlas.MAX_HEIGHT, "all 40 looks, 27 creatures and every mark: %d rows" % atlas.height_at(INNER_SCALE))
-	atlas.bake(INNER_SCALE)
-	assert_eq(atlas.texel_scale, INNER_SCALE, "no lowering needed")
+func _all_on_the_sheet(atlas: MapAtlas) -> void:
 	assert_eq(atlas.size.x, MapAtlas.WIDTH)
-	assert_true(atlas.size.y <= MapAtlas.MAX_HEIGHT)
+	assert_true(atlas.size.y <= MapAtlas.MAX_HEIGHT, "within %d rows: %d" % [MapAtlas.MAX_HEIGHT, atlas.size.y])
 	for e: MapAtlas.Entry in atlas.entries:
 		assert_true(e.rect.end.x <= float(MapAtlas.WIDTH) and e.rect.end.y <= float(atlas.size.y), "%s is on the sheet" % e.key)
+
+
+func test_every_real_level_of_regions_1_to_8_fits_the_sheet_at_the_inner_screens_sharpness() -> void:
+	# A level of regions 1 to 8 has a top tier of 3: four looks a tower. Every real level, as the game builds it.
+	var game: GameData = GameData.load_from("res://data")
+	assert_eq(game.problems.size(), 0, "the data loads")
+	var towers: Array[StringName] = []
+	var creatures: Array[StringName] = []
+	var worst: int = 0
+	for r: int in mini(FIRST_REGIONS, game.campaign.size()):
+		for id: StringName in game.campaign[r]["levels"]:
+			var atlas: MapAtlas = _level_sheet(game, id)
+			var rows: int = atlas.height_at(INNER_SCALE)
+			worst = maxi(worst, rows)
+			assert_true(rows <= MapAtlas.MAX_HEIGHT, "%s: %d rows at the inner screen's sharpness" % [id, rows])
+			assert_eq(game.levels[id].top_tier, 3, "%s tops at tier 3" % id)
+			for t: StringName in game.levels[id].towers:
+				if not towers.has(t):
+					towers.append(t)
+			for c: StringName in atlas.enemy_rects:
+				if not creatures.has(c):
+					creatures.append(c)
+	assert_true(worst > 0, "the levels were measured")
+	# And the biggest sheet that cast could ask for: every tower of those regions, the 24 biggest creatures of them.
+	var synthetic: MapAtlas = MapAtlas.new()
+	for t: StringName in towers:
+		synthetic.add_tower_looks(t, 3)
+	var ids: Array[StringName] = creatures.duplicate()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return Silhouettes.enemy_size(a, 100.0) > Silhouettes.enemy_size(b, 100.0))
+	for id: StringName in ids.slice(0, MAX_LEVEL_CREATURES):
+		synthetic.add_enemy(id, Silhouettes.is_flyer(id))
+	_add_the_rest(synthetic)
+	var rows: int = synthetic.height_at(INNER_SCALE)
+	assert_true(rows <= MapAtlas.MAX_HEIGHT, "%d towers of 3 tiers, %d creatures and every mark: %d rows" % [towers.size(), mini(ids.size(), MAX_LEVEL_CREATURES), rows])
+	synthetic.bake(INNER_SCALE)
+	assert_eq(synthetic.texel_scale, INNER_SCALE, "no lowering needed")
+	_all_on_the_sheet(synthetic)
+	synthetic.free()
+
+
+func test_a_campaign_level_of_the_later_regions_stays_sharp_enough() -> void:
+	# The most a campaign level offers: MAX_LEVEL_TOWERS towers at six tiers (ten looks each), the
+	# MAX_LEVEL_CREATURES biggest creatures and every mark, with the damage marks' stars. It cannot be
+	# as sharp as 1.25, but it stays above three quarters of a texel a pixel.
+	var atlas: MapAtlas = MapAtlas.new()
+	_everything(atlas)
+	atlas.bake(INNER_SCALE)
+	assert_true(atlas.texel_scale >= 0.75, "at least 0.75 texels a pixel: %.2f" % atlas.texel_scale)
+	_all_on_the_sheet(atlas)
+	atlas.free()
+
+
+func test_the_biggest_sheet_any_battle_can_ask_for_fits_and_stays_readable() -> void:
+	# A custom map or an Advanced run is not held to the campaign's 12 towers: it can offer every tower
+	# Silhouettes draws (up to LevelData.MAX_TOWER_KINDS) at six tiers, and send every creature and boss
+	# (up to Catalog.MAX_ENEMIES). Regions 15 and 16 add to Silhouettes' lists and this test follows them.
+	var atlas: MapAtlas = MapAtlas.new()
+	var count: int = mini(LevelData.MAX_TOWER_KINDS, Silhouettes.TOWERS.size())
+	for i: int in count:
+		atlas.add_tower_looks(Silhouettes.TOWERS[i], 6)
+	var ids: Array[StringName] = []
+	ids.append_array(Silhouettes.CREATURES)
+	ids.append_array(Silhouettes.BOSSES)
+	assert_true(ids.size() <= Catalog.MAX_ENEMIES, "no more creature kinds than a catalog holds")
+	for id: StringName in ids:
+		atlas.add_enemy(id, Silhouettes.is_flyer(id))
+	_add_the_rest(atlas)
+	# Too tall to be sharp at the inner screen's 1.25, so it is lowered, and only ever lowered to fit.
+	atlas.bake(INNER_SCALE)
+	assert_true(atlas.texel_scale >= SHARPEST_FLOOR, "%d towers and %d creatures at %.2f texels a pixel, at least %.2f" % [count, ids.size(), atlas.texel_scale, SHARPEST_FLOOR])
+	assert_true(atlas.texel_scale <= INNER_SCALE, "never sharper than asked")
+	_all_on_the_sheet(atlas)
+	if atlas.texel_scale > MapAtlas.MIN_SCALE + 0.001:
+		assert_true(atlas.height_at(atlas.texel_scale + MapAtlas.SCALE_STEP) > MapAtlas.MAX_HEIGHT, "the highest scale that fits")
+	for asked: float in [0.25, 1.0, 2.0, 8.0]:
+		atlas.bake(asked)
+		assert_true(atlas.size.y <= MapAtlas.MAX_HEIGHT, "asked %.2f ends on a sheet that fits: %d rows" % [asked, atlas.size.y])
 	atlas.free()
 
 

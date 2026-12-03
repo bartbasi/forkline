@@ -23,8 +23,9 @@ const FREE_TOWER_LIMIT: int = 3
 const RISK_CUTOFF: int = 17
 const TAG_DRAFT: String = "draft"
 const SAVE_KEYS: PackedStringArray = ["format", "seed", "day", "pool", "picks"]
-## Saved by A12 builds. A save without it is a tier 0 run (14.7).
-const SAVE_OPTIONAL: PackedStringArray = ["tier"]
+## "tier" is saved by A12 builds: a save without it is a tier 0 run (14.7). "advanced" is saved
+## by A13 builds, only when true: a save without it is a normal run (15.7).
+const SAVE_OPTIONAL: PackedStringArray = ["tier", "advanced"]
 ## The card kinds in draft order (3.4).
 const KINDS: Array[StringName] = [&"tower", &"perk", &"gate", &"economy", &"risk"]
 
@@ -36,6 +37,8 @@ var pool: Array[StringName] = []
 var picks: Array[StringName] = []
 ## The run's content tier, 0 to the tier count of run.json. It is fixed at the start and saved (14.8).
 var tier: int = 0
+## True for an Advanced run (15.7): top tier 6, bigger waves, the tiers above 4. Saved.
+var advanced: bool = false
 
 var _data: RunData = null
 var _in_pool: Dictionary[StringName, bool] = {}
@@ -47,10 +50,16 @@ var _in_pool: Dictionary[StringName, bool] = {}
 ## repeats, holds a card above the tier, holds no economy card that can be taken again (so a
 ## draft is never empty), the tier is outside 0 to the tier count of run.json, or the map cannot
 ## be built. The map comes from the bosses, segments and packs of the tier and below (14.8).
-static func start(seed_value: int, day_key: String, relaxed: bool, pool_ids: Array[StringName], data: RunData, catalog: Catalog, tier_value: int = 0) -> RunSession:
+## For an Advanced run (15.7), also null with a day, or without run.json's `advanced` block.
+## A normal run or a daily is also null above RunData.NORMAL_TIERS.
+static func start(seed_value: int, day_key: String, relaxed: bool, pool_ids: Array[StringName], data: RunData, catalog: Catalog, tier_value: int = 0, for_advanced: bool = false) -> RunSession:
 	if data == null or catalog == null:
 		return null
 	if tier_value < 0 or tier_value > data.tiers.size():
+		return null
+	if for_advanced and (day_key != "" or data.advanced.is_empty()):
+		return null
+	if not for_advanced and tier_value > RunData.NORMAL_TIERS:
 		return null
 	if seed_value < 0 or seed_value > RunSeeds.SEED_MAX:
 		return null
@@ -59,7 +68,7 @@ static func start(seed_value: int, day_key: String, relaxed: bool, pool_ids: Arr
 			return null
 	if not _pool_ok(pool_ids, data, tier_value):
 		return null
-	var level: LevelData = MapAssembler.assemble(seed_value, data, catalog, tier_value)
+	var level: LevelData = MapAssembler.assemble(seed_value, data, catalog, tier_value, for_advanced)
 	if level == null:
 		return null
 	var no_twist: Array[Dictionary] = []
@@ -69,7 +78,16 @@ static func start(seed_value: int, day_key: String, relaxed: bool, pool_ids: Arr
 	var session: RunSession = new()
 	session._set_up(made, seed_value, day_key, pool_ids, data)
 	session.tier = tier_value
+	session.advanced = for_advanced
 	return session
+
+
+## True when this run counts for the Advanced offer when it ends (15.7): not the daily, at
+## least run.json's min_waves cleared, and run.json has an `advanced` block. The App then
+## calls Scores.end_run(now) at every end of a run (won, lost, abandoned, restarted or
+## started over).
+func counts_for_offer() -> bool:
+	return RunOffer.counts(_data.advanced, daily, int(battle.result()["waves_cleared"]))
 
 
 ## Drafts owed: the cleared waves among waves 1 to 17, less the picks made (3.4).
@@ -190,7 +208,10 @@ func to_data() -> Dictionary:
 	var pick_ids: Array[String] = []
 	for id: StringName in picks:
 		pick_ids.append(String(id))
-	return {"format": FORMAT, "seed": run_seed, "day": day, "pool": pool_ids, "picks": pick_ids, "tier": tier}
+	var out: Dictionary = {"format": FORMAT, "seed": run_seed, "day": day, "pool": pool_ids, "picks": pick_ids, "tier": tier}
+	if advanced:
+		out["advanced"] = true
+	return out
 
 
 ## A run read from a save (5.6), around the battle that was saved with it. Everything is
@@ -208,7 +229,9 @@ static func from_data(raw: Variant, saved_battle: Battle, run_data: RunData) -> 
 	var tier_value: int = 0
 	if top.has("tier"):
 		tier_value = chk.integer(top, "tier", "", 0, run_data.tiers.size())
+	var advanced_value: bool = chk.boolean(top, "advanced", "", false)
 	var day_key: String = _read_day(top.get("day", null), seed_value, saved_battle, chk)
+	_check_advanced(advanced_value, day_key, tier_value, saved_battle, run_data, chk)
 	var pool_ids: Array[StringName] = _read_pool(top.get("pool", null), run_data, tier_value, chk)
 	var pick_ids: Array[StringName] = _read_picks(top.get("picks", null), pool_ids, run_data, chk)
 	if pick_ids.size() > _cleared(saved_battle):
@@ -222,8 +245,28 @@ static func from_data(raw: Variant, saved_battle: Battle, run_data: RunData) -> 
 	var session: RunSession = new()
 	session._set_up(saved_battle, seed_value, day_key, pool_ids, run_data)
 	session.tier = tier_value
+	session.advanced = advanced_value
 	session.picks = pick_ids
 	return session
+
+
+## An Advanced run has no day, needs run.json's `advanced` block and a level of top tier 6. A
+## normal run or daily has top tier 3, no tower damage and a tier of at most NORMAL_TIERS (15.7).
+static func _check_advanced(for_advanced: bool, day_key: String, tier_value: int, saved_battle: Battle, run_data: RunData, chk: DataCheck) -> void:
+	if for_advanced:
+		if day_key != "":
+			chk.fail("advanced", "an Advanced run is never a daily")
+		if run_data.advanced.is_empty():
+			chk.fail("advanced", "this build has no Advanced run")
+		if saved_battle.level.top_tier != MapAssembler.ADVANCED_TOP_TIER:
+			chk.fail("advanced", "an Advanced run's top tier is %d" % MapAssembler.ADVANCED_TOP_TIER)
+		return
+	if saved_battle.level.top_tier != LevelData.TOP_TIER_MIN:
+		chk.fail("advanced", "a normal run's top tier is %d" % LevelData.TOP_TIER_MIN)
+	if saved_battle.level.get(&"tower_damage") == true:
+		chk.fail("advanced", "a normal run has no tower damage")
+	if tier_value > RunData.NORMAL_TIERS:
+		chk.fail("tier", "a normal run's tier is at most %d" % RunData.NORMAL_TIERS)
 
 
 static func _read_day(value: Variant, seed_value: int, saved_battle: Battle, chk: DataCheck) -> String:

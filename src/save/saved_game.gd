@@ -9,16 +9,17 @@ const FORMAT: int = 1
 const LEVEL: StringName = &"level"
 const RUN: StringName = &"run"
 const DAILY: StringName = &"daily"
-const MODES: Array[StringName] = [LEVEL, RUN, DAILY]
+const CUSTOM: StringName = &"custom"                   # a custom map (docs/ARCHITECTURE.md 15.9)
+const MODES: Array[StringName] = [LEVEL, RUN, DAILY, CUSTOM]
 const ORDER_MAX: int = 1000000000000
 const KEYS: PackedStringArray = ["format", "mode", "order", "level_id", "twist", "battle", "run"]
 
-var mode: StringName = LEVEL                           # &"level", &"run" or &"daily"
+var mode: StringName = LEVEL                           # &"level", &"run", &"daily" or &"custom"
 var order: int = 0                                     # higher is more recent; SaveStore sets it
-var level_id: StringName = &""                         # the campaign level; &"" for runs
+var level_id: StringName = &""                         # the campaign level, or a custom map's id; &"" for runs
 var twist: bool = false
 var battle: Battle = null
-var run: RunSession = null                             # the run around battle; null for a campaign level
+var run: RunSession = null                             # the run around battle; null for a campaign level or custom map
 
 
 ## The file shape (5.5). "run" is null for a campaign level.
@@ -40,6 +41,8 @@ func can_save() -> bool:
 		return false
 	if mode == LEVEL:
 		return run == null
+	if mode == CUSTOM:
+		return run == null and CustomMap.is_map_id(level_id) and battle.level.id == level_id
 	return run != null and run.battle == battle and run.daily == (mode == DAILY)
 
 
@@ -59,15 +62,22 @@ static func from_data(data: Variant, game: GameData) -> SavedGame:
 	saved.mode = StringName(String(mode_value))
 	saved.order = chk.integer(top, "order", "", 0, ORDER_MAX)
 	saved.twist = chk.boolean(top, "twist", "")
-	if saved.mode == LEVEL and top["run"] != null:
-		chk.fail("run", "must be null for a campaign level")
-	if saved.mode != LEVEL and (game.run == null or typeof(top["run"]) != TYPE_DICTIONARY):
+	var is_run: bool = saved.mode == RUN or saved.mode == DAILY
+	if not is_run and top["run"] != null:
+		chk.fail("run", "must be null for a campaign level or custom map")
+	if is_run and (game.run == null or typeof(top["run"]) != TYPE_DICTIONARY):
 		chk.fail("run", "must be a run")
 	var id_value: Variant = top["level_id"]
 	if saved.mode == LEVEL:
 		saved.level_id = chk.ident(top, "level_id", "")
 		if not game.levels.has(saved.level_id):
 			chk.fail("level_id", "must be a campaign level")
+	elif saved.mode == CUSTOM:
+		# 15.9: a map id. The battle holds its level, so it is not matched to a map file.
+		if not CustomMap.is_map_id(id_value):
+			chk.fail("level_id", "must be a custom map id")
+		else:
+			saved.level_id = StringName(String(id_value))
 	elif not DataCheck.is_string(id_value) or not String(id_value).is_empty():
 		chk.fail("level_id", "must be empty for a run")
 	if saved.twist and (saved.mode != LEVEL or not game.levels.has(saved.level_id) or game.levels[saved.level_id].twist_effects.is_empty()):
@@ -77,7 +87,7 @@ static func from_data(data: Variant, game: GameData) -> SavedGame:
 	saved.battle = Battle.from_data(top["battle"], game.catalog)
 	if saved.battle == null:
 		return null
-	if saved.mode == LEVEL and saved.battle.level.id != saved.level_id:
+	if (saved.mode == LEVEL or saved.mode == CUSTOM) and saved.battle.level.id != saved.level_id:
 		return null
 	# A campaign level plays its Twist's effects or none, and takes no cards (RULES 13, 14).
 	# A run has no Twist.
@@ -92,11 +102,20 @@ static func from_data(data: Variant, game: GameData) -> SavedGame:
 		var inner: Dictionary = top["battle"]
 		if not (inner["wave_risk"] as Array).is_empty() or int(inner["gates_added"]) != 0 or saved.battle.gates_open:
 			return null
+	elif saved.mode == CUSTOM:
+		# 15.9: Normal only, with no Twist, cards or risk, and no gates but the map's.
+		var plain: Dictionary = top["battle"]
+		if not saved.battle.twist_effects.is_empty() or not saved.battle.card_effects.is_empty():
+			return null
+		if not saved.battle.risk_waiting.is_empty() or saved.battle.relaxed or saved.battle.gates_open:
+			return null
+		if not (plain["wave_risk"] as Array).is_empty() or int(plain["gates_added"]) != 0:
+			return null
 	elif not saved.battle.twist_effects.is_empty():
 		return null
 	if saved.mode == DAILY and saved.battle.relaxed:
 		return null
-	if saved.mode != LEVEL:
+	if is_run:
 		# The run is checked around the battle saved with it (5.6). A daily has a day and a
 		# normal run has none, so neither can pass as the other.
 		saved.run = RunSession.from_data(top["run"], saved.battle, game.run)

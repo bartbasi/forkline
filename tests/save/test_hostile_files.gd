@@ -28,7 +28,26 @@ func _game_of(mode: StringName, ticks: int) -> SavedGame:
 		return Fx.saved_run(Fx.session(game, ticks))
 	if mode == SavedGame.DAILY:
 		return Fx.saved_run(Fx.daily(game, "2026-10-23"))
+	if mode == SavedGame.CUSTOM:
+		return _custom_game(ticks)
 	return Fx.saved(mode, Fx.battle_mid_wave(game, &"r1_l1" if ticks == 60 else &"r1_l2", false, ticks))
+
+
+## A custom map's game (15.9): map_1 played a while into its first wave.
+func _custom_game(ticks: int) -> SavedGame:
+	var map: CustomMap = CustomMap.new_map("Hostile", {"towers": [&"sling_post"], "creatures": [&"scamp"], "chars": CustomMap.PLAIN, "top_tier": 3})
+	map.id = &"map_1"
+	map.grid = PackedStringArray(["...1...", "o..#..o", ".#####.", ".G.o.#.", ".#...#.", ".#.o.G.", ".#####.", "..oBo.."])
+	var level: LevelData = LevelData.from_data(map.level_data(game.catalog), game.catalog)
+	var battle: Battle = Battle.create(level, game.catalog, false, [])
+	battle.start_next_wave()
+	for i: int in ticks:
+		battle.step()
+	var saved: SavedGame = SavedGame.new()
+	saved.mode = SavedGame.CUSTOM
+	saved.level_id = map.id
+	saved.battle = battle
+	return saved
 
 
 func test_hostile_settings_give_defaults() -> void:

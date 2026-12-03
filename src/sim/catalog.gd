@@ -15,14 +15,17 @@ const RULE_KEYS: PackedStringArray = [
 	"format", "start_lives", "relaxed_lives_pct", "relaxed_gold_pct", "refund_pct",
 	"early_bonus_pct", "clear_bonus", "clear_bonus_per_wave", "star2_lives",
 	"max_waves_running", "max_gates", "bubble_ms", "region_stars", "run_stars",
+	"repair_pct", "score_life_pct", "score_relaxed_pct",
 ]
 const ENEMY_REQUIRED: PackedStringArray = ["id", "name", "info", "health", "armor", "speed", "lives", "bounty"]
 const ENEMY_OPTIONAL: PackedStringArray = [
 	"flying", "boss", "bubble", "heal", "heal_reach", "heal_ms", "split_into", "split_count",
 	"split_gap_ms", "break_ms", "summon", "speed_up", "release", "regrow", "regrow_ms", "mist", "dazzle",
 	"nap_ms", "dig_first_ms", "dig_every_ms", "dig_ms", "grow_pct", "grow_cap_pct", "yawn_ms", "yawn_reach",
-	"doze_ms", "blink_ms", "blink_tiles", "wake_reach",
+	"doze_ms", "blink_ms", "blink_tiles", "wake_reach", "tower_attack",
 ]
+## tower_attack's picks (docs/ARCHITECTURE.md 15.5).
+const PICKS: PackedStringArray = ["nearest", "costly", "all"]
 
 var rules: GameRules = null
 
@@ -165,6 +168,8 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 			optional.append("boost_damage")
 		&"fright":
 			required.append_array(["hits", "fright_pct", "fright_ms"])
+	# docs/ARCHITECTURE.md 15.5: a tower's health, for levels with tower damage.
+	optional.append("health")
 	if is_spec:
 		required.append_array(["id", "name", "info"])
 		optional.append("high_tiers")
@@ -196,6 +201,7 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 	stats.pulse = chk.boolean(item, "pulse", path)
 	stats.line = chk.integer(item, "line", path, 1, 500)
 	stats.lure_ms = chk.integer(item, "lure_ms", path, 50, 60000, 50)
+	stats.health = chk.integer(item, "health", path, 1, 100000)
 	# 14.4: one way of attacking at most, with no splash, and one target for pulses and lines.
 	var ways: int = (1 if stats.pulse else 0) + (1 if stats.line > 0 else 0) + (1 if stats.lure_ms > 0 else 0)
 	if ways > 1:
@@ -210,7 +216,8 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 
 
 ## 14.4: pulse, line and lure_ms are on every stat block of a tower or on none, so its
-## way of attacking never changes with its tier, tiers 4 to 6 included (15.2).
+## way of attacking never changes with its tier, tiers 4 to 6 included (15.2). The same
+## for health (15.5).
 static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> void:
 	var blocks: Array[TowerStats] = []
 	blocks.append_array(type._tiers)
@@ -224,6 +231,11 @@ static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> 
 		if block.pulse != blocks[0].pulse or (block.line > 0) != (blocks[0].line > 0) \
 				or (block.lure_ms > 0) != (blocks[0].lure_ms > 0):
 			chk.fail(path, "pulse, line and lure_ms are on every stat block or on none")
+			return
+	# 15.5: health is on every stat block of a tower or on none.
+	for block: TowerStats in blocks:
+		if (block.health > 0) != (blocks[0].health > 0):
+			chk.fail(path, "health is on every stat block or on none")
 			return
 
 
@@ -296,6 +308,8 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 					"count": chk.integer(rel, "count", rel_path, 1, 20, 1, 1),
 					"gap_ms": chk.integer(rel, "gap_ms", rel_path, 50, 60000, 50, 50),
 				}
+		if item.has("tower_attack"):
+			type.tower_attack = _read_tower_attack(item["tower_attack"], DataCheck.join(path, "tower_attack"), chk)
 		if type.id == &"":
 			continue
 		if _enemies.has(type.id):
@@ -376,6 +390,49 @@ static func _read_rules_of_regions_7_and_8(item: Dictionary, path: String, type:
 		chk.fail(path, "a creature that naps cannot heal or dig")
 
 
+## docs/ARCHITECTURE.md 15.5: damage, reach, every_ms and pick. {} when it is not an object.
+static func _read_tower_attack(data: Variant, path: String, chk: DataCheck) -> Dictionary:
+	if not chk.object(data, path, ["damage", "reach", "every_ms", "pick"]):
+		return {}
+	var item: Dictionary = data
+	var pick: StringName = &"nearest"
+	var pick_value: Variant = item.get("pick", null)
+	if not DataCheck.is_string(pick_value) or not PICKS.has(String(pick_value)):
+		chk.fail(DataCheck.join(path, "pick"), "must be nearest, costly or all")
+	else:
+		pick = StringName(String(pick_value))
+	return {
+		"damage": chk.integer(item, "damage", path, 1, 100000, 1, 1),
+		"reach": chk.integer(item, "reach", path, 1, 1000, 1, 1),
+		"every_ms": chk.integer(item, "every_ms", path, 50, 600000, 50, 50),
+		"pick": pick,
+	}
+
+
+## docs/ARCHITECTURE.md 15.5: true when the creature, or one it summons, splits into or
+## releases, attacks towers. Each id is looked at once. False for an unknown id.
+func hurts_towers(id: StringName) -> bool:
+	var seen: Dictionary[StringName, bool] = {}
+	var to_see: Array[StringName] = [id]
+	while not to_see.is_empty():
+		var next: StringName = to_see.pop_back()
+		if seen.has(next):
+			continue
+		seen[next] = true
+		var type: EnemyType = _enemies.get(next, null)
+		if type == null:
+			continue
+		if not type.tower_attack.is_empty():
+			return true
+		if type.split_into != &"":
+			to_see.append(type.split_into)
+		if not type.summon.is_empty():
+			to_see.append(StringName(type.summon["enemy"]))
+		if not type.release.is_empty():
+			to_see.append(StringName(type.release["enemy"]))
+	return false
+
+
 func _check_released(releaser: EnemyType, id: StringName, path: String, chk: DataCheck) -> void:
 	if id == &"":
 		return
@@ -420,4 +477,7 @@ func _read_rules(data: Variant, chk: DataCheck) -> void:
 			chk.fail("region_stars[%d]" % i, "must not be lower than the one before")
 		r.region_stars.append(count)
 	r.run_stars = chk.integer(top, "run_stars", "", 0, 1000)
+	r.repair_pct = chk.integer(top, "repair_pct", "", 0, 1000)
+	r.score_life_pct = chk.integer(top, "score_life_pct", "", 1, 1000, 1, 1)
+	r.score_relaxed_pct = chk.integer(top, "score_relaxed_pct", "", 1, 100, 1, 1)
 	rules = r

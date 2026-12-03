@@ -220,14 +220,17 @@ func test_the_first_finish_of_a_day_fixes_its_tier() -> void:
 	assert_eq(record.tier, 0, "the tier defaults to 0, as before the expansion")
 
 
+## 15.7: the daily uses at most RunData.NORMAL_TIERS (4), so a tier of the second
+## expansion (5 to RunData.MAX_TIERS) counts as 0, as any tier out of range.
 func test_a_tier_outside_the_range_counts_as_0() -> void:
-	for bad: int in [-1, RunData.MAX_TIERS + 1, 1000000000, -9223372036854775807]:
+	for bad: int in [-1, RunData.NORMAL_TIERS + 1, RunData.MAX_TIERS, RunData.MAX_TIERS + 1, 1000000000, -9223372036854775807]:
 		var record: DailyRecord = DailyRecord.new()
 		record.record_finish(DAY, WIN_3, bad)
 		assert_eq(record.tier, 0, str(bad))
 	var top: DailyRecord = DailyRecord.new()
-	top.record_finish(DAY, WIN_3, RunData.MAX_TIERS)
-	assert_eq(top.tier, RunData.MAX_TIERS)
+	top.record_finish(DAY, WIN_3, RunData.NORMAL_TIERS)
+	assert_eq(top.tier, RunData.NORMAL_TIERS)
+	assert_eq(RunData.NORMAL_TIERS, 4)
 	var nothing: DailyRecord = DailyRecord.new()
 	nothing.record_finish("not a day", WIN_3, 3)
 	assert_eq(nothing.tier, 0, "a finish that changes nothing leaves the tier at 0")
@@ -257,13 +260,13 @@ func test_daily_json_without_a_tier_is_tier_0() -> void:
 
 func test_a_bad_tier_falls_back_to_0_and_keeps_the_rest() -> void:
 	var base: Dictionary = {"format": 1, "day": DAY, "best": WIN_3, "streak": 4, "streak_day": DAY}
-	for bad: Variant in [null, -1, RunData.MAX_TIERS + 1, 1.5, "2", true, [], {}, [2], {"t": 2}, 1e18, -1e18, 1e999, 2147483648]:
+	for bad: Variant in [null, -1, RunData.NORMAL_TIERS + 1, RunData.MAX_TIERS, 1.5, "2", true, [], {}, [2], {"t": 2}, 1e18, -1e18, 1e999, 2147483648]:
 		var data: Dictionary = base.duplicate(true)
 		data["tier"] = bad
 		var loaded: DailyRecord = DailyRecord.from_data(JSON.parse_string(JSON.stringify(data)))
 		assert_eq(loaded.tier, 0, "tier %s" % str(bad))
 		assert_eq([loaded.day, loaded.best, loaded.streak, loaded.streak_day], [DAY, WIN_3, 4, DAY], "tier %s: the rest" % str(bad))
-	for good: int in RunData.MAX_TIERS + 1:
+	for good: int in RunData.NORMAL_TIERS + 1:
 		var data: Dictionary = base.duplicate(true)
 		data["tier"] = good
 		assert_eq(DailyRecord.from_data(JSON.parse_string(JSON.stringify(data))).tier, good, "tier %d" % good)

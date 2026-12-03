@@ -20,24 +20,34 @@ const MAX_FLASHES: int = 90
 ## wide burst, or one heavy SKYROCKET. The Pumpkin Catapult lobs PUMPKIN, JAM (the jam pot) or
 ## PRIZE (the huge pumpkin). The Bramble Cottage sends one ring of THORNS out to its reach, the Snow
 ## Fort rolls one SNOWBALL (BIG_SNOWBALL for the Big Snowball path) from its center to the end of its
-## line, and the Moth Lantern sends a BEAM of light to each flyer it lures.
-enum Look { PEBBLE, STONE, PUMPKIN, JAM, ARROW, GIANT_ARROW, ROCKET, BLOOM, SKYROCKET, PRIZE, THORNS, SNOWBALL, BIG_SNOWBALL, BEAM }
-## The short marks, in the order of their lifetimes below.
-enum Fx { HIT, RING, BURST, PLUS, COIN, WHOOSH, PULSE, MUZZLE, SPLASH }
-## PULSE colors: a heal ring, a release ring, a gate ring, a yawn ring.
-enum Hue { HEAL, RELEASE, GATE, YAWN }
+## line, and the Moth Lantern sends a BEAM of light to each flyer it lures. The Firefly Jar sends one
+## SPARK: a zigzag bolt from the jar through each creature it jumps to, in hit order.
+enum Look { PEBBLE, STONE, PUMPKIN, JAM, ARROW, GIANT_ARROW, ROCKET, BLOOM, SKYROCKET, PRIZE, THORNS, SNOWBALL, BIG_SNOWBALL, BEAM, SPARK }
+## The short marks, in the order of their lifetimes below. BITE is a creature's bite on a tower and
+## HAMMER the Tinker's hammer spark on a tower it mended (tower damage, 15.5).
+enum Fx { HIT, RING, BURST, PLUS, COIN, WHOOSH, PULSE, MUZZLE, SPLASH, BITE, HAMMER }
+## PULSE colors: a heal ring, a release ring, a gate ring, a yawn ring, a stomp ring.
+enum Hue { HEAL, RELEASE, GATE, YAWN, STOMP }
 
 ## Per look: speed in cells a second, the shortest and longest flight in seconds, the arc height
 ## in cells.
 ## A thorn ring has no length: it takes SHORTEST (= LONGEST) to open out to its reach.
-const SPEED: Array[float] = [22.0, 18.0, 18.0, 18.0, 34.0, 30.0, 28.0, 28.0, 24.0, 16.0, 1.0, 14.0, 12.0, 40.0]
-const SHORTEST: Array[float] = [0.05, 0.05, 0.11, 0.11, 0.05, 0.05, 0.05, 0.05, 0.05, 0.12, 0.3, 0.14, 0.16, 0.06]
-const LONGEST: Array[float] = [0.16, 0.18, 0.16, 0.16, 0.14, 0.16, 0.13, 0.13, 0.2, 0.17, 0.3, 0.36, 0.4, 0.14]
-const ARC: Array[float] = [0.08, 0.1, 0.9, 0.9, 0.0, 0.0, 0.1, 0.15, 0.05, 1.1, 0.0, 0.0, 0.0, 0.0]
+const SPEED: Array[float] = [22.0, 18.0, 18.0, 18.0, 34.0, 30.0, 28.0, 28.0, 24.0, 16.0, 1.0, 14.0, 12.0, 40.0, 36.0]
+const SHORTEST: Array[float] = [0.05, 0.05, 0.11, 0.11, 0.05, 0.05, 0.05, 0.05, 0.05, 0.12, 0.3, 0.14, 0.16, 0.06, 0.08]
+const LONGEST: Array[float] = [0.16, 0.18, 0.16, 0.16, 0.14, 0.16, 0.13, 0.13, 0.2, 0.17, 0.3, 0.36, 0.4, 0.14, 0.2]
+const ARC: Array[float] = [0.08, 0.1, 0.9, 0.9, 0.0, 0.0, 0.1, 0.15, 0.05, 1.1, 0.0, 0.0, 0.0, 0.0, 0.0]
 ## Per Fx: how long it lasts, in seconds.
-const LIFE: Array[float] = [0.18, 0.28, 0.5, 0.6, 0.55, 0.35, 0.45, 0.26, 0.75]
+const LIFE: Array[float] = [0.18, 0.28, 0.5, 0.6, 0.55, 0.35, 0.45, 0.26, 0.75, 0.34, 0.5]
 const BURST_COLORS: Array[Color] = [Palette.HONEY, Palette.ROOF_CLAY, Palette.SPARKLE, Palette.SPARKLE_LILAC]
-const HUES: Array[Color] = [Palette.HP_FILL, Palette.SPARKLE_LILAC, Palette.SPARKLE, Palette.BUBBLE]
+const HUES: Array[Color] = [Palette.HP_FILL, Palette.SPARKLE_LILAC, Palette.SPARKLE, Palette.BUBBLE, Palette.ROOF_CLAY]
+## A bolt stays drawn this long after it reaches its last creature, fading, so the zigzag can be read.
+const SPARK_HOLD: float = 0.14
+## A bolt's zigzag: segments to a leg (by length), and how far each bend leaves the line, in cells.
+const SPARK_SEGMENT: float = 0.24
+const SPARK_MAX_SEGMENTS: int = 6
+const SPARK_BEND: float = 0.07
+## How many hammers one `mended` shows, so the cap of MAX_FLASHES holds.
+const MAX_HAMMERS: int = 8
 ## The most hit marks one pulse or one line makes, so a crowd stays calm and the cap of MAX_FLASHES holds.
 const MAX_MARKED: int = 12
 ## A snowball is drawn this much smaller than the line it hits, which is as wide as the sim's.
@@ -68,6 +78,10 @@ class Shot:
 	## A shot that lands on a spot: the splash radius in pixels. A lobbed shot draws it on the ground
 	## while it flies.
 	var radius: float = 0.0
+	## A bolt: its points, the jar first and then each creature it hit, and how long it stays drawn
+	## after t1. Other shots have no points and hold 0.
+	var path: PackedVector2Array = PackedVector2Array()
+	var hold: float = 0.0
 
 
 class Flash:
@@ -97,8 +111,8 @@ var shots: Array[Shot] = []
 var flashes: Array[Flash] = []
 var now: float = 0.0
 ## For tests: how many shots of each look were launched, and how many marks of each Fx.
-var launched: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-var marked: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0, 0, 0, 0, 0])
+var launched: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+var marked: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 var _drawn_last: bool = false
 var _tex: Texture2D
 var _pieces: Array[MapAtlas.Entry] = []
@@ -113,6 +127,8 @@ static func look_for(tower: StringName, spec: int) -> int:
 			return Look.BIG_SNOWBALL if spec == 0 else Look.SNOWBALL
 		&"moth_lantern":
 			return Look.BEAM
+		&"firefly_jar":
+			return Look.SPARK
 		&"sling_post":
 			return Look.STONE if spec == 1 else Look.PEBBLE
 		&"pumpkin_catapult":
@@ -140,9 +156,9 @@ static func has_extent(look: int) -> bool:
 
 
 ## True for the looks that make their hit marks when they are launched, on each target at the moment
-## the picture passes it: the thorn ring and the rolling snowball.
+## the picture passes it: the thorn ring, the rolling snowball and the Firefly Jar's bolt.
 static func look_is_placed(look: int) -> bool:
-	return look == Look.THORNS or is_line(look)
+	return look == Look.THORNS or is_line(look) or look == Look.SPARK
 
 
 ## True for the catapult's looks: they fly high, show their splash area and land with a splash.
@@ -182,6 +198,11 @@ static func _muzzle_full(tower: StringName, cell: Vector2i, tier: int, spec: int
 			return c + Vector2(x, -0.56 - lift - rise) * CELL
 		&"firework_tower":
 			return c + Vector2(0.0, -0.58 - lift) * CELL
+		&"firefly_jar":
+			# The jar's middle on a short post, or the spark on the tip of the Far Flicker's tall jar.
+			if tier >= 3 and spec == 1:
+				return c + Vector2(0.0, -0.64 - lift) * CELL
+			return c + Vector2(0.0, -0.24 - lift) * CELL
 		&"moth_lantern":
 			# Where the lantern hangs: one big one, or one of the three of the Garland.
 			if tier >= 3 and spec == 0:
@@ -215,6 +236,48 @@ func launch(look: int, from: Vector2, to: Vector2, target: int, at_time: float, 
 	_add_flash(Fx.MUZZLE, from, at_time, 1.0, look, 1.0, (to - from).angle())
 	_wake()
 	return s.t1
+
+
+## The Firefly Jar's bolt: one drawn shot, a zigzag from `from` through each point of `hits`, in hit
+## order, however many jumps there are. Returns the time the bolt reaches each point (the sim hit them
+## all at once, so these only time the picture).
+func launch_spark(from: Vector2, hits: PackedVector2Array, at_time: float) -> PackedFloat32Array:
+	var times: PackedFloat32Array = PackedFloat32Array()
+	var s: Shot = Shot.new()
+	s.look = Look.SPARK
+	s.from = from
+	s.to = hits[hits.size() - 1] if not hits.is_empty() else from
+	s.spot = s.to
+	s.t0 = at_time
+	s.hold = SPARK_HOLD
+	s.path.append(from)
+	s.path.append_array(hits)
+	var total: float = 0.0
+	for i: int in range(1, s.path.size()):
+		total += s.path[i - 1].distance_to(s.path[i])
+	var flight: float = clampf(total / CELL / SPEED[Look.SPARK], SHORTEST[Look.SPARK], LONGEST[Look.SPARK])
+	s.t1 = at_time + flight
+	var run: float = 0.0
+	for i: int in range(1, s.path.size()):
+		run += s.path[i - 1].distance_to(s.path[i])
+		times.append(at_time + flight * (run / maxf(total, 1.0)))
+	if shots.size() >= MAX_SHOTS:
+		shots.remove_at(0)
+	shots.append(s)
+	launched[Look.SPARK] += 1
+	_add_flash(Fx.MUZZLE, from, at_time, 1.0, Look.SPARK, 1.0, (s.path[1] - from).angle() if s.path.size() > 1 else 0.0)
+	_wake()
+	return times
+
+
+## A creature's bite on a tower: two rows of teeth that snap shut over it.
+func add_bite(at: Vector2, at_time: float) -> void:
+	_add_flash(Fx.BITE, at, at_time, 1.0, 0, 1.0)
+
+
+## The Tinker's hammer over a tower it mended: two taps and a spark at each.
+func add_hammer(at: Vector2, at_time: float) -> void:
+	_add_flash(Fx.HAMMER, at, at_time, 1.0, 0, 1.0)
 
 
 ## A bubble pop ring.
@@ -263,7 +326,7 @@ func advance(time_now: float) -> void:
 	var i: int = 0
 	while i < shots.size():
 		var s: Shot = shots[i]
-		if now >= s.t1:
+		if now >= s.t1 + s.hold:
 			_land(s)
 			shots.remove_at(i)
 		else:
@@ -364,6 +427,10 @@ func _draw() -> void:
 				_draw_muzzle(f, k)
 			Fx.SPLASH:
 				_draw_splash(f, k)
+			Fx.BITE:
+				_draw_bite(f, k)
+			Fx.HAMMER:
+				_draw_hammer(f, k)
 
 
 # Drawing. Every part is a quad of the MapAtlas sheet (ShotPieces), so a whole frame of shots and
@@ -500,7 +567,7 @@ func _draw_muzzle(f: Flash, k: float) -> void:
 			for j: int in 3:
 				var fp: Vector2 = f.at + d.rotated((float(j) - 1.0) * 0.5) * CELL * (0.1 + 0.22 * e) * big
 				_bead(fp, CELL * 0.03 * big, Color(Palette.SNOW_WARM, a))
-		Look.BEAM:
+		Look.BEAM, Look.SPARK:
 			# The lantern flares: a soft glow and a four point twinkle.
 			_disc(f.at, CELL * 0.2 * (1.0 - 0.4 * k), Color(Palette.GLOW, 0.55 * a))
 			_disc(f.at, CELL * 0.08 * (1.0 - 0.4 * k), Color(Palette.LANTERN_CORE, a))
@@ -542,7 +609,7 @@ func _draw_hit(f: Flash, k: float) -> void:
 	var r: float = hit_reach(heavy, k)
 	_disc(f.at, r * 0.8, Color(Palette.SPARKLE, 0.55 * a))
 	var col: Color = Palette.LANTERN if f.hue == Look.SKYROCKET else Palette.SPARKLE
-	if f.hue == Look.BEAM:
+	if f.hue == Look.BEAM or f.hue == Look.SPARK:
 		col = Palette.GLOW
 	elif f.hue == Look.SNOWBALL or f.hue == Look.BIG_SNOWBALL:
 		col = Palette.SNOW_WARM
@@ -585,6 +652,10 @@ func _draw_hit(f: Flash, k: float) -> void:
 				var cp: Vector2 = f.at + d * (r - CELL * 0.045) + Vector2(0.0, -sin(PI * k) * CELL * 0.04)
 				_bead(cp, CELL * 0.026, Color(Palette.SNOW_WARM, a))
 			_ring(f.at, r / RING_INK, Color(Palette.SNOW_WARM, 0.9 * a))
+		Look.SPARK:
+			# A crackle: a ring that opens and a bright core, so each jump is marked where it lands.
+			_ring(f.at, r / RING_INK * (0.5 + 0.5 * e), Color(Palette.LANTERN_CORE, a))
+			_disc(f.at, r * 0.45 * (1.0 - 0.6 * k), Color(Palette.LANTERN_CORE, a))
 		Look.BEAM:
 			# The flyer is pulled down: a ring closes in on it.
 			_ring(f.at, r / RING_INK * (1.0 - 0.35 * e), Color(Palette.BUBBLE, a))
@@ -742,6 +813,8 @@ func _draw_shot(s: Shot, p: Vector2, dir: Vector2, u: float) -> void:
 			_draw_snowball(s, p, dir, u)
 		Look.BEAM:
 			_draw_beam(s, p, dir, u)
+		Look.SPARK:
+			_draw_spark(s, u)
 		Look.SKYROCKET:
 			_draw_rocket(p, dir, u, 1.9, false)
 		Look.BLOOM:
@@ -835,3 +908,89 @@ func _draw_rocket(p: Vector2, dir: Vector2, u: float, big: float, honey: bool) -
 	var flick: float = 0.8 + 0.2 * sin(u * 60.0)
 	_q(ShotPieces.Piece.FLAME, tail, big * flick, big, Color.WHITE, angle)
 	_q(ShotPieces.Piece.ROCKET_HONEY if honey else ShotPieces.Piece.ROCKET, p, big, big, Color.WHITE, angle)
+
+
+## The Firefly Jar's bolt: a zigzag from the jar through each creature it hit, drawn as far as the
+## bolt has come, with a bright head. After it arrives the whole bolt stays and fades. Each leg bends
+## a little every segment, left and right in turn, and the bends shimmer a few times a second. Two
+## bars to a segment (a glow and a core), at most SPARK_MAX_SEGMENTS segments a leg.
+func _draw_spark(s: Shot, u: float) -> void:
+	var total: float = 0.0
+	for i: int in range(1, s.path.size()):
+		total += s.path[i - 1].distance_to(s.path[i])
+	if total < 1.0:
+		return
+	var fade: float = 1.0 - clampf((now - s.t1) / maxf(s.hold, 0.001), 0.0, 1.0)
+	var reached: float = total * u
+	var flicker: int = int(now * 24.0)
+	var run: float = 0.0
+	var head: Vector2 = s.path[0]
+	for i: int in range(1, s.path.size()):
+		var a: Vector2 = s.path[i - 1]
+		var b: Vector2 = s.path[i]
+		var length: float = a.distance_to(b)
+		if length < 1.0:
+			continue
+		var shown: float = clampf((reached - run) / length, 0.0, 1.0)
+		run += length
+		if shown <= 0.0:
+			break
+		var side: Vector2 = Vector2(-(b - a).y, (b - a).x) / length
+		var segments: int = clampi(roundi(length / (SPARK_SEGMENT * CELL)), 2, SPARK_MAX_SEGMENTS)
+		var prev: Vector2 = a
+		for j: int in range(1, segments + 1):
+			var t: float = float(j) / float(segments)
+			if t > shown + 0.0001 and float(j - 1) / float(segments) >= shown:
+				break
+			var bend: float = 0.0
+			if j < segments:
+				var wobble: float = 0.75 + 0.25 * sin(float(i * 7 + j * 3 + flicker * 5))
+				bend = (SPARK_BEND * CELL * wobble) * (1.0 if j % 2 == 1 else -1.0)
+			var at: Vector2 = a.lerp(b, minf(t, shown)) + side * bend * (1.0 if t <= shown else 0.0)
+			_bar(prev, at, CELL * 0.12, Color(Palette.GLOW, 0.6 * fade))
+			_bar(prev, at, CELL * 0.05, Color(Palette.LANTERN_CORE, fade))
+			prev = at
+		head = prev
+	if u < 1.0:
+		_star(head, CELL * 0.16, false, now * 14.0, Color(Palette.LANTERN_CORE, 1.0))
+		_disc(head, CELL * 0.07, Color(Palette.GLOW, 0.8))
+
+
+## A bite: a row of teeth drops from above and one rises from below, and they snap shut over the
+## tower, then open and fade, with a flash where they meet. The teeth are the thorn piece, so they
+## read by their points, not by color.
+func _draw_bite(f: Flash, k: float) -> void:
+	var close: float = clampf(k / 0.3, 0.0, 1.0)
+	var gap: float = CELL * (0.4 - 0.3 * close * close)
+	var open: float = maxf((k - 0.55) / 0.45, 0.0)
+	var a: float = 1.0 - open
+	gap += CELL * 0.1 * open
+	for j: int in 3:
+		var x: float = (float(j) - 1.0) * CELL * 0.13
+		_q(ShotPieces.Piece.THORN, f.at + Vector2(x, -gap), 0.65, 0.65, Color(Palette.BONE, a), PI * 0.5)
+		_q(ShotPieces.Piece.THORN, f.at + Vector2(x, gap), 0.65, 0.65, Color(Palette.BONE, a), -PI * 0.5)
+	if k > 0.25 and k < 0.6:
+		var tw: float = sin(PI * (k - 0.25) / 0.35)
+		_star(f.at, CELL * 0.15 * tw, false, PI / 4.0, Color(Palette.SPARKLE, tw))
+
+
+## The Tinker's hammer over a mended tower: a small hammer taps twice (down at 0.25 and 0.75 of its
+## life) with a spark and four short rays at each tap. Its head is a block, so it reads without color.
+func _draw_hammer(f: Flash, k: float) -> void:
+	var a: float = 1.0 if k < 0.85 else 1.0 - (k - 0.85) / 0.15
+	var tap: float = absf(cos(k * TAU))
+	var swing: float = 1.25 - 2.1 * tap
+	var pivot: Vector2 = f.at + Vector2(CELL * 0.02, -CELL * 0.1)
+	var head: Vector2 = pivot + Vector2.from_angle(-PI * 0.5 + swing) * CELL * 0.3
+	var side: Vector2 = Vector2.from_angle(-PI * 0.5 + swing + PI * 0.5) * CELL * 0.07
+	_bar(pivot, head, CELL * 0.05, Color(Palette.WOOD, a))
+	_bar(head - side, head + side, CELL * 0.11, Color(Palette.STONE_DARK, a))
+	for hit: float in [0.25, 0.75]:
+		var d: float = (k - hit) / 0.16
+		if d < 0.0 or d > 1.0:
+			continue
+		var e: float = 1.0 - (1.0 - d) * (1.0 - d)
+		_star(head, CELL * 0.16 * (1.0 - 0.4 * d), false, d * 0.8, Color(Palette.LANTERN_CORE, a * (1.0 - d)))
+		for j: int in 4:
+			var dir: Vector2 = Vector2.from_angle(-PI * 0.5 + (float(j) - 1.5) * 0.7)
+			_bar(head + dir * CELL * (0.08 + 0.1 * e), head + dir * CELL * (0.14 + 0.2 * e), CELL * 0.03, Color(Palette.SPARKLE, a * (1.0 - d)))

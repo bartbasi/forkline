@@ -90,6 +90,8 @@ var clock: BattleClock = BattleClock.new()
 ## False for a game with no stars (a run). A Twist has none either, which the screen sees
 ## in the battle itself. Star lines in Pause and the star warnings need this to be true.
 var stars_in_play: bool = true
+## True for a custom map: always Normal, no stars, nothing recorded when it is restarted.
+var custom_map: bool = false
 
 var map_area: Control
 var map_view: MapView
@@ -329,6 +331,14 @@ func set_run(new_run: RunSession) -> void:
 	_sync_draft()
 
 
+## Makes this screen a custom map's game (docs/ARCHITECTURE.md 15.9): no stars, and Restart says what
+## it does to a map. Call it after setup().
+func set_custom() -> void:
+	custom_map = true
+	stars_in_play = false
+	_sync_warnings()
+
+
 # The clock.
 
 func is_paused() -> bool:
@@ -453,6 +463,8 @@ func _on_restart() -> void:
 ## What the Restart question says happens (RULES 4.10, 14.7): a level or Twist records
 ## nothing, a run or daily counts as lost on its current wave.
 func restart_text() -> String:
+	if custom_map:
+		return MapText.RESTART
 	if run == null:
 		if battle.twist_effects.is_empty():
 			return PausePanel.RESTART_LEVEL

@@ -17,6 +17,17 @@ const LOOKS: Array[Vector2i] = [Vector2i(1, -1), Vector2i(2, -1), Vector2i(3, 0)
 const TIERS_1_TO_3: String = "63b1a0f4cc945590d53b91be0318fea43ec2836570581405b96eaa08fbe22835"
 const OLDER_MARKS: String = "17f6ad342a0d9072b8a0f86b9d9a294c734a23e5190af82199223bc3112d935b"
 const OLDER_GROUNDS: String = "7b8587f5e5b11b6442931d0712e80f7d640f42bd113c1d727fbfd722f4a12a7c"
+## The cast of regions 1 to 8, drawn before A13. Later regions add to
+## Silhouettes' lists; these stay as they are.
+const OLDER_TOWERS: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"lullaby_bell", &"longbow_loft", &"firework_tower",
+	&"bakery", &"bramble_cottage", &"scarecrow", &"snow_fort", &"moth_lantern"]
+const OLDER_ENEMIES: Array[StringName] = [
+	&"scamp", &"pip", &"skitter", &"flitter", &"shellback", &"bubbler", &"puffball", &"puff", &"mender", &"gatecrasher", &"dusk_moth",
+	&"mossbud", &"mistwisp", &"gleamer", &"sleepyhead", &"snowroller", &"yawner", &"blinker", &"hootling",
+	&"grumblesack", &"ironshell", &"moon_moth", &"old_tusk", &"burrowbelly", &"old_hayrick", &"snowsnore", &"glimmertoad"]
+## Every creature and boss of regions 1 to 8 in 4 frames, in color and flat,
+## recorded before step E9.0 changed any code.
+const OLDER_CREATURES: String = "f17cc9e7755921575c3a1b1a9e96e96307a4c256d2cdf9708fe04934641a5f36"
 const OLDER_MARK_IDS: Array[StringName] = [&"hidden", &"napping", &"fright", &"awake", &"doze", &"low", &"dug"]
 const OLDER_GROUND_IDS: Array[StringName] = [&"lantern_hill", &"millbrook", &"willow_fen", &"moonspire_keep",
 	&"hollow_lanes", &"russet_orchards", &"frostpine_ridge", &"starglen"]
@@ -37,12 +48,24 @@ const FEATURES: PackedStringArray = [
 
 
 func test_tiers_1_to_3_are_unchanged() -> void:
+	assert_eq(Silhouettes.TOWERS.slice(0, OLDER_TOWERS.size()), OLDER_TOWERS, "the older towers keep their places")
 	var all: HashingContext = _start()
-	for type: StringName in Silhouettes.TOWERS:
+	for type: StringName in OLDER_TOWERS:
 		for look: Vector2i in LOOKS:
 			for flat: bool in [false, true]:
 				all.update(_hash(_tower(type, look.x, look.y, flat, Vector2(37.0, 51.0))).to_utf8_buffer())
 	assert_eq(all.finish().hex_encode(), TIERS_1_TO_3, "every tower at tiers 1 to 3 draws as before")
+
+
+func test_older_creatures_and_bosses_are_unchanged() -> void:
+	var all: HashingContext = _start()
+	for type: StringName in OLDER_ENEMIES:
+		for f: int in 4:
+			for flat: bool in [false, true]:
+				var pen: InkPen = InkPen.new(null, FLAT if flat else Color(0.0, 0.0, 0.0, 0.0))
+				Silhouettes.enemy_into(pen, type, Vector2(37.0, 51.0), Silhouettes.enemy_size(type, 100.0), f)
+				all.update(_hash(pen).to_utf8_buffer())
+	assert_eq(all.finish().hex_encode(), OLDER_CREATURES, "every creature and boss of regions 1 to 8 draws as before")
 
 
 func test_older_marks_and_grounds_are_unchanged() -> void:

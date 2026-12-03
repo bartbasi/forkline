@@ -12,12 +12,24 @@ const Player: GDScript = preload("res://tests/run/fixtures/run_player.gd")
 
 const TEST_ROOT: String = "user://tests/save"
 const DATA: String = "res://data"
-static var WORK: String = "%s/work_%d" % [TEST_ROOT, OS.get_process_id()]
+## This run's own folder. fresh(), clean() and path() set it again through work() when it
+## is not a folder under TEST_ROOT. On 2026-12-03 a dependency of this file failed to
+## compile, WORK stayed empty, and the tests wrote "data/..." and "progress.json" into the
+## repo folder itself.
+static var WORK: String = work()
+
+
+## WORK, set first if it is empty or not under TEST_ROOT.
+static func work() -> String:
+	if not WORK.begins_with(TEST_ROOT + "/work_") or WORK.contains(".."):
+		WORK = "%s/work_%d" % [TEST_ROOT, OS.get_process_id()]
+	return WORK
 
 
 ## Removes WORK and everything in it, then makes it again, empty. Another run's clean()
 ## can remove the empty parent folders while WORK is being made, so it tries again.
 static func fresh() -> void:
+	work()
 	clean()
 	for attempt: int in 20:
 		DirAccess.make_dir_recursive_absolute(WORK)
@@ -28,7 +40,7 @@ static func fresh() -> void:
 ## Removes this run's WORK, then the parent folders if no other run still uses them.
 ## Refuses any path outside user://tests/save.
 static func clean() -> void:
-	_remove_tree(WORK)
+	_remove_tree(work())
 	DirAccess.remove_absolute(TEST_ROOT)               # only succeeds when empty
 	DirAccess.remove_absolute("user://tests")
 
@@ -46,7 +58,7 @@ static func _remove_tree(dir_path: String) -> void:
 
 
 static func path(file_name: String) -> String:
-	return WORK.path_join(file_name)
+	return work().path_join(file_name)
 
 
 static func write_bytes(file_name: String, bytes: PackedByteArray) -> void:

@@ -168,7 +168,8 @@ func test_leaks_cost_lives_and_zero_loses_at_once_rules_4_4() -> void:
 	assert_eq(b.place_tower(Vector2i(2, 1), &"sling_post"), &"over")
 	assert_eq(b.start_next_wave(), &"over")
 	assert_eq(b.place_gate(Vector2i(1, 1)), &"over")
-	assert_eq(b.result(), {"won": false, "stars": 0, "lives_left": 0, "waves_cleared": 0})
+	assert_eq(b.result(), {"won": false, "stars": 0, "lives_left": 0, "waves_cleared": 0, "score": 0, "score_life": 0, "score_worth": 0},
+		"a loss has no score (docs/ARCHITECTURE.md 15.6)")
 
 
 func test_boss_leak_costs_20_lives_rules_4_4() -> void:
@@ -205,7 +206,8 @@ func test_clear_bonus_build_phases_and_win_rules_4_1_and_4_5() -> void:
 	assert_eq(bonuses, [25, 30, 35, 40, 45, 50, 55, 60, 65, 105] as Array[int])
 	assert_eq(b.gold, 510, "a creature that gets through pays no bounty")
 	assert_eq(b.phase, Battle.Phase.WON)
-	assert_eq(b.result(), {"won": true, "stars": 1, "lives_left": 10, "waves_cleared": 10})
+	# 15.6: a life is worth a fifth of the starting gold, 0 here, so the score is the gold.
+	assert_eq(b.result(), {"won": true, "stars": 1, "lives_left": 10, "waves_cleared": 10, "score": 510, "score_life": 0, "score_worth": 510})
 	assert_eq(b.start_next_wave(), &"over")
 
 
@@ -448,7 +450,9 @@ func test_star_2_and_relaxed_rules_10_2_and_10_4() -> void:
 	var relaxed: Battle = Fx.battle(Fx.LINE_GRID, [{"groups": [Fx.group("pip", 1)]}], {"star3": {"kind": "towers_at_most", "value": 0}}, catalog, true)
 	relaxed.start_next_wave()
 	Fx.run_wave(relaxed)
-	assert_eq(relaxed.result(), {"won": true, "stars": 1, "lives_left": 39, "waves_cleared": 1}, "a Relaxed win earns star 1 only")
+	# 15.6: 1,500 Relaxed gold plus the clear bonus of 25, and 39 lives at 200 each, halved.
+	assert_eq(relaxed.result(), {"won": true, "stars": 1, "lives_left": 39, "waves_cleared": 1, "score": 4662, "score_life": 200, "score_worth": 1525},
+		"a Relaxed win earns star 1 only")
 
 
 func test_early_call_and_gate_stars_rules_10_3() -> void:

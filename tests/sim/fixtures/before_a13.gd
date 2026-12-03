@@ -17,11 +17,14 @@ static func save_data() -> Variant:
 
 
 ## The catalog of the build that made the save, so later tuning of data/stats/ never
-## changes how the save plays on.
+## changes how the save plays on. rules.json gained three keys with S14 (repairs and the
+## score, docs/ARCHITECTURE.md 15.5, 15.6) that change nothing in play: the recorded file
+## stays as that build had it, and they are added here with today's values.
 static func old_catalog() -> Catalog:
 	var files: Array = []
 	for name: String in ["towers.json", "enemies.json", "rules.json"]:
 		files.append(JSON.parse_string(FileAccess.get_file_as_string(DIR + "stats/" + name)))
+	(files[2] as Dictionary).merge({"repair_pct": 40, "score_life_pct": 20, "score_relaxed_pct": 50})
 	return Catalog.from_data(files[0], files[1], files[2])
 
 

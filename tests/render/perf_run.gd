@@ -7,11 +7,12 @@ extends SceneTree
 ##
 ##     godot --path . --script res://tests/render/perf_run.gd
 ##
-## Optional: --only=tall (the 20 row map of tiers 4 to 6, scrolling, V6), --only=synthetic (only the crowd), --only=cover (only the cover screen), --only=storm, --only=build (the build phase only), --only=expansion (the new cast, V4).
+## Optional: --only=tall (the 20 row map of tiers 4 to 6, scrolling, V6), --only=damage (the same with tower damage and stompers, V7), --only=synthetic (only the crowd), --only=cover (only the cover screen), --only=storm, --only=build (the build phase only), --only=expansion (the new cast, V4).
 ## Prints one block per run. The numbers are for this PC, not the phone (docs/ARCHITECTURE.md 9.4).
 
 const Fx: GDScript = preload("res://tests/render/render_fixtures.gd")
 const Tall: GDScript = preload("res://tests/render/tall_map_fixtures.gd")
+const Td: GDScript = preload("res://tests/render/tower_damage_fixtures.gd")
 const MAX_SECONDS: float = 45.0
 
 
@@ -39,6 +40,11 @@ func _run() -> void:
 	if only == "tall":
 		for s: Array in [["cover", Vector2i(904, 2316), Fx.COVER], ["inner", Vector2i(1812, 2176), Fx.INNER]]:
 			await _measure("%s 20 row map, 32 towers of tiers 4 to 6, two waves of 120, scrolling, 3x" % s[0], Tall.battle(), s[1], s[2], 0, true, true)
+		quit(0)
+		return
+	if only == "damage":
+		for s: Array in [["cover", Vector2i(904, 2316), Fx.COVER], ["inner", Vector2i(1812, 2176), Fx.INNER]]:
+			await _measure("%s 20 row map, 32 towers, 24 hurt, 8 knocked out, stompers, two waves, scrolling, 3x" % s[0], Td.tall(), s[1], s[2], 0, true, true)
 		quit(0)
 		return
 	if only == "build":

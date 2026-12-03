@@ -3,7 +3,7 @@
 Art director, 2026-12-03. Build step A4 (contract 15.12 and 15.18), in two parts.
 
 - **Part one (sections 1 to 5)** covers what the contract fixes before the region designs: how tiers 4 to 6 look, the two tower damage marks, and the ground colors of regions 9 to 16. It is in src/theme/ and tests/theme/.
-- **Part two (sections 6 to 15)** covers the rest, from docs/design/EXPANSION2.md: names, the 16 new towers, the 14 creatures and 8 bosses, the new status marks, the map features, each region's scenery, the knocked out look and the build order. It is a plan with concept drawings only, and nothing of it is in the code yet. Each region's step E{r}.0 builds its part, with tests.
+- **Part two (sections 6 to 15)** covers the rest, from docs/design/EXPANSION2.md: names, the 16 new towers, the 14 creatures and 8 bosses, the new status marks, the map features, each region's scenery, the knocked out look and the build order. It is a plan with concept drawings, and each region's step E{r}.0 builds its part, with tests. Regions 9 to 11 are in the code: sections 16 to 18.
 
 Bart has not seen any of this yet. All names are provisional.
 
@@ -147,8 +147,8 @@ The rules of EXPANSION_LOOK.md hold. In short:
 
 | Region | Tower | Tiers 1 and 2 | Path 1 | Path 2 | Materials and colors |
 |---|---|---|---|---|---|
-| 9 | Firefly Jar | A big round glass jar with a lid and a wire bail, standing on a plank crate. It glows. Reads as a "light bulb" shape | Firefly Swarm: three jars side by side on a shelf, the middle one biggest | Far Flicker: one tall long-necked jar with a spark on its tip | GLASS jar with a firefly glow, INK bail, TIMBER crate |
-| 9 | Tinker's Shed | A plank shed with a one-sided slate roof sloping down to the left, a ladder leaning on it, and a spoked crank wheel on its right wall | Master Tinker: a chimney, and a big iron cogwheel on a post above the roof | Patch Crew: a second, smaller shed joined to the first by a plank | TIMBER walls, SLATE roof, STONE_DARK cog |
+| 9 | Firefly Jar | A big round glass jar with a lid and a wire bail, on a short post over a wide, low plank crate. It glows. Reads as a "light bulb" shape | Firefly Swarm: three jars side by side on a shelf, the middle one biggest | Far Flicker: one tall long-necked jar with a spark on its tip | GLASS jar with a firefly glow, INK bail, TIMBER crate |
+| 9 | Tinker's Shed | A plank shed with a one-sided slate roof sloping down to the right, a long ladder up its tall left wall, and a spoked crank wheel on its low right wall | Master Tinker: a chimney, and a big iron cogwheel on a post above the roof | Patch Crew: the crank wheel gives way to a second, smaller shed up on posts, joined to the first by a plank | TIMBER walls, SLATE roof, STONE_DARK cog |
 | 10 | Lighthouse | A tapering plaster tower with two clay bands, on a small rock, with a railed gallery, a glowing lantern room and a domed cap | Storm Lamp: a bigger, taller lantern room | Sweeping Lamp: two hooded reflectors raised in a Y above the gallery | PLASTER and CLAY bands, GLASS lamp, SLATE cap |
 | 10 | Gingerbread House | Low gingerbread walls under a wide overhanging roof with white icing drips, a gumdrop at each eave and one on the peak, and a peppermint round window | Gingerbread Manor: a second storey with its own iced gable | Candy Cane Fence: two hooked candy canes on each side, hooks turned outward, standing on the steps beside the walls | GINGER walls, GINGER_DARK roof, ICING trim, GUMDROP_A and GUMDROP_B, CANE with HEART stripes |
 | 11 | Woodpecker Post | A thick bark log with a jagged broken top, a small birdhouse on a side branch, a woodpecker clinging to the log, a lantern hanging from the branch | Ironbeak: one woodpecker perched on the top of the log, its beak iron | Twin Beaks: two woodpeckers on the log, one each side | BARK log, TIMBER birdhouse with a CLAY roof, INK and cream bird with a HEART crest |
@@ -504,3 +504,322 @@ Each region's step E{r}.0 does the art before the region's rules land:
 6. **Warm scenery in Fairmeadow and Dawnreach.** Sunflowers, marigolds and stooks are warm, as towers are. They have no windows, no lantern, no build spot, and they stay off road cells, so they read as fields. If they pull the eye from towers, E12.0 and E16.0 make them smaller.
 7. **Pickpocket and Rumblefoot.** Easy to draw too close to famous characters by accident. The look rules in section 6 stand; the DM checks the E12.0 and E9.0 sketches with that in mind.
 8. **Old Midnight's contrast.** 3.20 with its outline, the lowest of the cast. It is never smaller than 1.24 cells, so its outline is wide.
+
+## 16. Region 9 as built (E9.0)
+
+Steps 1 to 3 and 5 of section 13. Region 9 needs no new marks or map features.
+
+**Ids**, under docs/design/EXPANSION2.md, appended to Silhouettes' lists so the older ones keep their places:
+
+- `TOWERS`: `firefly_jar` (specs `firefly_swarm`, `far_flicker`), `tinkers_shed` (specs `master_tinker`, `patch_crew`). Every look of 15.13: tiers 1 and 2, both paths at tiers 3 to 6.
+- `CREATURES`: `gnawler`, size 0.62. `BOSSES`: `rumblefoot`, size 1.16. Neither flies.
+- Copper Gorge has its own scenery and is off `Palette.PLAIN_GROUNDS`.
+
+**Changes from the plan above**, all mine:
+
+- The Tinker's Shed's roof slopes down to the right, not the left, with the ladder up the tall left wall. With the high side on the right, the shed met the Bakery's dome and chimney at 0.80; now 0.70.
+- Patch Crew's second shed stands on posts, so the pair has a gap under it.
+- The Firefly Jar stands on a short post over a wide, low crate. A wider crate alone took it to 0.80 against the Night Bell; the post's waist brings that to 0.71. Against a stand-in drawn from the Gatehouse row of 7.2 it is 0.61 at most, so risk 1 of section 15 is met; E13.0 checks it against the real Gatehouse.
+- Copper Gorge's crags: two angular slabs leaning together and a small one at their foot, no bands and no cap.
+
+**Colors** (palette.gd, contrast is the lower of normal and deuteranope vision):
+
+| Token | Value | Check |
+|---|---|---|
+| GLASS | `#f3e2b0` | 13.03 on INK_LINE |
+| CREATURE_GNAW, CREATURE_GNAW_TAIL | `#9a8fc0`, `#7a6fa6` | 5.62 and 3.69 on INK_LINE |
+| BOSS_RUMBLE | `#8478b8` | 4.25 on INK_LINE |
+| COPPER_ROCK, COPPER_ROCK_SHADE | `#d9a07c`, `#c08a68` | rock 2.95 on the ground (big, outlined: 2:1) |
+| COPPER_FERN, COPPER_FERN_DARK | `#a3b866`, `#7d9147` | fern 2.89 (big, outlined: 2:1) |
+| COPPER_CHIP, COPPER_TUFT | `#e8b896`, `#bccf7d` | 3.69 and 3.73 (small accents: 3:1) |
+
+**Overlap**, 40 by 40 masks as in 7.3. tests/theme/test_region9.gd holds every look of each new tower against every look of every other tower under 0.80, a stricter check than the older towers meet (their closest pair in that check is Lullaby Bell and Bramble Cottage at 0.82). The closest new pairs: Tinker's Shed and Snow Fort 0.76 (both at tier 2), Firefly Jar and Lullaby Bell 0.71, Tinker's Shed and Firework Tower 0.71. Tier 1 against tier 1: Tinker's Shed and Snow Fort 0.71, Firefly Jar and Lullaby Bell 0.53. Each tower's own looks differ at 0.82 at most. Creatures: the Gnawler's closest is the Yawner at 0.50; Rumblefoot's is Ironshell at 0.74.
+
+**Unchanged by a pixel:** tests/theme/test_tiers.gd hashes every older tower at tiers 1 to 3, every older creature and boss in 4 frames, the older marks and the grounds of regions 1 to 8.
+
+**For the render engineer** (V9): the spark's zigzag, the hammer spark on `mended`, Gnawler bites and Rumblefoot's stomp ring and dust, as section 13 lists. Rumblefoot's own frames already lift one foot at a time (frames 1 and 3) and puff dust where it lands (frames 0 and 2).
+
+## 17. Region 10 as built (E10.0)
+
+Steps 1 to 5 of section 13. Region 10 needs no new status marks. Its one map feature, the hilltop `H`, is in MapArt.
+
+**Ids**, under docs/design/EXPANSION2.md, appended to Silhouettes' lists so the older ones keep their places:
+
+- `TOWERS`: `lighthouse` (specs `storm_lamp`, `sweeping_lamp`), `gingerbread_house` (specs `gingerbread_manor`, `candy_cane_fence`). Every look of 15.13: tiers 1 and 2, both paths at tiers 3 to 6.
+- `CREATURES`: `lobber`, size 0.64, and `leafcloak`, size 0.62. `BOSSES`: `cragback`, size 1.2. None flies.
+- Saltwind Heights has its own scenery and is off `Palette.PLAIN_GROUNDS`.
+- `MapArt` draws `H` as part of the ground, and `ground_of` takes a run map whose first feature character is `H` to `saltwind_heights` (contract 15.20). `S` waits for E13.0.
+
+**Changes from the plan above**, all mine:
+
+- **Gingerbread Manor.** The second storey is narrower than the ground floor, under its own wide iced gable. With a storey as wide as the walls the Manor met the Night Bell at 0.83; now 0.76.
+- **Candy Cane Fence.** On each side a tall cane rises in front of the roof and a short one stands under the eave, hooks turned outward. Two short canes beside the walls added too little to the outline (0.78 against Patch Crew); now 0.74.
+- **GINGER_DARK** is `#966138`, a little lighter than the plan's `#8f5a2e` (2.93), because the roof is the house's outline and needs 3:1.
+- **Gorse** is `#9ea862` (2.54 on the ground). The plan's `#7d8a4c` (1.73) shades the cushions' lee side.
+- **The Lighthouse's rock** is STONE_DARK, so it does not merge with the stone steps.
+- **The Lobber's pebble** is Cragback's rock color, so the two throwers share a look.
+
+**Colors** (palette.gd; contrast is the lower of normal and deuteranope vision):
+
+| Token | Value | Check |
+|---|---|---|
+| GINGER, GINGER_DARK | `#b8783f`, `#966138` | 4.63 and 3.25 on INK_LINE |
+| ICING, CANE | `#fbf3e6`, `#f6efe2` | 15.23 and 14.67 on INK_LINE |
+| GUMDROP_A, GUMDROP_B | `#e0644f`, `#f2c14e` | small details |
+| CREATURE_LOB, CREATURE_LOB_POUCH | `#86a0d6`, `#c4cfe6` | 6.19 and 10.59 on INK_LINE |
+| CREATURE_LEAF, CREATURE_LEAF_SHADE | `#7fb3a2`, `#2f4a52` | 6.86 on INK_LINE; EYE on the shade 9.22 |
+| BOSS_CRAG, BOSS_CRAG_ROCK | `#7d8fb0`, `#a3acc2` | 5.02 and 7.29 on INK_LINE |
+| KNOLL, KNOLL_FACE | `#b5ab94`, `#4f4a42` | INK_LINE on the knoll 7.36, the face on the knoll 3.86 |
+| SALTWIND_GORSE, SALTWIND_GORSE_SHADE | `#9ea862`, `#7d8a4c` | gorse 2.54 on the ground (big, outlined: 2:1) |
+| SALTWIND_THRIFT_LEAF, SALTWIND_SLATE | `#a3b08f`, `#b3b6b0` | 2.80 and 3.14 (big, outlined: 2:1) |
+| SALTWIND_GORSE_FLOWER, SALTWIND_THRIFT, SALTWIND_GRASS | `#eec356`, `#e7a3b6`, `#c9cc95` | 3.88, 3.18 and 3.87 (small accents: 3:1) |
+
+The creature colors are cool (blue to teal), the tower colors warm, as the test checks.
+
+**The hilltop.** The spot stands 8 units higher on a flat knoll 47 by 27 units, a little wider than the spot. Below the knoll's front edge a dark cliff face with four cracks drops to the bottom of the cell. In one flat color the hilltop rises above a plain spot and reaches the bottom of its cell, so it reads by shape. A tower on it is drawn as on a spot, and its pennants hang over the cliff face. No scenery grows on it. Risk 3 of section 15 stands: on the light patches the knoll is 2.31 against the ground, and the ink outline (3.19) and the dark face carry it.
+
+**Saltwind Heights' scenery.** Low gorse cushions bent by the wind: a long smooth rise on the windward left, the crown pushed to the right, yellow flowers. Small thrift cushions with pink heads, flat angular slate slabs (never an oval, never a dark front face), and long low grass streaks lying over to the right. Every piece stays under a third of a cell tall, against Copper Gorge's crags of 60 units and more. Cushions and slabs keep off cells beside a road; grass streaks may stand there.
+
+**Overlap**, 40 by 40 masks as in 7.3. tests/theme/test_region10.gd holds every look of each new tower against every look of every other tower under 0.80. The closest new pairs: Gingerbread Manor and Night Bell 0.76, Gingerbread House and Scarecrow 0.75, Lighthouse and Firefly Jar 0.74, and the Gingerbread House at 0.74 against the Firework Tower, the Tinker's Shed and the Snow Fort. Tier 1 against tier 1: Gingerbread House and Bakery 0.69, Lighthouse and Firefly Jar 0.62. Each tower's own looks differ at 0.82 at most (the Lighthouse) and 0.72 (the Gingerbread House). Creatures: the Lobber's closest is the Sleepyhead at 0.66, the Leafcloak's the Scamp at 0.71, Cragback's Rumblefoot at 0.70.
+
+**Box.** Every look at tiers 1 to 6, in color and flat, stays in the tower box. Measured with a display (tests/render/tower_extent.gd), the worst reach of all towers is 1.159 of a cell (limit 1.17) and the widest 0.539 (limit 0.55).
+
+**Unchanged by a pixel:** test_tiers.gd's hashes of regions 1 to 8, and a new hash in test_region10.gd of region 9's towers at tiers 1 to 6, the Gnawler and Rumblefoot in 4 frames, and Copper Gorge's ground.
+
+**For the render engineer** (V10), as section 13 lists: the Lighthouse beam, wider with build up and not only brighter; the Gingerbread crumb burst when a decoy is hit (GINGER and ICING crumbs); the candy cane thorn star (CANE with HEART); the Lobber's pebble arc (BOSS_CRAG_ROCK, Cragback's throw the same, bigger); range rings that count the hilltop. The Lobber's own frames swing its arm and Cragback's lift its boulder, so the throw can start from the raised hand.
+
+The sketch sheets, drawn by a throwaway script from the real code, are in `%TEMP%\forkline_e10\`: e10_towers.png (both towers at tiers 1, 2, both tier 3 paths, 4, 5 and 6, in color and flat, with gray and deuteranope copies), e10_creatures.png (4 frames, flat, and at 48 and 96 px a cell), e10_map.png (Saltwind Heights beside Copper Gorge on the same map, with hilltops, towers, creatures and a gate, plus gray and deuteranope copies) and e10_true_size.png (154 px and 48 px a cell).
+
+## 18. Region 11 as built (E11.0)
+
+Steps 1 to 5 of section 13. Region 11 has no map feature. Its three status marks are in Silhouettes.
+
+**Ids**, under docs/design/EXPANSION2.md, appended to Silhouettes' lists so the older ones keep their places:
+
+- `TOWERS`: `woodpecker_post` (specs `ironbeak`, `twin_beaks`), `nettle_hut` (specs `great_nettle`, `nettle_patch`). Every look of 15.13: tiers 1 and 2, both paths at tiers 3 to 6.
+- `CREATURES`: `potlid`, size 0.62, and `wobbler`, size 0.7. `BOSSES`: `kettlehump`, size 1.2. None flies.
+- `MARKS`: `stung`, `pecked` and `lent`, at the end after `knocked_out` (indices 9, 10 and 11). All three go over a creature, not a tower.
+- Heatherfold has its own scenery and is off `Palette.PLAIN_GROUNDS`.
+
+**The marks.** Each is pale (FLOUR or BONE) in an ink casing and has its own place in the creature box, so they show together with fright, hidden, napping, awake, low and the drowsy "z z":
+
+| Mark | Place | Look |
+|---|---|---|
+| `stung` | Front, low, below the fright lines | Three pins with round heads stuck in at an angle |
+| `pecked` | On the body's front | A flat topped shield, pointed below, with a V notch knocked out of its top edge off center |
+| `lent` | Left shoulder, above the fright lines | The Potlid's lid from the side: a low dome on a rim with a knob on top |
+
+Places kept free for the later marks: the crown's left (`held`), the right shoulder (`hushed`) and behind, low (`drummed`). The test checks that no new mark touches any other mark or those places.
+
+**Changes from the plan above**, all mine:
+
+- **Lent** is the lid seen from the side, not face on. Face on, a disc with a rim and a knob read as an eye at small sizes.
+- **Pecked**: the notch sits off center. With a center notch the shield read as a heart.
+- **Ironbeak** stands on the log's broken top, a few units into it, so it stays inside the tower box. The other looks keep the bird clinging to the log's right side; Twin Beaks adds a second one low on the left, under the birdhouse branch.
+- **The Nettle Hut's** five leaves fan wider than in the sketch, with gaps between them. With the leaves close together the crown read as one dome, and the Great Nettle met the Night Bell at 0.78; now 0.74.
+- **Kettlehump** is long and low: a wide body on four short legs, the kettle set back on it, the handle arching high and the spout out behind. My first, rounder build met Rumblefoot at 0.76; now Kettlehump's closest boss is Ironshell at 0.67.
+- **Birches**: their leaves are small hanging tufts on short twigs up the top half of each trunk, with no outline. Tufts only at the top read as palm trees.
+- **Heather flowers** are `#e9b3d6`, lighter than the plan's `#cf8bb8`, which was 1.20 against the heather mound (now 1.75). The birch's darker leaf is `#9aa651`, so it reaches 3:1 for a deuteranope too.
+
+**Colors** (palette.gd; contrast is the lower of normal and deuteranope vision):
+
+| Token | Value | Check |
+|---|---|---|
+| NETTLE, NETTLE_DARK | `#86a24a`, `#5d7a34` | 5.79 on INK_LINE; the dark one for veins only |
+| BARK (the log, an existing token) | `#8c603e` | 3.08 on INK_LINE |
+| CREATURE_POT, CREATURE_POT_TIN | `#8f99c9`, `#b4bdd6` | 5.95 and 8.87 on INK_LINE |
+| CREATURE_WOBBLE | `#9cc3e6` | 8.81 on INK_LINE |
+| BOSS_KETTLE, BOSS_KETTLE_TIN | `#7a86b8`, `#aeb7d0` | 4.66 and 8.31 on INK_LINE |
+| FLOUR, BONE (the marks) | | 14.63 and 13.52 on INK_LINE |
+| HEATHER_BIRCH, HEATHER_MOUND, HEATHER_PEAT | `#efe6d2`, `#c27aaa`, `#9a7a62` | 7.22, 2.95 and 2.33 on the ground (big, outlined: 2:1) |
+| HEATHER_BIRCH_LEAF, HEATHER_BIRCH_LEAF_DARK, HEATHER_FLOWER, HEATHER_GRASS | `#b5c063`, `#9aa651`, `#e9b3d6`, `#c9b98a` | 4.54, 3.37, 5.19 and 4.64 (small accents: 3:1) |
+| HEATHER_BIRCH_DASH | `#4a3442` | 9.00 on the birch |
+| HEATHER_MOUND_SHADE, HEATHER_PEAT_CUT | `#a8638f`, `#c4a283` | details inside an outline |
+
+The creature colors are cool, the tower colors warm, as the test checks. The woodpecker is cream PLASTER with CROW wings and head and a HEART crest; its beak is STONE_DARK, Ironbeak's IRON.
+
+**Heatherfold's scenery.** Two or three thin white birches with dark dashes, leaning a little, their leaves in small separate tufts. Low, wide heather mounds with a shaded lee side and flower dots. Small stacks of cut peat, three bricks, two, one, with square edges. Moor grass tufts and heather chips, which may stand beside a road; birches, mounds and peat never do. Against Blossomvale for a deuteranope (11.3), the test holds the shape: every outlined piece more than 12 units either way is a trunk at least four times as tall as wide or a mound at least twice as wide as tall, and no leaf tuft is more than 10 units across. So the moor has no round crown at all. A birch is a thin pale trunk, never a thick bark log, so it does not read as a Woodpecker Post.
+
+**Overlap**, 40 by 40 masks as in 7.3. tests/theme/test_region11.gd holds every look of each new tower against every look of every other tower under 0.80. The closest new pairs: Nettle Hut and Bakery 0.75 (the Nettle Patch against Grand Oven), Nettle Hut and Gingerbread House 0.75 (both at tier 2), Nettle Hut and Lullaby Bell 0.74, Nettle Hut and Firework Tower 0.73, Woodpecker Post and Lullaby Bell 0.73. Tier 1 against tier 1: Nettle Hut and Gingerbread House 0.72, Nettle Hut and Bakery 0.62. Each tower's own looks differ at 0.79 at most. Creatures: the Potlid's closest is the Leafcloak at 0.72, the Wobbler's the Puffball at 0.73, Kettlehump's Ironshell at 0.67. The new marks against every creature mark by shape alone, each in a mask of its own box: 0.66 at most.
+
+**Box.** Every look at tiers 1 to 6, in color and flat, stays in the tower box, and every creature frame in its box. A creature wearing every creature mark at once stays in the mark box of draw_mark().
+
+**Unchanged by a pixel:** test_tiers.gd's hashes of regions 1 to 8 and the 7 older marks, test_region10.gd's hash of region 9, and new hashes in test_region11.gd of region 10's towers at tiers 1 to 6, its creatures and boss in 4 frames, Saltwind Heights' ground with hilltops, and the `damaged` and `knocked_out` marks in 4 frames.
+
+**For the render engineer** (V11), as section 13 lists: wood chips on a peck (TIMBER and BARK_TOP flecks), a sting (a few FLOUR pins or a small NETTLE leaf flick), and the three marks on creatures from `MARKS`, in their slots: `stung` while `sting_ticks` is above 0, `pecked` with `pecks` above 0, `lent` with `lent` above 0 (15.25). MapAtlas.add_status_marks() already bakes every mark in `MARKS`, so the three join the sheet with no change. The Potlid's own frames hold its lid up and Kettlehump's rattle its lid.
+
+The sketch sheets, drawn by a throwaway script from the real code, are in `%TEMP%\forkline_e11\`: e11_towers.png (both towers at tiers 1, 2, 3 on both paths, 4, 5 and 6, in color and flat, with gray and deuteranope copies), e11_creatures.png (4 frames, flat, at 96 and 48 px a cell, each new mark alone and every creature mark at once on a Potlid, a Wobbler and a Scamp), e11_map.png (Heatherfold beside Saltwind Heights and Copper Gorge on the same map, with towers, creatures, marks and a gate, plus gray and deuteranope copies) and e11_true_size.png (154 px and 48 px a cell).
+
+## 19. Region 12 as built (E12.0)
+
+Steps 1 to 5 of section 13. Region 12 has no map feature. Its two status marks are in Silhouettes.
+
+**Ids**, under docs/design/EXPANSION2.md, appended to Silhouettes' lists so the older ones keep their places:
+
+- `TOWERS`: `wishing_well` (specs `golden_well`, `deep_well`), `cuckoo_clock` (specs `grandfather_clock`, `town_clock`). Every look of 15.13: tiers 1 and 2, both paths at tiers 3 to 6.
+- `CREATURES`: `popthorn`, size 0.6, `drumkin`, size 0.64, and `pickpocket`, size 0.6. `BOSSES`: `boomtum`, size 1.2. None flies.
+- `MARKS`: `held` and `drummed`, at the end after `lent` (indices 12 and 13). Both go over a creature, not a tower.
+- Fairmeadow has its own scenery and is off `Palette.PLAIN_GROUNDS`.
+
+**The marks.** Each is pale in an ink casing and has its own place in the creature box, so they show together with every older creature mark and the drowsy "z z":
+
+| Mark | Place | Look |
+|---|---|---|
+| `held` | The crown's left | A small round clock face with two ink hands and a winding knob on top |
+| `drummed` | Behind, low, under the fright lines | Two beat arcs opening backward, like sound leaving a drum |
+
+The right shoulder stays free for `hushed` (E15.0). The test checks that neither new mark touches any other mark or that place.
+
+**Changes from the plan above**, all mine:
+
+- **Golden Well.** The canopy is a low, wide brass awning with round scallops and the coin on a short spike above it, not a dome. A dome met the Hush Bell's onion dome at 0.78; now 0.76.
+- **Grandfather Clock.** A slim trunk under a hood much wider than it, with a brass ball at each shoulder. My first case, straight up and down, met the Storm Lamp at 0.87; now 0.75.
+- **Town Clock.** The face is big (26 units across each way), wider than the Lighthouse's top, for the same reason.
+- **Deep Well.** The posts stand taller, and a lantern sits on the middle of the beam.
+- **Drumkin.** Short arms and long thin sticks spread wide in a V with knobs at the tips, so in flat the sticks never read as ears. The test holds the two knobs more than 55 units apart.
+- **Boomtum.** Its eyes sit high, so a mallet coming down on the drum's top never crosses them. The bass drum's near head faces forward.
+- **Ironbeak (region 11).** At the DM's request its bird stands 4 units lower on the broken top. Its reach was 1.187 of a cell, over MapAtlas.TOWER_REACH (1.17); now 1.109. Its overlap numbers are unchanged; the Woodpecker Post's own looks now differ at 0.80 at most.
+
+**Colors** (palette.gd; contrast is the lower of normal and deuteranope vision):
+
+| Token | Value | Check |
+|---|---|---|
+| BRASS | `#d6a43e` | 7.38 on INK_LINE |
+| WOOD (the clock cases, an existing token) | `#94633f` | 3.29 on INK_LINE |
+| CREATURE_POP, CREATURE_POP_SPINE | `#8f9fd0`, `#c3a7e8` | 6.27 and 8.00 on INK_LINE |
+| CREATURE_DRUM, CREATURE_DRUM_SKIN | `#7d88c9`, `#bcc7ee` | 4.85 and 9.87 on INK_LINE |
+| CREATURE_PICK, CREATURE_PICK_POUCH | `#98a9dc`, `#c4c9e6` | 7.05 and 10.17 on INK_LINE |
+| BOSS_BOOM, BOSS_BOOM_DRUM, BOSS_BOOM_MALLET | `#6f7cc0`, `#b7c0e6`, `#dfe4f7` | 4.12, 9.21 and 13.16 on INK_LINE |
+| FLOUR, BONE (the marks) | | 14.54 and 13.52 on INK_LINE |
+| FAIR_SUNFLOWER, FAIR_LEAF, FAIR_MARIGOLD_LEAF | `#f2c14e`, `#8aa64a`, `#6f8a3a` | 6.00, 3.60 and 2.53 on the ground (big, outlined: 2:1) |
+| FAIR_MARIGOLD, FAIR_STRAW | `#f08a3c`, `#e6cf8f` | 4.03 and 6.56 (small accents: 3:1) |
+| FAIR_SUNFLOWER_SEED | `#6b4a26` | 4.75 on the petals |
+
+The creature colors are cool (blue to violet), the tower colors warm, as the test checks.
+
+**The ground, judged.** Fairmeadow's deep gold green (`#45440e`, light patches `#716e31`) stays as part one set it. Every ground pair reaches 3:1 for a deuteranope too: the road on the ground 6.35 and on a light patch 3.33, an empty spot 5.95, a flyer's line 9.14, cottage walls 7.87, ink outlines on a light patch 3.18 (the lowest), and text 8.52. The warm sunflowers and marigolds did not pull the eye from the towers on the sketch sheet, so risk 6 of section 15 needs no change.
+
+**Fairmeadow's scenery.** Clumps of three sunflowers on stems of different heights, each with a leaf, their heads tilted ovals of pointed petals round a dark seed disc, so no head reads as a round eye. Low marigold cushions with ruffled orange heads along the top. Straw flecks lying every way, now and then a fallen petal. The fair itself stays off the map: the test holds that the scenery never uses pennant red, lantern light, cottage walls, timber, roofs, honey or brass, and never draws a filled triangle, so nothing reads as a tier pennant, a tent, a lantern or a tower. Sunflowers and marigolds keep off cells beside a road; straw may lie there.
+
+**Overlap**, 40 by 40 masks as in 7.3. tests/theme/test_region12.gd holds every look of each new tower against every look of every other tower under 0.80. The closest new pairs: Wishing Well and Lullaby Bell 0.76 (the Golden Well against the Hush Bell), Wishing Well and Firework Tower 0.75, Cuckoo Clock and Lighthouse 0.75, Cuckoo Clock and Longbow Loft 0.74, Cuckoo Clock and Firefly Jar 0.73. Tier 1 against tier 1: Wishing Well and Firework Tower 0.70, Wishing Well and Lullaby Bell 0.66. Each tower's own looks differ at 0.78 at most (the Cuckoo Clock) and 0.71 (the Wishing Well). Creatures: the Popthorn's closest is the Leafcloak at 0.72, the Drumkin's the Bubbler at 0.69, the Pickpocket's the Blinker at 0.56, Boomtum's Rumblefoot at 0.74. The new marks against every creature mark by shape alone, each in a mask of its own box: 0.75 at most (held against drummed).
+
+**Box.** Every look at tiers 1 to 6, in color and flat, stays in the tower box, and every creature frame in its box. A Drumkin, a Pickpocket or a Popthorn wearing every creature mark at once stays in the mark box of draw_mark(). Measured with a display (tests/render/tower_extent.gd), the new towers reach 1.144 of a cell at most and the worst of all towers is 1.159 (limit 1.17); the widest is 0.539 (limit 0.55). Tiers 4 to 6 add only the pennants, which hang below the steps, so they reach no higher than tier 3.
+
+**Fills.** A new test checks that every filled shape of the new looks, creatures, marks and scenery triangulates. My first Popthorn leaf arm crossed itself: InkPen recorded it, but a real canvas drew nothing and logged an error.
+
+**Unchanged by a pixel:** test_tiers.gd's hashes of regions 1 to 8, test_region10.gd's of region 9, test_region11.gd's of region 10 and the damage marks, and a new hash in test_region12.gd of region 11's towers at tiers 1 to 6, its creatures and boss in 4 frames, its three marks in 4 frames and Heatherfold's ground. That hash was taken after the Ironbeak trim above, the only change to an older look.
+
+**For the render engineer** (V12), as section 13 lists: coins sparkling up from a `defeated` with `extra` above 0 (BRASS and COIN, round, never four point sparkles, which are the creatures'); the burst when a Popthorn or Boomtum is popped (`burst`: a small ring of CREATURE_POP_SPINE spines flying out toward the towers it hits, never red); and the two marks from `MARKS` in their slots: `held` while `hold_ticks` is above 0 or while hovering, `drummed` with `drum_pct` above 0 (15.25). MapAtlas.add_status_marks() already bakes every mark in `MARKS`, so both join the sheet with no change. The Drumkin's and Boomtum's own frames bring one stick down on frames 1 and 3, and the Pickpocket's hand twitches.
+
+The sketch sheets, drawn by a throwaway script from the real code, are in `%TEMP%\forkline_e12\`: e12_towers.png (both towers at tiers 1, 2, 3 on both paths, 4, 5 and 6, in color and flat, with gray and deuteranope copies), e12_creatures.png (4 frames, flat, at 96 and 48 px a cell, each new mark alone and every creature mark at once on a Drumkin, a Pickpocket and a Scamp), e12_map.png (Fairmeadow beside Heatherfold and Saltwind Heights on the same map, with towers, creatures, marks and a gate, plus gray and deuteranope copies) and e12_true_size.png (154 px and 48 px a cell).
+
+## 20. Region 13 as built (E13.0)
+
+Steps 1 to 5 of section 13, and the two theme pieces the region's features need.
+
+**Ids**, under docs/design/EXPANSION2.md, appended to Silhouettes' lists so the older ones keep their places:
+
+- `TOWERS`: `gatehouse` (specs `stone_gatehouse`, `barbican`), `dovecote` (specs `royal_dovecote`, `dove_flock`). Every look of 15.13: tiers 1 and 2, both paths at tiers 3 to 6.
+- `CREATURES`: `stiltwalker`, size 0.7. `BOSSES`: `highstep`, size 1.16. Neither flies.
+- No new mark. Tenfords has its own scenery and is off `Palette.PLAIN_GROUNDS`.
+- MapArt: the stepping stone tile `S`, `draw_sturdy(canvas, center, cell, across)` with `sturdy_into(pen, center, cell, across)`, and `draw_climb(canvas, center, cell, dir)` with `climb_into(pen, center, cell, dir)`.
+
+**Changes from the plan above**, all mine:
+
+- **Barbican.** The two round turrets hang on corbels at the tower's upper corners under their cone caps, instead of standing full height either side. Full height turrets made a wide block that met the Firework Tower's Skyrocket at 0.84. Now the foot stays narrow (under 40 units) and the top grows wide.
+- **Stone Gatehouse.** The arched passage is wide (14 units each side, 34 high), so it still shows through the squat walls. A narrower one met the Bakery and the Skyrocket at 0.78; now 0.74.
+- **Highstep.** The raised knee stays inside the creature box in every frame (risk noted in 8.4). The raised leg comes forward at the body's middle, knee first, with its foot below the knee, so the high step still reads.
+- **Dovecote.** No new color: PLASTER drum, ROOF_CLAY roof, TIMBER pole, BRASS crown, PLASTER doves with a clay beak.
+- **Climb icon.** Drawn by a theme function, `MapArt.draw_climb()`, so the render calls it as it calls the overlays (see the requests below). The contract had the render draw it itself.
+- **Iris leaf** is `#7aa06a`, not `#6f9a5a`: 3.38 on the ground for a deuteranope, up from 3.09.
+
+**Colors** (palette.gd; contrast is the lower of normal and deuteranope vision):
+
+| Token | Value | Check |
+|---|---|---|
+| CREATURE_STILT, CREATURE_STILT_POLE | `#9b8fd6`, `#7f7bb0` | 5.77 and 4.23 on INK_LINE |
+| BOSS_HIGH | `#9686cf` | 5.24 on INK_LINE |
+| STREAM | `#2b4a5a` | 5.94 on Tenfords' road; every ground's road is in the contrast test (5.49 the lowest measured) |
+| STEP_STONE, STEP_STONE_SIDE | `#b9b2a3`, `#7a7266` | stone on the stream 4.47, ink on the stone 7.96 |
+| RIPPLE | `#a3cad6` | 5.37 on the stream; ROUTE on the stream 8.55 |
+| TENFORDS_POLLARD | `#b08a64` | 3.19 on the ground (big, outlined: 2:1) |
+| TENFORDS_SWITCH, TENFORDS_SWITCH_DARK | `#a9bd6a`, `#8fae5f` | 4.87 and 4.02 |
+| TENFORDS_IRIS, TENFORDS_IRIS_LEAF | `#f2cf4e`, `#7aa06a` | 6.61 and 3.38 |
+| TENFORDS_TUFT | `#c2d08a` | 6.07 (small accents: 3:1) |
+
+Walkers on the stream: the Gnawler 3.17, the Stiltwalker 3.27. The creature colors stay cool, the tower colors warm.
+
+**Stepping stones `S`.** On a stepping stone tile the road's sand inside its edges is stream water, following the road's line straight or round a bend. Three flat round stones sit along the line, each with a darker side below and a pale highlight, with ripple arcs round them. The ink bank lines run along the road's edge where the next tile is not stones, so a run of `S` reads as one ford. The stones draw on every ground (the stream is checked against every road), and the route lines draw over them unchanged. Until S20, MapArt treats `S` as road itself (`_STONES`), so nothing changes when the grid characters gain it.
+
+**Sturdy gate.** Square STONE pillars with a wider STONE_DARK capstone and two IRON straps stand round the foot of both gate posts: at 33 units either side across the road, and at 13 side on (far pillar first, near pillar over it). The pillars are wider than the posts, so a sturdy gate reads in flat. A fixed gate's padlock still shows (more than 60% of it side on). `draw_sturdy()` draws over a gate and never changes the gate itself: every gate look hashes the same as before.
+
+**Climb icon.** A FLOUR arch in an ink casing hopping over the gate, with an arrowhead where it lands. `dir` is the way the route runs: east or west hops from one side of a side on gate to the other; south or north hops from the near side of a gate across the road to the far side, landing low for south and high for north. The arch always rises more than 38 units above the cell center, over the gate's top. Against the breakers' crack, drawn as map_routes.gd draws it, the overlap is 0.10 (side on) and 0.35 (across).
+
+**Tenfords' scenery.** Pollarded willows: a short knobbed trunk with a broom of eight or more thin upright switches, one or two to a cell. Small round pools with a leafy bank, ripples and a few reeds. Flag iris clumps of sword leaves with two or three yellow flowers. Iris tips and leaf tufts as fillers. Nothing is a round crown: every outlined piece over 12 units is at least twice as tall as wide or twice as wide as tall, which keeps it apart from Blossomvale's round trees. Pool water never touches a road (risk 4 of section 15). Big pieces and pools keep off cells beside a road.
+
+**Overlap**, 40 by 40 masks as in 7.3. tests/theme/test_region13.gd holds every look of each new tower against every look of every other tower under 0.80. The closest new pairs: Dovecote and Lullaby Bell 0.76 (the Royal Dovecote against the Hush Bell), Dovecote and Bramble Cottage 0.76, Gatehouse and Bramble Cottage 0.75, Gatehouse and Dovecote 0.75 (the Barbican against the Dove Flock), Gatehouse and Bakery 0.74. Tier 1 against tier 1: Gatehouse and Lighthouse 0.63, Dovecote and Lullaby Bell 0.62. Firefly Jar and the real Gatehouse: 0.64 at most (risk 1 of section 15, under 0.73). Each tower's own looks differ at 0.72 at most (the Dovecote) and 0.65 (the Gatehouse). Creatures: the Stiltwalker's closest is the Popthorn at 0.67, Highstep's Rumblefoot at 0.59. A sturdy gate against the plain one, by shape: 0.96, so the pillars change the outline.
+
+**Box.** Every look at tiers 1 to 6, in color and flat, stays in the tower box, and every creature frame in its box. Measured with a display (tests/render/tower_extent.gd), the new towers reach 1.128 of a cell at most (the Royal Dovecote's crown) and the worst of all towers stays 1.159 (limit 1.17); the widest new look is 0.496 (the Dove Flock), the widest of all still 0.539 (limit 0.55).
+
+**Fills.** Every filled shape of the new looks, creatures, stones, sturdy pillars, climb icons and scenery triangulates.
+
+**Unchanged by a pixel:** the older hashes in test_tiers.gd and test_region10 to 12, and two new hashes in test_region13.gd: region 12's towers at tiers 1 to 6, its creatures and boss in 4 frames, its two marks and Fairmeadow's ground; and every gate look, across and side on.
+
+**For the render engineer** (V13): `draw_sturdy()` over CLOSED and FIXED gates with a sturdy share above 100 (EXPANSION2 6.9); `draw_climb()` where a climber's route crosses a gate, with `dir` the way the route runs there, and the crack instead when a breaker also reaches it; dove streaks for the Dovecote's shots (PLASTER, soft, never four point sparkles); no range ring for a whole map tower. The Stiltwalker's frames stride its stilts and Highstep lifts one knee on frames 1 and 3.
+
+The sketch sheets, drawn by a throwaway script from the real code, are in `%TEMP%\forkline_e13\`: e13_towers.png (both towers at tiers 1, 2, 3 on both paths, 4, 5 and 6, in color and flat, with gray and deuteranope copies), e13_creatures.png (4 frames, flat, at 96 and 48 px a cell; every gate look plain and sturdy, across and side on, in color and flat; the climb icon for 4 directions beside the crack), e13_map.png (Tenfords beside Fairmeadow and Heatherfold on the same map with stones, a sturdy gate, the climb icon, towers and creatures, plus gray and deuteranope copies) and e13_true_size.png (154 px and 48 px a cell).
+
+## 21. Region 14 as built (E14.0)
+
+Steps 1 to 3 and 5 of section 13. Region 14 has no map feature and no new mark: a creature hovering at a Whirling Vane wears `held` (section 9). The bent flight lines and the hover ring are the render's (10.5).
+
+**Ids**, under docs/design/EXPANSION2.md, appended to Silhouettes' lists after region 13's so the older ones keep their places:
+
+- `TOWERS`: `weather_vane` (specs `tall_vane`, `whirling_vane`), `kite_post` (specs `box_kite`, `kite_train`). Every look of 15.13: tiers 1 and 2, both paths at tiers 3 to 6.
+- `CREATURES`: `dropper`, size 0.6, and `dartling`, size 0.5. `BOSSES`: `squallwing`, size 1.2.
+- `FLYERS` gains `dropper`, `dartling` and `squallwing` at the end, the first new flyers since the first expansion (contract 15.25).
+- Breezy Downs has its own scenery and is off `Palette.PLAIN_GROUNDS`.
+
+**The Weather Vane.** A stone plinth, a narrow wooden cupola with louvres and a lit window under a round slate cap, an iron mast through a cross of compass arms with brass balls, and at the top a long brass arrow pointing right, its tail a fletched swallowtail. No rooster, no crescent. In flat it is a thin mast with a long arrow over a short base, nothing like the Rooster Coop's wide plank box with a bird on its ridge (region 16). The Tall Vane sets a longer arrow (97 units) higher, over a second, wider cross of arms.
+
+**The Kite Post.** A plaster hut with a clay roof and a lit window, a timber winch post with a reel and a crank, and from the reel a string to a honey and clay diamond kite at the upper right with a bow tie tail. The Box Kite flies a square box kite, honey band over clay band, open between them, on two sticks. The Kite Train flies three small diamonds on one string. The hut and the winch never change. No kite is red and none hangs below the steps, so nothing reads as a tier pennant.
+
+**Changes from the plan above**, all mine:
+
+- **Whirling Vane.** The pinwheel spins at the front of the arrow's shaft, where the head was, with the swallowtail still behind: a whirligig vane. On top of the mast it sat inside the Storm Lamp's outline and met it at 0.85; now 0.74 at most against any Lighthouse.
+- **Tall Vane.** Its tail is a little slimmer (17 units tall, not 22) and its second cross of arms wider (54 units). With the full tail it met the Sweeping Lamp's reflectors at 0.78; now 0.74.
+- **The cupola** is WOOD with TIMBER louvres, not TIMBER: ink on TIMBER is 1.36, too low for an outlined body. WOOD is 3.29.
+- **Bow ties** on the kite's tail have no ink outline. Outlined at this size they filled with ink and their knots read as two eyes.
+- **Dartling.** The forked tail sticks out well behind the wingtips and the head well ahead of the wings. My first swift swept its wings so far back that its flat outline was a crescent moon, which the napping mark owns.
+- **The stones** the Dropper carries and Squallwing's sack spills are BOSS_CRAG_ROCK, Cragback's rock and the Lobber's pebble, so every thrown or dropped stone looks the same.
+
+**Colors** (palette.gd; contrast is the lower of normal and deuteranope vision). The towers bring no new token.
+
+| Token | Value | Check |
+|---|---|---|
+| CREATURE_DROP | `#7aa6cf` | 6.27 on INK_LINE |
+| CREATURE_DART | `#69b8c8` | 7.04 on INK_LINE |
+| BOSS_SQUALL, BOSS_SQUALL_WING, BOSS_SQUALL_SACK | `#7f94c8`, `#b9c7ea`, `#98a2c6` | 5.40, 9.76 and 6.54 on INK_LINE |
+| DOWNS_HAWTHORN, DOWNS_THORN_TRUNK, DOWNS_COWSLIP_LEAF | `#8fa06e`, `#a08c76`, `#8fa65c` | 3.54, 3.10 and 3.70 on the ground (big, outlined: 2:1) |
+| DOWNS_MAY, DOWNS_COWSLIP, DOWNS_GRASS | `#f6efe2`, `#f2c14e`, `#aab58a` | 8.75, 5.97 and 4.62 (small accents: 3:1) |
+| DOWNS_HAWTHORN_SHADE | `#74865a` | the crown's lee side, a detail inside its outline |
+
+The creature colors are cool (blue to teal), the tower colors warm, as the test checks. On the downs the flyers stand out too: the Dropper 3.76, the Dartling 4.22, Squallwing 3.24 against the ground.
+
+**The ground, judged.** Breezy Downs' grey-green turf (`#3d4533`, light patches `#666f5a`) and its pale chalk road (`#efdfc4`, paler than the cart track of the other regions) stay as part one set them. Every ground pair reaches 3:1 for a deuteranope too: the road on the ground 7.64 and on a light patch 4.02, its border 3.24, an empty spot 5.92, a flyer's line 9.09, cottage walls 7.83, ink outlines on a light patch 3.17 (the lowest), and text 8.48.
+
+**Flyers.** All three hover above their shadow with a clear gap in every frame (4 units at least, for a box of 100), as the Flitter and the moths do, so flying shows by shape. The Dropper is a round flyer with stubby wings that flap and a stone in a net bag on a short cord that swings. The Dartling is a swift seen from above: crescent wings swept back, a forked tail, the wings flicking. Squallwing has wide cloud wings with scalloped lower edges, a fan tail, a puff of cloud on its head and a stone sack below; its wings beat slowly and its sack swings. No lightning, no hooked beak. Its wingtips stay at least 1 unit inside the box in every frame (the risk of section 8.4).
+
+**Breezy Downs' scenery.** The wind blows from the left, as on Saltwind Heights. Hawthorns lean their trunks hard downwind (about 38 degrees) and stream a long, flat, lobed crown off to the right of the trunk's top, clipped short upwind, with May blossom dots along it. The test holds that the crown is at least twice as wide as tall and centered well right of the trunk, so it never sits level like a toadstool. Low cowslip clusters: a rosette of leaves and nodding heads of yellow bells. Turf tufts combed to the right, with a low streak behind each, as fillers. No chalk patch, no sheep and no blue flower: the test holds that no fill is blue, every pale fill is a dot under 5 units, and the scenery never uses lantern light, walls, timber, roofs, honey, brass or pennant red. Hawthorns and cowslips keep off cells beside a road; tufts may stand there.
+
+**Overlap**, 40 by 40 masks as in 7.3. tests/theme/test_region14.gd holds every look of each new tower against every look of every other tower under 0.80. The closest new pairs: Weather Vane and Cuckoo Clock 0.74 (the Tall Vane against the Grandfather Clock), Weather Vane and Lighthouse 0.74 (the Tall Vane against the Sweeping Lamp), Weather Vane and Longbow Loft 0.71, Kite Post and Bakery 0.64. Tier 1 against tier 1: Weather Vane and Longbow Loft 0.65, Weather Vane and Lighthouse 0.60, Kite Post and Pumpkin Catapult 0.45. Against the Gatehouse, the other tall narrow tower with a swallowtail, the vane is 0.60 at most. Each tower's own looks differ at 0.73 at most (the Weather Vane) and 0.80 (the Kite Post). Creatures, every frame against the whole cast at its own size: the Dropper's closest is the Popthorn at 0.54, the Dartling's the Dropper at 0.42, Squallwing's Old Hayrick at 0.58 (the Moon Moth, the other flying boss, is further).
+
+**Box.** Every look at tiers 1 to 6, in color and flat, stays in the tower box, and nothing but the pennants goes below the ground line; every creature frame stays in its box. Measured with a display (tests/render/tower_extent.gd), the new towers reach 1.148 of a cell at most (the Tall Vane) and the worst of all towers stays 1.159 (limit 1.17); the widest new look is 0.512 (the Tall Vane's arrow), the widest of all still 0.539 (limit 0.55).
+
+**Fills.** Every filled shape of the new looks, the three flyers in 4 frames and the scenery triangulates.
+
+**Unchanged by a pixel:** the older hashes in test_tiers.gd and test_region10 to 13, and a new hash in test_region14.gd of regions 9 to 12: their towers at tiers 1 to 6, their creatures and bosses in 4 frames, their five marks, and their four grounds with features and hilltops. Region 13 is left out of it because it was built beside this step; test_region13.gd keeps region 12.
+
+**For the render engineer** (V14), as section 13 lists: the vane-bent flight lines and the Whirling Vane's small dotted hover ring (10.5), and `held` on a hovering flyer; the kite's sweep, a quick ribbon along the line in HONEY and ROOF_CLAY, never red; the Dropper's and Squallwing's drop, a BOSS_CRAG_ROCK stone falling from the creature onto the tower it hits, with a small dust puff. The flyers come from `Silhouettes.is_flyer()`, which now holds all three, so MapAtlas and the render draw them as flyers with no other change. The Dropper's own frames swing its stone and Squallwing's its sack, so a drop can start from the stone.
+
+The sketch sheets, drawn by a throwaway script from the real code, are in `%TEMP%\forkline_e14\`: e14_towers.png (both towers at tiers 1, 2, 3 on both paths, 4, 5 and 6, in color and flat), e14_creatures.png (the three flyers in 4 frames, flat, and at 48 px a cell with `held` for a hover, beside the older flyers in flat), e14_map.png (Breezy Downs beside Tenfords and Fairmeadow on the same map, with the new towers, the Lighthouse, the Grandfather Clock and the Gatehouse, walkers, the three flyers on a bent flight line, and a hovering Dropper) and e14_true_size.png (154 px and 48 px a cell), each with gray and deuteranope copies.

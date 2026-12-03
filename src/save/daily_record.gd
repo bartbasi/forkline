@@ -14,7 +14,8 @@ var day: String = ""                                   # "" or the day of best
 var best: Dictionary = {}                              # that day's best {"won": bool, "waves": int, "lives": int}; {} for none
 var streak: int = 0
 var streak_day: String = ""                            # the last counted day
-var tier: int = 0                                      # the content tier of day's daily (14.8); 0 with no day
+var tier: int = 0                                      # the content tier of day's daily (14.8, 15.7): 0 to
+                                                       # RunData.NORMAL_TIERS; 0 with no day
 
 
 ## A daily belonging to finished_day has ended with result ({"won", "waves", "lives"} from
@@ -22,7 +23,7 @@ var tier: int = 0                                      # the content tier of day
 ## A later day than the record's replaces the best and the tier; the same day keeps the
 ## better result by Daily.is_better and keeps its tier; an earlier day leaves both alone.
 ## Day keys compare as text, which is date order. A finished_day that is not a day key
-## changes nothing. A tier outside 0 to RunData.MAX_TIERS counts as 0, as on load.
+## changes nothing. A tier outside 0 to RunData.NORMAL_TIERS counts as 0, as on load.
 func record_finish(finished_day: String, result: Dictionary, finished_tier: int = 0) -> void:
 	if not RunSeeds.is_day_key(finished_day):
 		return
@@ -33,7 +34,7 @@ func record_finish(finished_day: String, result: Dictionary, finished_tier: int 
 	if day == "" or finished_day > day:
 		day = finished_day
 		best = clean
-		tier = finished_tier if finished_tier >= 0 and finished_tier <= RunData.MAX_TIERS else 0
+		tier = finished_tier if finished_tier >= 0 and finished_tier <= RunData.NORMAL_TIERS else 0
 	elif finished_day == day and Daily.is_better(clean, best):
 		best = clean
 
@@ -56,7 +57,7 @@ static func from_data(data: Variant) -> DailyRecord:
 		record.day = ""
 		record.best = {}
 	var tier_value: Variant = top.get("tier", null)
-	if record.day != "" and DataCheck.is_whole(tier_value) and int(tier_value) >= 0 and int(tier_value) <= RunData.MAX_TIERS:
+	if record.day != "" and DataCheck.is_whole(tier_value) and int(tier_value) >= 0 and int(tier_value) <= RunData.NORMAL_TIERS:
 		record.tier = int(tier_value)
 	var streak_value: Variant = top.get("streak", null)
 	if DataCheck.is_whole(streak_value) and int(streak_value) >= 0 and int(streak_value) <= Daily.STREAK_MAX:

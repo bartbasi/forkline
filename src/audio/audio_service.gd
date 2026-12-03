@@ -54,7 +54,17 @@ const FRONT_FRAMES: int = 2
 ## a sleeper did not pop and is back, yawned that towers are dozing (silent when
 ## no tower dozes), burrowed and surfaced are low earthy sounds, and blinked is a
 ## faint sparkle. The three that repeat all game (burrowed, surfaced, blinked)
-## are frequent sounds, so they give way to every other sound. Tower damage
+## are frequent sounds, so they give way to every other sound. Region 9: mended
+## is the Tinker's Shed's small tap and chime (frequent, quiet), and a tower_hit
+## picks its sound by the attacker (HIT_SOUNDS): a Gnawler's nibble, Rumblefoot's
+## stomp, or the plain thud. Regions 10 to 13: a Lobber's pebble and Cragback's
+## boulder have their own hit sounds, a hit on a Gingerbread House (a decoy) is a
+## crunch, a Popthorn's or Boomtum's tower hits are silent because the burst
+## event speaks for them. thorns, held, burst and climbed are the new events. A
+## leaked event with gold above 0 is a steal (stolen), a defeated event with
+## extra above 0 is a pop in a Well's ring (defeated_coins), and a Drumkin or
+## Boomtum arriving is a drum tap (spawned_drum, spawned_boom). All of the
+## repeating ones are frequent and give way. Tower damage
 ## (architecture 15.5): tower_hit is a quiet thud and frequent too, knocked_out
 ## is a gentle falling sigh and repaired a tap and a chime, both messages that
 ## always play. no_lives_lost has no entry on purpose: the won sound already
@@ -90,6 +100,11 @@ const EVENT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"tower_hit": &"tower_hit",
 	&"knocked_out": &"knocked_out",
 	&"repaired": &"repaired",
+	&"mended": &"mended",
+	&"thorns": &"thorns",
+	&"held": &"held",
+	&"burst": &"burst",
+	&"climbed": &"climbed",
 }
 ## UI sound names (architecture 3.8). Each is also a sound id.
 const UI_SOUNDS: Array[StringName] = [&"tap", &"refuse", &"star"]
@@ -112,6 +127,23 @@ const GAIN_DB: Dictionary[StringName, float] = {
 	&"napped": -12.0, &"woke": -12.0, &"burrowed": -17.0, &"surfaced": -17.0,
 	&"blinked": -20.0, &"yawned": -12.0,
 	&"tower_hit": -16.0, &"knocked_out": -10.0, &"repaired": -9.0,
+	&"shot_firefly_jar": -14.0, &"shot_firefly_swarm": -14.0, &"shot_far_flicker": -14.0,
+	# A shed mends every second, so it is small. The nibble is as quiet as the thud.
+	# The stomp comes once every five seconds, so it can be heard, but stays soft.
+	&"mended": -16.0, &"tower_bitten": -16.0, &"tower_stomped": -10.0,
+	# Regions 10 to 13. Shots that fire twice a second are the softest. The dovecote
+	# fires every two seconds, so it may be a little fuller.
+	&"shot_lighthouse": -15.0, &"shot_storm_lamp": -14.0, &"shot_sweeping_lamp": -15.0,
+	&"shot_woodpecker_post": -15.0, &"shot_ironbeak": -14.0, &"shot_twin_beaks": -15.0,
+	&"shot_nettle_hut": -15.0, &"shot_great_nettle": -14.0, &"shot_nettle_patch": -15.0,
+	&"shot_dovecote": -13.0, &"shot_royal_dovecote": -12.0, &"shot_dove_flock": -13.0,
+	# Hits as quiet as the thud, a boss boulder as readable as the stomp, then the
+	# frequent events (thorns, burst, hold, climb, coins, drum) quiet, and the two that
+	# carry a message (a steal, a boss burst or drum) heard.
+	&"tower_pebbled": -16.0, &"tower_boulder": -10.0, &"tower_crumbled": -15.0,
+	&"thorns": -17.0, &"burst": -14.0, &"burst_big": -9.0, &"held": -13.0,
+	&"climbed": -14.0, &"stolen": -8.0, &"defeated_coins": -12.0,
+	&"spawned_drum": -14.0, &"spawned_boom": -9.0,
 }
 ## The least time between two starts of the same sound, in ms. Events in the
 ## same frame therefore make one sound, not a stack.
@@ -135,6 +167,22 @@ const GAP_MS: Dictionary[StringName, int] = {
 	&"blinked": 250, &"yawned": 300,
 	# Hits are the most frequent of the three, so they are the most spaced.
 	&"tower_hit": 130, &"knocked_out": 300, &"repaired": 150,
+	&"shot_firefly_jar": 70, &"shot_firefly_swarm": 70, &"shot_far_flicker": 70,
+	# One mend sound however many sheds beat together. One stomp sound however many
+	# towers it hits, and however many Rumblefoots stomp in the same moment.
+	&"mended": 350, &"tower_bitten": 130, &"tower_stomped": 600,
+	&"shot_lighthouse": 90, &"shot_storm_lamp": 90, &"shot_sweeping_lamp": 90,
+	&"shot_woodpecker_post": 80, &"shot_ironbeak": 80, &"shot_twin_beaks": 80,
+	&"shot_nettle_hut": 90, &"shot_great_nettle": 90, &"shot_nettle_patch": 90,
+	&"shot_dovecote": 100, &"shot_royal_dovecote": 100, &"shot_dove_flock": 100,
+	# A boulder or a boss burst is one sound however many towers it reaches. The
+	# crunch, the pebble and thorns repeat, so they are spaced like the thud. One
+	# cuckoo call however many clocks chime together. A steal is not spammed, and the
+	# coin puff keeps the puff's pace.
+	&"tower_pebbled": 130, &"tower_boulder": 500, &"tower_crumbled": 130,
+	&"thorns": 150, &"burst": 150, &"burst_big": 600, &"held": 300,
+	&"climbed": 200, &"stolen": 250, &"defeated_coins": 60,
+	&"spawned_drum": 200, &"spawned_boom": 600,
 }
 ## Shot sounds by tower id: the tower's plain shot, then its tier 3 path 0 and
 ## path 1 (the order of architecture 2.2). The Lullaby Bell and the Bakery never
@@ -149,7 +197,39 @@ const SHOT_SOUNDS: Dictionary[StringName, Array] = {
 	&"bramble_cottage": [&"shot_bramble_cottage", &"shot_wild_bramble", &"shot_holly_crown"],
 	&"snow_fort": [&"shot_snow_fort", &"shot_big_snowball", &"shot_flurry"],
 	&"moth_lantern": [&"shot_moth_lantern", &"shot_beacon_lantern", &"shot_lantern_garland"],
+	# The Tinker's Shed mends and never fires, so it has no row, as the Scarecrow has none.
+	&"firefly_jar": [&"shot_firefly_jar", &"shot_firefly_swarm", &"shot_far_flicker"],
+	# The Gingerbread House, Wishing Well, Cuckoo Clock and Gatehouse never fire, so
+	# they have no row (the Cuckoo Clock's chime is the held event).
+	&"lighthouse": [&"shot_lighthouse", &"shot_storm_lamp", &"shot_sweeping_lamp"],
+	&"woodpecker_post": [&"shot_woodpecker_post", &"shot_ironbeak", &"shot_twin_beaks"],
+	&"nettle_hut": [&"shot_nettle_hut", &"shot_great_nettle", &"shot_nettle_patch"],
+	&"dovecote": [&"shot_dovecote", &"shot_royal_dovecote", &"shot_dove_flock"],
 }
+## The sound of a tower_hit by the attacker's `enemy` id. Any other attacker, and
+## a hit with no `enemy`, makes the plain &"tower_hit" thud.
+const HIT_SOUNDS: Dictionary[StringName, StringName] = {
+	&"gnawler": &"tower_bitten",
+	&"rumblefoot": &"tower_stomped",
+	&"lobber": &"tower_pebbled",
+	&"cragback": &"tower_boulder",
+}
+## Attackers whose tower hits are silent, because their burst event makes the sound
+## for the whole burst (EXPANSION2 5.2: a burst hits every tower in reach).
+const SILENT_HITS: Array[StringName] = [&"popthorn", &"boomtum"]
+## The sound of a burst event by the creature's `enemy` id. Any other makes &"burst".
+const BURST_SOUNDS: Dictionary[StringName, StringName] = {
+	&"boomtum": &"burst_big",
+}
+## The sound of a spawned event by the creature's `enemy` id. Any other, the plain
+## &"spawned" blip.
+const SPAWN_SOUNDS: Dictionary[StringName, StringName] = {
+	&"drumkin": &"spawned_drum",
+	&"boomtum": &"spawned_boom",
+}
+## Towers that draw attacks to themselves (EXPANSION2 6.4). A tower_hit that carries
+## one of these as `tower` is a crunch, unless a stomp hit it along with the rest.
+const DECOY_TOWERS: Array[StringName] = [&"gingerbread_house"]
 ## Every shot sound.
 const SHOT_IDS: Dictionary[StringName, bool] = {
 	&"fired": true,
@@ -160,6 +240,11 @@ const SHOT_IDS: Dictionary[StringName, bool] = {
 	&"shot_bramble_cottage": true, &"shot_wild_bramble": true, &"shot_holly_crown": true,
 	&"shot_snow_fort": true, &"shot_big_snowball": true, &"shot_flurry": true,
 	&"shot_moth_lantern": true, &"shot_beacon_lantern": true, &"shot_lantern_garland": true,
+	&"shot_firefly_jar": true, &"shot_firefly_swarm": true, &"shot_far_flicker": true,
+	&"shot_lighthouse": true, &"shot_storm_lamp": true, &"shot_sweeping_lamp": true,
+	&"shot_woodpecker_post": true, &"shot_ironbeak": true, &"shot_twin_beaks": true,
+	&"shot_nettle_hut": true, &"shot_great_nettle": true, &"shot_nettle_patch": true,
+	&"shot_dovecote": true, &"shot_royal_dovecote": true, &"shot_dove_flock": true,
 }
 ## Most shot sounds of any kind at once, so a big wave never turns into a rattle.
 const MAX_SHOTS: int = 4
@@ -169,14 +254,24 @@ const MAX_SHOTS: int = 4
 ## are tower hits, which come every few seconds from every biter.
 const OTHER_COMMON: Array[StringName] = [
 	&"spawned", &"popped", &"defeated", &"healed", &"released",
-	&"burrowed", &"surfaced", &"blinked", &"tower_hit",
+	&"burrowed", &"surfaced", &"blinked", &"tower_hit", &"tower_bitten", &"mended",
+	&"tower_pebbled", &"tower_crumbled", &"thorns", &"burst", &"held", &"climbed",
+	&"defeated_coins", &"spawned_drum",
 ]
 
 ## Shots take one of five pitches by tower cell, and puffs and blinks one of three by
 ## creature id, so a big wave sounds like a music box, not a machine. A tower
-## hit takes one of the three by tower cell.
+## hit, a bite and a mend take one of the three by tower cell.
 const SHOT_PITCHES: PackedFloat32Array = [0.84, 0.94, 1.05, 1.25, 1.4]
 const PUFF_PITCHES: PackedFloat32Array = [0.9, 1.0, 1.12]
+## Sounds that take one of the three pitches by the cell of the tower they belong to,
+## and by the id of the creature they belong to.
+const CELL_PITCHED: Array[StringName] = [
+	&"tower_hit", &"tower_bitten", &"mended", &"tower_pebbled", &"tower_crumbled", &"held",
+]
+const ID_PITCHED: Array[StringName] = [
+	&"defeated", &"blinked", &"defeated_coins", &"climbed", &"thorns",
+]
 
 var _bank: SoundBank = null
 var _enabled: bool = true
@@ -435,21 +530,33 @@ func wait_until_ready() -> void:
 
 ## The sound an event makes, or &"" for an unknown or malformed event. A
 ## `fired` event picks its shot by `tower` and `spec` (architecture 3.1). A
-## `yawned` event with no tower in `cells` is silent, because nothing dozes.
+## `yawned` event with no tower in `cells` is silent, because nothing dozes. A
+## `tower_hit` picks its sound by `enemy` (and by `tower`, for a decoy), a
+## `burst` and a `spawned` by `enemy`, a `leaked` with `gold` above 0 is a steal
+## and a `defeated` with `extra` above 0 a pop in a Well's ring (architecture 15.23).
 static func sound_for(event: Dictionary) -> StringName:
-	var kind: Variant = event.get("kind", &"")
-	if typeof(kind) != TYPE_STRING_NAME and typeof(kind) != TYPE_STRING:
+	var kind: StringName = _name_of(event.get("kind"))
+	if kind == &"":
 		return &""
-	var sound: StringName = EVENT_SOUNDS.get(StringName(kind), &"")
+	var sound: StringName = EVENT_SOUNDS.get(kind, &"")
 	if sound == &"yawned":
 		var cells: Variant = event.get("cells")
 		return sound if cells is Array and not (cells as Array).is_empty() else &""
+	if sound == &"leaked":
+		return &"stolen" if _positive(event.get("gold")) else sound
+	if sound == &"defeated":
+		return &"defeated_coins" if _positive(event.get("extra")) else sound
+	if sound == &"spawned":
+		var spawn: StringName = SPAWN_SOUNDS.get(_name_of(event.get("enemy")), sound)
+		return spawn
+	if sound == &"burst":
+		var burst: StringName = BURST_SOUNDS.get(_name_of(event.get("enemy")), sound)
+		return burst
+	if sound == &"tower_hit":
+		return _hit_sound(event)
 	if sound != &"fired":
 		return sound
-	var tower: Variant = event.get("tower")
-	if typeof(tower) != TYPE_STRING_NAME and typeof(tower) != TYPE_STRING:
-		return sound
-	var row: Array = SHOT_SOUNDS.get(StringName(tower), [])
+	var row: Array = SHOT_SOUNDS.get(_name_of(event.get("tower")), [])
 	if row.is_empty():
 		return sound
 	var spec: Variant = event.get("spec", -1)
@@ -459,18 +566,42 @@ static func sound_for(event: Dictionary) -> StringName:
 	return row[index]
 
 
+## The sound of one tower hit. A burst's hits are silent. A stomp covers every
+## tower it reaches, a decoy houses the crunch, and the rest go by the attacker.
+static func _hit_sound(event: Dictionary) -> StringName:
+	var enemy: StringName = _name_of(event.get("enemy"))
+	if SILENT_HITS.has(enemy):
+		return &""
+	var picked: StringName = HIT_SOUNDS.get(enemy, &"tower_hit")
+	if picked != &"tower_stomped" and DECOY_TOWERS.has(_name_of(event.get("tower"))):
+		return &"tower_crumbled"
+	return picked
+
+
+## A String or StringName value as a StringName, and &"" for anything else.
+static func _name_of(value: Variant) -> StringName:
+	if typeof(value) == TYPE_STRING_NAME or typeof(value) == TYPE_STRING:
+		return StringName(value)
+	return &""
+
+
+## True for an integer above 0.
+static func _positive(value: Variant) -> bool:
+	return typeof(value) == TYPE_INT and int(value) > 0
+
+
 func _pitch_for(sound: StringName, event: Dictionary) -> float:
 	if SHOT_IDS.has(sound):
 		var cell: Variant = event.get("cell")
 		if cell is Vector2i:
 			var c: Vector2i = cell
 			return SHOT_PITCHES[absi(c.x * 3 + c.y * 5) % SHOT_PITCHES.size()]
-	elif sound == &"tower_hit":
+	elif CELL_PITCHED.has(sound):
 		var hit_cell: Variant = event.get("cell")
 		if hit_cell is Vector2i:
 			var h: Vector2i = hit_cell
 			return PUFF_PITCHES[absi(h.x * 5 + h.y * 7) % PUFF_PITCHES.size()]
-	elif sound == &"defeated" or sound == &"blinked":
+	elif ID_PITCHED.has(sound):
 		var id: Variant = event.get("id")
 		if typeof(id) == TYPE_INT:
 			return PUFF_PITCHES[absi(int(id)) % PUFF_PITCHES.size()]

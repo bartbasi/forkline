@@ -28,6 +28,23 @@ const EFFECTS: Array[StringName] = [
 	&"napped", &"woke", &"burrowed", &"surfaced", &"blinked", &"yawned",
 	# Tower damage (architecture 15.5): a hit, a knock out, a repair.
 	&"tower_hit", &"knocked_out", &"repaired",
+	# Region 9 (architecture 15.23, 15.25): the Firefly Jar's shots by path, the Tinker's
+	# Shed's mend (it never fires, so it has no shot), and a tower hit by a Gnawler's
+	# bite or Rumblefoot's stomp. Other creatures keep the plain tower_hit.
+	&"shot_firefly_jar", &"shot_firefly_swarm", &"shot_far_flicker",
+	&"mended", &"tower_bitten", &"tower_stomped",
+	# Regions 10 to 13: the shots of the four new attackers by path (the Gingerbread
+	# House, Wishing Well, Cuckoo Clock and Gatehouse never fire, so they have none).
+	&"shot_lighthouse", &"shot_storm_lamp", &"shot_sweeping_lamp",
+	&"shot_woodpecker_post", &"shot_ironbeak", &"shot_twin_beaks",
+	&"shot_nettle_hut", &"shot_great_nettle", &"shot_nettle_patch",
+	&"shot_dovecote", &"shot_royal_dovecote", &"shot_dove_flock",
+	# Tower hits by attacker (a Lobber's pebble, Cragback's boulder) and a hit on a
+	# decoy, then the new events: thorns, a burst, a hold, a climb, a steal, coins
+	# from a Well, and the drums that announce a Drumkin or Boomtum.
+	&"tower_pebbled", &"tower_boulder", &"tower_crumbled",
+	&"thorns", &"burst", &"burst_big", &"held", &"climbed", &"stolen",
+	&"defeated_coins", &"spawned_drum", &"spawned_boom",
 ]
 const TRACKS: Array[StringName] = [&"menu", &"battle"]
 
@@ -176,6 +193,31 @@ static func render_effect(id: StringName) -> AudioStreamWAV:
 		&"tower_hit": return _tower_hit()
 		&"knocked_out": return _knocked_out()
 		&"repaired": return _repaired()
+		&"shot_firefly_jar", &"shot_firefly_swarm", &"shot_far_flicker":
+			return _firefly(id)
+		&"mended": return _mended()
+		&"tower_bitten": return _tower_bitten()
+		&"tower_stomped": return _tower_stomped()
+		&"shot_lighthouse", &"shot_storm_lamp", &"shot_sweeping_lamp":
+			return _lamp(id)
+		&"shot_woodpecker_post", &"shot_ironbeak", &"shot_twin_beaks":
+			return _peck(id)
+		&"shot_nettle_hut", &"shot_great_nettle", &"shot_nettle_patch":
+			return _prick(id)
+		&"shot_dovecote", &"shot_royal_dovecote", &"shot_dove_flock":
+			return _dove(id)
+		&"tower_pebbled": return _tower_pebbled()
+		&"tower_boulder": return _tower_boulder()
+		&"tower_crumbled": return _tower_crumbled()
+		&"thorns": return _thorns()
+		&"burst": return _burst()
+		&"burst_big": return _burst_big()
+		&"held": return _held()
+		&"climbed": return _climbed()
+		&"stolen": return _stolen()
+		&"defeated_coins": return _defeated_coins()
+		&"spawned_drum": return _spawned_drum(false)
+		&"spawned_boom": return _spawned_drum(true)
 	return null
 
 
@@ -700,4 +742,316 @@ static func _repaired() -> AudioStreamWAV:
 	AudioSynth.sweep(buf, r, 0.0, 0.07, 330.0, 210.0, 0.45, 30.0)
 	AudioSynth.music_box(buf, r, 0.1, AudioSynth.hz(76), 0.2, false)
 	AudioSynth.music_box(buf, r, 0.2, AudioSynth.hz(83), 0.2, false)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+# Region 9 (Copper Gorge). Same gentle voice as the rest.
+
+## Firefly Jar spark: tiny glow notes hopping in a zigzag, high, low, high, one for
+## each creature the spark visits. Firefly Swarm hops five times and adds a faint
+## shimmer. Far Flicker leaps wide: a soft rising glide and two spaced, airy notes.
+static func _firefly(id: StringName) -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	if id == &"shot_far_flicker":
+		var far: PackedFloat32Array = AudioSynth.buffer(0.42, r)
+		AudioSynth.sweep(far, r, 0.0, 0.14, 600.0, 1500.0, 0.12, 9.0)
+		AudioSynth.bell(far, r, 0.06, 1319.0, 0.13, 10.0)
+		AudioSynth.bell(far, r, 0.17, 1760.0, 0.12, 10.0)
+		AudioSynth.bell(far, r, 0.27, 1175.0, 0.1, 10.0)
+		return AudioSynth.to_stream(far, r, false)
+	if id == &"shot_firefly_swarm":
+		var swarm: PackedFloat32Array = AudioSynth.buffer(0.34, r)
+		var tones: Array[float] = [1319.0, 1760.0, 1175.0, 1568.0, 1397.0]
+		for i: int in tones.size():
+			AudioSynth.bell(swarm, r, 0.035 * float(i), tones[i], 0.1, 16.0)
+		AudioSynth.partial(swarm, r, 0.0, 0.3, 2093.0, 0.04, 9.0, 200.0, false)
+		AudioSynth.partial(swarm, r, 0.0, 0.3, 2105.0, 0.04, 9.0, 200.0, false)
+		return AudioSynth.to_stream(swarm, r, false)
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.26, r)
+	AudioSynth.bell(buf, r, 0.0, 1319.0, 0.14, 15.0)
+	AudioSynth.bell(buf, r, 0.045, 1760.0, 0.13, 15.0)
+	AudioSynth.bell(buf, r, 0.09, 1175.0, 0.12, 15.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## The Tinker's Shed mends a tower: two tiny wooden taps and one soft high chime.
+## A shed mends every second while something is damaged, so it stays small and is
+## lighter than the repair sound, which answers a button the player pressed.
+static func _mended() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.36, r)
+	AudioSynth.noise(buf, r, 0.0, 0.02, 0.25, 0.3, 91)
+	AudioSynth.sweep(buf, r, 0.0, 0.05, 420.0, 300.0, 0.35, 40.0)
+	AudioSynth.noise(buf, r, 0.07, 0.02, 0.2, 0.3, 92)
+	AudioSynth.sweep(buf, r, 0.07, 0.05, 460.0, 330.0, 0.3, 40.0)
+	AudioSynth.bell(buf, r, 0.12, 1568.0, 0.15, 12.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A Gnawler bites a tower: two quick small wooden nibbles, like a mouse at a
+## crust. Higher and lighter than the thud of other hits, and no edge.
+static func _tower_bitten() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.17, r)
+	AudioSynth.noise(buf, r, 0.0, 0.02, 0.2, 0.25, 93)
+	AudioSynth.sweep(buf, r, 0.0, 0.05, 330.0, 220.0, 0.45, 45.0)
+	AudioSynth.noise(buf, r, 0.06, 0.02, 0.18, 0.25, 94)
+	AudioSynth.sweep(buf, r, 0.06, 0.05, 360.0, 240.0, 0.4, 45.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Rumblefoot stomps: a big, round, slow thump with a soft puff of dust, then a
+## smaller second thump as the other foot settles and a low music box note. It
+## plays once for a whole stomp, so it can be big and still gentle.
+static func _tower_stomped() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.55, r)
+	AudioSynth.sweep(buf, r, 0.0, 0.35, 120.0, 52.0, 0.8, 7.0)
+	AudioSynth.sweep(buf, r, 0.0, 0.25, 240.0, 110.0, 0.22, 9.0)
+	AudioSynth.noise(buf, r, 0.0, 0.3, 0.3, 0.08, 95)
+	AudioSynth.sweep(buf, r, 0.16, 0.25, 95.0, 48.0, 0.4, 9.0)
+	AudioSynth.noise(buf, r, 0.16, 0.14, 0.15, 0.08, 96)
+	AudioSynth.music_box(buf, r, 0.2, AudioSynth.hz(48), 0.12, false)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+# Regions 10 to 13 (Saltwind Heights, Heatherfold, Fairmeadow, Tenfords). Same gentle
+# voice as the rest. Nothing here has a high edge or a hard click.
+
+## Lighthouse beam: a warm glow note that rises a little, like a lamp coming up. It
+## fires twice a second, so it is the softest shot. Storm Lamp adds a low, dull
+## rumble under a deeper note. Sweeping Lamp glides up through two notes.
+static func _lamp(id: StringName) -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	if id == &"shot_storm_lamp":
+		var storm: PackedFloat32Array = AudioSynth.buffer(0.24, r)
+		AudioSynth.sweep(storm, r, 0.0, 0.2, 420.0, 520.0, 0.45, 14.0)
+		AudioSynth.sweep(storm, r, 0.0, 0.2, 110.0, 80.0, 0.35, 14.0)
+		AudioSynth.bell(storm, r, 0.02, 1175.0, 0.08, 14.0)
+		return AudioSynth.to_stream(storm, r, false)
+	if id == &"shot_sweeping_lamp":
+		var sweeping: PackedFloat32Array = AudioSynth.buffer(0.2, r)
+		AudioSynth.sweep(sweeping, r, 0.0, 0.09, 560.0, 700.0, 0.4, 18.0)
+		AudioSynth.sweep(sweeping, r, 0.07, 0.11, 700.0, 840.0, 0.35, 18.0)
+		return AudioSynth.to_stream(sweeping, r, false)
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.14, r)
+	AudioSynth.sweep(buf, r, 0.0, 0.12, 620.0, 740.0, 0.45, 24.0)
+	AudioSynth.partial(buf, r, 0.0, 0.12, 1240.0, 0.1, 30.0, 300.0, false)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Woodpecker Post: a dry little wooden tap. Ironbeak taps deeper with a faint metal
+## tick. Twin Beaks taps twice, the second a touch higher.
+static func _peck(id: StringName) -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	if id == &"shot_ironbeak":
+		var iron: PackedFloat32Array = AudioSynth.buffer(0.13, r)
+		AudioSynth.noise(iron, r, 0.0, 0.015, 0.3, 0.4, 101)
+		AudioSynth.sweep(iron, r, 0.0, 0.07, 800.0, 450.0, 0.55, 45.0)
+		AudioSynth.bell(iron, r, 0.0, 2093.0, 0.06, 40.0)
+		return AudioSynth.to_stream(iron, r, false)
+	if id == &"shot_twin_beaks":
+		var twin: PackedFloat32Array = AudioSynth.buffer(0.17, r)
+		AudioSynth.noise(twin, r, 0.0, 0.012, 0.28, 0.45, 102)
+		AudioSynth.sweep(twin, r, 0.0, 0.05, 1050.0, 600.0, 0.45, 55.0)
+		AudioSynth.noise(twin, r, 0.07, 0.012, 0.25, 0.45, 103)
+		AudioSynth.sweep(twin, r, 0.07, 0.05, 1200.0, 680.0, 0.4, 55.0)
+		return AudioSynth.to_stream(twin, r, false)
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.1, r)
+	AudioSynth.noise(buf, r, 0.0, 0.012, 0.35, 0.45, 104)
+	AudioSynth.sweep(buf, r, 0.0, 0.06, 1100.0, 620.0, 0.5, 55.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Nettle Hut: a tiny leafy prick, a breath of rustle and a pin of a note. Great
+## Nettle is lower and the sting rings on a little. Nettle Patch pricks three times.
+static func _prick(id: StringName) -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	if id == &"shot_great_nettle":
+		var great: PackedFloat32Array = AudioSynth.buffer(0.22, r)
+		AudioSynth.noise(great, r, 0.0, 0.07, 0.3, 0.3, 105)
+		AudioSynth.sweep(great, r, 0.0, 0.08, 700.0, 420.0, 0.4, 24.0)
+		AudioSynth.bell(great, r, 0.03, 1568.0, 0.09, 18.0)
+		return AudioSynth.to_stream(great, r, false)
+	if id == &"shot_nettle_patch":
+		var patch: PackedFloat32Array = AudioSynth.buffer(0.2, r)
+		var tones: Array[float] = [1400.0, 1700.0, 1250.0]
+		for i: int in tones.size():
+			var at: float = 0.045 * float(i)
+			AudioSynth.noise(patch, r, at, 0.025, 0.22, 0.4, 106 + i)
+			AudioSynth.sweep(patch, r, at, 0.04, tones[i], tones[i] * 0.65, 0.3, 50.0)
+		return AudioSynth.to_stream(patch, r, false)
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.14, r)
+	AudioSynth.noise(buf, r, 0.0, 0.04, 0.25, 0.35, 109)
+	AudioSynth.sweep(buf, r, 0.0, 0.04, 1400.0, 900.0, 0.35, 50.0)
+	AudioSynth.bell(buf, r, 0.02, 2349.0, 0.08, 30.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Dovecote: a soft flutter of wings and a low coo. It fires every two seconds, so it
+## may be a little fuller than the quick shots. Royal Dovecote coos lower, with a
+## small crown note. Dove Flock flutters and coos three times in a row.
+static func _dove(id: StringName) -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	if id == &"shot_royal_dovecote":
+		var royal: PackedFloat32Array = AudioSynth.buffer(0.4, r)
+		AudioSynth.noise(royal, r, 0.0, 0.12, 0.3, 0.12, 110)
+		AudioSynth.sweep(royal, r, 0.03, 0.2, 380.0, 300.0, 0.45, 8.0)
+		AudioSynth.sweep(royal, r, 0.03, 0.2, 760.0, 600.0, 0.07, 10.0)
+		AudioSynth.bell(royal, r, 0.14, 1175.0, 0.1, 9.0)
+		return AudioSynth.to_stream(royal, r, false)
+	if id == &"shot_dove_flock":
+		var flock: PackedFloat32Array = AudioSynth.buffer(0.4, r)
+		var coos: Array[float] = [560.0, 500.0, 600.0]
+		for i: int in coos.size():
+			var at: float = 0.08 * float(i)
+			AudioSynth.noise(flock, r, at, 0.07, 0.22, 0.12, 111 + i)
+			AudioSynth.sweep(flock, r, at + 0.02, 0.1, coos[i], coos[i] * 0.84, 0.28, 14.0)
+		return AudioSynth.to_stream(flock, r, false)
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.36, r)
+	AudioSynth.noise(buf, r, 0.0, 0.1, 0.3, 0.12, 114)
+	AudioSynth.sweep(buf, r, 0.03, 0.14, 520.0, 430.0, 0.4, 9.0)
+	AudioSynth.sweep(buf, r, 0.03, 0.14, 1040.0, 860.0, 0.06, 12.0)
+	AudioSynth.sweep(buf, r, 0.17, 0.16, 480.0, 390.0, 0.35, 9.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A Lobber's pebble lands on a tower: one low, dry tok and a tiny bounce.
+static func _tower_pebbled() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.16, r)
+	AudioSynth.noise(buf, r, 0.0, 0.03, 0.22, 0.25, 115)
+	AudioSynth.sweep(buf, r, 0.0, 0.07, 200.0, 130.0, 0.5, 35.0)
+	AudioSynth.sweep(buf, r, 0.08, 0.05, 520.0, 400.0, 0.14, 45.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Cragback's boulder lands: one big round thump and a short low rumble, with a
+## wooden creak above it. It is a boss throw, every four seconds at most.
+static func _tower_boulder() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.5, r)
+	AudioSynth.sweep(buf, r, 0.0, 0.3, 150.0, 60.0, 0.8, 8.0)
+	AudioSynth.sweep(buf, r, 0.05, 0.3, 80.0, 50.0, 0.3, 8.0)
+	AudioSynth.noise(buf, r, 0.0, 0.2, 0.3, 0.1, 116)
+	AudioSynth.sweep(buf, r, 0.02, 0.15, 300.0, 200.0, 0.14, 14.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A decoy takes a hit: a soft cookie crunch with a pinch of sugar sparkle. It tells
+## the player the Gingerbread House did its job.
+static func _tower_crumbled() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.2, r)
+	AudioSynth.noise(buf, r, 0.0, 0.025, 0.3, 0.55, 117)
+	AudioSynth.noise(buf, r, 0.04, 0.03, 0.28, 0.5, 118)
+	AudioSynth.noise(buf, r, 0.09, 0.03, 0.2, 0.5, 119)
+	AudioSynth.sweep(buf, r, 0.0, 0.06, 300.0, 200.0, 0.3, 35.0)
+	AudioSynth.bell(buf, r, 0.03, 2349.0, 0.07, 25.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Candy cane thorns land on a biter: a tiny, bright tink, like a spoon on a cup.
+static func _thorns() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.16, r)
+	AudioSynth.noise(buf, r, 0.0, 0.01, 0.2, 0.6, 120)
+	AudioSynth.bell(buf, r, 0.0, 2637.0, 0.16, 28.0)
+	AudioSynth.bell(buf, r, 0.03, 3136.0, 0.09, 30.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A Popthorn bursts: a soft puff, a falling thud and three tiny spines flicking
+## away. It also covers the hits on the towers it reaches, which are silent.
+static func _burst() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.3, r)
+	AudioSynth.noise(buf, r, 0.0, 0.1, 0.4, 0.15, 121)
+	AudioSynth.sweep(buf, r, 0.0, 0.1, 520.0, 200.0, 0.5, 20.0)
+	AudioSynth.bell(buf, r, 0.04, 1760.0, 0.06, 30.0)
+	AudioSynth.bell(buf, r, 0.07, 2093.0, 0.06, 30.0)
+	AudioSynth.bell(buf, r, 0.1, 1568.0, 0.06, 30.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Boomtum bursts: a big round boom, a billow of dust and a low music box note
+## settling. It plays once, for a boss.
+static func _burst_big() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.6, r)
+	AudioSynth.noise(buf, r, 0.0, 0.3, 0.45, 0.1, 122)
+	AudioSynth.sweep(buf, r, 0.0, 0.3, 200.0, 70.0, 0.8, 8.0)
+	AudioSynth.sweep(buf, r, 0.0, 0.15, 400.0, 150.0, 0.3, 14.0)
+	AudioSynth.music_box(buf, r, 0.12, AudioSynth.hz(50), 0.12, false)
+	for i: int in 4:
+		AudioSynth.bell(buf, r, 0.06 + 0.035 * float(i), 1568.0 + 220.0 * float(i), 0.05, 30.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A Cuckoo Clock holds the walkers: a small wooden door tick and two hollow falling
+## notes, cu-coo. Never a bell, so it is not mistaken for a chime of the Lullaby Bell.
+static func _held() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.5, r)
+	AudioSynth.noise(buf, r, 0.0, 0.015, 0.2, 0.3, 123)
+	AudioSynth.sweep(buf, r, 0.01, 0.12, 988.0, 932.0, 0.4, 10.0)
+	AudioSynth.sweep(buf, r, 0.01, 0.12, 1976.0, 1864.0, 0.06, 12.0)
+	AudioSynth.sweep(buf, r, 0.17, 0.25, 784.0, 740.0, 0.4, 7.0)
+	AudioSynth.sweep(buf, r, 0.17, 0.25, 1568.0, 1480.0, 0.06, 9.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A stilted climber hops onto a gate: two soft wooden steps and a little rising
+## hop. Not a crack, because the gate stays whole.
+static func _climbed() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.32, r)
+	AudioSynth.noise(buf, r, 0.0, 0.02, 0.3, 0.3, 124)
+	AudioSynth.sweep(buf, r, 0.0, 0.06, 250.0, 170.0, 0.45, 40.0)
+	AudioSynth.noise(buf, r, 0.09, 0.02, 0.28, 0.3, 125)
+	AudioSynth.sweep(buf, r, 0.09, 0.06, 330.0, 230.0, 0.4, 40.0)
+	AudioSynth.sweep(buf, r, 0.14, 0.14, 300.0, 520.0, 0.12, 12.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A Pickpocket gets away with gold: a quick swish, the jingle of a purse, and one
+## small, low, sorry bump. Gentle, but unlike any other sound, so the player knows.
+static func _stolen() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.55, r)
+	AudioSynth.noise(buf, r, 0.0, 0.12, 0.15, 0.1, 126)
+	AudioSynth.sweep(buf, r, 0.0, 0.12, 300.0, 800.0, 0.15, 7.0)
+	var tones: Array[float] = [2349.0, 2794.0, 2093.0, 2637.0]
+	for i: int in tones.size():
+		AudioSynth.bell(buf, r, 0.1 + 0.04 * float(i), tones[i], 0.14, 16.0)
+	AudioSynth.sweep(buf, r, 0.3, 0.15, 260.0, 160.0, 0.35, 14.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A creature popped inside a Wishing Well's ring: the usual puff, with two quick
+## round coin notes on top.
+static func _defeated_coins() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.5, r)
+	AudioSynth.noise(buf, r, 0.0, 0.22, 0.4, 0.12, 11)
+	AudioSynth.bell(buf, r, 0.03, 1568.0, 0.13, 11.0)
+	AudioSynth.bell(buf, r, 0.09, 2093.0, 0.1, 10.0)
+	AudioSynth.bell(buf, r, 0.07, 2637.0, 0.1, 16.0)
+	AudioSynth.bell(buf, r, 0.12, 3136.0, 0.08, 16.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A Drumkin arrives with two soft drum taps. Boomtum arrives with two deep ones.
+static func _spawned_drum(boss: bool) -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	if boss:
+		var big: PackedFloat32Array = AudioSynth.buffer(0.6, r)
+		AudioSynth.noise(big, r, 0.0, 0.1, 0.25, 0.08, 127)
+		AudioSynth.sweep(big, r, 0.0, 0.3, 110.0, 55.0, 0.8, 9.0)
+		AudioSynth.sweep(big, r, 0.22, 0.3, 95.0, 50.0, 0.6, 9.0)
+		return AudioSynth.to_stream(big, r, false)
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.3, r)
+	AudioSynth.noise(buf, r, 0.0, 0.02, 0.2, 0.1, 128)
+	AudioSynth.sweep(buf, r, 0.0, 0.1, 160.0, 90.0, 0.5, 25.0)
+	AudioSynth.sweep(buf, r, 0.12, 0.1, 190.0, 110.0, 0.4, 25.0)
 	return AudioSynth.to_stream(buf, r, false)

@@ -10,26 +10,35 @@ extends RefCounted
 const TAG_BOSS: String = "boss"
 const TAG_MAP: String = "map"
 const TAG_PACK: String = "pack"
+## An Advanced run's tier cap: every tower goes to tier 6 (docs/ARCHITECTURE.md 15.7).
+const ADVANCED_TOP_TIER: int = 6
 const WAVES_PER_BAND: int = 3
 
 
 ## The run's level: its map and its 18 waves, from the bosses, segments and packs of that
 ## tier and below (14.8). Null on a data bug, for a seed outside 0 to 2^32 - 1, or for a tier
-## outside 0 to the tier count.
-static func assemble(run_seed: int, data: RunData, catalog: Catalog, tier: int = 0) -> LevelData:
-	var picks: Dictionary = plan(run_seed, data, tier)
+## outside 0 to the tier count. An Advanced run (15.7) takes the same plan, with every strength
+## times run.json's strength_pct, its own start_gold, top_tier 6, and tower_damage when the
+## content has a creature that damages towers. Null for an Advanced run when run.json has no
+## `advanced` block.
+static func assemble(run_seed: int, data: RunData, catalog: Catalog, tier: int = 0, advanced: bool = false) -> LevelData:
+	if advanced and (data == null or data.advanced.is_empty()):
+		return null
+	var picks: Dictionary = plan(run_seed, data, tier, advanced)
 	if picks.is_empty():
 		return null
 	var pack_ids: Array[StringName] = picks["packs"]
-	return build(data, catalog, picks["top"], picks["middle"], picks["bottom"], pack_ids)
+	return build(data, catalog, picks["top"], picks["middle"], picks["bottom"], pack_ids, advanced, tier)
 
 
 ## The seeded picks, in the order of 3.4. Returns {"boss": StringName, "top": StringName,
 ## "middle": StringName, "bottom": StringName, "packs": Array[StringName]} (the pack of
 ## band 1 first), or {} when a pick has nothing to choose from or the tier is outside 0 to the
 ## tier count. Things above the tier leave every list before any pick, and the picks walk the
-## lists in file order (14.8).
-static func plan(run_seed: int, data: RunData, tier: int = 0) -> Dictionary:
+## lists in file order (14.8). An Advanced run of tier 5 or more draws its band 3 pack only from
+## the band 3 packs that hurt towers (15.24), so the cards for tower damage are never dead. Every
+## other pick is a normal run's, and a normal run is not touched.
+static func plan(run_seed: int, data: RunData, tier: int = 0, advanced: bool = false) -> Dictionary:
 	if data == null or run_seed < 0 or run_seed > RunSeeds.SEED_MAX:
 		return {}
 	if tier < 0 or tier > data.tiers.size():
@@ -60,6 +69,11 @@ static func plan(run_seed: int, data: RunData, tier: int = 0) -> Dictionary:
 		var choices: Array[Dictionary] = data.packs_of(band, boss if band == RunData.BANDS else &"", tier)
 		if choices.is_empty():
 			return {}
+		if advanced and tier >= RunData.HURT_TIER and band == RunData.HURT_BAND:
+			# 15.24: this band draws only packs that hurt towers, when the data has any.
+			var hurting: Array[Dictionary] = choices.filter(func(pack: Dictionary) -> bool: return data.pack_hurts(pack["id"]))
+			if not hurting.is_empty():
+				choices = hurting
 		var pack_rng: RandomNumberGenerator = generator(run_seed, TAG_PACK, band)
 		pack_ids.append(choices[pack_rng.randi_range(0, choices.size() - 1)]["id"])
 	return {"boss": boss, "top": top["id"], "middle": middle["id"], "bottom": bottom["id"], "packs": pack_ids}
@@ -67,10 +81,14 @@ static func plan(run_seed: int, data: RunData, tier: int = 0) -> Dictionary:
 
 ## The level for chosen segments and packs (one pack id per band, band 1 first): steps 4
 ## and 5 of 3.4. Null when anything is unknown or the level fails LevelData's checks, or
-## its build spots or gate sockets fall outside run.json's ranges.
-static func build(data: RunData, catalog: Catalog, top_id: StringName, middle_id: StringName, bottom_id: StringName, pack_ids: Array[StringName]) -> LevelData:
+## its build spots or gate sockets fall outside run.json's ranges. advanced and tier: see
+## assemble().
+static func build(data: RunData, catalog: Catalog, top_id: StringName, middle_id: StringName, bottom_id: StringName, pack_ids: Array[StringName], advanced: bool = false, tier: int = 0) -> LevelData:
 	if data == null or catalog == null or pack_ids.size() != RunData.BANDS:
 		return null
+	if advanced and data.advanced.is_empty():
+		return null
+	var pct: int = int(data.advanced["strength_pct"]) if advanced else 100
 	var top: Dictionary = data.segment(top_id)
 	var middle: Dictionary = data.segment(middle_id)
 	var bottom: Dictionary = data.segment(bottom_id)
@@ -112,17 +130,24 @@ static func build(data: RunData, catalog: Catalog, top_id: StringName, middle_id
 					return null
 				strength = int(boss_wave["strength"])
 			waves.append({
-				"strength": strength,
+				"strength": RunData.scaled_strength(strength, pct) if advanced else strength,
 				"groups": groups,
 			})
 	var tower_ids: Array = []
 	for id: StringName in data.towers:
 		tower_ids.append(String(id))
-	var level: LevelData = LevelData.from_data({
+	var level_data: Dictionary = {
 		"format": LevelData.FORMAT, "id": "run", "name": "Run", "grid": grid,
 		"start_gold": data.start_gold, "gates": data.gates, "towers": tower_ids,
 		"strength": data.strength_start, "star3": {"kind": "no_lives_lost"}, "waves": waves,
-	}, catalog)
+	}
+	if advanced:
+		level_data["start_gold"] = int(data.advanced["start_gold"])
+		level_data["strength"] = RunData.scaled_strength(data.strength_start, pct)
+		level_data["top_tier"] = ADVANCED_TOP_TIER
+		if data.content_hurts_towers(catalog, tier):
+			level_data["tower_damage"] = true
+	var level: LevelData = LevelData.from_data(level_data, catalog)
 	if level == null:
 		return null
 	if level.spots.size() < data.spots_min or level.spots.size() > data.spots_max:

@@ -11,6 +11,8 @@ extends RefCounted
 ## summons, speed ups and health releases; since A12 also regrow, mist, dazzle, naps and
 ## digging (regions 5 and 6), and growth, yawns and dozes, blinks and wake (regions 7 and
 ## 8). Twist, card and risk effects (contract 2.8) come in through create() and add_effects().
+## Since A13: tiers 4 to 6, tower damage with knock-outs and repairs, and the level score
+## (docs/ARCHITECTURE.md 15.2, 15.5, 15.6).
 
 enum Phase { BUILD, WAVE, WON, LOST }
 const FORMAT: int = 1
@@ -63,6 +65,9 @@ const HEAL_EVENT_IDS: int = 6
 const MAX_LIVES: int = 1000000
 const ID_CEILING: int = 2147483648                     # 2^31
 const BIG: int = 1000000000
+## The highest score (docs/ARCHITECTURE.md 15.6, PROGRESSION 2.5), so play never makes a
+## best that a save refuses.
+const SCORE_MAX: int = 99999999
 const SAVE_KEYS: PackedStringArray = [
 	"format", "level", "relaxed", "twist", "effects", "risk", "tick", "phase", "waves_started",
 	"running", "wave_start", "wave_risk", "gates_open", "gold", "lives", "start_lives",
@@ -142,7 +147,11 @@ var _closed_mask: PackedByteArray = PackedByteArray()  # per cell: 1 for a cell 
 var _tunnel: PackedByteArray = PackedByteArray()       # per cell: 1 for a tunnel tile
 var _has_stumps: bool = false                          # the map has twin steps
 var _reach_features: bool = false                      # tunnels or stumps: walkers can be out of reach
-var _has_rings: bool = false                          # a Bell or a Scarecrow stands
+var _has_rings: bool = false                          # a working Bell or Scarecrow stands
+# Tower damage (docs/ARCHITECTURE.md 15.5): the level's switch, and the creatures with a
+# tower attack, in id order. Without the switch the list stays empty and nothing of 15.5 runs.
+var _damage: bool = false
+var _attackers: Array[EnemyState] = []
 # Effects folded once (2.8), worked out again when they change.
 var _banned: Array[StringName] = []
 var _added_towers: Array[StringName] = []
@@ -217,6 +226,8 @@ static func create(level_data: LevelData, stats: Catalog, is_relaxed: bool, twis
 		if not battle._wave_effects_problem(w, []).is_empty():
 			return null
 	battle._fold()
+	if not battle._tallies_fit():
+		return null
 	var rules: GameRules = stats.rules
 	var lives_now: int = rules.start_lives
 	var gold_now: int = level_data.start_gold
@@ -270,6 +281,7 @@ func _setup(level_data: LevelData, stats: Catalog) -> void:
 				_has_stumps = true
 				_reach_features = true
 	_refund_pct = stats.rules.refund_pct
+	_damage = level_data.tower_damage
 
 
 ## One tick (8.1). Does nothing unless phase is WAVE. A battle at the tick ceiling (BIG,
@@ -329,6 +341,8 @@ func place_tower(cell: Vector2i, type: StringName) -> StringName:
 			break
 	towers.insert(at, tower)
 	_refresh_tower(tower)
+	if _damage:
+		tower.health = tower.stats.health                # 15.5: built at the full health of its tier
 	_refresh_boosts()
 	if not _built.has(type):
 		_built.append(type)
@@ -355,7 +369,9 @@ func upgrade_tower(cell: Vector2i, spec: int = -1) -> StringName:
 	_pay(tower, price)
 	tower.tier += 1
 	tower.spec = next_spec
+	var old_max: int = tower.stats.health
 	_refresh_tower(tower)
+	_keep_damage(tower, old_max)
 	# 5.2: the timer keeps running but never stays above the new reload.
 	tower.reload = mini(tower.reload, tower.stats.reload_ms * 100)
 	_refresh_boosts()
@@ -391,6 +407,52 @@ func set_aim(cell: Vector2i, aim: TowerState.Aim) -> StringName:
 	if aim < 0 or aim >= AIM_NAMES.size():
 		return &"bad_aim"
 	tower.aim = aim
+	return DONE
+
+
+## docs/ARCHITECTURE.md 15.5: repairs fully, only in a build phase, for repair_cost(cell).
+## The price is not added to what the tower cost, so refunds do not change.
+func repair_tower(cell: Vector2i) -> StringName:
+	if _over():
+		return &"over"
+	var tower: TowerState = tower_at(cell)
+	if tower == null:
+		return &"no_tower"
+	if not _damaged(tower):
+		return &"not_damaged"
+	if phase != Phase.BUILD:
+		return &"repairs_locked"
+	var price: int = _repair_price(tower)
+	if gold < price:
+		return &"too_poor"
+	gold -= price
+	if _mend(tower, price):
+		_refresh_boosts()
+	return DONE
+
+
+## Every damaged tower, knocked out ones included, all or nothing, for repair_all_cost().
+## One `repaired` event a tower, in spot order.
+func repair_all() -> StringName:
+	if _over():
+		return &"over"
+	var damaged: Array[TowerState] = []
+	for tower: TowerState in towers:
+		if _damaged(tower):
+			damaged.append(tower)
+	if damaged.is_empty():
+		return &"not_damaged"
+	if phase != Phase.BUILD:
+		return &"repairs_locked"
+	var cost: int = repair_all_cost()
+	if gold < cost:
+		return &"too_poor"
+	gold -= cost
+	var woke: bool = false
+	for tower: TowerState in damaged:
+		woke = _mend(tower, _repair_price(tower)) or woke
+	if woke:
+		_refresh_boosts()
 	return DONE
 
 
@@ -591,6 +653,10 @@ func tower_numbers(cell: Vector2i) -> Dictionary:
 	numbers["sell"] = sell_value(cell)
 	numbers["aim"] = tower.aim
 	numbers["doze_ms"] = tower.doze_ticks * Sim.MS_PER_TICK
+	# 15.5: 0 or false without tower damage.
+	numbers["health"] = tower.health
+	numbers["repair"] = _repair_price(tower)
+	numbers["knocked_out"] = tower.knocked_out
 	return numbers
 
 
@@ -615,12 +681,29 @@ func upgrade_options(cell: Vector2i) -> Array[Dictionary]:
 	return out
 
 
-## 4.6: this build phase's purchases in full, plus the refund percent of the rest, rounded down.
+## 4.6: this build phase's purchases in full, plus the refund percent of the rest, rounded
+## down; less the repair price, never below 0 (docs/ARCHITECTURE.md 15.5).
 func sell_value(cell: Vector2i) -> int:
 	var tower: TowerState = tower_at(cell)
 	if tower == null:
 		return 0
-	return tower.spent_now + tower.spent_before * _refund_pct / 100
+	return _sell_value(tower)
+
+
+## 15.5: 0 at full health, with no tower, or without tower damage.
+func repair_cost(cell: Vector2i) -> int:
+	var tower: TowerState = tower_at(cell)
+	if tower == null:
+		return 0
+	return _repair_price(tower)
+
+
+## 15.5: the sum of repair_cost over every tower; 0 when none is damaged.
+func repair_all_cost() -> int:
+	var total: int = 0
+	for tower: TowerState in towers:
+		total += _repair_price(tower)
+	return total
 
 
 func enemy_numbers(id: int) -> Dictionary:
@@ -719,10 +802,42 @@ func next_wave_info() -> Dictionary:
 	return {"refusal": _wave_refusal(), "early": early, "bonus": _early_bonus() if early else 0}
 
 
-## {"won", "stars" (bits: 1, 2, 4), "lives_left", "waves_cleared"}; won and stars only once WON.
+## {"won", "stars" (bits: 1, 2, 4), "lives_left", "waves_cleared", "score", "score_life",
+## "score_worth"}; won, stars and the three score numbers only once WON, 0 before
+## (docs/ARCHITECTURE.md 15.6). score_life is a life's value, and score_worth the gold plus
+## every tower's sell value, before Relaxed halves the score.
 func result() -> Dictionary:
 	var won: bool = phase == Phase.WON
-	return {"won": won, "stars": _stars() if won else 0, "lives_left": maxi(lives, 0), "waves_cleared": _waves_cleared}
+	var parts: Array[int] = _score_parts() if won else ([0, 0, 0] as Array[int])
+	return {
+		"won": won, "stars": _stars() if won else 0, "lives_left": maxi(lives, 0), "waves_cleared": _waves_cleared,
+		"score": parts[0], "score_life": parts[1], "score_worth": parts[2],
+	}
+
+
+## The level score (docs/ARCHITECTURE.md 15.6, PROGRESSION 2.2). 0 unless WON.
+func score() -> int:
+	if phase != Phase.WON:
+		return 0
+	return _score_parts()[0]
+
+
+## [score, life, worth]: a life is worth the level file's Normal starting gold times
+## score_life_pct over 100, whatever a Twist or Relaxed did to this battle's gold; the
+## worth is the gold held plus every tower's sell value, damaged ones at their damaged
+## value. Lives times life plus worth, times score_relaxed_pct over 100 on Relaxed, each
+## rounded down, at most SCORE_MAX. Every product stays far inside an int: lives are at
+## most MAX_LIVES, a life at most 10^6, and the worth below 10^11.
+func _score_parts() -> Array[int]:
+	var rules: GameRules = catalog.rules
+	var life: int = level.start_gold * rules.score_life_pct / 100
+	var worth: int = gold
+	for tower: TowerState in towers:
+		worth += _sell_value(tower)
+	var total: int = maxi(lives, 0) * life + worth
+	if relaxed:
+		total = total * rules.score_relaxed_pct / 100
+	return [mini(total, SCORE_MAX), life, worth]
 
 
 ## The stars this battle can still earn, as bits (1, 2, 4), for the star lines in play.
@@ -918,6 +1033,93 @@ func _timer_step() -> void:
 			_yawn(enemy)
 	if _awake_set or not _wakers.is_empty():
 		_work_out_wake(true)
+	if not _attackers.is_empty():
+		_attack_step()
+
+
+## Step 2(i), tower attacks (docs/ARCHITECTURE.md 15.5, 15.22): each creature with a tower
+## attack, in id order, runs its timer down by 50 * (100 - slow) a tick, as a breaker's
+## timer runs (RULES 7.7), unless it naps. At 0 or less the timer adds every_ms * 100, so it
+## attacks at most once a tick, and between ticks the timer is 1 to every_ms * 100. Then it
+## attacks, unless it is out of reach: then that attack is lost. Only a battle with tower
+## damage lists attackers.
+func _attack_step() -> void:
+	for enemy: EnemyState in _attackers:
+		if enemy.nap_ticks > 0:
+			continue
+		enemy.attack_left -= Sim.MS_PER_TICK * (100 - enemy.slow_pct)
+		if enemy.attack_left > 0:
+			continue
+		var attack: Dictionary = catalog.enemy(enemy.type).tower_attack
+		enemy.attack_left += int(attack["every_ms"]) * 100
+		if not _attack_out_of_reach(enemy):
+			_attack(enemy, attack)
+
+
+## RULES 8.8 as _bucket() works it out, without marking the creature: a walker dug under,
+## in a tunnel tile or on a twin step that is not done. Flyers never are.
+func _attack_out_of_reach(enemy: EnemyState) -> bool:
+	if enemy.flying:
+		return false
+	if enemy.dig_ticks > 0:
+		return true
+	if not _reach_features:
+		return false
+	if _has_stumps and enemy.progress < Sim.UNIT and _is_twin_step(enemy):
+		return true
+	return _tunnel[_cell_index(enemy.pos)] == 1
+
+
+## 15.5: the working towers whose cell centers are within reach of the creature's center,
+## compared squared. `nearest`: the nearest, a tie to spot order. `costly`: the most gold
+## paid in, then the nearer, then spot order. `all`: every one, in spot order. An attack
+## with no tower in reach does nothing. Damage never scales with strength.
+func _attack(enemy: EnemyState, attack: Dictionary) -> void:
+	var reach: int = int(attack["reach"]) * 200
+	var reach_sq: int = reach * reach
+	var pick: StringName = attack["pick"]
+	var damage: int = attack["damage"]
+	var picked: Array[TowerState] = []
+	var best: TowerState = null
+	var best_sq: int = 0
+	var best_paid: int = 0
+	for tower: TowerState in towers:
+		if tower.knocked_out:
+			continue
+		var d: Vector2i = Sim.center(tower.cell) - enemy.pos
+		var dist_sq: int = d.x * d.x + d.y * d.y
+		if dist_sq > reach_sq:
+			continue
+		if pick == &"all":
+			picked.append(tower)
+			continue
+		var paid: int = tower.spent_now + tower.spent_before
+		var better: bool = best == null
+		if not better and pick == &"costly" and paid != best_paid:
+			better = paid > best_paid
+		elif not better:
+			better = dist_sq < best_sq
+		if better:
+			best = tower
+			best_sq = dist_sq
+			best_paid = paid
+	if best != null:
+		picked.append(best)
+	for tower: TowerState in picked:
+		_hurt(tower, enemy, damage)
+
+
+## One hit on a working tower: its damage off the tower's health, never below 0. At 0 the
+## tower is knocked out at once, and the Bakery boosts are worked out again (15.5).
+func _hurt(tower: TowerState, enemy: EnemyState, damage: int) -> void:
+	var lost: int = mini(damage, tower.health)
+	tower.health -= lost
+	_emit({"kind": &"tower_hit", "cell": tower.cell, "id": enemy.id, "enemy": enemy.type, "damage": lost, "health": tower.health})
+	if tower.health > 0:
+		return
+	tower.knocked_out = true
+	_emit({"kind": &"knocked_out", "cell": tower.cell, "tower": tower.type})
+	_refresh_boosts()
 
 
 ## Doze timers run down (6.2, Yawn), before new yawns land.
@@ -943,8 +1145,8 @@ func _yawn(enemy: EnemyState) -> void:
 	var ticks: int = type.doze_ms / Sim.MS_PER_TICK
 	var cells: Array[Vector2i] = []
 	for tower: TowerState in towers:
-		if tower.kind != &"attack":
-			continue
+		if tower.kind != &"attack" or tower.knocked_out:
+			continue                                       # a knocked out tower does nothing, dozing included (15.5)
 		var d: Vector2i = Sim.center(tower.cell) - enemy.pos
 		if d.x * d.x + d.y * d.y > reach_sq:
 			continue
@@ -1107,7 +1309,7 @@ func _ring_step(reuse: bool = false) -> void:
 	if not (reuse and _bucket_ok):
 		_bucket(false)
 	for tower: TowerState in towers:
-		if tower.kind != &"slow" and tower.kind != &"fright":
+		if (tower.kind != &"slow" and tower.kind != &"fright") or tower.knocked_out:
 			continue
 		var stats: TowerStats = tower.stats
 		var fright: bool = tower.kind == &"fright"
@@ -1289,8 +1491,8 @@ func _tower_step(reuse: bool = false) -> void:
 		_bucket(true)
 		bucketed = true
 	for tower: TowerState in towers:
-		if tower.kind != &"attack" or tower.doze_ticks > 0:
-			continue                                   # a dozing tower skips its turn (6.2, Yawn)
+		if tower.kind != &"attack" or tower.doze_ticks > 0 or tower.knocked_out:
+			continue                                   # a dozing tower skips its turn (6.2, Yawn); a knocked out one's reload waits (15.5)
 		var stats: TowerStats = tower.stats
 		# 5.2, 8.6: the timer runs down by the tick times the rate multiplier.
 		tower.reload -= Sim.MS_PER_TICK * (100 + tower.got_pct)
@@ -1875,7 +2077,9 @@ func _fold() -> void:
 func _effects_changed() -> void:
 	_fold()
 	for tower: TowerState in towers:
+		var old_max: int = tower.stats.health
 		_refresh_tower(tower)
+		_keep_damage(tower, old_max)
 		if tower.kind == &"attack":
 			tower.reload = mini(tower.reload, tower.stats.reload_ms * 100)
 	_refresh_boosts()
@@ -1978,8 +2182,16 @@ func _wave_effects_problem(w: int, risk: Array) -> String:
 ## every tower in the catalog, as a build price and as an upgrade price, at most
 ## MAX_TOWER_STAT in each number; and in every wave, the catalog's largest bounty and the
 ## clear bonus at most MAX_GAIN. Interest needs no check: each effect gains at most its
-## max, 1,000.
+## max, 1,000. In a battle with tower damage, every tower an add_tower names has health
+## (docs/ARCHITECTURE.md 15.5).
 func _card_effects_problem(effects: Array[Dictionary]) -> String:
+	if _damage:
+		for effect: Dictionary in effects:
+			if effect["type"] != "add_tower":
+				continue
+			var first: TowerStats = catalog.tower(StringName(String(effect["tower"]))).stats(1, -1)
+			if first == null or first.health <= 0:
+				return "add_tower names %s, which has no health, in a battle with tower damage" % String(effect["tower"])
 	for id: StringName in catalog.tower_ids():
 		var type: TowerType = catalog.tower(id)
 		for step: Array in [[1, -1], [2, -1], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0], [6, 1]]:
@@ -1988,7 +2200,7 @@ func _card_effects_problem(effects: Array[Dictionary]) -> String:
 				continue
 			for first_step: bool in [true, false]:
 				var s: TowerStats = Modifiers.tower_stats(base, id, effects, first_step)
-				for value: int in [s.cost, s.reach, s.damage, s.reload_ms, s.splash, s.targets, s.boost_pct, s.boost_damage]:
+				for value: int in [s.cost, s.reach, s.damage, s.reload_ms, s.splash, s.targets, s.boost_pct, s.boost_damage, s.health]:
 					if value > MAX_TOWER_STAT:
 						return "a %s stat passes %d" % [id, MAX_TOWER_STAT]
 	var most: int = 1
@@ -2061,6 +2273,45 @@ func _pay(tower: TowerState, price: int) -> void:
 		tower.spent_before = mini(tower.spent_before + price, BIG)
 
 
+## 15.5: after its max health changed (an upgrade or a card) a tower keeps the damage it
+## took: health is the new max less that damage, at least 1. A knocked out tower stays at 0.
+func _keep_damage(tower: TowerState, old_max: int) -> void:
+	if not _damage or tower.knocked_out:
+		return
+	tower.health = maxi(tower.stats.health - (old_max - tower.health), 1)
+
+
+## 15.5: with tower damage, below its max health (knocked out included).
+func _damaged(tower: TowerState) -> bool:
+	return _damage and tower.health < tower.stats.health
+
+
+## 15.5: (spent_now + spent_before) * repair_pct * (max - health) over 100 * max, rounded up;
+## 0 at full health or without tower damage. The product stays below 2 * 10^18: spent gold
+## below 2 * 10^9, repair_pct at most 1,000 and max health at most MAX_TOWER_STAT.
+func _repair_price(tower: TowerState) -> int:
+	if not _damaged(tower):
+		return 0
+	var most: int = tower.stats.health
+	var paid: int = tower.spent_now + tower.spent_before
+	var over: int = 100 * most
+	return (paid * catalog.rules.repair_pct * (most - tower.health) + over - 1) / over
+
+
+## Back to full health; sends `repaired`. True when it was knocked out, so the caller
+## works the boosts out again.
+func _mend(tower: TowerState, price: int) -> bool:
+	var was_out: bool = tower.knocked_out
+	tower.health = tower.stats.health
+	tower.knocked_out = false
+	_emit({"kind": &"repaired", "cell": tower.cell, "tower": tower.type, "gold": price})
+	return was_out
+
+
+func _sell_value(tower: TowerState) -> int:
+	return maxi(tower.spent_now + tower.spent_before * _refund_pct / 100 - _repair_price(tower), 0)
+
+
 ## A tower's kind, stats with card effects and reach cells.
 func _refresh_tower(tower: TowerState) -> void:
 	tower.kind = catalog.tower(tower.type).kind
@@ -2070,22 +2321,24 @@ func _refresh_tower(tower: TowerState) -> void:
 
 ## 8.6: each attacking tower takes the best rate boost and the best damage bonus of the
 ## Bakeries whose reach covers its tile center. Bells, Bakeries and the Bakery itself
-## get nothing. Worked out again whenever a tower or a card effect changes.
+## get nothing. A knocked out tower gives and gets nothing (docs/ARCHITECTURE.md 15.5).
+## Worked out again whenever a tower or a card effect changes, and at each knock-out and
+## repair.
 func _refresh_boosts() -> void:
 	_has_rings = false
 	for tower: TowerState in towers:
 		tower.got_pct = 0
 		tower.got_damage = 0
 		tower.boosting = 0
-		if tower.kind == &"slow" or tower.kind == &"fright":
+		if (tower.kind == &"slow" or tower.kind == &"fright") and not tower.knocked_out:
 			_has_rings = true
 	for bakery: TowerState in towers:
-		if bakery.kind != &"boost":
+		if bakery.kind != &"boost" or bakery.knocked_out:
 			continue
 		var reach: int = bakery.stats.reach * 200
 		var center: Vector2i = Sim.center(bakery.cell)
 		for tower: TowerState in towers:
-			if tower.kind != &"attack":
+			if tower.kind != &"attack" or tower.knocked_out:
 				continue
 			var d: Vector2i = Sim.center(tower.cell) - center
 			if d.x * d.x + d.y * d.y > reach * reach:
@@ -2095,9 +2348,12 @@ func _refresh_boosts() -> void:
 			tower.got_damage = maxi(tower.got_damage, bakery.stats.boost_damage)
 
 
-## Refusals in the order of docs/ARCHITECTURE.md 15.2: the full top, the cap, then the
-## path and the price. So on a top tier of 3 every refusal is what it was before A13.
+## Refusals in the order of docs/ARCHITECTURE.md 15.2: knocked out (15.5), the full top,
+## the cap, then the path and the price. So on a top tier of 3 without tower damage every
+## refusal is what it was before A13.
 func _upgrade_refusal(tower: TowerState, spec: int) -> StringName:
+	if tower.knocked_out:
+		return &"knocked_out"
 	if tower.tier >= _full_top(tower.type):
 		return &"top_tier"
 	if tower.tier + 1 > _tier_cap:
@@ -2250,6 +2506,8 @@ func _new_enemy(type: StringName, w: int) -> EnemyState:
 		enemy.yawn_at = tick + data.yawn_ms / Sim.MS_PER_TICK
 	if data.blink_ms > 0:
 		enemy.blink_at = tick + data.blink_ms / Sim.MS_PER_TICK
+	if _damage and not data.tower_attack.is_empty():
+		enemy.attack_left = int(data.tower_attack["every_ms"]) * 100    # 15.5
 	_set_start(enemy, enemy.max_health)
 	return enemy
 
@@ -2339,6 +2597,8 @@ func _track(enemy: EnemyState) -> void:
 		_wakers.append(enemy)
 	if enemy.blinks:
 		_blinkers += 1
+	if _damage and not data.tower_attack.is_empty():
+		_attackers.append(enemy)
 
 
 func _place(enemy: EnemyState) -> void:
@@ -2393,6 +2653,8 @@ func _compact() -> void:
 		_yawners = _alive(_yawners)
 	if not _wakers.is_empty():
 		_wakers = _alive(_wakers)
+	if not _attackers.is_empty():
+		_attackers = _alive(_attackers)
 
 
 static func _alive(list: Array[EnemyState]) -> Array[EnemyState]:
@@ -2463,11 +2725,14 @@ func to_data() -> Dictionary:
 		gate_out.append({"cell": DataCheck.cell_data(gate.cell), "fixed": gate.fixed, "broken": gate.broken})
 	var tower_out: Array = []
 	for tower: TowerState in towers:
-		tower_out.append({
+		var tower_item: Dictionary = {
 			"cell": DataCheck.cell_data(tower.cell), "type": String(tower.type), "tier": tower.tier,
 			"spec": tower.spec, "aim": AIM_NAMES[tower.aim], "reload": tower.reload,
 			"spent_now": tower.spent_now, "spent_before": tower.spent_before, "doze_ticks": tower.doze_ticks,
-		})
+		}
+		if _damage:
+			tower_item["health"] = tower.health          # 15.5: only with tower damage
+		tower_out.append(tower_item)
 	var enemy_out: Array = []
 	for enemy: EnemyState in enemies:
 		var item: Dictionary = {
@@ -2491,6 +2756,8 @@ func to_data() -> Dictionary:
 			item["yawn_at"] = enemy.yawn_at
 		if type.blink_ms > 0:
 			item["blink_at"] = enemy.blink_at
+		if _damage and not type.tower_attack.is_empty():
+			item["attack_left"] = enemy.attack_left      # 15.5: only with tower damage
 		if enemy.flying:
 			item["fly_from"] = DataCheck.cell_data(enemy.fly_from)
 			item["flown"] = enemy.flown
@@ -2732,6 +2999,9 @@ func _load_towers(data: Variant, chk: DataCheck) -> void:
 	for i: int in list.size():
 		var path: String = "towers[%d]" % i
 		var keys: PackedStringArray = ["cell", "type", "tier", "spec", "aim", "reload", "spent_now", "spent_before"]
+		# 15.5: health is required with tower damage and refused without it.
+		if _damage:
+			keys.append("health")
 		# 14.7: doze_ticks is optional, 0 when missing, so older saves load.
 		if not chk.object(list[i], path, keys, ["doze_ticks"]) or not chk.ok():
 			return
@@ -2770,6 +3040,9 @@ func _load_towers(data: Variant, chk: DataCheck) -> void:
 		if tower.doze_ticks > 0 and phase == Phase.BUILD:
 			chk.fail(path + ".doze_ticks", "dozes end when a build phase begins")
 		_dozes_on = _dozes_on or tower.doze_ticks > 0
+		if _damage:
+			tower.health = chk.integer(item, "health", path, 0, tower.stats.health)
+			tower.knocked_out = tower.health == 0
 		towers.append(tower)
 
 
@@ -2803,6 +3076,10 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 			keys.append("yawn_at")
 		if type.blink_ms > 0:
 			keys.append("blink_at")
+		# 15.5: attack_left is required with tower damage on a creature with a tower attack,
+		# and refused anywhere else.
+		if _damage and not type.tower_attack.is_empty():
+			keys.append("attack_left")
 		# 14.7: keys any creature may hold are optional, 0 when missing, so older saves load.
 		var optional: PackedStringArray = ENEMY_OPTIONAL.duplicate()
 		if type.flying:
@@ -2884,7 +3161,8 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 		_lows_on = _lows_on or enemy.low_ticks > 0
 
 
-## 14.7: regrow, nap, dig, yawn and blink, each between ticks as play leaves it.
+## 14.7: regrow, nap, dig, yawn and blink, each between ticks as play leaves it; and the
+## attack timer of 15.5.
 func _load_own_timers(enemy: EnemyState, type: EnemyType, item: Dictionary, path: String, chk: DataCheck) -> void:
 	if type.regrow > 0:
 		enemy.regrow_at = chk.integer(item, "regrow_at", path, tick, tick + type.regrow_ms / Sim.MS_PER_TICK, 1, tick)
@@ -2901,6 +3179,9 @@ func _load_own_timers(enemy: EnemyState, type: EnemyType, item: Dictionary, path
 		enemy.yawn_at = chk.integer(item, "yawn_at", path, tick, tick + type.yawn_ms / Sim.MS_PER_TICK, 1, tick)
 	if type.blink_ms > 0:
 		enemy.blink_at = chk.integer(item, "blink_at", path, tick, tick + type.blink_ms / Sim.MS_PER_TICK, 1, tick)
+	if _damage and not type.tower_attack.is_empty():
+		var most_left: int = int(type.tower_attack["every_ms"]) * 100
+		enemy.attack_left = chk.integer(item, "attack_left", path, 1, most_left, 1, most_left)
 
 
 var _loaded_from: Vector2i = Vector2i.ZERO
@@ -2982,6 +3263,20 @@ func _load_releases(data: Variant, chk: DataCheck) -> void:
 		if not chk.ok():
 			return
 		_releases.append(release)
+
+
+## docs/ARCHITECTURE.md 15.9: true when the level's waves, each with all its groups still to
+## come, stay inside the at once tallies that _check_crowd checks on load, counted the same
+## way. So no battle starts that a save of could not load. Real levels never come near them.
+func _tallies_fit() -> bool:
+	var tallies: Array[Array] = []
+	for w: int in level.waves.size():
+		var tally: Array[int] = [0, 0, 0, 0]
+		for group: WaveGroup in _mods_for(w).groups:
+			_tally(tally, group.enemy, group.count, true)
+		tallies.append(tally)
+	var healers: bool = _at_once(tallies, 1) <= MAX_HEALERS
+	return healers and _at_once(tallies, 2) <= MAX_SUMMONERS and _at_once(tallies, 3) <= MAX_WAKERS
 
 
 ## Each creature and release can be in range while together they would freeze the game,

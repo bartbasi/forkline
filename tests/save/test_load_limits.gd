@@ -433,8 +433,8 @@ func test_the_waves_on_the_map_at_once_stay_within_the_healer_ceiling() -> void:
 
 
 ## A wave of Menders at the ceiling, played: every save while it spawns loads. With one
-## Mender more every save is refused. So live and still to spawn never miss one or
-## count one twice.
+## Mender more Battle.create refuses the level (15.9), so no such save is ever made. So
+## live and still to spawn never miss one or count one twice.
 func test_a_running_wave_counts_its_live_creatures_and_those_still_to_spawn() -> void:
 	for count: int in [Battle.MAX_HEALERS, Battle.MAX_HEALERS + 1]:
 		var raw: Dictionary = game.levels[&"r1_l2"].to_data()
@@ -442,6 +442,9 @@ func test_a_running_wave_counts_its_live_creatures_and_those_still_to_spawn() ->
 		var level: LevelData = LevelData.from_data(raw, game.catalog)
 		assert_not_null(level, "the level with %d Menders" % count)
 		var battle: Battle = Battle.create(level, game.catalog, false, [])
+		if count > Battle.MAX_HEALERS:
+			assert_null(battle, "one Mender over the ceiling: the level never starts")
+			continue
 		battle.lives = Battle.MAX_LIVES
 		battle.start_next_wave()
 		var loads: int = 0

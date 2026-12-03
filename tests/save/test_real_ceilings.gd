@@ -104,10 +104,13 @@ func test_real_runs_and_dailies_stay_far_below_the_ceilings_at_every_tier() -> v
 
 
 func test_the_counts_match_the_save_check() -> void:
-	# The helper counts as the save check does: a wave of MAX_WAKERS Hootlings on the
-	# fixture catalog gives MAX_WAKERS.
-	var b: Battle = Cx.battle(["...1...", "...#...", "...#...", "...#...", "...#...", "...#...", "...#...", "...B..."],
-		[{"groups": [Sx.group("hootling", Battle.MAX_WAKERS)]}, {"groups": [Sx.group("glimmertoad", 1)]}])
+	# The helper counts as the save check does: a wave of MAX_WAKERS - 1 Hootlings and a
+	# Glimmertoad on the fixture catalog give MAX_WAKERS. One Hootling more and
+	# Battle.create refuses the level (15.9), as the save check would refuse its saves.
+	var grid: Array = ["...1...", "...#...", "...#...", "...#...", "...#...", "...#...", "...#...", "...B..."]
+	var b: Battle = Cx.battle(grid, [{"groups": [Sx.group("hootling", Battle.MAX_WAKERS - 1)]}, {"groups": [Sx.group("glimmertoad", 1)]}])
 	assert_not_null(b)
 	if b != null:
-		assert_eq(_wakers_at_once(b, []), Battle.MAX_WAKERS + 1, "the two largest waves")
+		assert_eq(_wakers_at_once(b, []), Battle.MAX_WAKERS, "the two largest waves")
+	assert_null(Cx.battle(grid, [{"groups": [Sx.group("hootling", Battle.MAX_WAKERS)]}, {"groups": [Sx.group("glimmertoad", 1)]}]),
+		"one more is refused at the start")

@@ -137,6 +137,15 @@ const COPPER_GROUND_DARK: Color = Color("71443c")
 const COPPER_ROAD: Color = Color("e8c99a")
 const COPPER_ROAD_EDGE: Color = Color("85603e")
 const COPPER_ROAD_DOT: Color = Color("cfa878")
+# Its scenery (EXPANSION2_LOOK.md 11, step E9.0): leaning crags of pale rust
+# rock and fern fans. Big outlined pieces reach 2:1 on the ground, small light
+# accents 3:1 (tests/theme/test_region9.gd).
+const COPPER_ROCK: Color = Color("d9a07c")
+const COPPER_ROCK_SHADE: Color = Color("c08a68")
+const COPPER_FERN: Color = Color("a3b866")
+const COPPER_FERN_DARK: Color = Color("7d9147")
+const COPPER_CHIP: Color = Color("e8b896")
+const COPPER_TUFT: Color = Color("bccf7d")
 # 10 Saltwind Heights: windswept olive sea grass.
 const SALTWIND_GROUND: Color = Color("5e6049")
 const SALTWIND_GROUND_LIGHT: Color = Color("6c6e54")
@@ -144,6 +153,16 @@ const SALTWIND_GROUND_DARK: Color = Color("52543f")
 const SALTWIND_ROAD: Color = Color("e8c99a")
 const SALTWIND_ROAD_EDGE: Color = Color("85603e")
 const SALTWIND_ROAD_DOT: Color = Color("cfa878")
+# Its scenery (EXPANSION2_LOOK.md 11, step E10.0): low cushions bent by the
+# wind, nothing tall. Gorse is lighter than the plan's #7d8a4c, which was
+# 1.73 on the ground; the old value shades the cushions' lee side.
+const SALTWIND_GORSE: Color = Color("9ea862")
+const SALTWIND_GORSE_SHADE: Color = Color("7d8a4c")
+const SALTWIND_GORSE_FLOWER: Color = Color("eec356")
+const SALTWIND_THRIFT: Color = Color("e7a3b6")
+const SALTWIND_THRIFT_LEAF: Color = Color("a3b08f")
+const SALTWIND_SLATE: Color = Color("b3b6b0")
+const SALTWIND_GRASS: Color = Color("c9cc95")
 # 11 Heatherfold: wine heather moor.
 const HEATHER_GROUND: Color = Color("653951")
 const HEATHER_GROUND_LIGHT: Color = Color("905c78")
@@ -151,6 +170,20 @@ const HEATHER_GROUND_DARK: Color = Color("572e45")
 const HEATHER_ROAD: Color = Color("e8c99a")
 const HEATHER_ROAD_EDGE: Color = Color("85603e")
 const HEATHER_ROAD_DOT: Color = Color("cfa878")
+# Its scenery (EXPANSION2_LOOK.md 11, step E11.0): thin white birches with
+# small airy crowns, low wide heather mounds and peat stacks, all thin lines
+# and low shapes against Blossomvale's round crowns. The flower dots are
+# lighter than the plan's #cf8bb8, which was 1.20 on the mound (now 1.75).
+const HEATHER_BIRCH: Color = Color("efe6d2")
+const HEATHER_BIRCH_DASH: Color = Color("4a3442")
+const HEATHER_BIRCH_LEAF: Color = Color("b5c063")
+const HEATHER_BIRCH_LEAF_DARK: Color = Color("9aa651")
+const HEATHER_MOUND: Color = Color("c27aaa")
+const HEATHER_MOUND_SHADE: Color = Color("a8638f")
+const HEATHER_FLOWER: Color = Color("e9b3d6")
+const HEATHER_PEAT: Color = Color("9a7a62")
+const HEATHER_PEAT_CUT: Color = Color("c4a283")
+const HEATHER_GRASS: Color = Color("c9b98a")
 # 12 Fairmeadow: deep gold-green fairground grass at night.
 const FAIR_GROUND: Color = Color("45440e")
 const FAIR_GROUND_LIGHT: Color = Color("716e31")
@@ -158,6 +191,15 @@ const FAIR_GROUND_DARK: Color = Color("393905")
 const FAIR_ROAD: Color = Color("e8c99a")
 const FAIR_ROAD_EDGE: Color = Color("85603e")
 const FAIR_ROAD_DOT: Color = Color("cfa878")
+# Its scenery (EXPANSION2_LOOK.md 11, step E12.0): sunflower clumps, marigold
+# patches and straw. The fair itself (bunting, tents, lanterns, the well, the
+# clock) stays off the map, so nothing reads as a tier pennant or a tower.
+const FAIR_SUNFLOWER: Color = Color("f2c14e")
+const FAIR_SUNFLOWER_SEED: Color = Color("6b4a26")
+const FAIR_LEAF: Color = Color("8aa64a")
+const FAIR_MARIGOLD: Color = Color("f08a3c")
+const FAIR_MARIGOLD_LEAF: Color = Color("6f8a3a")
+const FAIR_STRAW: Color = Color("e6cf8f")
 # 13 Tenfords: deep green water meadow.
 const TENFORDS_GROUND: Color = Color("244845")
 const TENFORDS_GROUND_LIGHT: Color = Color("4a736f")
@@ -165,6 +207,16 @@ const TENFORDS_GROUND_DARK: Color = Color("1a3c3a")
 const TENFORDS_ROAD: Color = Color("e8c99a")
 const TENFORDS_ROAD_EDGE: Color = Color("85603e")
 const TENFORDS_ROAD_DOT: Color = Color("cfa878")
+# Its scenery (EXPANSION2_LOOK.md 11, step E13.0): pollarded willows, small
+# pools in a reedy bank, flag iris. Switches, leaves and water, never a round
+# crown, so it stays apart from Blossomvale for a deuteranope (11.3). The pool's
+# bank carries its outline; the water inside it is the stream's dark.
+const TENFORDS_POLLARD: Color = Color("b08a64")
+const TENFORDS_SWITCH: Color = Color("a9bd6a")
+const TENFORDS_SWITCH_DARK: Color = Color("8fae5f")
+const TENFORDS_IRIS: Color = Color("f2cf4e")
+const TENFORDS_IRIS_LEAF: Color = Color("7aa06a")
+const TENFORDS_TUFT: Color = Color("c2d08a")
 # 14 Breezy Downs: grey-green downland turf, white chalk roads.
 const DOWNS_GROUND: Color = Color("3d4533")
 const DOWNS_GROUND_LIGHT: Color = Color("666f5a")
@@ -172,6 +224,17 @@ const DOWNS_GROUND_DARK: Color = Color("323a29")
 const DOWNS_ROAD: Color = Color("efdfc4")
 const DOWNS_ROAD_EDGE: Color = Color("8a7764")
 const DOWNS_ROAD_DOT: Color = Color("d8c5a6")
+# Its scenery (EXPANSION2_LOOK.md 11, step E14.0): hawthorns bent by the wind,
+# their trunks leaning hard and their flat crowns streaming downwind, cowslip
+# clusters and wind streaks. No pale chalk patch (spots are pale ovals), no
+# sheep (Puffballs) and no blue flower (cool is the creatures').
+const DOWNS_HAWTHORN: Color = Color("8fa06e")
+const DOWNS_HAWTHORN_SHADE: Color = Color("74865a")
+const DOWNS_THORN_TRUNK: Color = Color("a08c76")
+const DOWNS_MAY: Color = Color("f6efe2")
+const DOWNS_COWSLIP: Color = Color("f2c14e")
+const DOWNS_COWSLIP_LEAF: Color = Color("8fa65c")
+const DOWNS_GRASS: Color = Color("aab58a")
 # 15 Blossomvale: dusky mauve; the blossom pink goes in the scenery.
 const BLOSSOM_GROUND: Color = Color("4d444c")
 const BLOSSOM_GROUND_LIGHT: Color = Color("736972")
@@ -197,6 +260,16 @@ const ICE_DEEP: Color = Color("4f6fa0")
 ## every region's road, not only Starglen's.
 const BARK: Color = Color("8c603e")
 const BARK_TOP: Color = Color("d9bf98")
+# The hilltop `H` (EXPANSION2_LOOK.md 10.1): a flat knoll with a dark cliff
+# face below the spot.
+const KNOLL: Color = Color("b5ab94")
+const KNOLL_FACE: Color = Color("4f4a42")
+# Stepping stones `S` (EXPANSION2_LOOK.md 10.2): dark stream water inside the
+# road's edges, flat stones with a darker side, pale ripple arcs.
+const STREAM: Color = Color("2b4a5a")
+const STEP_STONE: Color = Color("b9b2a3")
+const STEP_STONE_SIDE: Color = Color("7a7266")
+const RIPPLE: Color = Color("a3cad6")
 
 # Buildings.
 const LANTERN: Color = Color("ffc65c")
@@ -230,6 +303,32 @@ const CROW: Color = Color("4f3f46")
 # Tiers 4 to 6 and tower damage (docs/art/EXPANSION2_LOOK.md). A pennant per
 # tier above 3, in cloth red with a cream band, always in an ink outline.
 const PENNANT: Color = Color("b8483a")
+# The second expansion's towers (EXPANSION2_LOOK.md 7.4), region by region.
+# 9: the Firefly Jar's glass. The Tinker's Shed is timber, slate and iron.
+const GLASS: Color = Color("f3e2b0")
+# 10: the Gingerbread House. The Lighthouse is plaster, clay bands, glass and
+# slate. GINGER_DARK is a little lighter than the plan's #8f5a2e (2.93), so
+# the roof's outline reaches 3:1.
+const GINGER: Color = Color("b8783f")
+const GINGER_DARK: Color = Color("966138")
+const ICING: Color = Color("fbf3e6")
+const GUMDROP_A: Color = Color("e0644f")
+const GUMDROP_B: Color = Color("f2c14e")
+const CANE: Color = Color("f6efe2")
+# 11: the Nettle Hut's leaves. The Woodpecker Post is bark, timber, clay and
+# a cream and dark bird with a red crest.
+const NETTLE: Color = Color("86a24a")
+const NETTLE_DARK: Color = Color("5d7a34")
+# 12: brass, for the Golden Well's canopy and coin and the clocks' faces and
+# pendulum. The Wishing Well is stone, timber and slate; the Cuckoo Clock
+# wood, clay, cream and ink.
+const BRASS: Color = Color("d6a43e")
+# 13: no new token. The Gatehouse is stone and slate with a honey flag; the
+# Dovecote plaster, clay and timber with cream doves, and brass for the
+# Royal Dovecote's crown.
+# 14: no new token. The Weather Vane is a stone plinth, a wooden cupola, an
+# iron mast and a brass arrow or pinwheel; the Kite Post a plaster hut with a
+# clay roof, a timber winch and honey and clay kites.
 
 # Night creatures and their sparkles.
 const CREATURE_BASIC: Color = Color("8a93d8")
@@ -272,6 +371,49 @@ const BOSS_HAY_DARK: Color = Color("858caa")
 const BOSS_SNORE: Color = Color("8a97cf")
 const BOSS_TOAD: Color = Color("5c8aaf")
 const BOSS_TOAD_SPOT: Color = Color("c4f4ff")
+# The second expansion's creatures and bosses (EXPANSION2_LOOK.md 8), region
+# by region, all cool. 9: the Gnawler and Rumblefoot.
+const CREATURE_GNAW: Color = Color("9a8fc0")
+const CREATURE_GNAW_TAIL: Color = Color("7a6fa6")
+const BOSS_RUMBLE: Color = Color("8478b8")
+# 10: the Lobber, the Leafcloak and Cragback. The Lobber's pebble is
+# Cragback's rock.
+const CREATURE_LOB: Color = Color("86a0d6")
+const CREATURE_LOB_POUCH: Color = Color("c4cfe6")
+const CREATURE_LEAF: Color = Color("7fb3a2")
+const CREATURE_LEAF_SHADE: Color = Color("2f4a52")
+const BOSS_CRAG: Color = Color("7d8fb0")
+const BOSS_CRAG_ROCK: Color = Color("a3acc2")
+# 11: the Potlid and its tin pot and lid, the Wobbler, Kettlehump and its
+# kettle.
+const CREATURE_POT: Color = Color("8f99c9")
+const CREATURE_POT_TIN: Color = Color("b4bdd6")
+const CREATURE_WOBBLE: Color = Color("9cc3e6")
+const BOSS_KETTLE: Color = Color("7a86b8")
+const BOSS_KETTLE_TIN: Color = Color("aeb7d0")
+# 12: the Popthorn and its spines, the Drumkin and its drum, the Pickpocket
+# and its pouch, Boomtum, its bass drum and its mallet heads.
+const CREATURE_POP: Color = Color("8f9fd0")
+const CREATURE_POP_SPINE: Color = Color("c3a7e8")
+const CREATURE_DRUM: Color = Color("7d88c9")
+const CREATURE_DRUM_SKIN: Color = Color("bcc7ee")
+const CREATURE_PICK: Color = Color("98a9dc")
+const CREATURE_PICK_POUCH: Color = Color("c4c9e6")
+const BOSS_BOOM: Color = Color("6f7cc0")
+const BOSS_BOOM_DRUM: Color = Color("b7c0e6")
+const BOSS_BOOM_MALLET: Color = Color("dfe4f7")
+# 13: the Stiltwalker and its stilts, Highstep.
+const CREATURE_STILT: Color = Color("9b8fd6")
+const CREATURE_STILT_POLE: Color = Color("7f7bb0")
+const BOSS_HIGH: Color = Color("9686cf")
+# 14: the Dropper, the Dartling, Squallwing, its cloud wings and its stone
+# sack. The stones they carry are Cragback's rock, so every thrown or dropped
+# stone looks the same.
+const CREATURE_DROP: Color = Color("7aa6cf")
+const CREATURE_DART: Color = Color("69b8c8")
+const BOSS_SQUALL: Color = Color("7f94c8")
+const BOSS_SQUALL_WING: Color = Color("b9c7ea")
+const BOSS_SQUALL_SACK: Color = Color("98a2c6")
 ## The dirt mound a digging Burrowbelly shows instead of itself.
 const DIRT: Color = Color("856143")
 const BONE: Color = Color("efe6d2")
@@ -389,6 +531,52 @@ static func graphic_pairs() -> Array[PackedStringArray]:
 		PackedStringArray(["INK_LINE", "BOSS_HAY", "Old Hayrick"]),
 		PackedStringArray(["INK_LINE", "BOSS_SNORE", "Snowsnore"]),
 		PackedStringArray(["INK_LINE", "BOSS_TOAD", "Glimmertoad"]),
+		# The second expansion's cast (EXPANSION2_LOOK.md 7 and 8), region by region.
+		PackedStringArray(["INK_LINE", "GLASS", "the Firefly Jar's glass"]),
+		PackedStringArray(["INK_LINE", "CREATURE_GNAW", "the Gnawler"]),
+		PackedStringArray(["INK_LINE", "CREATURE_GNAW_TAIL", "the Gnawler's tail"]),
+		PackedStringArray(["INK_LINE", "BOSS_RUMBLE", "Rumblefoot"]),
+		PackedStringArray(["INK_LINE", "GINGER", "the Gingerbread House's walls"]),
+		PackedStringArray(["INK_LINE", "GINGER_DARK", "the Gingerbread House's roof"]),
+		PackedStringArray(["INK_LINE", "ICING", "the Gingerbread House's icing"]),
+		PackedStringArray(["INK_LINE", "CANE", "the candy canes"]),
+		PackedStringArray(["INK_LINE", "CREATURE_LOB", "the Lobber"]),
+		PackedStringArray(["INK_LINE", "CREATURE_LOB_POUCH", "the Lobber's pouch"]),
+		PackedStringArray(["INK_LINE", "CREATURE_LEAF", "the Leafcloak"]),
+		PackedStringArray(["EYE", "CREATURE_LEAF_SHADE", "the Leafcloak's eyes in its hood"]),
+		PackedStringArray(["INK_LINE", "BOSS_CRAG", "Cragback"]),
+		PackedStringArray(["INK_LINE", "BOSS_CRAG_ROCK", "Cragback's rocks and the Lobber's pebble"]),
+		PackedStringArray(["INK_LINE", "BARK", "the Woodpecker Post's log"]),
+		PackedStringArray(["INK_LINE", "NETTLE", "the Nettle Hut's leaves"]),
+		PackedStringArray(["INK_LINE", "CREATURE_POT", "the Potlid"]),
+		PackedStringArray(["INK_LINE", "CREATURE_POT_TIN", "the Potlid's pot and lid"]),
+		PackedStringArray(["INK_LINE", "CREATURE_WOBBLE", "the Wobbler"]),
+		PackedStringArray(["INK_LINE", "BOSS_KETTLE", "Kettlehump"]),
+		PackedStringArray(["INK_LINE", "BOSS_KETTLE_TIN", "Kettlehump's kettle"]),
+		PackedStringArray(["INK_LINE", "BRASS", "the Golden Well's canopy and the clocks' brass"]),
+		PackedStringArray(["INK_LINE", "WOOD", "the Cuckoo Clock's case"]),
+		PackedStringArray(["INK_LINE", "CREATURE_POP", "the Popthorn"]),
+		PackedStringArray(["INK_LINE", "CREATURE_POP_SPINE", "the Popthorn's spines"]),
+		PackedStringArray(["INK_LINE", "CREATURE_DRUM", "the Drumkin"]),
+		PackedStringArray(["INK_LINE", "CREATURE_DRUM_SKIN", "the Drumkin's drum"]),
+		PackedStringArray(["INK_LINE", "CREATURE_PICK", "the Pickpocket"]),
+		PackedStringArray(["INK_LINE", "CREATURE_PICK_POUCH", "the Pickpocket's pouch"]),
+		PackedStringArray(["INK_LINE", "BOSS_BOOM", "Boomtum"]),
+		PackedStringArray(["INK_LINE", "BOSS_BOOM_DRUM", "Boomtum's bass drum"]),
+		PackedStringArray(["INK_LINE", "BOSS_BOOM_MALLET", "Boomtum's mallet heads"]),
+		PackedStringArray(["INK_LINE", "PLASTER", "the Dovecote's drum and doves"]),
+		PackedStringArray(["INK_LINE", "CREATURE_STILT", "the Stiltwalker"]),
+		PackedStringArray(["INK_LINE", "CREATURE_STILT_POLE", "the Stiltwalker's stilts"]),
+		PackedStringArray(["INK_LINE", "BOSS_HIGH", "Highstep"]),
+		PackedStringArray(["INK_LINE", "CREATURE_DROP", "the Dropper"]),
+		PackedStringArray(["INK_LINE", "CREATURE_DART", "the Dartling"]),
+		PackedStringArray(["INK_LINE", "BOSS_SQUALL", "Squallwing"]),
+		PackedStringArray(["INK_LINE", "BOSS_SQUALL_WING", "Squallwing's cloud wings"]),
+		PackedStringArray(["INK_LINE", "BOSS_SQUALL_SACK", "Squallwing's stone sack"]),
+		# The climb icon (EXPANSION2_LOOK.md 10.4) is FLOUR in ink, as the marks.
+		# The hilltop (EXPANSION2_LOOK.md 10.1).
+		PackedStringArray(["INK_LINE", "KNOLL", "a hilltop knoll's outline"]),
+		PackedStringArray(["KNOLL_FACE", "KNOLL", "a hilltop's cliff face below its flat top"]),
 	]
 	var listed: Dictionary[String, bool] = {}
 	for pair: PackedStringArray in out:
@@ -419,7 +607,7 @@ const FEATURE_GROUNDS: Array[StringName] = [&"hollow_lanes", &"russet_orchards",
 ## The grounds of regions 9 to 16 that have no scenery of their own yet. They
 ## draw plain trees, bushes and tufts in their own colors until step E{r}.0
 ## gives each its region's scenery and takes it off this list.
-const PLAIN_GROUNDS: Array[StringName] = [&"copper_gorge", &"saltwind_heights", &"heatherfold", &"fairmeadow", &"tenfords", &"breezy_downs", &"blossomvale", &"dawnreach"]
+const PLAIN_GROUNDS: Array[StringName] = [&"blossomvale", &"dawnreach"]
 
 
 ## The token name of a ground's color. `role` is GROUND, GROUND_LIGHT,
@@ -463,6 +651,7 @@ static func ground_pairs() -> Array[PackedStringArray]:
 		])
 		if FEATURE_GROUNDS.has(g):
 			out.append(PackedStringArray(["WOOD", road, "%s: a bridge deck over the road below" % g]))
+			out.append(PackedStringArray(["STREAM", road, "%s: a stepping stone tile's water on the road" % g]))
 	return out
 
 
@@ -478,6 +667,10 @@ static func feature_pairs() -> Array[PackedStringArray]:
 		PackedStringArray(["INK_LINE", "BARK", "a stump's outline"]),
 		PackedStringArray(["MOON", "BARK", "the crescent and star on a stump"]),
 		PackedStringArray(["THICKET", "BARK_TOP", "a stump's dark hollow in its pale top"]),
+		PackedStringArray(["STEP_STONE", "STREAM", "a stepping stone on the stream"]),
+		PackedStringArray(["INK_LINE", "STEP_STONE", "a stepping stone's outline"]),
+		PackedStringArray(["RIPPLE", "STREAM", "ripple arcs on the stream"]),
+		PackedStringArray(["ROUTE", "STREAM", "a route line over the stream"]),
 	]
 
 

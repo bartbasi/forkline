@@ -15,7 +15,8 @@ const EVENT_KINDS: Array[StringName] = [
 ## Every tower that fires, with its tier 3 paths in spec order.
 const SHOOTERS: Array[StringName] = [
 	&"sling_post", &"pumpkin_catapult", &"longbow_loft", &"firework_tower",
-	&"bramble_cottage", &"snow_fort", &"moth_lantern",
+	&"bramble_cottage", &"snow_fort", &"moth_lantern", &"firefly_jar",
+	&"lighthouse", &"woodpecker_post", &"nettle_hut", &"dovecote",
 ]
 ## The three attacking towers of the expansion: plain, spec 0 and spec 1 shot sounds.
 const EXPANSION_SHOTS: Dictionary[StringName, Array] = {
@@ -48,7 +49,8 @@ func _event(kind: StringName) -> Dictionary:
 	if kind == &"fired":
 		return _shot(&"sling_post", -1, Vector2i(2, 3))
 	return {
-		"kind": kind, "id": 7, "cell": Vector2i(1, 1), "tower": &"sling_post", "tier": 1, "spec": -1, "gold": 10,
+		"kind": kind, "id": 7, "cell": Vector2i(1, 1), "tower": &"sling_post", "tier": 1, "spec": -1,
+		"gold": 0 if kind == &"leaked" else 10,
 		"enemy": &"yawner", "pos": Vector2i(30000, 50000), "from": Vector2i(20000, 50000),
 		"cells": [Vector2i(1, 1)],
 	}
@@ -278,9 +280,9 @@ func test_every_tower_and_path_has_a_shot_stream() -> void:
 			assert_not_null(service._bank.stream(sound), "%s %d has no stream" % [tower, spec])
 			assert_true(AudioService.SHOT_IDS.has(sound), "%s %d: %s is not a shot" % [tower, spec, sound])
 			seen[sound] = true
-	# Seven attacking towers with three sounds each.
-	assert_eq(seen.size(), 21)
-	assert_eq(AudioService.SHOT_IDS.size(), 21)
+	# Twelve attacking towers with three sounds each.
+	assert_eq(seen.size(), 36)
+	assert_eq(AudioService.SHOT_IDS.size(), 36)
 
 
 func test_bells_bakeries_and_scarecrows_have_no_shot_sound() -> void:

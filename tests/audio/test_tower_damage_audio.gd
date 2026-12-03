@@ -1,7 +1,8 @@
 # Forkline. Copyright 2026 Play, Inc.
 # Free software under the GNU GPL v3 with additional terms: see LICENSE and NOTICE.
 extends "res://tests/base_test.gd"
-## AU2: the sounds of the three tower damage events (architecture 15.5, 15.14):
+## AU2: the sounds of the three tower damage events (architecture 15.5, 15.14),
+## for an attacker with no sound of its own (regions 9 to 13 give some their own):
 ## mapping, the quiet and limited hit, the messages that always play, the
 ## toggle, and the mix.
 
@@ -24,7 +25,7 @@ func after_each() -> void:
 func _event(kind: StringName, cell: Vector2i = Vector2i(2, 3)) -> Dictionary:
 	match kind:
 		&"tower_hit":
-			return {"kind": kind, "cell": cell, "id": 4, "enemy": &"gnawler", "damage": 5, "health": 95}
+			return {"kind": kind, "cell": cell, "id": 4, "enemy": &"goldnose", "damage": 5, "health": 95}
 		&"knocked_out":
 			return {"kind": kind, "cell": cell, "tower": &"sling_post"}
 	return {"kind": kind, "cell": cell, "tower": &"sling_post", "gold": 20}

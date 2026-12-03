@@ -17,3 +17,6 @@ var max_gates: int = 3
 var bubble_ms: int = 2000
 var region_stars: Array[int] = []
 var run_stars: int = 12
+var repair_pct: int = 40                               # docs/ARCHITECTURE.md 15.5: a repair's price
+var score_life_pct: int = 20                           # 15.6: a life's value, in percent of the Normal starting gold
+var score_relaxed_pct: int = 50                        # 15.6: the score on Relaxed, in percent

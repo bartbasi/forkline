@@ -9,6 +9,7 @@ extends RefCounted
 const USES: PackedStringArray = ["twist", "card", "risk"]
 const TOWER_ADD_STATS: PackedStringArray = [
 	"damage", "reload_ms", "reach", "splash", "slow_pct", "targets", "boost_pct", "boost_damage",
+	"health",
 ]
 const TOWER_PCT_STATS: PackedStringArray = ["damage", "reload_ms"]
 const MAX_FIXED_CELLS: int = 8
@@ -249,6 +250,8 @@ static func tower_stats(base: TowerStats, tower: StringName, effects: Array[Dict
 				out.boost_pct += amount
 			"boost_damage":
 				out.boost_damage += amount
+			"health":
+				out.health += amount
 	for effect: Dictionary in effects:
 		if effect["type"] != "tower_pct" or effect["tower"] != id:
 			continue
@@ -270,6 +273,8 @@ static func tower_stats(base: TowerStats, tower: StringName, effects: Array[Dict
 	out.slow_pct = clampi(out.slow_pct, 1, 90) if base.slow_ms > 0 else 0
 	out.boost_pct = maxi(out.boost_pct, 0)
 	out.boost_damage = maxi(out.boost_damage, 0)
+	# docs/ARCHITECTURE.md 15.21: at least 1 on a block with health, and 0 on one without.
+	out.health = maxi(out.health, 1) if base.health > 0 else 0
 	# 14.4: pulses, lines and lures have no splash, and pulses and lines one target, so no
 	# card gives them a number the sim never uses.
 	if base.pulse or base.line > 0 or base.lure_ms > 0:
