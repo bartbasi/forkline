@@ -15,13 +15,17 @@ const NEAR: Array[Vector2i] = [Vector2i(2, 1), Vector2i(4, 1)]
 const FAR: Array[Vector2i] = [Vector2i(1, 1), Vector2i(5, 1)]
 
 
-## The damage fixture's catalog with two more towers that are copies of the Sling Post under the ids of
-## region 9, so the sim can hold them and the view draws their own looks: the Firefly Jar and the
-## Tinker's Shed. data/stats/ has neither yet (E9.1).
+## The towers of regions 9 to 11 that data/stats/ does not have yet (E9.1 to E11.1). Each is a copy of the Sling
+## Post under the real id, so the sim can hold it and the view draws its own look.
+const COPIED_TOWERS: Array[String] = ["firefly_jar", "tinkers_shed", "lighthouse", "gingerbread_house", "woodpecker_post", "nettle_hut"]
+
+
+## The damage fixture's catalog with the towers of COPIED_TOWERS and two creatures that throw: the Lobber and
+## Cragback (a boss), copies of the test biter with a reach of 4 and 5 tiles. data/stats/ has none of them yet.
 static func catalog() -> Catalog:
 	var files: Array = Dx.stats_files()
 	var towers: Array = files[0]["towers"]
-	for id: String in ["firefly_jar", "tinkers_shed"]:
+	for id: String in COPIED_TOWERS:
 		for t: Dictionary in towers:
 			if t["id"] == "sling_post":
 				var copy: Dictionary = t.duplicate(true)
@@ -30,9 +34,23 @@ static func catalog() -> Catalog:
 				copy["plural"] = id.capitalize() + "s"
 				for spec: Dictionary in copy["specs"]:
 					spec["id"] = "%s_%s" % [id, spec["id"]]
-					spec["name"] = "%s %s" % [id.capitalize(), spec["name"]]
+					spec["name"] = "Path %s" % (spec["id"] as String).right(1)
 				towers.append(copy)
 				break
+	var enemies: Array = files[1]["enemies"]
+	for item: Dictionary in enemies.duplicate():
+		if item["id"] == "test_biter":
+			for id: String in ["lobber", "cragback"]:
+				var thrower: Dictionary = item.duplicate(true)
+				thrower["id"] = id
+				thrower["name"] = id.capitalize()
+				thrower["health"] = 100000
+				thrower["tower_attack"]["reach"] = 400 if id == "lobber" else 500
+				if id == "cragback":
+					thrower["boss"] = true
+					thrower["lives"] = 20
+				enemies.append(thrower)
+			break
 	return Catalog.from_data(files[0], files[1], files[2])
 
 

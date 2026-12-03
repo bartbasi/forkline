@@ -49,3 +49,7 @@ var release: Dictionary = {}
 ## "pick": StringName (&"nearest", &"costly" or &"all")}, or {} for none.
 var tower_attack: Dictionary = {}
 var cloak: int = 0                                     # 15.21: only a tower within this reach of it can aim at it; 0 for none
+## 15.21: every other creature within reach has this much more armor. {"armor": int, "reach": int},
+## or {} for none.
+var lend: Dictionary = {}
+var cap_pct: int = 0                                   # 15.21: no hit takes more than this percent of its max health; 0 for none

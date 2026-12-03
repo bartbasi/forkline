@@ -24,7 +24,7 @@ const ENEMY_OPTIONAL: PackedStringArray = [
 	"flying", "boss", "bubble", "heal", "heal_reach", "heal_ms", "split_into", "split_count",
 	"split_gap_ms", "break_ms", "summon", "speed_up", "release", "regrow", "regrow_ms", "mist", "dazzle",
 	"nap_ms", "dig_first_ms", "dig_every_ms", "dig_ms", "grow_pct", "grow_cap_pct", "yawn_ms", "yawn_reach",
-	"doze_ms", "blink_ms", "blink_tiles", "wake_reach", "tower_attack", "cloak",
+	"doze_ms", "blink_ms", "blink_tiles", "wake_reach", "tower_attack", "cloak", "lend", "cap_pct",
 ]
 ## tower_attack's picks (docs/ARCHITECTURE.md 15.5).
 const PICKS: PackedStringArray = ["nearest", "costly", "all"]
@@ -164,7 +164,7 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 		&"attack":
 			required.append_array(["hits", "damage", "reload_ms"])
 			optional.append_array(["splash", "targets", "pierce", "slow_pct", "slow_ms", "pulse", "line", "lure_ms",
-				"jumps", "jump_reach", "build_step", "build_max", "build_keep_ms"])
+				"jumps", "jump_reach", "build_step", "build_max", "build_keep_ms", "peck", "sting", "sting_ms"])
 		&"slow":
 			required.append_array(["hits", "slow_pct", "slow_ms"])
 		&"boost":
@@ -231,6 +231,13 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 	if item.has("build_keep_ms") and not item.has("build_step"):
 		chk.fail(path, "build_keep_ms comes only with build_step")
 	stats.thorns = chk.integer(item, "thorns", path, 1, 100000)
+	# 15.21: the Woodpecker Post's pecks and the Nettle Hut's sting. A sting lasts whole
+	# sting ticks of 0.5 s.
+	stats.peck = chk.integer(item, "peck", path, 1, 1000)
+	stats.sting = chk.integer(item, "sting", path, 1, 100000)
+	stats.sting_ms = chk.integer(item, "sting_ms", path, 500, 60000, 500)
+	if item.has("sting") != item.has("sting_ms"):
+		chk.fail(path, "sting and sting_ms come together")
 	# 14.4: one way of attacking at most, with no splash, and one target for pulses and lines.
 	var ways: int = (1 if stats.pulse else 0) + (1 if stats.line > 0 else 0) + (1 if stats.lure_ms > 0 else 0)
 	if ways > 1:
@@ -250,12 +257,17 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 		chk.fail(path, "build_step comes with one target and no splash, pulse, line or lure_ms")
 	if item.has("build_step") and item.has("jumps"):
 		chk.fail(path, "holds at most one of jumps and build_step")
+	# 15.21: at most one of the fields that say whom a tower aims at first. The Fox Den's
+	# pounce_pct joins them with region 15.
+	var firsts: int = (1 if item.has("lure_ms") else 0) + (1 if item.has("peck") else 0) + (1 if item.has("sting") else 0)
+	if firsts > 1:
+		chk.fail(path, "holds at most one of lure_ms, peck and sting")
 	return stats
 
 
 ## 14.4: pulse, line and lure_ms are on every stat block of a tower or on none, so its
 ## way of attacking never changes with its tier, tiers 4 to 6 included (15.2). The same
-## for health (15.5), jumps and build_step (15.21).
+## for health (15.5), jumps, build_step, peck and sting (15.21).
 static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> void:
 	var blocks: Array[TowerStats] = []
 	blocks.append_array(type._tiers)
@@ -278,6 +290,14 @@ static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> 
 	for block: TowerStats in blocks:
 		if (block.build_step > 0) != (blocks[0].build_step > 0):
 			chk.fail(path, "build_step is on every stat block or on none")
+			break
+	for block: TowerStats in blocks:
+		if (block.peck > 0) != (blocks[0].peck > 0):
+			chk.fail(path, "peck is on every stat block or on none")
+			break
+	for block: TowerStats in blocks:
+		if (block.sting > 0) != (blocks[0].sting > 0):
+			chk.fail(path, "sting is on every stat block or on none")
 			break
 	# 15.5: health is on every stat block of a tower or on none.
 	for block: TowerStats in blocks:
@@ -358,6 +378,9 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 		if item.has("tower_attack"):
 			type.tower_attack = _read_tower_attack(item["tower_attack"], DataCheck.join(path, "tower_attack"), chk)
 		type.cloak = chk.integer(item, "cloak", path, 1, 1000)                  # 15.21
+		if item.has("lend"):
+			type.lend = _read_lend(item["lend"], DataCheck.join(path, "lend"), chk)
+		type.cap_pct = chk.integer(item, "cap_pct", path, 1, 100)              # 15.21
 		if type.id == &"":
 			continue
 		if _enemies.has(type.id):
@@ -370,7 +393,7 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 	# others itself, so releases cannot chain, and a flyer releases only flyers
 	# (a walker needs a road step to start from, RULES 6.2). So does a gate breaker: it
 	# walks the route with no gates, where a released walker could have no open way on.
-	# A summoned creature never heals.
+	# A summoned creature never heals, wakes others or lends armor.
 	for id: StringName in _enemy_ids:
 		var type: EnemyType = _enemies[id]
 		var path: String = paths[id]
@@ -386,6 +409,9 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 			# The same for wakers (Battle.MAX_WAKERS, docs/ARCHITECTURE.md 14.4).
 			if summoned != null and summoned.wake_reach > 0:
 				chk.fail(DataCheck.join(path, "summon.enemy"), "a summoned creature cannot wake others")
+			# The same for lenders (Battle.MAX_AURAS, docs/ARCHITECTURE.md 15.21).
+			if summoned != null and not summoned.lend.is_empty():
+				chk.fail(DataCheck.join(path, "summon.enemy"), "a summoned creature cannot lend armor")
 		if not type.release.is_empty():
 			_check_released(type, type.release["enemy"], DataCheck.join(path, "release.enemy"), chk)
 
@@ -454,6 +480,18 @@ static func _read_tower_attack(data: Variant, path: String, chk: DataCheck) -> D
 		"reach": chk.integer(item, "reach", path, 1, 1000, 1, 1),
 		"every_ms": chk.integer(item, "every_ms", path, 50, 600000, 50, 50),
 		"pick": pick,
+	}
+
+
+## docs/ARCHITECTURE.md 15.21: a lend, {"armor": 1 to 1,000, "reach": 1 to 1,000}. {} when it is
+## not an object.
+static func _read_lend(data: Variant, path: String, chk: DataCheck) -> Dictionary:
+	if not chk.object(data, path, ["armor", "reach"]):
+		return {}
+	var item: Dictionary = data
+	return {
+		"armor": chk.integer(item, "armor", path, 1, 1000, 1, 1),
+		"reach": chk.integer(item, "reach", path, 1, 1000, 1, 1),
 	}
 
 

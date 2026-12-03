@@ -21,33 +21,66 @@ const MAX_FLASHES: int = 90
 ## PRIZE (the huge pumpkin). The Bramble Cottage sends one ring of THORNS out to its reach, the Snow
 ## Fort rolls one SNOWBALL (BIG_SNOWBALL for the Big Snowball path) from its center to the end of its
 ## line, and the Moth Lantern sends a BEAM of light to each flyer it lures. The Firefly Jar sends one
-## SPARK: a zigzag bolt from the jar through each creature it jumps to, in hit order.
-enum Look { PEBBLE, STONE, PUMPKIN, JAM, ARROW, GIANT_ARROW, ROCKET, BLOOM, SKYROCKET, PRIZE, THORNS, SNOWBALL, BIG_SNOWBALL, BEAM, SPARK }
+## SPARK: a zigzag bolt from the jar through each creature it jumps to, in hit order. The Lighthouse
+## sends LIGHT, a beam that is wider and brighter the more it has built up. The Woodpecker Post flicks
+## a PECK, a wood chip that leaves chips where it lands, and the Nettle Hut a STING, a nettle leaf that
+## leaves pins. LOB and BOULDER are not towers' shots: the Lobber's pebble and Cragback's boulder fly
+## from the creature to the tower they hit (tower damage, 15.5). The Dovecote's DOVE is a soft pale streak with a
+## small dove at its head. SPINE is one spine of a Popthorn's or Boomtum's burst, flying from where it burst to a
+## tower it hits. KITE is the Kite Post's sweep: a quick ribbon of honey and clay slats from the kite along the sim's
+## line. POUNCE and POUNCE_SILVER are the Fox Den's leap, a streak from the den to its target (orange, or silver for
+## the Silver Fox). ACORN is the Treehouse's nut, lobbed from its house. DROP and SACK are the stone a Dropper and
+## Squallwing let fall on a tower, NIP the Goldnose's quick nip from its snout and GRAB the reach of Grabblepaws'
+## near hand (tower damage, 15.5); none of them is a tower's shot.
+enum Look { PEBBLE, STONE, PUMPKIN, JAM, ARROW, GIANT_ARROW, ROCKET, BLOOM, SKYROCKET, PRIZE, THORNS, SNOWBALL, BIG_SNOWBALL, BEAM, SPARK, LIGHT, PECK, STING, LOB, BOULDER, DOVE, SPINE, KITE, POUNCE, POUNCE_SILVER, ACORN, DROP, SACK, NIP, GRAB }
 ## The short marks, in the order of their lifetimes below. BITE is a creature's bite on a tower and
-## HAMMER the Tinker's hammer spark on a tower it mended (tower damage, 15.5).
-enum Fx { HIT, RING, BURST, PLUS, COIN, WHOOSH, PULSE, MUZZLE, SPLASH, BITE, HAMMER }
-## PULSE colors: a heal ring, a release ring, a gate ring, a yawn ring, a stomp ring.
-enum Hue { HEAL, RELEASE, GATE, YAWN, STOMP }
+## HAMMER the Tinker's hammer spark on a tower it mended (tower damage, 15.5). CRUMBS is the shower
+## of biscuit and icing a Gingerbread House gives when it is hit, and THORN_STAR the candy cane star
+## its thorns leave on the creature that hit it. COINS is the fountain of round brass coins a Wishing Well adds to
+## a defeat, and SPINES the ring of spines a Popthorn or Boomtum bursts into. SEEDS is the soft puff of pale seeds
+## a Fluffle gives when it fluffs back to full health, and when Old Midnight calls Fluffles.
+enum Fx { HIT, RING, BURST, PLUS, COIN, WHOOSH, PULSE, MUZZLE, SPLASH, BITE, HAMMER, CRUMBS, THORN_STAR, COINS, SPINES, SEEDS }
+## PULSE colors: a heal ring, a release ring, a gate ring, a yawn ring, a stomp ring, a hold ring, a hush ring.
+enum Hue { HEAL, RELEASE, GATE, YAWN, STOMP, HOLD, HUSH }
 
 ## Per look: speed in cells a second, the shortest and longest flight in seconds, the arc height
 ## in cells.
 ## A thorn ring has no length: it takes SHORTEST (= LONGEST) to open out to its reach.
-const SPEED: Array[float] = [22.0, 18.0, 18.0, 18.0, 34.0, 30.0, 28.0, 28.0, 24.0, 16.0, 1.0, 14.0, 12.0, 40.0, 36.0]
-const SHORTEST: Array[float] = [0.05, 0.05, 0.11, 0.11, 0.05, 0.05, 0.05, 0.05, 0.05, 0.12, 0.3, 0.14, 0.16, 0.06, 0.08]
-const LONGEST: Array[float] = [0.16, 0.18, 0.16, 0.16, 0.14, 0.16, 0.13, 0.13, 0.2, 0.17, 0.3, 0.36, 0.4, 0.14, 0.2]
-const ARC: Array[float] = [0.08, 0.1, 0.9, 0.9, 0.0, 0.0, 0.1, 0.15, 0.05, 1.1, 0.0, 0.0, 0.0, 0.0, 0.0]
+const SPEED: Array[float] = [22.0, 18.0, 18.0, 18.0, 34.0, 30.0, 28.0, 28.0, 24.0, 16.0, 1.0, 14.0, 12.0, 40.0, 36.0, 60.0, 30.0, 26.0, 14.0, 12.0, 14.0, 14.0, 40.0, 44.0, 44.0, 20.0, 12.0, 11.0, 28.0, 14.0]
+const SHORTEST: Array[float] = [0.05, 0.05, 0.11, 0.11, 0.05, 0.05, 0.05, 0.05, 0.05, 0.12, 0.3, 0.14, 0.16, 0.06, 0.08, 0.05, 0.06, 0.07, 0.18, 0.2, 0.18, 0.14, 0.12, 0.07, 0.07, 0.12, 0.2, 0.22, 0.08, 0.18]
+const LONGEST: Array[float] = [0.16, 0.18, 0.16, 0.16, 0.14, 0.16, 0.13, 0.13, 0.2, 0.17, 0.3, 0.36, 0.4, 0.14, 0.2, 0.08, 0.14, 0.18, 0.22, 0.24, 0.24, 0.24, 0.2, 0.14, 0.14, 0.24, 0.24, 0.24, 0.14, 0.24]
+const ARC: Array[float] = [0.08, 0.1, 0.9, 0.9, 0.0, 0.0, 0.1, 0.15, 0.05, 1.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.12, 0.7, 0.9, 0.25, 0.35, 0.05, 0.18, 0.18, 0.4, 0.22, 0.2, 0.0, 0.12]
 ## Per Fx: how long it lasts, in seconds.
-const LIFE: Array[float] = [0.18, 0.28, 0.5, 0.6, 0.55, 0.35, 0.45, 0.26, 0.75, 0.34, 0.5]
+const LIFE: Array[float] = [0.18, 0.28, 0.5, 0.6, 0.55, 0.35, 0.45, 0.26, 0.75, 0.34, 0.5, 0.6, 0.4, 0.9, 0.5, 0.8]
 const BURST_COLORS: Array[Color] = [Palette.HONEY, Palette.ROOF_CLAY, Palette.SPARKLE, Palette.SPARKLE_LILAC]
-const HUES: Array[Color] = [Palette.HP_FILL, Palette.SPARKLE_LILAC, Palette.SPARKLE, Palette.BUBBLE, Palette.ROOF_CLAY]
+const HUES: Array[Color] = [Palette.HP_FILL, Palette.SPARKLE_LILAC, Palette.SPARKLE, Palette.BUBBLE, Palette.ROOF_CLAY, Palette.BRASS, Palette.FLOUR]
 ## A bolt stays drawn this long after it reaches its last creature, fading, so the zigzag can be read.
 const SPARK_HOLD: float = 0.14
+## A Lighthouse beam stays this long, fading, so its width can be read. MapView gives it to launch().
+const LIGHT_HOLD: float = 0.14
+## A beam's full width at no build up and at the full build up, in cells. It widens as it builds.
+const LIGHT_WIDTH_MIN: float = 0.16
+const LIGHT_WIDTH_MAX: float = 0.5
+## How many crumbs one hit on a decoy shows.
+const CRUMB_COUNT: int = 9
+## How many thorns the star of a thorn hit has.
+const STAR_THORNS: int = 8
 ## A bolt's zigzag: segments to a leg (by length), and how far each bend leaves the line, in cells.
 const SPARK_SEGMENT: float = 0.24
 const SPARK_MAX_SEGMENTS: int = 6
 const SPARK_BEND: float = 0.07
+## The most coins one fountain shows, and how many spines a burst's ring has.
+const MAX_COINS: int = 6
+const RING_SPINES: int = 10
 ## How many hammers one `mended` shows, so the cap of MAX_FLASHES holds.
 const MAX_HAMMERS: int = 8
+## The most seeds one puff of fluff shows.
+const SEED_COUNT: int = 7
+## The Kite Post's ribbon: slats to the cell, and how far the ribbon waves off the line, in cells.
+const RIBBON_SLAT: float = 0.16
+const RIBBON_WAVE: float = 0.05
+## How long the ribbon stays, fading, after it reaches the end of the line.
+const RIBBON_HOLD: float = 0.1
 ## The most hit marks one pulse or one line makes, so a crowd stays calm and the cap of MAX_FLASHES holds.
 const MAX_MARKED: int = 12
 ## A snowball is drawn this much smaller than the line it hits, which is as wide as the sim's.
@@ -82,6 +115,8 @@ class Shot:
 	## after t1. Other shots have no points and hold 0.
 	var path: PackedVector2Array = PackedVector2Array()
 	var hold: float = 0.0
+	## LIGHT: how much the Lighthouse has built up, 0 to 1. Other shots hold 0.
+	var power: float = 0.0
 
 
 class Flash:
@@ -111,11 +146,16 @@ var shots: Array[Shot] = []
 var flashes: Array[Flash] = []
 var now: float = 0.0
 ## For tests: how many shots of each look were launched, and how many marks of each Fx.
-var launched: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-var marked: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+var launched: PackedInt32Array = PackedInt32Array()
+var marked: PackedInt32Array = PackedInt32Array()
 var _drawn_last: bool = false
 var _tex: Texture2D
 var _pieces: Array[MapAtlas.Entry] = []
+
+
+func _init() -> void:
+	launched.resize(Look.size())
+	marked.resize(Fx.size())
 
 
 ## Which look a tower's shot has. Bells and Bakeries never fire.
@@ -129,6 +169,21 @@ static func look_for(tower: StringName, spec: int) -> int:
 			return Look.BEAM
 		&"firefly_jar":
 			return Look.SPARK
+		&"lighthouse":
+			return Look.LIGHT
+		&"woodpecker_post":
+			return Look.PECK
+		&"nettle_hut":
+			return Look.STING
+		&"dovecote":
+			return Look.DOVE
+		&"kite_post":
+			return Look.KITE
+		&"fox_den":
+			# The Silver Fox is the first path, the Leaping Fox the second.
+			return Look.POUNCE_SILVER if spec == 0 else Look.POUNCE
+		&"treehouse":
+			return Look.ACORN
 		&"sling_post":
 			return Look.STONE if spec == 1 else Look.PEBBLE
 		&"pumpkin_catapult":
@@ -144,9 +199,9 @@ static func look_for(tower: StringName, spec: int) -> int:
 	return Look.PEBBLE
 
 
-## True for the Snow Fort's looks: one ball along the sim's line.
+## True for the looks that follow the sim's line: the Snow Fort's one ball and the Kite Post's one ribbon.
 static func is_line(look: int) -> bool:
-	return look == Look.SNOWBALL or look == Look.BIG_SNOWBALL
+	return look == Look.SNOWBALL or look == Look.BIG_SNOWBALL or look == Look.KITE
 
 
 ## True for the looks whose picture has a true size, kept in Shot.radius: a thorn ring's reach and a
@@ -158,7 +213,57 @@ static func has_extent(look: int) -> bool:
 ## True for the looks that make their hit marks when they are launched, on each target at the moment
 ## the picture passes it: the thorn ring, the rolling snowball and the Firefly Jar's bolt.
 static func look_is_placed(look: int) -> bool:
-	return look == Look.THORNS or is_line(look) or look == Look.SPARK
+	return look == Look.THORNS or is_line(look) or look == Look.SPARK or look == Look.LIGHT
+
+
+## True for the towers that have two places a shot can leave from, one on each side, by their look:
+## the Sweeping Lamp's two reflectors, Twin Beaks' two birds and the Nettle Patch's two clumps. The
+## shot leaves from the side the target is on (muzzle's `index` 1 is the left one).
+static func has_sides(tower: StringName, tier: int, spec: int) -> bool:
+	if tier < 3 or spec != 1:
+		return false
+	return tower == &"lighthouse" or tower == &"woodpecker_post" or tower == &"nettle_hut"
+
+
+## Which look a creature's throw at a tower has: the Lobber's pebble, Cragback's boulder. -1 for a
+## creature that does not throw (a biter, a stomper, a dropper).
+static func throw_look(enemy: StringName) -> int:
+	match enemy:
+		&"lobber":
+			return Look.LOB
+		&"cragback":
+			return Look.BOULDER
+		&"dropper":
+			return Look.DROP
+		&"squallwing":
+			return Look.SACK
+		&"goldnose":
+			return Look.NIP
+		&"grabblepaws":
+			return Look.GRAB
+	return -1
+
+
+## Where a creature's throw, drop, nip or grab leaves from, from the middle of its box: `size` is the box side in
+## pixels, `side` is 1 when it faces right and -1 when it faces left. The Lobber and Cragback heave from a raised hand,
+## a Dropper and Squallwing let the stone go from the net or the sack below them, the Goldnose nips from its snout tip
+## (the BONE dot) and Grabblepaws reaches from the hand of its near arm.
+static func throw_from(look: int, size: float, side: float) -> Vector2:
+	match look:
+		Look.DROP:
+			return Vector2(0.0, 0.2 * size)
+		Look.SACK:
+			return Vector2(0.0, 0.29 * size)
+		Look.NIP:
+			return Vector2(side * 0.48 * size, -0.07 * size)
+		Look.GRAB:
+			return Vector2(side * 0.4 * size, -0.19 * size)
+	return Vector2(side * 0.2 * size, -0.12 * size)
+
+
+## How wide the Lighthouse's beam is, in pixels, at `power` 0 to 1 of its build up.
+static func light_width(power: float) -> float:
+	return CELL * lerpf(LIGHT_WIDTH_MIN, LIGHT_WIDTH_MAX, clampf(power, 0.0, 1.0))
 
 
 ## True for the catapult's looks: they fly high, show their splash area and land with a splash.
@@ -211,13 +316,53 @@ static func _muzzle_full(tower: StringName, cell: Vector2i, tier: int, spec: int
 				var lamps: Array[Vector2] = [Vector2(0.30, -0.34), Vector2(0.35, -0.16), Vector2(0.44, 0.02)]
 				return c + (lamps[index % 3] + Vector2(0.0, -lift)) * CELL
 			return c + Vector2(0.30, -0.31 - lift) * CELL
+		&"lighthouse":
+			# The lantern room's middle, or the reflector on one side of the Sweeping Lamp (index 1 is left).
+			if tier >= 3 and spec == 1:
+				return c + Vector2(-0.31 if index == 1 else 0.31, -0.58 - lift) * CELL
+			return c + Vector2(0.0, -0.435 if (tier >= 3 and spec == 0) else -0.40) * CELL + Vector2(0.0, -lift * CELL)
+		&"woodpecker_post":
+			# A bird's head: the one that clings low on the right, the one standing on the broken top, or
+			# the second one low on the left of Twin Beaks (index 1).
+			if tier >= 3 and spec == 0:
+				return c + Vector2(0.20, -0.57 - lift) * CELL
+			if tier >= 3 and spec == 1 and index == 1:
+				return c + Vector2(-0.20, -0.03 - lift) * CELL
+			return c + Vector2(0.19, -0.31 - lift) * CELL
+		&"nettle_hut":
+			# The crown, the top of the Great Nettle's stalk, or a clump of the Nettle Patch (index 1 is left).
+			if tier >= 3 and spec == 0:
+				return c + Vector2(0.0, -0.62 - lift) * CELL
+			if tier >= 3 and spec == 1:
+				return c + Vector2(-0.40 if index == 1 else 0.40, 0.08 - lift) * CELL
+			return c + Vector2(0.0, -0.30 - lift) * CELL
+		&"dovecote":
+			# The crown of the cote, where the doves leave from.
+			return c + Vector2(0.0, -0.56 - lift) * CELL
+		&"kite_post":
+			# The kite itself: the middle of the box kite, of the one diamond, or of the train.
+			if tier >= 3 and spec == 0:
+				return c + Vector2(0.32, -0.52 - lift) * CELL
+			if tier >= 3 and spec == 1:
+				return c + Vector2(0.28, -0.41 - lift) * CELL
+			return c + Vector2(0.32, -0.46 - lift) * CELL
+		&"fox_den":
+			# The fox's head: the Silver Fox sitting up, the Leaping Fox in the air, or the sitting fox.
+			if tier >= 3 and spec == 0:
+				return c + Vector2(0.14, -0.39 - lift) * CELL
+			if tier >= 3 and spec == 1:
+				return c + Vector2(0.02, -0.34 - lift) * CELL
+			return c + Vector2(0.11, -0.35 - lift) * CELL
+		&"treehouse":
+			# The window of the house in the crown, where the acorns are thrown from.
+			return c + Vector2(0.25, -0.17 - lift) * CELL
 	return c + Vector2(0.0, -0.5) * CELL
 
 
 ## Starts a shot and returns the time it arrives. `splash` is the splash radius in pixels of a shot
 ## that lands on a spot (a lobbed shot, a Rocket, a Bloom). A lobbed shot draws it on the ground while
 ## it flies, and the landing splash or burst has it. 0 draws no area. A mark is made where it leaves.
-func launch(look: int, from: Vector2, to: Vector2, target: int, at_time: float, splash: float = 0.0) -> float:
+func launch(look: int, from: Vector2, to: Vector2, target: int, at_time: float, splash: float = 0.0, power: float = 0.0, hold: float = 0.0) -> float:
 	var length_cells: float = from.distance_to(to) / CELL
 	var flight: float = clampf(length_cells / SPEED[look], SHORTEST[look], LONGEST[look])
 	if shots.size() >= MAX_SHOTS:
@@ -231,6 +376,8 @@ func launch(look: int, from: Vector2, to: Vector2, target: int, at_time: float, 
 	s.t1 = at_time + flight
 	s.target = target
 	s.radius = splash if (lands_on_spot(look) or has_extent(look)) else 0.0
+	s.power = clampf(power, 0.0, 1.0)
+	s.hold = hold
 	shots.append(s)
 	launched[look] += 1
 	_add_flash(Fx.MUZZLE, from, at_time, 1.0, look, 1.0, (to - from).angle())
@@ -278,6 +425,33 @@ func add_bite(at: Vector2, at_time: float) -> void:
 ## The Tinker's hammer over a tower it mended: two taps and a spark at each.
 func add_hammer(at: Vector2, at_time: float) -> void:
 	_add_flash(Fx.HAMMER, at, at_time, 1.0, 0, 1.0)
+
+
+## The shower of crumbs a Gingerbread House gives when something hits it: biscuit and icing flying up
+## and falling, with a few flat shards.
+func add_crumbs(at: Vector2, at_time: float) -> void:
+	_add_flash(Fx.CRUMBS, at, at_time, 1.0, 0, 1.0)
+
+
+## The candy cane star of a thorn hit on a creature, round `at`.
+func add_thorn_star(at: Vector2, at_time: float) -> void:
+	_add_flash(Fx.THORN_STAR, at, at_time, 1.0, 0, 1.0)
+
+
+## The coins a Wishing Well adds to a defeat: `count` round brass coins that leap out of `at` and fall.
+func add_coins(at: Vector2, at_time: float, count: int, big: float = 1.0) -> void:
+	_add_flash(Fx.COINS, at, at_time, big, clampi(count, 1, MAX_COINS), 1.0)
+
+
+## The ring of spines a Popthorn or Boomtum bursts into at `at`, `radius` pixels wide at its widest.
+func add_spines(at: Vector2, at_time: float, radius: float) -> void:
+	_add_flash(Fx.SPINES, at, at_time, radius, 0, 1.0)
+
+
+## The puff of pale seeds a Fluffle gives when it fluffs back, and when Old Midnight calls Fluffles. `size` 1.0 is
+## a Fluffle's, a boss's is bigger.
+func add_seeds(at: Vector2, at_time: float, size: float = 1.0) -> void:
+	_add_flash(Fx.SEEDS, at, at_time, size, 0, 1.0)
 
 
 ## A bubble pop ring.
@@ -431,6 +605,16 @@ func _draw() -> void:
 				_draw_bite(f, k)
 			Fx.HAMMER:
 				_draw_hammer(f, k)
+			Fx.CRUMBS:
+				_draw_crumbs(f, k)
+			Fx.THORN_STAR:
+				_draw_thorn_star(f, k)
+			Fx.COINS:
+				_draw_coins(f, k)
+			Fx.SPINES:
+				_draw_spines(f, k)
+			Fx.SEEDS:
+				_draw_seeds(f, k)
 
 
 # Drawing. Every part is a quad of the MapAtlas sheet (ShotPieces), so a whole frame of shots and
@@ -572,6 +756,82 @@ func _draw_muzzle(f: Flash, k: float) -> void:
 			_disc(f.at, CELL * 0.2 * (1.0 - 0.4 * k), Color(Palette.GLOW, 0.55 * a))
 			_disc(f.at, CELL * 0.08 * (1.0 - 0.4 * k), Color(Palette.LANTERN_CORE, a))
 			_star(f.at, CELL * 0.16 * (0.6 + 0.4 * e), false, k * 1.2, Color(Palette.LANTERN_CORE, a))
+		Look.LIGHT:
+			# The lamp flares wider than a lantern: a big glow, a core and an eight point star.
+			_disc(f.at, CELL * 0.3 * (1.0 - 0.4 * k), Color(Palette.GLOW, 0.6 * a))
+			_disc(f.at, CELL * 0.11 * (1.0 - 0.4 * k), Color(Palette.LANTERN_CORE, a))
+			_star(f.at, CELL * 0.24 * (0.6 + 0.4 * e), true, k * 0.8, Color(Palette.LANTERN_CORE, a))
+		Look.PECK:
+			# Two quick taps at the beak: short strokes either side of the way it points, and a speck of dust.
+			for j: int in 2:
+				var dd: Vector2 = d.rotated((float(j) * 2.0 - 1.0) * 0.7)
+				_bar(f.at + dd * CELL * (0.05 + 0.04 * e), f.at + dd * CELL * (0.12 + 0.1 * e), CELL * 0.035, Color(Palette.BARK_TOP, a))
+			_puff(f.at, CELL * (0.05 + 0.05 * k), 0.6 * a)
+		Look.STING:
+			# A leaf flicks off the clump: a puff and three green flecks fanned along the throw.
+			_puff(f.at, CELL * (0.06 + 0.07 * k), 0.6 * a)
+			for j: int in 3:
+				var fp: Vector2 = f.at + d.rotated((float(j) - 1.0) * 0.55) * CELL * (0.08 + 0.2 * e)
+				_bead(fp, CELL * 0.03, Color(Palette.NETTLE, a))
+		Look.LOB, Look.BOULDER:
+			# A heave: an arc where the arm swung and dust at the feet.
+			var big: float = 1.5 if f.hue == Look.BOULDER else 1.0
+			var r: float = CELL * (0.16 + 0.12 * e) * big
+			_q(ShotPieces.Piece.ARC, f.at, r / (0.8 * CELL), r / (0.8 * CELL), Color(Palette.PLASTER, a), f.ang + PI - 0.3)
+			_puff(f.at + Vector2(0.0, CELL * 0.1 * big), CELL * (0.06 + 0.08 * k) * big, 0.7 * a)
+		Look.DOVE:
+			# The doves take off: a soft puff, two wing arcs and a few feathers that drift.
+			_puff(f.at, CELL * (0.08 + 0.1 * k), 0.55 * a)
+			for j: int in 2:
+				var side: float = float(j) * 2.0 - 1.0
+				var r: float = CELL * (0.14 + 0.1 * e)
+				_q(ShotPieces.Piece.ARC, f.at, r / (0.8 * CELL), r / (0.8 * CELL), Color(Palette.PLASTER, 0.8 * a), f.ang + side * 1.9)
+			for j: int in 3:
+				var fp: Vector2 = f.at + d.rotated((float(j) - 1.0) * 0.8) * CELL * (0.06 + 0.16 * e) + Vector2(0.0, CELL * 0.1 * k)
+				_bead(fp, CELL * 0.026, Color(Palette.PLASTER, a))
+		Look.KITE:
+			# The kite tugs: a honey glint, and two clay flecks that fly off it.
+			_disc(f.at, CELL * 0.14 * (1.0 - 0.4 * k), Color(Palette.HONEY, 0.5 * a))
+			_star(f.at, CELL * 0.13 * (0.6 + 0.4 * e), false, k * 1.2, Color(Palette.HONEY, a))
+			for j: int in 2:
+				var fp: Vector2 = f.at + d.rotated((float(j) * 2.0 - 1.0) * 0.8) * CELL * (0.06 + 0.12 * e)
+				_bead(fp, CELL * 0.026, Color(Palette.ROOF_CLAY, a))
+		Look.POUNCE, Look.POUNCE_SILVER:
+			# The fox leaps: a puff of dust where it pushed off and three tufts of fur fanned behind it.
+			var fur: Color = Palette.FOX_SILVER if f.hue == Look.POUNCE_SILVER else Palette.FOX
+			_puff(f.at + Vector2(0.0, CELL * 0.05), CELL * (0.07 + 0.09 * k), 0.6 * a)
+			for j: int in 3:
+				var fp: Vector2 = f.at + d.rotated(PI + (float(j) - 1.0) * 0.6) * CELL * (0.05 + 0.14 * e)
+				_bead(fp, CELL * 0.028, Color(fur, a))
+		Look.ACORN:
+			# The nut leaves the window: a small puff and three green leaf flecks fanned along the throw.
+			_puff(f.at, CELL * (0.05 + 0.06 * k), 0.55 * a)
+			for j: int in 3:
+				var fp: Vector2 = f.at + d.rotated((float(j) - 1.0) * 0.6) * CELL * (0.07 + 0.16 * e)
+				_q(ShotPieces.Piece.LEAF, fp, 0.22, 0.22, Color(Palette.OAK_LIGHT, a), d.angle() + float(j) - 1.0)
+		Look.DROP, Look.SACK:
+			# The net or the sack lets go: a small puff and two stone chips that fall.
+			var big: float = 1.4 if f.hue == Look.SACK else 1.0
+			_puff(f.at, CELL * (0.04 + 0.05 * k) * big, 0.5 * a)
+			for j: int in 2:
+				var fp: Vector2 = f.at + Vector2((float(j) * 2.0 - 1.0) * CELL * 0.05 * big, CELL * 0.12 * e * big)
+				_q(ShotPieces.Piece.CHIP, fp, 0.24 * big, 0.24 * big, Color(Palette.BOSS_CRAG_ROCK, a), float(j) + k * 5.0)
+		Look.NIP:
+			# A quick snap at the snout: three bone flecks fanned along the nip.
+			for j: int in 3:
+				var fp: Vector2 = f.at + d.rotated((float(j) - 1.0) * 0.55) * CELL * (0.04 + 0.1 * e)
+				_bead(fp, CELL * 0.024, Color(Palette.BONE, a))
+		Look.GRAB:
+			# The hand opens: a soft puff and three round fingertips spread ahead of it.
+			_puff(f.at, CELL * (0.06 + 0.07 * k), 0.5 * a)
+			for j: int in 3:
+				var fp: Vector2 = f.at + d.rotated((float(j) - 1.0) * 0.6) * CELL * (0.08 + 0.1 * e)
+				_bead(fp, CELL * 0.03, Color(Palette.FLOUR, a))
+		Look.SPINE:
+			# A few pale spines fly off the burst in the direction of the throw.
+			for j: int in 3:
+				var dd: Vector2 = d.rotated((float(j) - 1.0) * 0.5)
+				_q(ShotPieces.Piece.THORN, f.at + dd * CELL * (0.05 + 0.1 * e), 0.4, 0.4, Color(Palette.CREATURE_POP_SPINE, a), dd.angle())
 		_:
 			var big: float = 1.0
 			if f.hue == Look.SKYROCKET:
@@ -599,6 +859,22 @@ static func hit_reach(heavy: bool, k: float) -> float:
 	return CELL * (HIT_REACH_HEAVY if heavy else HIT_REACH) * (0.6 + 0.4 * e)
 
 
+## How much larger than a creature's hit mark the mark of a look is: a thrown rock lands on a tower, which is
+## far bigger than any creature.
+static func _hit_scale(look: int) -> float:
+	if look == Look.LOB:
+		return 2.6
+	if look == Look.BOULDER:
+		return 3.6
+	if look == Look.SPINE or look == Look.GRAB:
+		return 2.6
+	if look == Look.DROP or look == Look.NIP:
+		return 2.2
+	if look == Look.SACK:
+		return 3.0
+	return 1.0
+
+
 ## Per look, a hit mark: a small flash on the creature, a star, and chips, a ring, a stuck arrow or
 ## a bang to suit the shot. It is smaller than the smallest creature and quick, so it never hides a
 ## creature or its health bar for long.
@@ -606,15 +882,22 @@ func _draw_hit(f: Flash, k: float) -> void:
 	var a: float = 1.0 - k
 	var e: float = 1.0 - (1.0 - k) * (1.0 - k)
 	var heavy: bool = f.hue == Look.GIANT_ARROW or f.hue == Look.SKYROCKET
-	var r: float = hit_reach(heavy, k)
+	var r: float = hit_reach(heavy, k) * _hit_scale(f.hue)
 	_disc(f.at, r * 0.8, Color(Palette.SPARKLE, 0.55 * a))
 	var col: Color = Palette.LANTERN if f.hue == Look.SKYROCKET else Palette.SPARKLE
 	if f.hue == Look.BEAM or f.hue == Look.SPARK:
 		col = Palette.GLOW
 	elif f.hue == Look.SNOWBALL or f.hue == Look.BIG_SNOWBALL:
 		col = Palette.SNOW_WARM
-	# A star's drawn tips reach 1.11 times the size given.
-	_star(f.at, r / 1.11, heavy or f.hue == Look.STONE, PI / 4.0, Color(col, a))
+	elif f.hue == Look.KITE:
+		col = Palette.HONEY
+	elif f.hue == Look.POUNCE:
+		col = Palette.FOX
+	elif f.hue == Look.POUNCE_SILVER:
+		col = Palette.FOX_SILVER
+	# A star's drawn tips reach 1.11 times the size given. A dove's, a spine's and a hand's marks have none: they are soft.
+	if f.hue != Look.DOVE and f.hue != Look.SPINE and f.hue != Look.GRAB:
+		_star(f.at, r / 1.11, heavy or f.hue == Look.STONE, PI / 4.0, Color(col, a))
 	match f.hue:
 		Look.PEBBLE:
 			for j: int in 4:
@@ -660,6 +943,83 @@ func _draw_hit(f: Flash, k: float) -> void:
 			# The flyer is pulled down: a ring closes in on it.
 			_ring(f.at, r / RING_INK * (1.0 - 0.35 * e), Color(Palette.BUBBLE, a))
 			_disc(f.at, r * 0.45 * (1.0 - 0.6 * k), Color(Palette.LANTERN_CORE, a))
+		Look.LIGHT:
+			# The light lands: a bright core and a ring that opens, so a wider beam reads as a wider mark.
+			_ring(f.at, r / RING_INK * (0.5 + 0.5 * e), Color(Palette.LANTERN_CORE, a))
+			_disc(f.at, r * 0.5 * (1.0 - 0.6 * k), Color(Palette.LANTERN_CORE, a))
+		Look.PECK:
+			# Wood chips fly off the hit: long flat splinters, light and dark, that spin and fall.
+			for j: int in 5:
+				var d: Vector2 = Vector2.from_angle(TAU * float(j) / 5.0 + f.ang)
+				var cp: Vector2 = f.at + d * r * (0.5 + 1.1 * e) + Vector2(0.0, sin(PI * k * 0.5) * CELL * 0.05)
+				var wood: Color = Palette.BARK_TOP if j % 2 == 0 else Palette.TIMBER
+				_q(ShotPieces.Piece.CHIP, cp, 0.3, 0.3, Color(wood, a), TAU * float(j) / 5.0 + k * 5.0)
+		Look.STING:
+			# Three pins stuck in, tips toward the creature, and a leaf that rises and fades.
+			for j: int in 3:
+				var up: float = f.ang + PI + (float(j) - 1.0) * 0.9
+				_q(ShotPieces.Piece.PIN, f.at + Vector2.from_angle(up) * (r * 0.3 + CELL * 0.015), 0.3, 0.3, Color(Palette.FLOUR, a), up + PI)
+			_q(ShotPieces.Piece.LEAF, f.at + Vector2(0.0, -r * (0.3 + 0.9 * e)), 0.3, 0.3, Color(Palette.NETTLE, a), -PI * 0.5 + 0.6 * sin(k * 9.0))
+		Look.LOB, Look.BOULDER, Look.DROP, Look.SACK:
+			# Rubble on the tower: rock chips fly out and fall, and a ring of dust opens. A dropped stone also raises a
+			# small puff of dust.
+			var chip: float = 0.34 if (f.hue == Look.LOB or f.hue == Look.DROP) else 0.5
+			for j: int in 6:
+				var d: Vector2 = Vector2.from_angle(TAU * float(j) / 6.0 + 0.3)
+				var cp: Vector2 = f.at + d * r * (0.5 + 0.7 * e) + Vector2(0.0, -sin(PI * k) * CELL * 0.07 + k * CELL * 0.06)
+				_q(ShotPieces.Piece.CHIP, cp, chip, chip, Color(Palette.BOSS_CRAG_ROCK, a), TAU * float(j) / 6.0 + k * 7.0)
+			_ring(f.at, r / RING_INK * (0.6 + 0.4 * e), Color(Palette.PLASTER, 0.8 * a))
+			if f.hue == Look.DROP or f.hue == Look.SACK:
+				_puff(f.at + Vector2(0.0, r * 0.25), r * (0.45 + 0.25 * e), 0.55 * a)
+		Look.KITE:
+			# A honey ring opens and two clay flecks fly off the hit.
+			_ring(f.at, r / RING_INK * (0.5 + 0.5 * e), Color(Palette.HONEY, a))
+			for j: int in 2:
+				var d: Vector2 = Vector2.from_angle(TAU * float(j) / 2.0 + 0.7)
+				_bead(f.at + d * r * (0.4 + 0.5 * e), CELL * 0.026, Color(Palette.ROOF_CLAY, a))
+		Look.POUNCE, Look.POUNCE_SILVER:
+			# A soft puff and fur tufts: the fox's pounce lands. Orange, or silver, and never red.
+			var fur: Color = Palette.FOX_SILVER if f.hue == Look.POUNCE_SILVER else Palette.FOX
+			_puff(f.at, r * (0.6 + 0.3 * e), 0.5 * a)
+			for j: int in 4:
+				var d: Vector2 = Vector2.from_angle(TAU * float(j) / 4.0 + f.ang)
+				_bead(f.at + d * r * (0.4 + 0.5 * e) + Vector2(0.0, k * CELL * 0.04), CELL * 0.026, Color(fur, a))
+		Look.ACORN:
+			# The nut bounces off: leaf flecks and two bits of cap and nut fly out.
+			for j: int in 3:
+				var d: Vector2 = Vector2.from_angle(TAU * float(j) / 3.0 + 0.4)
+				_q(ShotPieces.Piece.LEAF, f.at + d * r * (0.4 + 0.8 * e), 0.26, 0.26, Color(Palette.OAK_LIGHT, a), d.angle() + k * 4.0)
+			_bead(f.at + Vector2(r * 0.5 * e, -r * 0.5 * e - sin(PI * k) * CELL * 0.05), CELL * 0.03, Color(Palette.ACORN, a))
+			_bead(f.at + Vector2(-r * 0.5 * e, -r * 0.4 * e - sin(PI * k) * CELL * 0.04), CELL * 0.024, Color(Palette.ACORN_CAP, a))
+		Look.NIP:
+			# Three bone nips stuck in the tower, tips toward it, and a soft ring.
+			var len_k: float = r * 0.4 / (ShotPieces.THORN_LENGTH * CELL)
+			for j: int in 3:
+				var up: float = TAU * float(j) / 3.0 + 0.6
+				_q(ShotPieces.Piece.THORN, f.at + Vector2.from_angle(up) * r * (0.55 + 0.2 * e), len_k, len_k, Color(Palette.BONE, a), up + PI)
+			_ring(f.at, r / RING_INK * (0.5 + 0.5 * e), Color(Palette.BONE, 0.7 * a))
+		Look.GRAB:
+			# Three round fingers close in on the tower and a soft ring opens round it. No claws, no points.
+			_puff(f.at, r * (0.5 + 0.3 * e), 0.5 * a)
+			for j: int in 3:
+				var up: float = TAU * float(j) / 3.0 + 1.1
+				var pull: float = 1.0 - 0.45 * minf(k / 0.4, 1.0)
+				_bead(f.at + Vector2.from_angle(up) * r * 0.75 * pull, CELL * 0.05, Color(Palette.FLOUR, a))
+			_ring(f.at, r / RING_INK * (0.5 + 0.5 * e), Color(Palette.FLOUR, 0.8 * a))
+		Look.DOVE:
+			# A soft puff and feathers that drift down and fade. No star, and no hard ring.
+			_puff(f.at, r * (0.7 + 0.3 * e), 0.6 * a)
+			for j: int in 5:
+				var d: Vector2 = Vector2.from_angle(TAU * float(j) / 5.0 + f.ang)
+				var fp: Vector2 = f.at + d * r * (0.35 + 0.8 * e) + Vector2(0.0, k * CELL * 0.14)
+				_bead(fp, CELL * 0.024, Color(Palette.PLASTER, a))
+		Look.SPINE:
+			# Spines stuck in the tower, tips toward it, and a soft ring of dust. Never red.
+			var len_k: float = r * 0.4 / (ShotPieces.THORN_LENGTH * CELL)
+			for j: int in 5:
+				var up: float = TAU * float(j) / 5.0 + 0.3
+				_q(ShotPieces.Piece.THORN, f.at + Vector2.from_angle(up) * r * (0.55 + 0.25 * e), len_k, len_k, Color(Palette.CREATURE_POP_SPINE, a), up + PI)
+			_ring(f.at, r / RING_INK * (0.5 + 0.5 * e), Color(Palette.CREATURE_POP_SPINE, 0.7 * a))
 
 
 ## A lobbed shot lands: the splash area spreads out to its true radius around the spot the sim hit
@@ -750,6 +1110,71 @@ func _draw_coin(f: Flash, k: float) -> void:
 		_star(p + Vector2(r * 0.9, -r * 0.9), r * (1.2 + 0.6 * tw), false, 0.0, Color(Palette.SPARKLE, a))
 
 
+## The Wishing Well's coins: `hue` round brass coins leap out of the defeat, fan out and fall, each a little
+## later than the one before, and fade at the end. Round discs only, no sparkle.
+func _draw_coins(f: Flash, k: float) -> void:
+	var n: int = f.hue
+	for j: int in n:
+		var lag: float = 0.05 * float(j)
+		var kj: float = clampf((k - lag) / (1.0 - lag - 0.05), 0.0, 1.0)
+		if kj <= 0.0:
+			continue
+		var side: float = (float(j) - float(n - 1) * 0.5) / maxf(float(n), 1.0)
+		var x: float = side * CELL * 1.0 * f.size * kj
+		var rise: float = sin(PI * minf(kj * 1.15, 1.0)) * CELL * (0.38 + 0.08 * float(j % 2)) * f.size
+		var a: float = 1.0 if kj < 0.7 else 1.0 - (kj - 0.7) / 0.3
+		var s: float = f.size * (0.72 + 0.1 * float(j % 2))
+		_q(ShotPieces.Piece.COIN, f.at + Vector2(x, -CELL * 0.12 - rise + kj * CELL * 0.1), s, s, Color(1, 1, 1, a))
+
+
+## The ring of spines of a burst: RING_SPINES pale spines fly straight out from the middle, tips first, with a
+## thin ring behind them that opens to the same radius. Pale violet, never red.
+func _draw_spines(f: Flash, k: float) -> void:
+	var e: float = 1.0 - (1.0 - k) * (1.0 - k)
+	var a: float = 1.0 - k * k
+	var reach: float = f.size * (0.25 + 0.75 * e)
+	var len_k: float = f.size * 0.3 / (ShotPieces.THORN_LENGTH * CELL)
+	for j: int in RING_SPINES:
+		var ang: float = TAU * float(j) / float(RING_SPINES) + 0.15
+		_q(ShotPieces.Piece.THORN, f.at + Vector2.from_angle(ang) * reach * 0.7, len_k, len_k, Color(Palette.CREATURE_POP_SPINE, a), ang)
+	_ring(f.at, reach * 0.8, Color(Palette.CREATURE_POP_SPINE, 0.5 * a))
+
+
+## The soft puff of pale seeds a Fluffle gives: a pale glow and `SEED_COUNT` round seeds, each on a fine stem, that drift
+## up and out and fade. They are round beads on stems, never sparkles. Pale, never red.
+func _draw_seeds(f: Flash, k: float) -> void:
+	var e: float = 1.0 - (1.0 - k) * (1.0 - k)
+	var a: float = 1.0 - k * k
+	_disc(f.at, CELL * (0.1 + 0.2 * e) * f.size, Color(Palette.CREATURE_FLUFF_HEAD, 0.35 * a))
+	for j: int in SEED_COUNT:
+		var ang: float = -PI * 0.5 + (float(j) - float(SEED_COUNT - 1) * 0.5) * 0.5
+		var dist: float = CELL * (0.1 + 0.42 * e) * f.size * (0.7 + 0.15 * float(j % 3))
+		var at: Vector2 = f.at + Vector2.from_angle(ang) * dist + Vector2(sin(k * 6.0 + float(j)) * CELL * 0.025, -CELL * 0.08 * k)
+		_bar(at, at + Vector2(0.0, CELL * 0.07), CELL * 0.018, Color(Palette.CREATURE_FLUFF_SEED, a))
+		_bead(at, CELL * 0.03, Color(Palette.CREATURE_FLUFF_HEAD, a))
+
+
+## The Kite Post's sweep: from the kite to the head, a ribbon of slats in honey and clay in turn that waves a little
+## off the line, as wide as the sim's line. Honey and clay only, never red. It fades once it has reached the end.
+func _draw_ribbon(s: Shot, p: Vector2, dir: Vector2, u: float) -> void:
+	var length: float = s.from.distance_to(p)
+	if length < 1.0:
+		return
+	var fade: float = 1.0 - clampf((now - s.t1) / maxf(s.hold, 0.001), 0.0, 1.0)
+	var side: Vector2 = Vector2(-dir.y, dir.x)
+	var slats: int = clampi(roundi(length / (RIBBON_SLAT * CELL)), 2, 24)
+	var width: float = maxf(s.radius * 0.8, CELL * 0.1)
+	var prev: Vector2 = s.from
+	for j: int in range(1, slats + 1):
+		var t: float = float(j) / float(slats)
+		var wave: float = sin(t * TAU * 1.5 + now * 30.0) * CELL * RIBBON_WAVE * (0.3 + 0.7 * t)
+		var at: Vector2 = s.from.lerp(p, t) + side * wave
+		_bar(prev, at, width, Color(Palette.HONEY if j % 2 == 1 else Palette.ROOF_CLAY, fade))
+		prev = at
+	if u < 1.0:
+		_star(prev, CELL * 0.13, false, now * 10.0, Color(Palette.HONEY, 1.0))
+
+
 ## Three speed lines behind the creature.
 func _draw_whoosh(f: Flash, k: float) -> void:
 	var a: float = 1.0 - k
@@ -771,6 +1196,11 @@ func _draw_pulse(f: Flash, k: float) -> void:
 func _draw_shot(s: Shot, p: Vector2, dir: Vector2, u: float) -> void:
 	var white: Color = Color.WHITE
 	var angle: float = dir.angle()
+	if s.look == Look.LOB or s.look == Look.BOULDER or s.look == Look.DROP or s.look == Look.SACK:
+		# The shadow stays on the ground under the arc, as a lobbed shot's does.
+		var lift_k: float = 4.0 * u * (1.0 - u)
+		var sk: float = (0.17 if (s.look == Look.BOULDER or s.look == Look.SACK) else 0.11) * (1.0 - 0.3 * lift_k) / ShotPieces.DISC_R
+		_q(ShotPieces.Piece.DISC, s.from.lerp(s.to, u), sk, sk * 0.45, Color(Palette.INK_LINE, 0.4))
 	if is_lobbed(s.look):
 		_draw_landing_mark(s, u)
 		# The shadow stays on the ground under the arc and shrinks as the shot climbs.
@@ -815,6 +1245,56 @@ func _draw_shot(s: Shot, p: Vector2, dir: Vector2, u: float) -> void:
 			_draw_beam(s, p, dir, u)
 		Look.SPARK:
 			_draw_spark(s, u)
+		Look.LIGHT:
+			_draw_light(s, u)
+		Look.PECK:
+			_streak(p, angle + PI, CELL * 0.22, CELL * 0.05, Color(Palette.BARK_TOP, 0.7))
+			_q(ShotPieces.Piece.CHIP, p, 0.55, 0.55, Palette.BARK_TOP, angle + u * 9.0)
+		Look.STING:
+			_streak(p, angle + PI, CELL * 0.2, CELL * 0.05, Color(Palette.NETTLE, 0.6))
+			_q(ShotPieces.Piece.LEAF, p, 0.62, 0.62, Palette.NETTLE, angle + sin(u * 30.0) * 0.5)
+		Look.LOB:
+			_streak(p, angle + PI, CELL * 0.25, CELL * 0.07, Color(Palette.PLASTER, 0.4))
+			_q(ShotPieces.Piece.ROCK, p, 0.65, 0.65, Palette.BOSS_CRAG_ROCK, u * TAU * 2.0)
+		Look.BOULDER:
+			_streak(p, angle + PI, CELL * 0.3, CELL * 0.12, Color(Palette.PLASTER, 0.4))
+			_q(ShotPieces.Piece.ROCK, p, 1.15, 1.15, Palette.BOSS_CRAG_ROCK, u * TAU * 1.5)
+		Look.DOVE:
+			# A soft wide streak that fades behind, a thinner one over it, and the dove at its head.
+			_streak(p, angle + PI, CELL * 0.62, CELL * 0.2, Color(Palette.PLASTER, 0.28))
+			_streak(p, angle + PI, CELL * 0.46, CELL * 0.11, Color(Palette.PLASTER, 0.55))
+			var flap: float = 1.0 + 0.18 * sin(u * 40.0)
+			_q(ShotPieces.Piece.DOVE, p, 0.62, 0.62 * flap, Color.WHITE, angle)
+		Look.SPINE:
+			_streak(p, angle + PI, CELL * 0.3, CELL * 0.07, Color(Palette.CREATURE_POP_SPINE, 0.6))
+			_q(ShotPieces.Piece.THORN, p, 0.8, 0.8, Palette.CREATURE_POP_SPINE, angle)
+		Look.KITE:
+			_draw_ribbon(s, p, dir, u)
+		Look.POUNCE, Look.POUNCE_SILVER:
+			# A quick streak with a fur colored head: a soft wide band, a thinner one over it, a round head and a cream tip.
+			var fur: Color = Palette.FOX_SILVER if s.look == Look.POUNCE_SILVER else Palette.FOX
+			_streak(p, angle + PI, CELL * 0.55, CELL * 0.18, Color(fur, 0.3))
+			_streak(p, angle + PI, CELL * 0.4, CELL * 0.1, Color(fur, 0.65))
+			_bead(p, CELL * 0.075, fur)
+			_bead(p - dir * CELL * 0.14, CELL * 0.032, Palette.PLASTER)
+		Look.ACORN:
+			_streak(p, angle + PI, CELL * 0.22, CELL * 0.05, Color(Palette.ACORN, 0.5))
+			_q(ShotPieces.Piece.ACORN, p, 0.9, 0.9, Color.WHITE, u * TAU * 2.0)
+		Look.DROP:
+			_streak(p, angle + PI, CELL * 0.25, CELL * 0.07, Color(Palette.PLASTER, 0.4))
+			_q(ShotPieces.Piece.ROCK, p, 0.65, 0.65, Palette.BOSS_CRAG_ROCK, u * TAU * 2.0)
+		Look.SACK:
+			_streak(p, angle + PI, CELL * 0.3, CELL * 0.11, Color(Palette.PLASTER, 0.4))
+			_q(ShotPieces.Piece.ROCK, p, 1.0, 1.0, Palette.BOSS_CRAG_ROCK, u * TAU * 1.5)
+		Look.NIP:
+			_streak(p, angle + PI, CELL * 0.2, CELL * 0.04, Color(Palette.BONE, 0.6))
+			_q(ShotPieces.Piece.THORN, p, 0.55, 0.55, Palette.BONE, angle)
+		Look.GRAB:
+			# A soft round palm with three round fingers ahead of it, and a pale trail.
+			_streak(p, angle + PI, CELL * 0.3, CELL * 0.1, Color(Palette.FLOUR, 0.35))
+			_bead(p, CELL * 0.08, Palette.FLOUR)
+			for j: int in 3:
+				_bead(p + dir.rotated((float(j) - 1.0) * 0.7) * CELL * 0.1, CELL * 0.04, Palette.FLOUR)
 		Look.SKYROCKET:
 			_draw_rocket(p, dir, u, 1.9, false)
 		Look.BLOOM:
@@ -994,3 +1474,64 @@ func _draw_hammer(f: Flash, k: float) -> void:
 		for j: int in 4:
 			var dir: Vector2 = Vector2.from_angle(-PI * 0.5 + (float(j) - 1.5) * 0.7)
 			_bar(head + dir * CELL * (0.08 + 0.1 * e), head + dir * CELL * (0.14 + 0.2 * e), CELL * 0.03, Color(Palette.SPARKLE, a * (1.0 - d)))
+
+
+## The Lighthouse's beam: a lens of light from the lamp to its creature, in three layers, and it grows with
+## the build up. Its width goes from LIGHT_WIDTH_MIN to LIGHT_WIDTH_MAX cells, and the more it has built the more
+## rays fan out beside it (two from a third up, four from two thirds), so the build up reads by shape and
+## size and never only by brightness. It reaches the creature at once and fades over its hold.
+func _draw_light(s: Shot, u: float) -> void:
+	var length: float = s.from.distance_to(s.to)
+	if length < 1.0:
+		return
+	var fade: float = 1.0 - clampf((now - s.t1) / maxf(s.hold, 0.001), 0.0, 1.0)
+	var angle: float = (s.to - s.from).angle()
+	var reach: float = length * clampf(u * 1.4, 0.0, 1.0)
+	var width: float = light_width(s.power)
+	var mid: Vector2 = s.from + Vector2.from_angle(angle) * reach * 0.5
+	var along: float = reach / (2.0 * ShotPieces.DISC_R * CELL)
+	var rays: int = 0 if s.power < 0.34 else (2 if s.power < 0.67 else 4)
+	for j: int in rays:
+		var turn: float = (float(j / 2) + 1.0) * 0.12 * (1.0 if j % 2 == 0 else -1.0)
+		var ray_mid: Vector2 = s.from + Vector2.from_angle(angle + turn) * reach * 0.5
+		_q(ShotPieces.Piece.DISC, ray_mid, along, width * 0.28 / (2.0 * ShotPieces.DISC_R * CELL), Color(Palette.LANTERN_CORE, 0.55 * fade), angle + turn)
+	_q(ShotPieces.Piece.DISC, mid, along, width / (2.0 * ShotPieces.DISC_R * CELL), Color(Palette.GLOW, (0.55 + 0.25 * s.power) * fade), angle)
+	_q(ShotPieces.Piece.DISC, mid, along, width * 0.55 / (2.0 * ShotPieces.DISC_R * CELL), Color(Palette.LANTERN_CORE, (0.75 + 0.2 * s.power) * fade), angle)
+	_q(ShotPieces.Piece.DISC, mid, along, width * 0.2 / (2.0 * ShotPieces.DISC_R * CELL), Color(1, 1, 1, fade), angle)
+	_disc(s.from, CELL * (0.1 + 0.12 * s.power), Color(Palette.GLOW, 0.8 * fade))
+
+
+## A shower of crumbs from a hit Gingerbread House: round biscuit and icing crumbs and flat shards fly up
+## and fall back, fading. The shards are splinters and the crumbs round, so the two never read as one thing.
+func _draw_crumbs(f: Flash, k: float) -> void:
+	var e: float = 1.0 - (1.0 - k) * (1.0 - k)
+	var a: float = 1.0 - k * k
+	var base: Vector2 = f.at + Vector2(0.0, -CELL * 0.12)
+	var tints: Array[Color] = [Palette.GINGER, Palette.ICING, Palette.GINGER, Palette.GUMDROP_A, Palette.ICING, Palette.GUMDROP_B]
+	for j: int in CRUMB_COUNT:
+		var t: float = float(j) / float(CRUMB_COUNT - 1)
+		var dir: Vector2 = Vector2.from_angle(lerpf(-PI * 0.9, -PI * 0.1, t))
+		var speed: float = CELL * (0.3 + 0.16 * float(j % 3))
+		var pos: Vector2 = base + dir * speed * e + Vector2(0.0, CELL * 0.55 * k * k)
+		var col: Color = Color(tints[j % tints.size()], a)
+		if j % 3 == 2:
+			_q(ShotPieces.Piece.CHIP, pos, 0.32, 0.32, col, float(j) + k * 6.0)
+		else:
+			_bead(pos, CELL * (0.03 + 0.012 * float(j % 2)), col)
+	if k < 0.4:
+		_puff(base, CELL * (0.1 + 0.12 * k), 0.5 * (1.0 - k / 0.4))
+
+
+## The star of a thorn hit: eight thorns of candy cane (cream and red in turn) open outward round the
+## creature and spin a little, with a bright eight point core. It is quick and small, so the creature stays
+## in view.
+func _draw_thorn_star(f: Flash, k: float) -> void:
+	var e: float = 1.0 - (1.0 - k) * (1.0 - k)
+	var a: float = 1.0 if k < 0.55 else 1.0 - (k - 0.55) / 0.45
+	var r: float = CELL * (0.1 + 0.16 * e)
+	for j: int in STAR_THORNS:
+		var ang: float = TAU * float(j) / float(STAR_THORNS) + k * 1.2
+		var col: Color = Palette.CANE if j % 2 == 0 else Palette.HEART
+		_q(ShotPieces.Piece.THORN, f.at + Vector2.from_angle(ang) * r * 0.55, 0.5, 0.5, Color(col, a), ang)
+	_star(f.at, CELL * 0.15 * (1.0 - 0.4 * k), true, k * 1.5, Color(Palette.CANE, a))
+	_disc(f.at, CELL * 0.05, Color(Palette.HEART, a))

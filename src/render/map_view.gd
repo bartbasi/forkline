@@ -35,8 +35,34 @@ extends Node2D
 ## A knocked out tower is drawn dim, with the crack and the turning ring of stars (`knocked_out`).
 ## One of the two marks, never both. The marks go over the tower like the doze mark (MapStatus).
 ## `tower_hit` knocks the tower: a creature that bites shows teeth, one that stomps shows one ring and
-## dust at its feet however many towers it hits. `knocked_out`, `repaired` and `mended` have small
-## effects of their own. Maps without tower damage run none of it.
+## dust at its feet however many towers it hits, the Lobber and Cragback throw a rock that arcs from their
+## hands to the tower, and a Gingerbread House that is hit gives a shower of crumbs. `knocked_out`,
+## `repaired`, `mended` and `thorns` have small effects of their own. Maps without tower damage run none
+## of it.
+##
+## Regions 10 and 11 (15.25). The Lighthouse's beam is as wide as the tower's build up (`build` over its
+## `build_max`). The Woodpecker Post flicks a chip that leaves wood chips and the Nettle Hut a leaf that
+## leaves pins. A creature wears the marks `stung`, `pecked` and `lent` while its `sting_ticks`, `pecks` or
+## `lent` are above 0. These fields are read by name, so a sim that does not have one yet shows nothing.
+##
+## Regions 12 and 13 (15.25). A creature wears `held` while its `hold_ticks` are above 0 or it hovers, and
+## `drummed` while its `drum_pct` is above 0. A defeat with `extra` gold (a Wishing Well) throws round brass
+## coins. A `burst` of a Popthorn or Boomtum is a ring of pale spines, and a spine flies to each tower it hits
+## (`tower_hit` after it), never red. A steal (`leaked` with `gold` and no lives) throws coins from the home and
+## no heart. `held` makes the clock jolt and ring. A sturdy gate (`sturdy_pct` above 100, closed or fixed) has
+## its stone pillars. The gates in a route's `steps` wear the climb icon, which the crack wins over, and a
+## `climbed` puffs dust at the gate. The Dovecote's shot is a dove streak. A tower that covers the whole map
+## shows no range ring.
+##
+## Regions 14 to 16 (15.25). A flight line bends at the Weather Vane the route names (`fly_via`), and a Whirling Vane
+## (stats with `hover_ms`) has its dotted ring (MapRoutes). A creature wears `hushed` while its `hush_ticks` are above 0.
+## The Kite Post sweeps a ribbon of honey and clay along its line, the Fox Den's fox streaks to its target, the Treehouse
+## lobs an acorn, and a Treehouse wears one growth acorn a step (growth over its stats' `growth_step`, at most three)
+## over its picture and under its damage marks. A Dropper's or Squallwing's stone falls on the tower it hits, a Goldnose
+## nips from its snout and Grabblepaws reaches from its near hand. A `hushed` event rings the creature, `sent_home`
+## sends it hopping off in a puff, and `fluffed`, or a Fluffle released by Old Midnight, puffs pale seeds. Old Midnight
+## while cloaked (it digs) is drawn as the `night` cloud, as a digger is drawn as its mound. These fields are read by name,
+## so a sim that does not have one yet shows nothing.
 
 const CELL: float = 128.0
 ## Sub-units of the sim to local pixels.
@@ -50,21 +76,40 @@ const HEAL_MARKS: int = 6
 ## The recoil of a tower that fires: seconds, squash and lean in radians, by shot look (the order
 ## of MapShots.Look). The catapult kicks hardest and slowest, the sling quickest.
 const KICK_SECONDS: float = 0.15
-const KICK_TIME: Array[float] = [0.14, 0.2, 0.32, 0.32, 0.2, 0.26, 0.24, 0.28, 0.3, 0.38, 0.3, 0.28, 0.34, 0.2, 0.2]
-const KICK_SQUASH: Array[float] = [0.07, 0.1, 0.14, 0.14, 0.07, 0.1, 0.11, 0.13, 0.15, 0.18, 0.1, 0.12, 0.16, 0.03, 0.05]
-const KICK_LEAN: Array[float] = [0.03, 0.05, 0.1, 0.1, 0.04, 0.06, 0.0, 0.0, 0.0, 0.14, 0.0, 0.0, 0.0, 0.0, 0.0]
+const KICK_TIME: Array[float] = [0.14, 0.2, 0.32, 0.32, 0.2, 0.26, 0.24, 0.28, 0.3, 0.38, 0.3, 0.28, 0.34, 0.2, 0.2, 0.22, 0.16, 0.18, 0.2, 0.2, 0.22, 0.2, 0.2, 0.18, 0.18, 0.24, 0.2, 0.2, 0.2, 0.2]
+const KICK_SQUASH: Array[float] = [0.07, 0.1, 0.14, 0.14, 0.07, 0.1, 0.11, 0.13, 0.15, 0.18, 0.1, 0.12, 0.16, 0.03, 0.05, 0.03, 0.06, 0.06, 0.0, 0.0, 0.05, 0.0, 0.03, 0.08, 0.08, 0.07, 0.0, 0.0, 0.0, 0.0]
+const KICK_LEAN: Array[float] = [0.03, 0.05, 0.1, 0.1, 0.04, 0.06, 0.0, 0.0, 0.0, 0.14, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.05, 0.03, 0.0, 0.0, 0.0, 0.0]
 ## A tower that is hit, knocked out or repaired: how long it jolts, how far it squashes and leans.
 const HIT_KICK: Vector3 = Vector3(0.26, 0.08, 0.07)
 const OUT_KICK: Vector3 = Vector3(0.4, 0.15, 0.0)
 const REPAIR_KICK: Vector3 = Vector3(0.34, 0.1, 0.0)
+## The marks that show a state the sim keeps on a creature, and the field each reads (15.22, 15.25). A
+## creature wears the mark while the field is above 0.
+## `held` has two: a clock's hold and a hover (15.25), and a creature that has both shows one mark.
+const STATE_MARKS: Array[StringName] = [&"stung", &"pecked", &"lent", &"held", &"held", &"drummed", &"hushed"]
+const STATE_FIELDS: Array[StringName] = [&"sting_ticks", &"pecks", &"lent", &"hold_ticks", &"hovering", &"drum_pct", &"hush_ticks"]
 ## A knocked out tower is drawn this dark, and its ring of stars turns this many frames a second.
 const KNOCKED_DIM: Color = Color(0.5, 0.5, 0.56, 1.0)
 const STAR_FPS: float = 5.0
 ## A creature bites a tower when it attacks one nearest, on foot, from no farther than this (cells,
 ## hundredths). Farther throwers and flyers only knock.
 const BITE_REACH_MAX: int = 200
+## How many coins a Wishing Well's extra gold throws (two more for a boss).
+const WELL_COINS: int = 3
+## A burst's ring of spines: its radius in cells, for a creature and for a boss.
+const BURST_RADIUS: float = 0.8
+const BURST_RADIUS_BOSS: float = 1.5
+## The most spines that fly to towers from one burst, so a boss that hits many shows a few.
+const BURST_FLIERS: int = 8
 ## The most towers one `mended` shows a hammer on.
 const MEND_MARKS: int = 8
+## The creature that is drawn as the `night` cloud while it is cloaked (its cloak is a dig, 15.19).
+const NIGHT_BOSS: StringName = &"old_midnight"
+## A creature the Rooster Coop sends home hops off this long, this many hops, as far as this many boxes, and is gone.
+const HOP_SECONDS: float = 0.7
+const HOP_COUNT: int = 2
+const HOP_BOXES: float = 1.4
+const HOP_HEIGHT: float = 0.3
 ## A breaker stands at the center of the cell before its gate, one tile away.
 const BREAK_REACH: int = Sim.UNIT * 13 / 10
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
@@ -109,6 +154,8 @@ class TowerView:
 	var kick_lean: float = 0.0
 	var gen: int = 0
 	var at_rest: bool = true
+	## A Treehouse: how much growth makes one acorn (its stats' `growth_step`), 0 for any other tower.
+	var grow_step: int = 0
 	## Drawn dim (knocked out), and what its damage overlay shows this frame.
 	var dim: bool = false
 	var item: MapStatus.TowerItem = MapStatus.TowerItem.new()
@@ -130,6 +177,10 @@ class CreatureView:
 	var pop_t: float = 0.0
 	var bubble_hold: float = -1.0
 	var item: MapStatus.Item = MapStatus.Item.new()
+	## The state marks this creature can wear: the fields of STATE_FIELDS that its EnemyState has, and the
+	## bit of the mark each one shows (Silhouettes.MARKS). Both are empty for a sim that has none yet.
+	var state_fields: Array[StringName] = []
+	var state_bits: PackedInt32Array = PackedInt32Array()
 	## Drawn below the feature layer (under a deck or inside a tunnel).
 	var under: bool = false
 	## How much of it shows: 1 whole, 0 gone (in a tunnel or on a twin step).
@@ -148,6 +199,10 @@ class CreatureView:
 	var anchor: Vector2 = Vector2.ZERO
 	## Its type grows (RULES 6.2): the cap, as a percent of its starting max health. 0 for no growth.
 	var grow_cap_pct: int = 0
+	## A creature sent home hops away from where it stood: the time it began (-1 when it is not hopping) and which
+	## way, 1 for right and -1 for left.
+	var hop_t: float = -1.0
+	var hop_side: float = 1.0
 
 
 ## A straight run of tunnel tiles: the box of the run in local pixels, and its direction.
@@ -189,6 +244,7 @@ var _layered: bool = false
 var _has_twins: bool = false
 var _gone: Dictionary[int, CreatureView] = {}
 var _dying: Array[CreatureView] = []
+var _hops: Array[CreatureView] = []
 var _pool: Array[Sprite2D] = []
 var _status_items: Array[MapStatus.Item] = []
 
@@ -206,9 +262,14 @@ var _boosted: Array[Vector2] = []
 var _dozing: Array[Vector2] = []
 ## The level has tower damage (15.5), and the towers that wear a bar or a mark this frame.
 var _damage: bool = false
+## True once a tower with growth (a Treehouse) has stood in this battle, so the acorns are looked for.
+var _grows: bool = false
 var _tower_items: Array[MapStatus.TowerItem] = []
 ## The creatures whose stomp ring this call of play_events already drew.
 var _stomped: Dictionary[int, bool] = {}
+## Where each creature that burst in this call of play_events burst, for the spines that fly to its towers.
+var _burst_at: Dictionary[int, Vector2] = {}
+var _burst_fliers: int = 0
 ## Bit masks of the status marks (Silhouettes.MARKS) in MapStatus.Item.marks.
 var _bit_hidden: int = 0
 var _bit_napping: int = 0
@@ -254,6 +315,7 @@ func setup(new_battle: Battle, region: StringName = &"lantern_hill") -> void:
 	_bit_low = _mark_bit(&"low")
 	_lures = false
 	_damage = level.tower_damage
+	_grows = false
 	_ground_id = MapArt.ground_of(region, level.grid)
 	_ground = MapGround.new()
 	add_child(_ground)
@@ -311,6 +373,7 @@ func setup(new_battle: Battle, region: StringName = &"lantern_hill") -> void:
 	_prepare_atlas()
 	_atlas.add_marks()
 	_atlas.add_status_marks(_damage)
+	_atlas.add_growth_marks()
 	_atlas.add_shot_pieces()
 	_atlas.add_gates()
 	_atlas.add_route_pieces()
@@ -391,6 +454,8 @@ func sync(alpha: float) -> void:
 	_sync_towers()
 	_sync_creatures(clampf(alpha, 0.0, 1.0))
 	_finish_dying()
+	if not _hops.is_empty():
+		_sync_hops()
 	if _frozen:
 		_hide_dying()
 	_sync_gates()
@@ -408,6 +473,8 @@ func play_events(events: Array[Dictionary]) -> void:
 	_arrival_pos.clear()
 	_arrival_time.clear()
 	_stomped.clear()
+	_burst_at.clear()
+	_burst_fliers = 0
 	for e: Dictionary in events:
 		if e.get("kind") == &"fired":
 			_on_fired(e)
@@ -418,7 +485,7 @@ func play_events(events: Array[Dictionary]) -> void:
 			&"popped":
 				_on_popped(int(e["id"]))
 			&"defeated":
-				_on_defeated(int(e["id"]), Vector2(e["pos"] as Vector2i), int(e.get("gold", 0)))
+				_on_defeated(int(e["id"]), Vector2(e["pos"] as Vector2i), int(e.get("gold", 0)), int(e.get("extra", 0)))
 			&"leaked":
 				_on_leaked(e)
 			&"built", &"upgraded":
@@ -453,6 +520,20 @@ func play_events(events: Array[Dictionary]) -> void:
 				_on_repaired(e["cell"] as Vector2i)
 			&"mended":
 				_on_mended(e)
+			&"thorns":
+				_on_thorns(e)
+			&"burst":
+				_on_burst(e)
+			&"held":
+				_on_held(e)
+			&"climbed":
+				_on_climbed(e["cell"] as Vector2i)
+			&"hushed":
+				_on_hushed(e)
+			&"sent_home":
+				_on_sent_home(e)
+			&"fluffed":
+				_on_fluffed(e)
 			_:
 				continue
 		handled[kind] = int(handled.get(kind, 0)) + 1
@@ -461,10 +542,29 @@ func play_events(events: Array[Dictionary]) -> void:
 
 ## Battle.routes() entries; [] hides the lines.
 func show_routes(routes: Array[Dictionary]) -> void:
+	var hovers: Array[Vector2i] = _hover_cells(routes)
 	if _routes != null:
-		_routes.set_routes(routes, level)
+		_routes.set_routes(routes, level, hovers)
+		if _gates != null:
+			_gates.set_climbs(_routes.climb_cells, _routes.climb_dirs)
 	if _overpass != null:
-		_overpass.set_routes(routes, level)
+		_overpass.set_routes(routes, level, hovers)
+
+
+## The cells of the vanes that hold flyers (their stats have `hover_ms`, 15.21) among the vanes the routes bend at: they
+## get the hover ring. Read by name, so a sim without `hover_ms` gives none.
+func _hover_cells(routes: Array[Dictionary]) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if battle == null:
+		return out
+	for r: Dictionary in routes:
+		var via: Variant = r.get("fly_via", Vector2i(-1, -1))
+		if not via is Vector2i or out.has(via):
+			continue
+		var t: TowerState = battle.tower_at(via)
+		if t != null and t.stats != null and "hover_ms" in t.stats and int(t.stats.get("hover_ms")) > 0:
+			out.append(via)
+	return out
 
 
 ## The crossed out gate on that socket for 1.5 s (RULES 7.4).
@@ -480,6 +580,8 @@ func show_range(cell: Vector2i, reach: int, boost: bool) -> void:
 		return
 	_marks.range_cell = cell
 	_marks.range_radius = float(reach) / 100.0 * CELL if cell.x >= 0 else 0.0
+	if cell.x >= 0 and battle != null and covers_whole_map(battle.tower_at(cell)):
+		_marks.range_radius = 0.0
 	_marks.boost_cells.clear()
 	if boost and cell.x >= 0 and battle != null:
 		for t: TowerState in battle.towers:
@@ -487,6 +589,15 @@ func show_range(cell: Vector2i, reach: int, boost: bool) -> void:
 			if t.cell != cell and type != null and type.kind == &"attack" and Vector2(t.cell - cell).length() * 100.0 <= float(reach):
 				_marks.boost_cells.append(t.cell)
 	_marks.queue_redraw()
+
+
+## True for a tower whose range is the whole map (its stats say `whole_map`, 15.21). It has no range ring. Read
+## by name, so a sim without the field gives false.
+static func covers_whole_map(state: Object) -> bool:
+	if state == null:
+		return false
+	var stats: Object = state.get("stats") as Object
+	return stats != null and "whole_map" in stats and bool(stats.get("whole_map"))
 
 
 func show_selection(cell: Vector2i) -> void:
@@ -635,6 +746,8 @@ func is_effect_busy() -> bool:
 func advance_effects(seconds: float) -> void:
 	_fx_time += seconds
 	_finish_dying()
+	if not _hops.is_empty():
+		_sync_hops()
 	_release_unclaimed()
 	if _shots != null:
 		_shots.advance(_fx_time)
@@ -678,8 +791,11 @@ func _sync_towers() -> void:
 			v.born_t = _fx_time
 		v.gen = _gen
 		_animate_tower(v)
-		if _damage:
-			_note_damage(v, t)
+		var shown: bool = _note_damage(v, t) if _damage else false
+		if v.grow_step > 0:
+			shown = _note_growth(v, t, shown) or shown
+		if shown:
+			_tower_items.append(v.item)
 	if _towers.size() > battle.towers.size():
 		var stale: Array[Vector2i] = []
 		for cell: Vector2i in _towers:
@@ -691,16 +807,22 @@ func _sync_towers() -> void:
 
 
 ## What a tower shows of its health (15.5): dim when knocked out; a bar when it is below full health;
-## the `damaged` crack from half health, or the stars when it is out, never both.
-func _note_damage(v: TowerView, t: TowerState) -> void:
+## the `damaged` crack from half health, or the stars when it is out, never both. Fills the tower's item and returns
+## true when there is something to show. The item is the one list MapStatus draws from, so growth (_note_growth) goes
+## in the same one, and the caller adds it to the list once.
+func _note_damage(v: TowerView, t: TowerState) -> bool:
 	var out: bool = t.knocked_out
 	if out != v.dim:
 		v.dim = out
 		v.sprite.modulate = KNOCKED_DIM if out else Color.WHITE
+	var it: MapStatus.TowerItem = v.item
+	it.growth = 0
+	it.bar = true
 	var most: int = t.stats.health if t.stats != null else 0
 	if most <= 0 or (t.health >= most and not out):
-		return
-	var it: MapStatus.TowerItem = v.item
+		it.mark = MapStatus.MARK_NONE
+		it.bar = false
+		return false
 	it.center = _tower_center(t.cell)
 	it.hp = float(t.health) / float(most)
 	if out:
@@ -709,7 +831,23 @@ func _note_damage(v: TowerView, t: TowerState) -> void:
 	else:
 		it.mark = MapStatus.MARK_DAMAGED if t.health * 2 <= most else MapStatus.MARK_NONE
 		it.frame = 0
-	_tower_items.append(it)
+	return true
+
+
+## A Treehouse's growth acorns (15.25): one for each `growth_step` of growth, at most three. `has_item` says the damage
+## marks already filled the tower's item, so only the acorns are added to it. True when it has acorns to show. Read by
+## name, so a tower with no `growth` shows none.
+func _note_growth(v: TowerView, t: TowerState, has_item: bool) -> bool:
+	var steps: int = mini(int(t.get("growth")) / v.grow_step, Silhouettes.GROWTH_ACORNS.size()) if "growth" in t else 0
+	var it: MapStatus.TowerItem = v.item
+	if not has_item:
+		it.mark = MapStatus.MARK_NONE
+		it.bar = false
+		it.hp = 1.0
+		it.frame = 0
+		it.center = _tower_center(t.cell)
+	it.growth = steps
+	return steps > 0
 
 
 func _add_tower(t: TowerState) -> TowerView:
@@ -736,6 +874,10 @@ func _set_tower_look(v: TowerView, t: TowerState) -> void:
 	var e: MapAtlas.Entry = _atlas.entry_for(key)
 	v.sprite.region_rect = e.rect
 	v.sprite.offset = -e.anchor * _atlas.texel_scale
+	v.grow_step = 0
+	if t.stats != null and "growth_step" in t.stats:
+		v.grow_step = maxi(int(t.stats.get("growth_step")), 0)
+	_grows = _grows or v.grow_step > 0
 
 
 func _animate_tower(v: TowerView) -> void:
@@ -815,6 +957,9 @@ func _sync_creatures(alpha: float) -> void:
 			marks |= _bit_awake
 		if look == LOOK_LOW:
 			marks |= _bit_low
+		for m: int in v.state_fields.size():
+			if int(e.get(v.state_fields[m])) > 0:
+				marks |= v.state_bits[m]
 		it.marks = marks
 		if (it.bar or it.drowsy or it.bubble or marks != 0) and v.alpha >= 0.5:
 			_status_items.append(it)
@@ -875,7 +1020,8 @@ func _set_picture(v: CreatureView, f: int) -> void:
 	var frame: int = clampi(f, 0, 3)
 	var s: float = v.grow / k
 	if v.look == LOOK_DUG:
-		var mound: MapAtlas.Entry = _atlas.entry_for(MapAtlas.mark_key(&"dug", frame))
+		# A digger's mound, or Old Midnight's night cloud, in place of the creature, on the same feet line.
+		var mound: MapAtlas.Entry = _atlas.entry_for(MapAtlas.mark_key(&"night" if v.type == NIGHT_BOSS else &"dug", frame))
 		v.sprite.region_rect = mound.rect
 		v.sprite.offset = -mound.anchor * k
 		s *= v.size_px / CELL
@@ -908,6 +1054,10 @@ func _add_creature(e: EnemyState) -> CreatureView:
 	v.grow_cap_pct = type.grow_cap_pct if type != null and type.grow_pct > 0 else 0
 	v.size_px = Silhouettes.enemy_size(e.type, CELL)
 	v.feet = Silhouettes.FEET * v.size_px
+	for m: int in STATE_FIELDS.size():
+		if STATE_FIELDS[m] in e and _mark_bit(STATE_MARKS[m]) != 0:
+			v.state_fields.append(STATE_FIELDS[m])
+			v.state_bits.append(_mark_bit(STATE_MARKS[m]))
 	if not _atlas.enemy_rects.has(e.type):
 		_add_enemy_pictures(e.type)
 		_rebake()
@@ -939,6 +1089,28 @@ func _finish_dying() -> void:
 			_dying.remove_at(i)
 		else:
 			i += 1
+
+
+## A creature sent home hops away (HOP_COUNT hops, HOP_BOXES of its box, away from the base), fades over the end of
+## the last hop, and is freed with a small puff. It costs nothing while nobody is going home.
+func _sync_hops() -> void:
+	var i: int = 0
+	while i < _hops.size():
+		var v: CreatureView = _hops[i]
+		var k: float = (_fx_time - v.hop_t) / HOP_SECONDS
+		if k >= 1.0:
+			_sparkles.burst(Vector2(v.sprite.position.x, v.sprite.position.y), MapSparkles.Kind.DUST, 0.5)
+			_release_sprite(v.sprite)
+			_hops.remove_at(i)
+			continue
+		var run: float = k * HOP_BOXES * v.size_px * v.hop_side
+		var hop: float = absf(sin(k * PI * float(HOP_COUNT))) * HOP_HEIGHT * v.size_px
+		v.sprite.position = Vector2(v.center.x + run, v.center.y + v.feet - hop)
+		v.sprite.rotation = 0.0
+		v.sprite.flip_h = v.hop_side < 0.0
+		var shown: float = 1.0 if k < 0.6 else 1.0 - (k - 0.6) / 0.4
+		v.sprite.modulate = Color(shown, shown, shown, shown)
+		i += 1
 
 
 ## A creature the sim already removed waits for its shot to land, and the effect clock stops
@@ -1169,6 +1341,9 @@ func _on_fired(e: Dictionary) -> void:
 	if look == MapShots.Look.SPARK:
 		_fire_spark(cell, tier, spec, ids, ats)
 		return
+	if look == MapShots.Look.LIGHT:
+		_fire_light(cell, tier, spec, ids, ats)
+		return
 	if MapShots.is_line(look):
 		_fire_line(e, look, cell, ids, ats)
 		return
@@ -1181,7 +1356,10 @@ func _on_fired(e: Dictionary) -> void:
 	for i: int in ids.size():
 		var id: int = int(ids[i])
 		var to: Vector2 = Vector2(ats[i] as Vector2i) * PX_PER_SUB
-		var arrives: float = _shots.launch(look, MapShots.muzzle(tower, cell, tier, spec, i), to, id, _fx_time, splash_px)
+		var index: int = i
+		if MapShots.has_sides(tower, tier, spec):
+			index = 1 if to.x < _center_px(cell).x else 0
+		var arrives: float = _shots.launch(look, MapShots.muzzle(tower, cell, tier, spec, index), to, id, _fx_time, splash_px)
 		_arrival_ids[id] = maxf(float(_arrival_ids.get(id, 0.0)), arrives)
 		_arrival_pos.append(to)
 		_arrival_time.append(arrives)
@@ -1203,6 +1381,34 @@ func _fire_spark(cell: Vector2i, tier: int, spec: int, ids: Array, ats: Array) -
 		_note_arrival(int(ids[i]), points[i], times[i], i, MapShots.Look.SPARK, (points[i] - before).angle())
 
 
+## The Lighthouse's beam: one beam to its target, as wide as the tower has built up (light_power), from the
+## lamp, or from the reflector on the target's side for the Sweeping Lamp. The beam stays a moment, fading, so
+## its width can be read. A hit mark shows on the creature at once.
+func _fire_light(cell: Vector2i, tier: int, spec: int, ids: Array, ats: Array) -> void:
+	if ids.is_empty():
+		return
+	var to: Vector2 = Vector2(ats[0] as Vector2i) * PX_PER_SUB
+	var index: int = 1 if (MapShots.has_sides(&"lighthouse", tier, spec) and to.x < _center_px(cell).x) else 0
+	var from: Vector2 = MapShots.muzzle(&"lighthouse", cell, tier, spec, index)
+	var power: float = light_power(battle.tower_at(cell))
+	var arrives: float = _shots.launch(MapShots.Look.LIGHT, from, to, int(ids[0]), _fx_time, 0.0, power, MapShots.LIGHT_HOLD)
+	_note_arrival(int(ids[0]), to, arrives, 0, MapShots.Look.LIGHT, (to - from).angle())
+
+
+## How much a Lighthouse has built up, 0 to 1: its `build` over its stats' `build_max`. Both are read by name,
+## so a tower or a sim without them gives 0 and the beam is its narrowest.
+static func light_power(state: Object) -> float:
+	if state == null or not ("build" in state):
+		return 0.0
+	var stats: Object = state.get("stats") as Object
+	if stats == null or not ("build_max" in stats):
+		return 0.0
+	var most: int = int(stats.get("build_max"))
+	if most <= 0:
+		return 0.0
+	return clampf(float(int(state.get("build"))) / float(most), 0.0, 1.0)
+
+
 ## The Bramble Cottage's pulse: one ring of thorns that opens out from the cottage to its reach, and a
 ## hit mark on each creature as the ring reaches it. The ring is one drawn shot, however many it hits.
 func _fire_pulse(cell: Vector2i, ids: Array, ats: Array) -> void:
@@ -1217,13 +1423,19 @@ func _fire_pulse(cell: Vector2i, ids: Array, ats: Array) -> void:
 
 
 ## The Snow Fort's line: one snowball that rolls from the fort's center to the end of the sim's line
-## (`to`), and a hit mark on each creature as it passes. The ball is as wide as the line.
+## (`to`), and a hit mark on each creature as it passes. The ball is as wide as the line. The Kite Post's line is one
+## ribbon swept from its kite to the end of the line, in the same way, and it stays a moment after it arrives.
 func _fire_line(e: Dictionary, look: int, cell: Vector2i, ids: Array, ats: Array) -> void:
 	var state: TowerState = battle.tower_at(cell)
 	var half: float = float(state.stats.line) / 200.0 * CELL if state != null and state.stats != null else CELL * 0.4
 	var from: Vector2 = _center_px(cell)
+	var hold: float = 0.0
+	if look == MapShots.Look.KITE:
+		var tv: TowerView = _towers.get(cell)
+		from = MapShots.muzzle(&"kite_post", cell, tv.tier if tv != null else 1, tv.spec if tv != null else -1)
+		hold = MapShots.RIBBON_HOLD
 	var to: Vector2 = Vector2(e["to"] as Vector2i) * PX_PER_SUB if e.has("to") else from
-	var arrives: float = _shots.launch(look, from, to, -1, _fx_time, half)
+	var arrives: float = _shots.launch(look, from, to, -1, _fx_time, half, 0.0, hold)
 	var along: Vector2 = to - from
 	for i: int in ids.size():
 		var hit: Vector2 = Vector2(ats[i] as Vector2i) * PX_PER_SUB
@@ -1255,19 +1467,28 @@ func _on_popped(id: int) -> void:
 ## itself is freed by _release_unclaimed, as the sim already removed it).
 func _on_leaked(e: Dictionary) -> void:
 	var home: Vector2 = _center_px(level.base)
-	var lives: int = maxi(int(e["lives"]), 1)
+	var stolen: int = int(e.get("gold", 0))
 	var boss: bool = _is_boss(e["enemy"])
+	if int(e["lives"]) <= 0 and stolen > 0:
+		# A steal (15.21) costs no life, so no heart: the pouch's coins spill out of the home and fly off.
+		_sparkles.burst(home, MapSparkles.Kind.LEAK, 0.7)
+		_shots.add_coins(home, _fx_time, WELL_COINS, 1.0)
+		return
+	var lives: int = maxi(int(e["lives"]), 1)
 	_sparkles.burst(home, MapSparkles.Kind.LEAK, 1.4 if boss else (1.0 if lives > 1 else 0.8))
 	_leaks.spawn(home, lives, boss, _fx_time)
 
 
-func _on_defeated(id: int, pos_sub: Vector2, gold: int) -> void:
+## `extra` is the part of `gold` a Wishing Well added: round brass coins leap out of the defeat.
+func _on_defeated(id: int, pos_sub: Vector2, gold: int, extra: int = 0) -> void:
 	var v: CreatureView = _find_view(id)
 	var at: Vector2 = pos_sub * PX_PER_SUB
 	if v == null:
 		_sparkles.burst(at, MapSparkles.Kind.DEFEAT, 1.0)
 		if gold > 0:
 			_shots.add_coin(at, _fx_time)
+		if extra > 0:
+			_shots.add_coins(at, _fx_time, WELL_COINS)
 		return
 	_gone.erase(id)
 	_creatures.erase(id)
@@ -1278,6 +1499,8 @@ func _on_defeated(id: int, pos_sub: Vector2, gold: int) -> void:
 	v.pop_t = _fx_time + delay
 	if gold > 0:
 		_shots.add_coin(v.center, v.pop_t, 1.4 if v.boss else 1.0)
+	if extra > 0:
+		_shots.add_coins(v.center, v.pop_t, WELL_COINS + (2 if v.boss else 0), 1.3 if v.boss else 1.0)
 	if delay <= 0.0:
 		_pop(v)
 	else:
@@ -1307,6 +1530,9 @@ func _on_released(e: Dictionary) -> void:
 	var boss: bool = type != null and type.boss
 	_shots.add_pulse(at, _fx_time, CELL * (1.0 if boss else 0.5), MapShots.Hue.RELEASE)
 	_sparkles.burst(at, MapSparkles.Kind.RELEASE, 1.4 if boss else 0.8)
+	# Old Midnight calls Fluffles: a puff of pale seeds where they appear.
+	if e.get("enemy", &"") == &"fluffle":
+		_shots.add_seeds(at, _fx_time, 1.6 if boss else 1.0)
 
 
 ## Speed lines behind a boss that just got faster.
@@ -1339,6 +1565,12 @@ func _on_yawned(e: Dictionary) -> void:
 func _on_dug(e: Dictionary, under: bool) -> void:
 	var boss: bool = _is_boss(e["enemy"])
 	var feet: Vector2 = _curve(Vector2(e["pos"] as Vector2i)) + Vector2(0.0, Silhouettes.FEET * Silhouettes.enemy_size(e["enemy"], CELL))
+	if e["enemy"] == NIGHT_BOSS:
+		# Old Midnight's cloak is a dig (15.19), but it pulls the night over itself, not dirt: pale sparkles.
+		_sparkles.burst(feet, MapSparkles.Kind.BUBBLE, 1.2)
+		if not under:
+			_sparkles.burst(feet, MapSparkles.Kind.BUBBLE, 0.7)
+		return
 	_sparkles.burst(feet, MapSparkles.Kind.DUST, 1.2 if boss else 0.8)
 	if not under:
 		_sparkles.burst(feet, MapSparkles.Kind.DUST, 0.7)
@@ -1375,13 +1607,26 @@ func _on_tower_hit(e: Dictionary) -> void:
 	var id: int = int(e["id"])
 	var attacker: CreatureView = _find_view(id)
 	var tv: TowerView = _towers.get(cell)
+	var type: EnemyType = battle.catalog.enemy(e["enemy"])
+	var attack: Dictionary = type.tower_attack if type != null else {}
+	var throw: int = MapShots.throw_look(e["enemy"])
+	# A thrown rock hits when it lands, so the tower jolts then and not when the creature heaves.
+	var thrown: bool = throw >= 0 and attacker != null and not attack.is_empty() and attack["pick"] != &"all"
+	var lands: float = _fx_time
+	if thrown:
+		lands = _throw_at(attacker, throw, at)
 	if tv != null:
-		tv.kick_t = _fx_time
+		tv.kick_t = lands
 		tv.kick_dur = HIT_KICK.x
 		tv.kick_squash = HIT_KICK.y
 		tv.kick_lean = HIT_KICK.z * (-1.0 if attacker != null and attacker.center.x > at.x else 1.0)
-	var type: EnemyType = battle.catalog.enemy(e["enemy"])
-	var attack: Dictionary = type.tower_attack if type != null else {}
+	if _is_decoy(StringName(e.get("tower", &""))):
+		_shots.add_crumbs(at, lands)
+	if thrown:
+		return
+	if _burst_at.has(id) and attack.is_empty():
+		_spine_to(id, at, tv)
+		return
 	if attack.is_empty():
 		_sparkles.burst(at, MapSparkles.Kind.DUST, 0.6)
 		_shots.add_hit(at, _fx_time, 1.0, MapShots.Look.PEBBLE, 0.0)
@@ -1399,6 +1644,123 @@ func _on_tower_hit(e: Dictionary) -> void:
 	else:
 		_sparkles.burst(at, MapSparkles.Kind.DUST, 0.6)
 		_shots.add_hit(at, _fx_time, 1.0, MapShots.Look.PEBBLE, 0.0)
+
+
+## A spine of a burst flies from where creature `id` burst to the tower at `at`, and the tower jolts when it lands.
+## Only the first BURST_FLIERS fly in one call of play_events, so a crowd stays calm.
+func _spine_to(id: int, at: Vector2, tv: TowerView) -> void:
+	if _burst_fliers >= BURST_FLIERS:
+		return
+	_burst_fliers += 1
+	var lands: float = _shots.launch(MapShots.Look.SPINE, _burst_at[id], at, -1, _fx_time)
+	if tv != null:
+		tv.kick_t = lands
+
+
+## A creature heaves a rock at a tower: it arcs from the creature's raised hand to the tower and lands with
+## rubble. A Dropper or Squallwing lets its stone fall from the net or the sack, a Goldnose nips from its snout tip
+## and Grabblepaws reaches from the hand on the tower's side (MapShots.throw_from). Returns the time it lands.
+func _throw_at(thrower: CreatureView, look: int, at: Vector2) -> float:
+	var side: float = -1.0 if thrower.left else 1.0
+	if look == MapShots.Look.GRAB:
+		side = -1.0 if at.x < thrower.center.x else 1.0
+	var from: Vector2 = thrower.center + MapShots.throw_from(look, thrower.size_px, side)
+	return _shots.launch(look, from, at, -1, _fx_time)
+
+
+## True for a Gingerbread House, or any tower whose kind is a decoy (15.21).
+func _is_decoy(tower: StringName) -> bool:
+	if tower == &"gingerbread_house":
+		return true
+	var type: TowerType = battle.catalog.tower(tower)
+	return type != null and type.kind == &"decoy"
+
+
+## Owed thorns land on a creature: a candy cane star opens round it. The creature may have left (a
+## defeat in the same tick), so the star is put where the event says it stood.
+func _on_thorns(e: Dictionary) -> void:
+	var v: CreatureView = _find_view(int(e["id"]))
+	var type: EnemyType = battle.catalog.enemy(e["enemy"])
+	var pos_sub: Vector2 = Vector2(e["pos"] as Vector2i)
+	var at: Vector2 = v.center if v != null else (pos_sub * PX_PER_SUB if type != null and type.flying else _curve(pos_sub))
+	_shots.add_thorn_star(at, _fx_time)
+
+
+## A Popthorn or Boomtum bursts (15.5): a ring of pale spines opens out where it stood, when it pops. The spines
+## that reach towers come with the `tower_hit` events after it. Where it stood is where the event says, since the
+## creature is already gone.
+func _on_burst(e: Dictionary) -> void:
+	var id: int = int(e["id"])
+	var type: EnemyType = battle.catalog.enemy(e["enemy"])
+	var pos_sub: Vector2 = Vector2(e["pos"] as Vector2i)
+	var at: Vector2 = pos_sub * PX_PER_SUB if type != null and type.flying else _curve(pos_sub)
+	var boss: bool = type != null and type.boss
+	var when: float = _fx_time + _delay_for(id, at)
+	_burst_at[id] = at
+	_shots.add_spines(at, when, CELL * (BURST_RADIUS_BOSS if boss else BURST_RADIUS))
+
+
+## A Cuckoo Clock holds creatures: the clock jolts and a brass ring opens out from it to its reach. The held
+## creatures wear the `held` mark from their own state.
+func _on_held(e: Dictionary) -> void:
+	var cell: Vector2i = e["cell"]
+	var tv: TowerView = _towers.get(cell)
+	if tv != null:
+		tv.kick_t = _fx_time
+		tv.kick_dur = REPAIR_KICK.x
+		tv.kick_squash = 0.05
+		tv.kick_lean = 0.0
+	var state: TowerState = battle.tower_at(cell)
+	var reach: float = float(state.stats.reach) / 100.0 * CELL if state != null and state.stats != null and state.stats.reach > 0 else CELL
+	_shots.add_pulse(_tower_center(cell), _fx_time, reach, MapShots.Hue.HOLD)
+
+
+## A climber starts its step onto a closed gate: a little dust at the gate and a small hop ring.
+func _on_climbed(cell: Vector2i) -> void:
+	_sparkles.burst(_center_px(cell), MapSparkles.Kind.DUST, 0.6)
+	_shots.add_pulse(_ground_px(cell), _fx_time, CELL * 0.45, MapShots.Hue.GATE)
+
+
+## An attack or a burst was lost to a hush (15.23): a soft pale ring opens round the creature, with a small puff, so
+## the quiet shows where it fell. A creature that has left the map is rung where the event says it stood.
+func _on_hushed(e: Dictionary) -> void:
+	var v: CreatureView = _find_view(int(e["id"]))
+	var type: EnemyType = battle.catalog.enemy(e["enemy"])
+	var pos_sub: Vector2 = Vector2(e["pos"] as Vector2i)
+	var flies: bool = type != null and type.flying
+	var at: Vector2 = v.center if v != null else (pos_sub * PX_PER_SUB if flies else _curve(pos_sub))
+	var boss: bool = type != null and type.boss
+	_shots.add_pulse(at, _fx_time, CELL * (0.9 if boss else 0.45), MapShots.Hue.HUSH)
+	_sparkles.burst(at, MapSparkles.Kind.BUBBLE, 0.35)
+
+
+## A Rooster Coop sends a walker home (15.22): it hops off, away from the base, in two small hops, and a small puff
+## goes up where it stood and where it lands. Never hurt: no pop, no gold, no sparkles of a defeat. Its view is
+## claimed here so it is not freed with the creatures that got through, and it is gone when the hops are done.
+func _on_sent_home(e: Dictionary) -> void:
+	var id: int = int(e["id"])
+	var v: CreatureView = _find_view(id)
+	var at: Vector2 = _curve(Vector2(e["pos"] as Vector2i))
+	_sparkles.burst(Vector2(at.x, at.y + Silhouettes.FEET * Silhouettes.enemy_size(e["enemy"], CELL)), MapSparkles.Kind.DUST, 0.7)
+	if v == null:
+		return
+	_gone.erase(id)
+	_creatures.erase(id)
+	v.hop_t = _fx_time
+	v.hop_side = 1.0 if v.left else -1.0
+	v.item.bar = false
+	v.item.marks = 0
+	v.alpha = 1.0
+	v.center = at
+	_hops.append(v)
+
+
+## A Fluffle fluffs back to full health: a puff of pale seeds over it.
+func _on_fluffed(e: Dictionary) -> void:
+	var v: CreatureView = _find_view(int(e["id"]))
+	var pos_sub: Vector2 = Vector2(e["pos"] as Vector2i)
+	var at: Vector2 = v.center if v != null else _curve(pos_sub)
+	_shots.add_seeds(at + Vector2(0.0, -CELL * 0.12), _fx_time, 1.0)
 
 
 ## A tower is knocked out: it jolts hard and a cloud of dust and a few twinkles rise from it. The dim
@@ -1502,17 +1864,26 @@ static func gate_look(g: GateState, gates_open: bool) -> int:
 	return MapArt.Gate.FIXED if g.fixed else MapArt.Gate.CLOSED
 
 
+## True for a gate with a sturdy share above 100 (a Gatehouse's reach holds it, 15.21). Read by name, so a sim
+## without the field gives false.
+static func is_sturdy(g: GateState) -> bool:
+	return "sturdy_pct" in g and int(g.get("sturdy_pct")) > 100
+
+
 func _sync_gates() -> void:
 	var cells: Array[Vector2i] = []
 	var looks: Array[int] = []
+	var sturdy: Array[bool] = []
 	var build: bool = battle.phase == Battle.Phase.BUILD
 	var movable: bool = battle.gates_in_hand > 0 or not battle.gates.is_empty()
 	var refused: bool = _refused_cell.x >= 0 and Time.get_ticks_msec() < _refused_until
 	for s: Vector2i in level.sockets:
 		var look: int = -1
+		var strong: bool = false
 		for g: GateState in battle.gates:
 			if g.cell == s:
 				look = gate_look(g, battle.gates_open)
+				strong = is_sturdy(g)
 		if look < 0 and build and movable:
 			look = MapArt.Gate.SOCKET
 		if refused and s == _refused_cell:
@@ -1520,9 +1891,10 @@ func _sync_gates() -> void:
 		if look >= 0:
 			cells.append(s)
 			looks.append(look)
+			sturdy.append(strong)
 	if not refused:
 		_refused_cell = Vector2i(-1, -1)
-	_gates.set_gates(cells, looks)
+	_gates.set_gates(cells, looks, sturdy)
 
 
 ## A breaker is working on the gate next to it: note which gate and how far along (0 to 1).
@@ -1572,7 +1944,7 @@ func _sync_layers() -> void:
 		if t.kind == &"attack" and (t.got_pct > 0 or t.got_damage > 0):
 			_boosted.append(_center_px(t.cell))
 	_status.set_items(_status_items, _boosted, _dozing)
-	if _damage:
+	if _damage or _grows:
 		_status.set_towers(_tower_items)
 
 
@@ -1642,6 +2014,7 @@ func _rebake() -> void:
 	all.append_array(_creatures.values())
 	all.append_array(_gone.values())
 	all.append_array(_dying)
+	all.append_array(_hops)
 	for v: CreatureView in all:
 		_set_picture(v, v.frame)
 
@@ -1654,12 +2027,14 @@ func _clear() -> void:
 	_creatures.clear()
 	_gone.clear()
 	_dying.clear()
+	_hops.clear()
 	_pool.clear()
 	_status_items.clear()
 	_boosted.clear()
 	_dozing.clear()
 	_tower_items.clear()
 	_stomped.clear()
+	_burst_at.clear()
 	_crack_cells.clear()
 	_crack_progress.clear()
 	_break_total.clear()

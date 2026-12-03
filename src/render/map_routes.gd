@@ -3,8 +3,10 @@
 class_name MapRoutes
 extends Node2D
 ## Route lines for every entrance (docs/ARCHITECTURE.md 4.8, 14.10): solid for walkers, dashed
-## with a crack on each closed gate for gate breakers, dotted and straight for flyers. The
-## points are worked out once when the lines are set. Internal to src/render/.
+## with a crack on each closed gate for gate breakers, dotted and straight for flyers, or bent at a Weather
+## Vane when the route says `fly_via` (15.25): two legs, entrance to the vane and the vane to the base, and never
+## the straight line as well. A Whirling Vane, which also holds flyers, has a small ring of the same dots round it.
+## The points are worked out once when the lines are set. Internal to src/render/.
 ##
 ## A route is split where it takes a twin step (two cells in a row that are not neighbors), so a
 ## line runs into a stump and starts again at its twin. The base layer draws every line under
@@ -32,6 +34,9 @@ const ARROW_END: float = 0.4
 const DASH_PERIOD: float = 0.36
 ## Half the length of a deck with its stone feet, in cells.
 const DECK_HALF: float = 0.68
+## The dotted ring round a Whirling Vane: its radius in cells, and how many dots it has. It turns with the dots of the lines.
+const HOVER_RING_RADIUS: float = 0.58
+const HOVER_RING_DOTS: int = 14
 
 ## The piece of a line over one deck.
 class Deck:
@@ -55,8 +60,15 @@ class Line:
 	var walk_lengths: Array[PackedFloat32Array] = []
 	var break_lengths: Array[PackedFloat32Array] = []
 	var fly_lengths: PackedFloat32Array = PackedFloat32Array()
+	## The middle of the hover ring when the flight line bends at a vane that holds flyers.
+	var ring: Vector2 = Vector2.ZERO
+	var has_ring: bool = false
 
 var lines: Array[Line] = []
+## The gates a climber's route crosses, and the way each route runs there, for the climb icons that MapGates
+## draws over the gates. A gate that a breaker's route also breaks is not listed: the crack wins (15.25).
+var climb_cells: Array[Vector2i] = []
+var climb_dirs: Array[Vector2i] = []
 var phase: float = 0.0
 ## True for the layer above the features (see the top of this file).
 var deck_layer: bool = false
@@ -112,9 +124,12 @@ func _redraw() -> void:
 		_over.queue_redraw()
 
 
-## `routes` are Battle.routes() entries. An empty list hides the lines.
-func set_routes(routes: Array[Dictionary], level: LevelData) -> void:
+## `routes` are Battle.routes() entries. An empty list hides the lines. `hovers` are the cells of the vanes that hold
+## the flyers that reach them (their stats have `hover_ms`): a flight line that bends at one has the hover ring.
+func set_routes(routes: Array[Dictionary], level: LevelData, hovers: Array[Vector2i] = []) -> void:
 	lines.clear()
+	_set_climbs(routes)
+	var rings: Array[Vector2i] = []
 	for r: Dictionary in routes:
 		var line: Line = Line.new()
 		line.walk = _parts(_cells(r.get("walk", [])), level, line.walk_decks)
@@ -127,12 +142,64 @@ func set_routes(routes: Array[Dictionary], level: LevelData) -> void:
 			line.cracks.append((Vector2(c) + Vector2(0.5, 0.5)) * CELL)
 		var index: int = int(r.get("entrance", 1)) - 1
 		if bool(r.get("fly", false)) and index >= 0 and index < level.entrances.size():
-			line.fly = PackedVector2Array([
-				(Vector2(level.entrances[index]) + Vector2(0.5, 0.5)) * CELL,
-				(Vector2(level.base) + Vector2(0.5, 0.5)) * CELL])
+			var from: Vector2i = level.entrances[index]
+			var via: Vector2i = bend_of(r.get("fly_via", Vector2i(-1, -1)), from, level)
+			line.fly = PackedVector2Array([(Vector2(from) + Vector2(0.5, 0.5)) * CELL])
+			if via.x >= 0:
+				line.fly.append((Vector2(via) + Vector2(0.5, 0.5)) * CELL)
+				# Two entrances bent at one vane share its ring, so only the first line draws it.
+				if hovers.has(via) and not rings.has(via):
+					rings.append(via)
+					line.has_ring = true
+					line.ring = line.fly[1]
+			line.fly.append((Vector2(level.base) + Vector2(0.5, 0.5)) * CELL)
 			line.fly_lengths = _lengths(line.fly)
 		lines.append(line)
 	_redraw()
+
+
+## The cell a flyer's line bends at (the `fly_via` of a route entry), or (-1, -1) for a straight line: not a cell inside
+## the map, or the cell of the entrance or the base, where a leg would have no length (15.22).
+static func bend_of(raw: Variant, from: Vector2i, level: LevelData) -> Vector2i:
+	if not raw is Vector2i:
+		return Vector2i(-1, -1)
+	var via: Vector2i = raw
+	if via.x < 0 or via.y < 0 or via.x >= Sim.MAP_COLUMNS or via.y >= level.rows or via == from or via == level.base:
+		return Vector2i(-1, -1)
+	return via
+
+
+## Works out the climb icons from the entries' `steps`. The way a route runs at a gate is the step from the cell
+## before it to the cell after it on that entrance's gate breaker route (the free route a climber walks), or on
+## its walk when that has none there. A gate that any entry lists in `cracks` shows no icon, and a gate several
+## entries list shows one.
+func _set_climbs(routes: Array[Dictionary]) -> void:
+	climb_cells.clear()
+	climb_dirs.clear()
+	var cracked: Dictionary = {}
+	for r: Dictionary in routes:
+		for c: Vector2i in _cells(r.get("cracks", [])):
+			cracked[c] = true
+	for r: Dictionary in routes:
+		for c: Vector2i in _cells(r.get("steps", [])):
+			if cracked.has(c) or climb_cells.has(c):
+				continue
+			climb_cells.append(c)
+			climb_dirs.append(route_dir(c, _cells(r.get("break", [])), _cells(r.get("walk", []))))
+
+
+## The unit step a route takes onto the gate on `at`: from the cell before it to it, or from it to the next when
+## it is the first. Tries `first`, then `second`. East, when neither holds the cell.
+static func route_dir(at: Vector2i, first: Array[Vector2i], second: Array[Vector2i]) -> Vector2i:
+	for line: Array[Vector2i] in [first, second]:
+		var i: int = line.find(at)
+		if i < 0 or line.size() < 2:
+			continue
+		var d: Vector2i = at - line[i - 1] if i > 0 else line[i + 1] - at
+		if absi(d.x) >= absi(d.y):
+			return Vector2i(signi(d.x), 0) if d.x != 0 else Vector2i(1, 0)
+		return Vector2i(0, signi(d.y))
+	return Vector2i(1, 0)
 
 
 func is_showing() -> bool:
@@ -200,6 +267,8 @@ func draw_marks(canvas: Node2D, above: bool) -> void:
 			continue
 		if line.fly.size() >= 2 and (deck_layer or not fly_above):
 			_dots(canvas, line.fly, line.fly_lengths)
+			if line.has_ring:
+				_ring_dots(canvas, line.ring)
 		if deck_layer:
 			for deck: Deck in line.break_decks:
 				var ph: float = fposmod(phase - deck.start / (DASH_PERIOD * CELL), 1.0)
@@ -267,6 +336,13 @@ func _dots(canvas: Node2D, points: PackedVector2Array, lengths: PackedFloat32Arr
 		seg = _seg_for(lengths, d, seg)
 		_quad(canvas, _dot, _lerp_at(points, lengths, d, seg), 0.0, 1.0)
 		d += gap
+
+
+## The small dotted ring round a Whirling Vane at `center`: the dots of a flyer's line on a circle, turning with them.
+func _ring_dots(canvas: Node2D, center: Vector2) -> void:
+	for i: int in HOVER_RING_DOTS:
+		var a: float = TAU * (float(i) + phase) / float(HOVER_RING_DOTS)
+		_quad(canvas, _dot, center + Vector2.from_angle(a) * HOVER_RING_RADIUS * CELL, 0.0, 1.0)
 
 
 ## One piece of the sheet, anchored at `at`, turned by `angle` and stretched along its length.

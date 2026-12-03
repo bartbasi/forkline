@@ -62,6 +62,10 @@ var wakes: bool = false
 var grow_cap: int = 0                                  # growers: start_health * grow_cap_pct / 100, truncated
 var grow_step: int = 0                                 # growers: grow_pct of start_health, rounded half up
 var cloak_sq: int = 0                                  # a cloak's reach in sub-units, squared; 0 for none (15.22)
+var own_armor: int = 0                                 # data armor plus a Twist's armor_add, before lends and pecks
+var cap_pct: int = 0                                   # the type's hit cap, 0 for none (15.22)
+var lend_armor: int = 0                                # the type's lend, 0 for none, and its reach in sub-units
+var lend_reach: int = 0
 var thorns: int = 0                                    # thorns owed this tick, landing in the towers step; 0 between ticks
 ## Internal and saved: ticks until a popped bubble is back (0 when up), the tick of
 ## the next summon batch (0 for none), the tick of the next heal (0 for none), the
@@ -79,3 +83,12 @@ var blink_at: int = 0
 ## Saved with tower damage, on a creature with tower_attack: 1/100 ms to its next attack,
 ## 1 to every_ms * 100 between ticks (docs/ARCHITECTURE.md 15.5).
 var attack_left: int = 0
+## Region 11 (docs/ARCHITECTURE.md 15.22), saved when not 0: the armor pecks took away for
+## good (0 to Battle.MAX_PECKS), and the sting it holds, per tick, with the ticks it has left
+## (both 0, or both above 0).
+var pecks: int = 0
+var sting: int = 0
+var sting_ticks: int = 0
+## The best lend on it now, worked out in step 2(f) and on load, never saved. Its armor is
+## its own plus this, less its pecks, never below 0.
+var lent: int = 0

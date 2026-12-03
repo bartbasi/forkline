@@ -33,6 +33,9 @@ var build_max: int = 0                                 # the most it builds up t
 var build_keep_ms: int = 0                             # Sweeping Lamp: the build up carries across creatures until this
                                                        # long with no hit; 0 for none
 var thorns: int = 0                                    # a decoy: what each attack that hits it costs the attacker, 0 for none
+var peck: int = 0                                      # Woodpecker Post: armor each hit takes away for good, 0 for none (15.21)
+var sting: int = 0                                     # Nettle Hut: the sting a hit leaves, per tick, 0 for none (15.21)
+var sting_ms: int = 0                                  # how long that sting lasts, a multiple of 500
 
 
 ## The tower numbers the UI shows (docs/ARCHITECTURE.md 3.1, 14.6).
@@ -45,6 +48,7 @@ func numbers() -> Dictionary:
 		"pulse": pulse, "line": line, "lure_ms": lure_ms, "fright_pct": fright_pct, "fright_ms": fright_ms,
 		"max_health": health, "jumps": jumps, "jump_reach": jump_reach, "mend": mend, "mend_all": mend_all,
 		"build_step": build_step, "build_max": build_max, "build_keep_ms": build_keep_ms, "thorns": thorns,
+		"peck": peck, "sting": sting, "sting_ms": sting_ms,
 	}
 
 
@@ -78,4 +82,7 @@ func copy() -> TowerStats:
 	out.build_max = build_max
 	out.build_keep_ms = build_keep_ms
 	out.thorns = thorns
+	out.peck = peck
+	out.sting = sting
+	out.sting_ms = sting_ms
 	return out

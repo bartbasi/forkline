@@ -51,6 +51,13 @@ const EFFECTS: Array[StringName] = [
 	&"shot_kite_post", &"shot_box_kite", &"shot_kite_train",
 	&"shot_fox_den", &"shot_silver_fox", &"shot_leaping_fox",
 	&"tower_dropped", &"tower_squalled", &"tower_nipped", &"tower_grabbed", &"hushed",
+	# Region 16: the Rooster Coop's crow when it sends a walker home (plain, Loud Rooster,
+	# Dawn Chorus), the Treehouse's acorns by path (the plain throw, Mighty Oak, Acorn
+	# Storm), a Fluffle fluffing back, and Old Midnight's cloak, its lifting, its call
+	# for Fluffles and its stomp.
+	&"sent_home", &"sent_home_loud", &"sent_home_chorus",
+	&"shot_treehouse", &"shot_mighty_oak", &"shot_acorn_storm",
+	&"fluffed", &"midnight_cloak", &"midnight_lift", &"midnight_call", &"tower_midnight",
 ]
 const TRACKS: Array[StringName] = [&"menu", &"battle"]
 
@@ -233,6 +240,13 @@ static func render_effect(id: StringName) -> AudioStreamWAV:
 		&"tower_nipped": return _tower_nipped()
 		&"tower_grabbed": return _tower_grabbed()
 		&"hushed": return _hushed()
+		&"sent_home", &"sent_home_loud", &"sent_home_chorus": return _crow(id)
+		&"shot_treehouse", &"shot_mighty_oak", &"shot_acorn_storm": return _acorn(id)
+		&"fluffed": return _fluffed()
+		&"midnight_cloak": return _midnight_cloak(false)
+		&"midnight_lift": return _midnight_cloak(true)
+		&"midnight_call": return _midnight_call()
+		&"tower_midnight": return _tower_midnight()
 	return null
 
 
@@ -1193,4 +1207,147 @@ static func _hushed() -> AudioStreamWAV:
 	var buf: PackedFloat32Array = AudioSynth.buffer(0.36, r)
 	AudioSynth.breath(buf, r, 0.0, 0.32, 0.4, 0.42, 147, 0.35)
 	AudioSynth.breath(buf, r, 0.02, 0.3, 0.15, 0.18, 148, 0.35)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+# Region 16 (Dawnreach). The same gentle voice. A crow is a cozy sing-song, never a
+# screech, and the finale's sounds are low and soft.
+
+## One soft bird note that glides from f0 to f1: a round sine with a quiet second
+## partial and a slightly detuned twin, so it warbles a little like a throat.
+static func _cluck(buf: PackedFloat32Array, rate: int, start: float, length: float, f0: float, f1: float, amp: float) -> void:
+	var decay: float = 3.2 / length
+	AudioSynth.sweep(buf, rate, start, length, f0, f1, amp, decay)
+	AudioSynth.sweep(buf, rate, start, length, f0 * 1.011, f1 * 1.011, amp * 0.5, decay)
+	AudioSynth.sweep(buf, rate, start, length, f0 * 2.0, f1 * 2.0, amp * 0.22, decay * 1.3)
+
+
+## The little hop off at the end of a crow: a soft rising spring and a puff of dust.
+static func _hop(buf: PackedFloat32Array, rate: int, start: float, seed_value: int) -> void:
+	AudioSynth.sweep(buf, rate, start, 0.08, 260.0, 470.0, 0.14, 22.0)
+	AudioSynth.breath(buf, rate, start + 0.02, 0.1, 0.14, 0.2, seed_value, 0.4)
+
+
+## The Rooster Coop sends a walker home: a short cozy crow, "cock-a-doo", and a small
+## hop off. The Loud Rooster is bigger and lower and holds its note. The Dawn Chorus is
+## three voices a little apart, on a major chord. Nobody is hurt, so it is all warmth.
+## Crows are rare but a big wave has many coops, so each stays soft.
+static func _crow(id: StringName) -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	if id == &"sent_home_loud":
+		var loud: PackedFloat32Array = AudioSynth.buffer(0.64, r)
+		_cluck(loud, r, 0.0, 0.09, 380.0, 540.0, 0.3)
+		_cluck(loud, r, 0.11, 0.32, 600.0, 400.0, 0.32)
+		AudioSynth.sweep(loud, r, 0.0, 0.3, 150.0, 120.0, 0.1, 9.0)
+		_hop(loud, r, 0.46, 152)
+		return AudioSynth.to_stream(loud, r, false)
+	if id == &"sent_home_chorus":
+		var chorus: PackedFloat32Array = AudioSynth.buffer(0.62, r)
+		var ratios: Array[float] = [1.0, 1.26, 1.5]
+		for i: int in ratios.size():
+			var at: float = 0.05 * float(i)
+			_cluck(chorus, r, at, 0.07, 450.0 * ratios[i], 630.0 * ratios[i], 0.15)
+			_cluck(chorus, r, at + 0.09, 0.26, 680.0 * ratios[i], 500.0 * ratios[i], 0.16)
+		_hop(chorus, r, 0.46, 153)
+		return AudioSynth.to_stream(chorus, r, false)
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.5, r)
+	_cluck(buf, r, 0.0, 0.07, 500.0, 700.0, 0.28)
+	_cluck(buf, r, 0.09, 0.22, 760.0, 560.0, 0.3)
+	_hop(buf, r, 0.34, 154)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A Treehouse throws an acorn: a soft wooden "pok", a short round note with a hollow
+## knock above it and a leaf rustle. The Mighty Oak throws a big one, deeper and
+## rounder with a low thump. The Acorn Storm throws three times as often, so its pop
+## is the tiniest and the quietest.
+static func _acorn(id: StringName) -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	if id == &"shot_mighty_oak":
+		var oak: PackedFloat32Array = AudioSynth.buffer(0.34, r)
+		AudioSynth.sweep(oak, r, 0.0, 0.12, 360.0, 170.0, 0.6, 16.0)
+		AudioSynth.sweep(oak, r, 0.0, 0.14, 95.0, 60.0, 0.3, 14.0)
+		AudioSynth.noise(oak, r, 0.0, 0.025, 0.2, 0.3, 155)
+		AudioSynth.breath(oak, r, 0.04, 0.22, 0.1, 0.15, 156, 0.3)
+		AudioSynth.bell(oak, r, 0.05, 659.0, 0.06, 16.0)
+		return AudioSynth.to_stream(oak, r, false)
+	if id == &"shot_acorn_storm":
+		var storm: PackedFloat32Array = AudioSynth.buffer(0.14, r)
+		AudioSynth.sweep(storm, r, 0.0, 0.06, 780.0, 480.0, 0.4, 36.0)
+		AudioSynth.partial(storm, r, 0.0, 0.08, 1500.0, 0.07, 55.0, 400.0, false)
+		AudioSynth.noise(storm, r, 0.0, 0.01, 0.1, 0.3, 157)
+		return AudioSynth.to_stream(storm, r, false)
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.22, r)
+	AudioSynth.sweep(buf, r, 0.0, 0.08, 620.0, 360.0, 0.5, 28.0)
+	AudioSynth.partial(buf, r, 0.0, 0.1, 1050.0, 0.1, 40.0, 400.0, false)
+	AudioSynth.noise(buf, r, 0.0, 0.015, 0.14, 0.3, 158)
+	AudioSynth.breath(buf, r, 0.04, 0.16, 0.07, 0.2, 159, 0.3)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A Fluffle fluffs back to full health: a light feathery puff that swells and fades,
+## a faint rising airy note under it, and one tiny seed glint. Higher and lighter than
+## the library's shh, which is a plain breath with no note. A big meadow has many
+## Fluffles, so it is faint.
+static func _fluffed() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.4, r)
+	AudioSynth.breath(buf, r, 0.0, 0.34, 0.3, 0.5, 160, 0.4)
+	AudioSynth.breath(buf, r, 0.03, 0.3, 0.12, 0.25, 161, 0.45)
+	AudioSynth.sweep(buf, r, 0.04, 0.26, 700.0, 1000.0, 0.05, 6.0)
+	AudioSynth.bell(buf, r, 0.14, 1760.0, 0.04, 14.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Old Midnight wraps itself in night: a slow soft fall of a low note, a dusk breath,
+## and three small glints sinking like cream dots in its coat. The cloak lifting is the
+## same thing the other way: a note that swells up, a breath, glints rising.
+static func _midnight_cloak(lifting: bool) -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.8, r)
+	var glints: Array[int] = [76, 72, 69]
+	if lifting:
+		glints = [69, 72, 76]
+		AudioSynth.partial(buf, r, 0.0, 0.6, 165.0, 0.3, 4.0, 6.0, false)
+		AudioSynth.partial(buf, r, 0.0, 0.6, 330.0, 0.12, 4.5, 6.0, false)
+		AudioSynth.breath(buf, r, 0.0, 0.55, 0.2, 0.08, 162, 0.55)
+	else:
+		AudioSynth.sweep(buf, r, 0.0, 0.6, 330.0, 150.0, 0.3, 4.5)
+		AudioSynth.sweep(buf, r, 0.0, 0.6, 165.0, 75.0, 0.18, 4.5)
+		AudioSynth.breath(buf, r, 0.0, 0.55, 0.2, 0.08, 163, 0.3)
+	for i: int in glints.size():
+		AudioSynth.music_box(buf, r, 0.08 + 0.14 * float(i), AudioSynth.hz(glints[i] + 12), 0.07, false)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Old Midnight calls its Fluffles: a deep, sleepy "hoo-hoo" of two low notes and two
+## soft feathery puffs, as the two little ones appear 0.3 s apart. It is the finale's
+## voice, so it has a little character, and it stays low and gentle.
+static func _midnight_call() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.9, r)
+	AudioSynth.partial(buf, r, 0.0, 0.4, 196.0, 0.3, 5.0, 16.0, false)
+	AudioSynth.partial(buf, r, 0.0, 0.4, 392.0, 0.08, 6.0, 16.0, false)
+	AudioSynth.partial(buf, r, 0.3, 0.5, 174.6, 0.3, 4.5, 16.0, false)
+	AudioSynth.partial(buf, r, 0.3, 0.5, 349.2, 0.08, 5.5, 16.0, false)
+	AudioSynth.breath(buf, r, 0.38, 0.3, 0.22, 0.5, 164, 0.4)
+	AudioSynth.breath(buf, r, 0.68, 0.2, 0.2, 0.5, 165, 0.4)
+	AudioSynth.bell(buf, r, 0.5, 1760.0, 0.04, 14.0)
+	AudioSynth.bell(buf, r, 0.72, 2093.0, 0.04, 14.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Old Midnight stomps every tower in reach: a big round slow thump like Rumblefoot's
+## but deeper and softer, a small second thump, and two falling lullaby notes instead
+## of a music box tap. One sound for the whole stomp, every six seconds at most.
+static func _tower_midnight() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.65, r)
+	AudioSynth.sweep(buf, r, 0.0, 0.4, 105.0, 45.0, 0.8, 6.5)
+	AudioSynth.sweep(buf, r, 0.0, 0.25, 210.0, 95.0, 0.2, 9.0)
+	AudioSynth.noise(buf, r, 0.0, 0.3, 0.25, 0.07, 166)
+	AudioSynth.sweep(buf, r, 0.2, 0.25, 85.0, 42.0, 0.35, 9.0)
+	AudioSynth.noise(buf, r, 0.2, 0.14, 0.12, 0.07, 167)
+	AudioSynth.music_box(buf, r, 0.22, AudioSynth.hz(55), 0.1, false)
+	AudioSynth.music_box(buf, r, 0.36, AudioSynth.hz(50), 0.09, false)
 	return AudioSynth.to_stream(buf, r, false)

@@ -3,7 +3,7 @@
 class_name MapStatus
 extends Node2D
 ## Health bars for hurt creatures, the drowsy and bubble marks, the boost marks and, with tower
-## damage, a damaged tower's bar and crack or its knocked out stars, in one overlay
+## damage, a damaged tower's bar and crack or its knocked out stars, and a grown Treehouse's acorns, in one overlay
 ## (docs/ARCHITECTURE.md 9.3, 15.13). The marks are regions of the MapAtlas texture. The overlay is
 ## redrawn only while something needs it. Internal to src/render/.
 
@@ -41,7 +41,8 @@ class Item:
 	var ground_center: Vector2 = Vector2.ZERO
 
 
-## What to draw for one damaged or knocked out tower this frame (tower damage, 15.5).
+## What to draw for one tower this frame: a damaged or knocked out one (tower damage, 15.5) and a Treehouse that has
+## grown (15.25).
 class TowerItem:
 	extends RefCounted
 	## The tower's cell center, as draw_tower takes it.
@@ -52,6 +53,10 @@ class TowerItem:
 	var mark: int = 0
 	## The turn of the knocked out ring, 0 to 3.
 	var frame: int = 0
+	## Whether the health bar shows. A Treehouse with no damage shows only its acorns.
+	var bar: bool = true
+	## How many growth acorns it wears, 0 to the most Silhouettes.draw_growth shows.
+	var growth: int = 0
 
 
 const MARK_NONE: int = 0
@@ -86,7 +91,7 @@ func set_towers(new_towers: Array[TowerItem]) -> void:
 	towers = new_towers
 	var sig: int = towers.size()
 	for t: TowerItem in towers:
-		sig = sig * 31 + int(t.center.x) * 7 + int(t.center.y) * 13 + int(t.hp * 1000.0) + t.mark * 1009 + t.frame * 4001
+		sig = sig * 31 + int(t.center.x) * 7 + int(t.center.y) * 13 + int(t.hp * 1000.0) + t.mark * 1009 + t.frame * 4001 + t.growth * 8009 + (1 if t.bar else 0) * 16001
 	if sig != _tower_sig or (towers.is_empty() and _towers_last):
 		_tower_sig = sig
 		queue_redraw()
@@ -123,7 +128,8 @@ func _draw() -> void:
 		for b: Vector2 in boosted:
 			draw_texture_rect_region(tex, Rect2(b - boost.anchor, boost.tile), boost.rect)
 	for t: TowerItem in towers:
-		_draw_tower_bar(t)
+		if t.bar:
+			_draw_tower_bar(t)
 	for it: Item in items:
 		if it.bar:
 			var w: float = maxf(it.size * 0.7, CELL * 0.3)
@@ -150,9 +156,14 @@ func _draw_marks(tex: Texture2D, it: Item) -> void:
 		draw_texture_rect_region(tex, Rect2(at - e.anchor * k, e.tile * k), e.rect)
 
 
-## The crack of the damaged towers and the stars of the knocked out ones, over the towers. Each tower
-## wears one of the two.
+## The growth acorns of the Treehouses, then the crack of the damaged towers and the stars of the knocked out ones, over
+## the towers. Each tower wears one of the two marks, and the acorns come first so a mark covers them.
 func _draw_tower_marks(tex: Texture2D) -> void:
+	for t: TowerItem in towers:
+		if t.growth > 0:
+			var g: MapAtlas.Entry = atlas.entry_for(MapAtlas.growth_key(t.growth))
+			if g != null:
+				draw_texture_rect_region(tex, Rect2(t.center - g.anchor * DOZE_SCALE, g.tile * DOZE_SCALE), g.rect)
 	var crack: MapAtlas.Entry = atlas.entry_for(MapAtlas.mark_key(&"damaged", 0))
 	var stars: Array[MapAtlas.Entry] = []
 	for f: int in 4:

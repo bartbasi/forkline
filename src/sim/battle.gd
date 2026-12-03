@@ -15,7 +15,8 @@ extends RefCounted
 ## (docs/ARCHITECTURE.md 15.2, 15.5, 15.6); and from region 9 on (A13c, 15.22), the Firefly
 ## Jar's jumps and the Tinker's Shed, the first support kind and beat tower; from region 10,
 ## hilltops, the Lighthouse's build up, the Gingerbread House (kind decoy) with decoys first
-## and thorns, and cloaks (15.20, 15.22).
+## and thorns, and cloaks (15.20, 15.22); from region 11, the Woodpecker Post's pecks, the
+## Nettle Hut's stings, lends and the hit cap (15.22).
 
 enum Phase { BUILD, WAVE, WON, LOST }
 const FORMAT: int = 1
@@ -63,6 +64,18 @@ const MAX_HEALERS: int = 40
 ## 14.7). The wake pass checks the creatures near each one, so this keeps a tampered save's
 ## wake pass cheap. Play stays far below: at most 6 Hootlings a wave (RULES 12.5).
 const MAX_WAKERS: int = 40
+## Creatures that lend armor (and from region 12 drum), counted the same way
+## (docs/ARCHITECTURE.md 15.23). The aura pass measures the creatures near each one, so this
+## keeps a tampered save's pass cheap. Play stays far below: at most 6 Potlids a wave
+## (EXPANSION2 7.8), and a custom map at most 6 a wave and 2 bosses.
+const MAX_AURAS: int = 40
+## The most armor pecks can take from one creature (15.22): far above any armor and lend
+## the data allows, so play never meets it.
+const MAX_PECKS: int = 3000
+## A sting lands every 10 ticks, 0.5 s (EXPANSION2 6.6), the first 0.5 s after the hit.
+const STING_EVERY: int = 10
+## The most one sting may deal a tick, as the data allows (15.21).
+const MAX_STING: int = 100000
 ## The ids one heal event lists: the first in id order. The map marks at most 6.
 const HEAL_EVENT_IDS: int = 6
 ## What a hilltop adds to a tower's reach, in hundredths of a tile (docs/ARCHITECTURE.md
@@ -90,6 +103,9 @@ const ENEMY_KEYS: PackedStringArray = [
 ]
 ## Optional on load and always written (docs/ARCHITECTURE.md 14.7); flyers add low_ticks.
 const ENEMY_OPTIONAL: PackedStringArray = ["fright_pct", "fright_ticks"]
+## Optional on load, 0 when missing, and written only when not 0, so a battle with none of
+## them saves byte for byte as before (docs/ARCHITECTURE.md 15.23).
+const ENEMY_IF_SET: PackedStringArray = ["pecks", "sting", "sting_ticks"]
 
 
 ## A batch of creatures being released at one spot (6.2). Internal.
@@ -159,6 +175,13 @@ var _has_beats: bool = false                          # a working beat tower sta
 var _keeps_on: bool = false                            # some keep lamp's build up may be fading (15.22)
 var _owing: Array[EnemyState] = []                     # creatures that owe thorns this tick, in id order (15.22)
 var _cloakers: int = 0                                 # creatures with a cloak, on the map (15.22)
+var _stings_on: bool = false                           # some creature may be stung (15.22)
+var _lenders: Array[EnemyState] = []                   # creatures that lend armor, in id order (15.22)
+var _lent_on: bool = false                             # some creature may hold a lend
+# The aura pass, as the wake pass: per cell, a chain of the lenders whose reach touches it.
+var _aura_head: PackedInt32Array = PackedInt32Array()
+var _aura_link: PackedInt32Array = PackedInt32Array()
+var _aura_who: PackedInt32Array = PackedInt32Array()
 # Tower damage (docs/ARCHITECTURE.md 15.5): the level's switch, and the creatures with a
 # tower attack, in id order. Without the switch the list stays empty and nothing of 15.5 runs.
 var _damage: bool = false
@@ -282,6 +305,7 @@ func _setup(level_data: LevelData, stats: Catalog) -> void:
 	_tunnel.resize(map.size())
 	_misty.resize(map.size())
 	_wake_head.resize(map.size())
+	_aura_head.resize(map.size())
 	_on_map.resize(level_data.waves.size())
 	for i: int in map.size():
 		match level.feature_at(Vector2i(i % Sim.MAP_COLUMNS, i / Sim.MAP_COLUMNS)):
@@ -739,6 +763,9 @@ func enemy_numbers(id: int) -> Dictionary:
 		"nap_ms": enemy.nap_ticks * Sim.MS_PER_TICK,
 		"fright_pct": enemy.fright_pct, "fright_ms": enemy.fright_ticks * Sim.MS_PER_TICK,
 		"low_ms": enemy.low_ticks * Sim.MS_PER_TICK,
+		# 15.23: the sting and its time left, the pecks taken and the best lend; armor above
+		# counts the lend and the pecks.
+		"sting": enemy.sting, "sting_ms": enemy.sting_ticks * Sim.MS_PER_TICK, "pecks": enemy.pecks, "lent": enemy.lent,
 	}
 
 
@@ -1000,8 +1027,8 @@ func _begin_release(source: EnemyState, type: StringName, count: int, gap: int, 
 ## Step 2 (8.1, docs/ARCHITECTURE.md 14.5). (a) Per creature in id order: bubbles, slows,
 ## heals, break timers. (b) Per creature in id order: regrow, nap and dig, then the fright
 ## and low timers. (c) Per tower in spot order: doze timers, then a keep lamp's build_idle
-## (15.22). (d) Per creature in id order:
-## yawns. (e) Wake. Bubble, slow, fright and low timers change only their own creature and
+## (15.22). (d) Per creature in id order: yawns. (e) Wake. (f) Lends (15.22). (i) Tower
+## attacks (15.5). Bubble, slow, fright and low timers change only their own creature and
 ## send nothing, and heals and breaks read none of them but a breaker's own slow, so each
 ## runs as its own pass with the same results and events. A pass over a list holds only
 ## the creatures it can change, and a pass with nothing to do is skipped. A napping
@@ -1052,6 +1079,8 @@ func _timer_step() -> void:
 			_yawn(enemy)
 	if _awake_set or not _wakers.is_empty():
 		_work_out_wake(true)
+	if not _lenders.is_empty() or _lent_on:
+		_work_out_auras()
 	if not _attackers.is_empty():
 		_attack_step()
 
@@ -1269,6 +1298,91 @@ func _work_out_wake(end_slows: bool) -> void:
 				break
 			i = _wake_link[i]
 	_awake_set = not _awake_list.is_empty()
+
+
+## Step 2(f), lends (docs/ARCHITECTURE.md 15.22, EXPANSION2 7.2): a creature's `lent` is the
+## best lend among the other creatures that lend whose reach holds its center, compared
+## squared, and its armor follows. A lender out of reach still lends; a napping one gives
+## nothing (DM, 2026-10-27). Also on load, so the panels read right.
+## As the wake pass does, each cell lists the lenders whose reach touches it, so a creature
+## is measured only against those. The lenders go in from the smallest lend up, and a list
+## is read from its last one in, so it runs from the biggest lend down and a creature stops
+## at the first lender in reach: that is the best. Only a creature whose lend changed has
+## its armor worked out again.
+func _work_out_auras() -> void:
+	var rows: int = map.rows
+	var last: int = Sim.MAP_COLUMNS - 1
+	var order: PackedInt64Array = PackedInt64Array()      # lend armor * 2^16 + the lender's place in _lenders
+	for n: int in _lenders.size():
+		var lender: EnemyState = _lenders[n]
+		if lender.nap_ticks == 0:
+			order.append(lender.lend_armor * 65536 + n)
+	order.sort()                                       # _lenders holds at most MAX_ENEMIES, below 2^16
+	var spots: PackedInt64Array = PackedInt64Array()      # x, y, reach squared, armor and id of each lender
+	spots.resize(order.size() * 5)
+	if not order.is_empty():
+		_aura_head.fill(-1)
+		_aura_link.resize(0)
+		_aura_who.resize(0)
+	var k: int = 0
+	for item: int in order:
+		var lender: EnemyState = _lenders[item % 65536]
+		var x: int = lender.pos.x
+		var y: int = lender.pos.y
+		var reach: int = lender.lend_reach
+		var reach_sq: int = reach * reach
+		spots[k] = x
+		spots[k + 1] = y
+		spots[k + 2] = reach_sq
+		spots[k + 3] = lender.lend_armor
+		spots[k + 4] = lender.id
+		# Positions are never below 0; a flyer may stand on the map's far edge, and counts in
+		# the last column or row. Only cells whose nearest point is in reach.
+		var row_end: int = mini((y + reach) / Sim.UNIT, rows - 1)
+		var col_start: int = maxi((x - reach) / Sim.UNIT, 0) if x >= reach else 0
+		var col_end: int = mini((x + reach) / Sim.UNIT, last)
+		for row: int in range((y - reach) / Sim.UNIT if y >= reach else 0, row_end + 1):
+			var ny: int = clampi(y, row * Sim.UNIT, (row + 1) * Sim.UNIT) - y
+			var room: int = reach_sq - ny * ny
+			if room < 0:
+				continue
+			for column: int in range(col_start, col_end + 1):
+				var nx: int = clampi(x, column * Sim.UNIT, (column + 1) * Sim.UNIT) - x
+				if nx * nx > room:
+					continue
+				var cell: int = row * Sim.MAP_COLUMNS + column
+				_aura_link.append(_aura_head[cell])
+				_aura_who.append(k)
+				_aura_head[cell] = _aura_who.size() - 1
+		k += 5
+	var lending: bool = not spots.is_empty()
+	var any: bool = false
+	for enemy: EnemyState in enemies:
+		var best: int = 0
+		if lending:
+			var p: Vector2i = enemy.pos
+			var i: int = _aura_head[mini(p.y / Sim.UNIT, rows - 1) * Sim.MAP_COLUMNS + mini(p.x / Sim.UNIT, last)]
+			while i >= 0:
+				var j: int = _aura_who[i]
+				i = _aura_link[i]
+				if spots[j + 4] == enemy.id:
+					continue
+				var dx: int = p.x - spots[j]
+				var dy: int = p.y - spots[j + 1]
+				if dx * dx + dy * dy <= spots[j + 2]:
+					best = spots[j + 3]
+					break
+		if best != enemy.lent:
+			enemy.lent = best
+			enemy.armor = maxi(0, enemy.own_armor + best - enemy.pecks)      # _set_armor(), inlined
+		any = any or best > 0
+	_lent_on = any
+
+
+## Armor now (docs/ARCHITECTURE.md 15.22): its own, plus the best lend, less its pecks, never
+## below 0. Worked out again whenever one of them changes.
+static func _set_armor(enemy: EnemyState) -> void:
+	enemy.armor = maxi(0, enemy.own_armor + enemy.lent - enemy.pecks)
 
 
 ## RULES 6.2, Regrow: unless it naps, it gains its regrow at its wave's strength (rounded
@@ -1590,11 +1704,13 @@ static func _is_twin_step(enemy: EnemyState) -> bool:
 	return absi(gap.x) + absi(gap.y) > 1
 
 
-## Step 5: owed thorns (15.22), then hiding, then attacking towers in spot order. Hits land
-## at once (5.2, 8.2 to 8.6). Out of reach and hidden are worked out every tick they can be
+## Step 5: sting ticks and owed thorns (15.22), then hiding, then attacking towers in spot
+## order. Hits land at once (5.2, 8.2 to 8.6). Out of reach and hidden are worked out every tick they can be
 ## on. With neither, in a tick (`reuse`), the bucket waits for the first tower that is
 ## ready. Cloaks are checked as each tower aims (_pick_targets).
 func _tower_step(reuse: bool = false) -> void:
+	if _stings_on:
+		_sting_ticks()
 	if not _owing.is_empty():
 		_land_thorns()
 	var bucketed: bool = false
@@ -1704,6 +1820,40 @@ func _land_thorns() -> void:
 	_owing.clear()
 
 
+## 15.22, Stings, first in the towers step: each stung creature, in id order, runs its sting
+## down a tick. When the ticks left are a multiple of STING_EVERY (every 0.5 s, the first
+## 0.5 s after the hit) a sting tick lands: the sting less armor, at least 1, then fright and
+## the cap. No bubble blocks it, and it never pops one. Nothing lands while the creature
+## cannot be hit (out of reach or napping), but the sting runs down. At 0 it ends.
+func _sting_ticks() -> void:
+	var on: bool = false
+	for enemy: EnemyState in enemies:
+		if enemy.sting_ticks <= 0:
+			continue
+		enemy.sting_ticks -= 1
+		if enemy.sting_ticks % STING_EVERY == 0 and enemy.health > 0 and enemy.nap_ticks == 0 \
+				and not _attack_out_of_reach(enemy):
+			var taken: int = maxi(1, enemy.sting - enemy.armor)
+			if enemy.fright_pct > 0:
+				taken = Sim.pct_half_up(taken, 100 + enemy.fright_pct)
+			if enemy.cap_pct > 0:
+				taken = mini(taken, _cap_of(enemy))
+			enemy.health -= taken
+			if enemy.health <= 0:
+				_downed = true
+		if enemy.sting_ticks == 0:
+			enemy.sting = 0
+		else:
+			on = true
+	_stings_on = on
+
+
+## The most one hit, sting tick or thorns takes from a capped creature (15.22): its cap
+## percent of its max health, rounded half up, at least 1.
+static func _cap_of(enemy: EnemyState) -> int:
+	return maxi(1, Sim.pct_half_up(enemy.max_health, enemy.cap_pct))
+
+
 ## A tick that ends before its towers step (the battle is lost) owes nothing after it.
 func _drop_thorns() -> void:
 	for enemy: EnemyState in _owing:
@@ -1712,7 +1862,7 @@ func _drop_thorns() -> void:
 
 
 ## One hit of `damage` that is not a tower's (8.3): a bubble pops and blocks it; else armor,
-## then fright. No slow, lure or Bakery bonus.
+## then fright, then the cap (15.22). No slow, lure or Bakery bonus.
 func _strike(enemy: EnemyState, damage: int) -> void:
 	if enemy.bubble:
 		enemy.bubble = false
@@ -1722,6 +1872,8 @@ func _strike(enemy: EnemyState, damage: int) -> void:
 	var taken: int = maxi(1, damage - enemy.armor)
 	if enemy.fright_pct > 0:
 		taken = Sim.pct_half_up(taken, 100 + enemy.fright_pct)
+	if enemy.cap_pct > 0:
+		taken = mini(taken, _cap_of(enemy))
 	enemy.health -= taken
 	if enemy.health <= 0:
 		_downed = true
@@ -2130,7 +2282,9 @@ func _work_out_mist() -> bool:
 ## are left out (6.2), and so are cloaked ones whose cloak does not reach the tower's
 ## center (15.22; checked only for a cloaked creature already in reach). A dazzling
 ## creature among them is the first target (6.2, Dazzle); for a lure that comes before its
-## rule of flyers that are not low first.
+## rule of flyers that are not low first, for a Woodpecker Post before its rule of creatures
+## with armor first, and for a Nettle Hut before its rule of creatures with no sting first
+## (15.22). A block holds at most one of the three (15.21).
 func _pick_targets(tower: TowerState, stats: TowerStats) -> Array[int]:
 	var reach: int = stats.reach * 200
 	var reach_sq: int = reach * reach
@@ -2172,6 +2326,8 @@ func _pick_targets(tower: TowerState, stats: TowerStats) -> Array[int]:
 				dazzled = true
 	var picks: Array[int] = []
 	var lure: bool = stats.lure_ms > 0
+	var peck: bool = stats.peck > 0
+	var sting: bool = stats.sting > 0
 	var strong: bool = tower.aim == TowerState.Aim.STRONG
 	var last: bool = tower.aim == TowerState.Aim.LAST
 	while picks.size() < stats.targets and not found.is_empty():
@@ -2187,6 +2343,10 @@ func _pick_targets(tower: TowerState, stats: TowerStats) -> Array[int]:
 				better = a.dazzle
 			elif lure and (a.low_ticks > 0) != (b.low_ticks > 0):
 				better = b.low_ticks > 0
+			elif peck and (a.armor > 0) != (b.armor > 0):
+				better = a.armor > 0
+			elif sting and (a.sting_ticks > 0) != (b.sting_ticks > 0):
+				better = b.sting_ticks > 0
 			elif strong and a.max_health != b.max_health:
 				better = a.max_health > b.max_health
 			elif a_go != b_go:
@@ -2249,9 +2409,10 @@ func _cells_around(at: Vector2i, radius: int) -> PackedInt32Array:
 
 
 ## One hit on the creature at `index` (8.3): a bubble pops and blocks it; else armor,
-## fright, damage, then a slow or a lure. bonus is the best Bakery damage bonus on the
-## tower (8.6), counted before armor. A lure counts at once: the flyer joins the low
-## flyers for the towers that act after this one (5.15).
+## fright, the cap (15.22), damage, then a peck, a sting, a slow or a lure. bonus is the
+## best Bakery damage bonus on the tower (8.6), counted before armor; a sting never takes
+## it. A lure counts at once: the flyer joins the low flyers for the towers that act after
+## this one (5.15). A peck counts at once too, for the hits after it.
 func _hit(index: int, stats: TowerStats, bonus: int) -> void:
 	var enemy: EnemyState = enemies[index]
 	if enemy.bubble:
@@ -2263,9 +2424,16 @@ func _hit(index: int, stats: TowerStats, bonus: int) -> void:
 	var taken: int = damage if stats.pierce else maxi(1, damage - enemy.armor)
 	if enemy.fright_pct > 0:
 		taken = Sim.pct_half_up(taken, 100 + enemy.fright_pct)
+	if enemy.cap_pct > 0:
+		taken = mini(taken, _cap_of(enemy))
 	enemy.health -= taken
 	if enemy.health <= 0:
 		_downed = true
+	if stats.peck > 0:
+		enemy.pecks = mini(enemy.pecks + stats.peck, MAX_PECKS)
+		_set_armor(enemy)
+	if stats.sting > 0:
+		_sting(enemy, stats.sting, stats.sting_ms / Sim.MS_PER_TICK)
 	if stats.slow_pct > 0:
 		_slow(enemy, stats.slow_pct, stats.slow_ms / Sim.MS_PER_TICK)
 	if stats.lure_ms > 0 and enemy.flying:
@@ -2273,6 +2441,18 @@ func _hit(index: int, stats: TowerStats, bonus: int) -> void:
 			_low_list.append(index)
 		enemy.low_ticks = maxi(enemy.low_ticks, stats.lure_ms / Sim.MS_PER_TICK)
 		_lows_on = true
+
+
+## 15.22, Stings: one sting per creature. A stronger one replaces it, an equal one keeps
+## the longer time, a weaker one changes nothing. From region 15 a slippery creature takes
+## none.
+func _sting(enemy: EnemyState, sting: int, ticks: int) -> void:
+	if sting > enemy.sting:
+		enemy.sting = sting
+		enemy.sting_ticks = ticks
+	elif sting == enemy.sting:
+		enemy.sting_ticks = maxi(enemy.sting_ticks, ticks)
+	_stings_on = true
 
 
 ## One slow slot per creature: a stronger slow replaces it, an equal one keeps the
@@ -2806,7 +2986,11 @@ func _set_start(enemy: EnemyState, start: int) -> void:
 ## spawn, after a card, and on load. Max health is saved, so it is not here.
 func _derive(enemy: EnemyState) -> void:
 	var data: EnemyType = catalog.enemy(enemy.type)
-	enemy.armor = maxi(0, data.armor + _armor_add)
+	enemy.own_armor = data.armor + _armor_add
+	_set_armor(enemy)                                  # its lend and pecks stay (15.22)
+	enemy.cap_pct = data.cap_pct
+	enemy.lend_armor = int(data.lend["armor"]) if not data.lend.is_empty() else 0
+	enemy.lend_reach = int(data.lend["reach"]) * 200 if not data.lend.is_empty() else 0
 	enemy.speed = data.speed
 	if not data.speed_up.is_empty():
 		enemy.speed += enemy.ups * int(data.speed_up["add"])
@@ -2883,6 +3067,8 @@ func _track(enemy: EnemyState) -> void:
 		_cloakers += 1
 	if _damage and not data.tower_attack.is_empty():
 		_attackers.append(enemy)
+	if not data.lend.is_empty():
+		_lenders.append(enemy)
 
 
 func _place(enemy: EnemyState) -> void:
@@ -2941,6 +3127,8 @@ func _compact() -> void:
 		_wakers = _alive(_wakers)
 	if not _attackers.is_empty():
 		_attackers = _alive(_attackers)
+	if not _lenders.is_empty():
+		_lenders = _alive(_lenders)
 
 
 static func _alive(list: Array[EnemyState]) -> Array[EnemyState]:
@@ -3052,6 +3240,13 @@ func to_data() -> Dictionary:
 			item["blink_at"] = enemy.blink_at
 		if _damage and not type.tower_attack.is_empty():
 			item["attack_left"] = enemy.attack_left      # 15.5: only with tower damage
+		# 15.23: pecks and a sting, each only when not 0.
+		if enemy.pecks != 0:
+			item["pecks"] = enemy.pecks
+		if enemy.sting != 0:
+			item["sting"] = enemy.sting
+		if enemy.sting_ticks != 0:
+			item["sting_ticks"] = enemy.sting_ticks
 		if enemy.flying:
 			item["fly_from"] = DataCheck.cell_data(enemy.fly_from)
 			item["flown"] = enemy.flown
@@ -3200,9 +3395,12 @@ func _load(data: Variant, stats: Catalog, chk: DataCheck) -> bool:
 		return false
 	_refresh_boosts()
 	# Out of reach, hidden and awake are worked out again for the loaded battle
-	# (docs/ARCHITECTURE.md 14.5). Slows wait for the next timers step, as in play.
+	# (docs/ARCHITECTURE.md 14.5), and lends from where creatures stand (15.22). Slows wait
+	# for the next timers step, as in play, and the next step 2(f) works the lends out again
+	# before anything reads them.
 	_bucket(true)
 	_work_out_wake(false)
+	_work_out_auras()
 	return true
 
 
@@ -3403,6 +3601,7 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 			keys.append("attack_left")
 		# 14.7: keys any creature may hold are optional, 0 when missing, so older saves load.
 		var optional: PackedStringArray = ENEMY_OPTIONAL.duplicate()
+		optional.append_array(ENEMY_IF_SET)
 		if type.flying:
 			optional.append("low_ticks")
 		if not chk.object(item, path, keys, optional) or not chk.ok():
@@ -3453,6 +3652,7 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 			enemy.heal_at = chk.integer(item, "heal_at", path, tick, tick + type.heal_ms / Sim.MS_PER_TICK, 1, tick)
 		enemy.breaking = chk.integer(item, "breaking", path, 0, enemy.break_ms * 100)
 		_load_own_timers(enemy, type, item, path, chk)
+		_load_marks(enemy, item, path, chk)
 		if type.flying:
 			var high: Vector2i = Vector2i(Sim.MAP_COLUMNS * Sim.UNIT, level.rows * Sim.UNIT)
 			var start: Vector2i = chk.pair(item["fly_from"], path + ".fly_from", 0, maxi(high.x, high.y))
@@ -3480,6 +3680,7 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 		enemy.out_of_reach = enemy.dig_ticks > 0            # tunnels and stumps: _bucket() below
 		_frights_on = _frights_on or enemy.fright_ticks > 0
 		_lows_on = _lows_on or enemy.low_ticks > 0
+		_stings_on = _stings_on or enemy.sting_ticks > 0
 
 
 ## 14.7: regrow, nap, dig, yawn and blink, each between ticks as play leaves it; and the
@@ -3503,6 +3704,18 @@ func _load_own_timers(enemy: EnemyState, type: EnemyType, item: Dictionary, path
 	if _damage and not type.tower_attack.is_empty():
 		var most_left: int = int(type.tower_attack["every_ms"]) * 100
 		enemy.attack_left = chk.integer(item, "attack_left", path, 1, most_left, 1, most_left)
+
+
+## 15.23: pecks 0 to MAX_PECKS; a sting 0 to MAX_STING with 0 to 1,200 ticks left, both 0 or
+## both above 0. Any creature may hold them. The armor follows the pecks; the lend is worked
+## out once every creature is loaded.
+func _load_marks(enemy: EnemyState, item: Dictionary, path: String, chk: DataCheck) -> void:
+	enemy.pecks = chk.integer(item, "pecks", path, 0, MAX_PECKS)
+	enemy.sting = chk.integer(item, "sting", path, 0, MAX_STING)
+	enemy.sting_ticks = chk.integer(item, "sting_ticks", path, 0, 60000 / Sim.MS_PER_TICK)
+	if (enemy.sting == 0) != (enemy.sting_ticks == 0):
+		chk.fail(path + ".sting_ticks", "a sting has both its damage and its time")
+	_set_armor(enemy)
 
 
 var _loaded_from: Vector2i = Vector2i.ZERO
@@ -3592,12 +3805,13 @@ func _load_releases(data: Variant, chk: DataCheck) -> void:
 func _tallies_fit() -> bool:
 	var tallies: Array[Array] = []
 	for w: int in level.waves.size():
-		var tally: Array[int] = [0, 0, 0, 0]
+		var tally: Array[int] = [0, 0, 0, 0, 0]
 		for group: WaveGroup in _mods_for(w).groups:
 			_tally(tally, group.enemy, group.count, true)
 		tallies.append(tally)
 	var healers: bool = _at_once(tallies, 1) <= MAX_HEALERS
-	return healers and _at_once(tallies, 2) <= MAX_SUMMONERS and _at_once(tallies, 3) <= MAX_WAKERS
+	var auras: bool = _at_once(tallies, 4) <= MAX_AURAS
+	return healers and auras and _at_once(tallies, 2) <= MAX_SUMMONERS and _at_once(tallies, 3) <= MAX_WAKERS
 
 
 ## Each creature and release can be in range while together they would freeze the game,
@@ -3608,9 +3822,9 @@ func _tallies_fit() -> bool:
 func _check_crowd(chk: DataCheck) -> void:
 	if not chk.ok():
 		return
-	var tallies: Array[Array] = []                     # per wave: [creatures, healers, summoners, wakers]
+	var tallies: Array[Array] = []                     # per wave: [creatures, healers, summoners, wakers, auras]
 	for w: int in level.waves.size():
-		tallies.append([0, 0, 0, 0] as Array[int])
+		tallies.append([0, 0, 0, 0, 0] as Array[int])
 	for enemy: EnemyState in enemies:
 		_tally(tallies[enemy.wave], enemy.type, 1, not enemy.released)
 	for release: Release in _releases:
@@ -3634,6 +3848,8 @@ func _check_crowd(chk: DataCheck) -> void:
 		chk.fail("enemies", "more than %d creatures that summon can be on the map at once" % MAX_SUMMONERS)
 	if _at_once(tallies, 3) > MAX_WAKERS:
 		chk.fail("enemies", "more than %d creatures that wake others can be on the map at once" % MAX_WAKERS)
+	if _at_once(tallies, 4) > MAX_AURAS:
+		chk.fail("enemies", "more than %d creatures that lend armor can be on the map at once" % MAX_AURAS)
 
 
 ## True when `count` more creatures of `type` to come keep the crowd at most MAX_ENEMIES,
@@ -3644,7 +3860,7 @@ func _check_crowd(chk: DataCheck) -> void:
 ## ceiling. The answer is always what an exact count gives, so play stays deterministic
 ## and a battle played on after a save and load goes the same way.
 func _crowd_room(type: StringName, count: int) -> bool:
-	var tally: Array[int] = [0, 0, 0, 0]
+	var tally: Array[int] = [0, 0, 0, 0, 0]
 	_tally(tally, type, count, true)
 	if _crowd_most + tally[0] > MAX_ENEMIES:
 		_crowd_most = _crowd()
@@ -3657,7 +3873,7 @@ func _crowd_room(type: StringName, count: int) -> bool:
 ## The live creatures and the creatures still to come from releases, each with what it
 ## can still let out, as _check_crowd counts them.
 func _crowd() -> int:
-	var tally: Array[int] = [0, 0, 0, 0]
+	var tally: Array[int] = [0, 0, 0, 0, 0]
 	for enemy: EnemyState in enemies:
 		_tally(tally, enemy.type, 1, not enemy.released)
 	for release: Release in _releases:
@@ -3678,11 +3894,11 @@ func _at_once(tallies: Array[Array], k: int) -> int:
 	return total
 
 
-## Adds `count` creatures of `type` to tally ([creatures, healers, summoners, wakers]),
+## Adds `count` creatures of `type` to tally ([creatures, healers, summoners, wakers, auras]),
 ## each with what it can still let out: a split, and a health release unless it has begun
 ## (`release`). Released creatures let out nothing (2.6), so this goes one level deep.
 ## Summons are left out: they come for as long as the boss lives, and MAX_SUMMONERS
-## bounds the bosses. A summoned creature never heals or wakes others (2.6, 14.4).
+## bounds the bosses. A summoned creature never heals, wakes others or lends (2.6, 14.4, 15.21).
 func _tally(tally: Array[int], type: StringName, count: int, release: bool) -> void:
 	var data: EnemyType = catalog.enemy(type)
 	var n: int = mini(count, ID_CEILING)                # a far cap, so no sum can overflow
@@ -3693,6 +3909,8 @@ func _tally(tally: Array[int], type: StringName, count: int, release: bool) -> v
 		tally[2] += n
 	if data.wake_reach > 0:
 		tally[3] += n
+	if not data.lend.is_empty():
+		tally[4] += n
 	if data.split_into != &"":
 		_tally(tally, data.split_into, n * data.split_count, false)
 	if release and not data.release.is_empty():

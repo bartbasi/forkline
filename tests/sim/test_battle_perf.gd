@@ -15,8 +15,8 @@ extends "res://tests/base_test.gd"
 ## Each case has the ratio measured on the dev PC on 2026-10-28 and fails past SLACK times
 ## it, so a tick 2 times slower fails. When the tick gets faster for good, lower the base
 ## so the margin stays. The reference takes about 170 us on the idle dev PC, so every limit
-## sits below the 2 ms mean of docs/ARCHITECTURE.md 9.2 (the highest, 8.93, is about
-## 1.5 ms). The absolute means are printed for the record, not asserted, since load moves
+## sits below the 2 ms mean of docs/ARCHITECTURE.md 9.2 (the highest, 9.45, is about
+## 1.6 ms). The absolute means are printed for the record, not asserted, since load moves
 ## them.
 
 const Fx: GDScript = preload("res://tests/sim/fixtures/sim_fixtures.gd")
@@ -26,6 +26,7 @@ const Tf: GDScript = preload("res://tests/sim/fixtures/tier_fixtures.gd")
 const Dx: GDScript = preload("res://tests/sim/fixtures/damage_fixtures.gd")
 const Rx: GDScript = preload("res://tests/sim/fixtures/region9_fixtures.gd")
 const Hx: GDScript = preload("res://tests/sim/fixtures/region10_fixtures.gd")
+const Lx: GDScript = preload("res://tests/sim/fixtures/region11_fixtures.gd")
 
 const COPIES: int = 3
 ## How far above its base a case's ratio may go before the test fails.
@@ -587,6 +588,52 @@ func test_time_per_tick_with_region_10() -> void:
 		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
 	assert_true(m["peak"] >= 200, "about 240 at the peak: %d" % m["peak"])
 	_report("region 10", m, 150, 100, 3.50)
+
+
+## Region 11 (docs/ARCHITECTURE.md 15.25, S18): the tall map of 15.15 with all 32 spots
+## built at tiers 4 to 6, Woodpecker Posts of both paths pecking, Nettle Huts of both paths
+## stinging the crowd, and in each wave the most lenders a real wave brings, 6 Potlids
+## (EXPANSION2 7.8) and Kettlehump, among capped Wobblers. About 240 live over two waves.
+## Its base ratio was measured on the dev PC on 2026-12-03 (6.24 to 6.33, peak 237). The
+## lends cost about 1.0 of it; the rest is a crowd that lives long under the cap. At the
+## MAX_AURAS ceiling, 40 lenders in the same crowd, the lends cost about 0.6 ms more a tick.
+func _build_region_11() -> Battle:
+	var files: Array = Lx.stats_files()
+	var paces: Dictionary = {"potlid": {"health": 150}, "wobbler": {"health": 150},
+		"kettlehump": {"speed": 40, "health": 300, "lives": 1}}
+	for item: Dictionary in files[1]["enemies"]:
+		if paces.has(item["id"]):
+			item.merge(paces[item["id"]], true)
+	var stats: Catalog = Catalog.from_data(files[0], files[1], files[2])
+	var waves: Array = [
+		{"strength": 1000, "groups": [Fx.group("kettlehump", 1), Fx.group("potlid", 6, 0, 300), Fx.group("wobbler", 113, 0, 50)]},
+		{"strength": 1000, "groups": [Fx.group("kettlehump", 1), Fx.group("potlid", 6, 0, 300), Fx.group("wobbler", 113, 0, 50)]},
+	]
+	var b: Battle = Lx.battle(Tf.TALL_GRID, waves, false, {}, stats)
+	if b == null:
+		return null
+	var kinds: Array[StringName] = [&"woodpecker_post", &"nettle_hut", &"sling_post", &"woodpecker_post", &"bakery",
+		&"pumpkin_catapult", &"nettle_hut", &"lullaby_bell"]
+	var k: int = 0
+	for cell: Vector2i in b.level.spots:
+		var type: StringName = kinds[k % kinds.size()]
+		k += 1
+		assert_eq(b.place_tower(cell, type), Battle.DONE, "%s at %s" % [type, cell])
+		var top: int = 4 + k % 3
+		for tier: int in range(2, top + 1):
+			assert_eq(b.upgrade_tower(cell, k % 2 if tier == 3 else -1), Battle.DONE, "%s to tier %d" % [type, tier])
+	return b
+
+
+func test_time_per_tick_with_region_11() -> void:
+	var m: Dictionary = _measure(_build_region_11, 150, 4000)
+	if m.is_empty():
+		return
+	var kinds: Dictionary = m["kinds"]
+	for kind: StringName in [&"fired", &"defeated"]:
+		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
+	assert_true(m["peak"] >= 200, "about 240 at the peak: %d" % m["peak"])
+	_report("region 11", m, 150, 100, 6.30)
 
 
 func test_time_per_tick_in_the_crowded_expansion_case() -> void:

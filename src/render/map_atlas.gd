@@ -46,7 +46,7 @@ const LOW_DROP: float = 0.14
 ## Room round a recorded mark, in drawing units (a cell is 100), for its ink edge.
 const MARK_MARGIN: float = 4.0
 
-enum Kind { TOWER, ENEMY, DROWSY, BUBBLE, BOOST, GATE, HEART, PIECE, ROUTE, MARK, LOW }
+enum Kind { TOWER, ENEMY, DROWSY, BUBBLE, BOOST, GATE, HEART, PIECE, ROUTE, MARK, LOW, GROWTH }
 
 
 ## One picture on the sheet.
@@ -81,7 +81,7 @@ var entries: Array[Entry] = []
 var bakes: int = 0
 ## Frame rects per creature type, four each, for the per frame lookups.
 var enemy_rects: Dictionary[StringName, Array] = {}
-## The same for the lowered picture of each flyer, and for each status mark (one rect, four for &"dug").
+## The same for the lowered picture of each flyer, and for each status mark (one rect, four for &"dug" and &"night").
 var low_rects: Dictionary[StringName, Array] = {}
 var mark_rects: Dictionary[StringName, Array] = {}
 
@@ -116,6 +116,17 @@ static func low_key(type: StringName, frame: int) -> String:
 
 static func mark_key(mark: StringName, frame: int) -> String:
 	return "k:%s:%d" % [mark, frame]
+
+
+## The key of a Treehouse's growth acorns: `steps` is 1 to the most Silhouettes.draw_growth shows.
+static func growth_key(steps: int) -> String:
+	return "gr:%d" % steps
+
+
+## The marks that stand in the place of a creature, on the feet line, and move: four frames each. &"dug" is a
+## digger's mound and &"night" is Old Midnight while it is cloaked.
+static func replaces_creature(mark: StringName) -> bool:
+	return mark == &"dug" or mark == &"night"
 
 
 func has_key(key: String) -> bool:
@@ -192,30 +203,22 @@ func _add_low(type: StringName) -> void:
 	low_rects[type] = [Rect2(), Rect2(), Rect2(), Rect2()]
 
 
-## One picture for every status mark of Silhouettes.MARKS (four for &"dug", the only one that moves),
-## each sized to what it draws. A creature mark is drawn for a box of CELL, centered on the creature,
-## so MapStatus scales it to the creature. The doze mark is drawn for a tower. The &"dug" picture
-## stands on the feet line, so it can take the place of a creature's sprite. In a battle with tower
-## damage (`damage`) the &"knocked_out" mark has its four frames too, for its turning ring of stars.
+## One picture for every status mark of Silhouettes.MARKS (four for &"dug" and &"night", the two that take the
+## place of a creature), each sized to what it draws. A creature mark is drawn for a box of CELL, centered on the
+## creature, so MapStatus scales it to the creature. The doze mark is drawn for a tower. The &"dug" and &"night"
+## pictures stand on the feet line, so they can take the place of a creature's sprite, which scales them to its
+## own box (Old Midnight's is bigger than a cell). In a battle with tower damage (`damage`) the &"knocked_out" mark
+## has its four frames too, for its turning ring of stars.
 func add_status_marks(damage: bool = false) -> void:
 	if not mark_rects.is_empty():
 		return
 	for mark: StringName in Silhouettes.MARKS:
-		var frames: int = 4 if (mark == &"dug" or (damage and mark == &"knocked_out")) else 1
+		var frames: int = 4 if (replaces_creature(mark) or (damage and mark == &"knocked_out")) else 1
 		var rects: Array = []
 		for frame: int in frames:
 			var pen: InkPen = InkPen.new(null)
 			Silhouettes.mark_into(pen, mark, Vector2.ZERO, 100.0, frame)
-			var box: Rect2 = Rect2()
-			var first: bool = true
-			for sh: InkPen.Shape in pen.shapes:
-				if sh.color.a < 0.5:
-					continue
-				for p: Vector2 in sh.points:
-					var r: Rect2 = Rect2(p, Vector2.ZERO).grow(sh.width * 0.5)
-					box = r if first else box.merge(r)
-					first = false
-			box = box.grow(MARK_MARGIN)
+			var box: Rect2 = _box_of(pen)
 			var e: Entry = Entry.new()
 			e.key = mark_key(mark, frame)
 			e.kind = Kind.MARK
@@ -223,10 +226,45 @@ func add_status_marks(damage: bool = false) -> void:
 			e.frame = frame
 			e.tile = box.size * CELL / 100.0
 			e.center = -box.position * CELL / 100.0
-			e.anchor = e.center + (Vector2(0.0, Silhouettes.FEET * CELL) if mark == &"dug" else Vector2.ZERO)
+			e.anchor = e.center + (Vector2(0.0, Silhouettes.FEET * CELL) if replaces_creature(mark) else Vector2.ZERO)
 			_add(e)
 			rects.append(Rect2())
 		mark_rects[mark] = rects
+
+
+## One picture for each count of a Treehouse's growth acorns, 1 to the most draw_growth shows (docs/ARCHITECTURE.md
+## 15.25). Each is drawn over a tower the way a tower mark is: a picture for a box of CELL, centered on the tower,
+## which MapStatus scales to the tower.
+func add_growth_marks() -> void:
+	if _index.has(growth_key(1)):
+		return
+	for steps: int in range(1, Silhouettes.GROWTH_ACORNS.size() + 1):
+		var pen: InkPen = InkPen.new(null)
+		Silhouettes.growth_into(pen, Vector2.ZERO, 100.0, steps)
+		var box: Rect2 = _box_of(pen)
+		var e: Entry = Entry.new()
+		e.key = growth_key(steps)
+		e.kind = Kind.GROWTH
+		e.type = &"growth"
+		e.frame = steps
+		e.tile = box.size * CELL / 100.0
+		e.center = -box.position * CELL / 100.0
+		e.anchor = e.center
+		_add(e)
+
+
+## The box that holds what a recorded pen drew, in drawing units, with MARK_MARGIN round it.
+static func _box_of(pen: InkPen) -> Rect2:
+	var box: Rect2 = Rect2()
+	var first: bool = true
+	for sh: InkPen.Shape in pen.shapes:
+		if sh.color.a < 0.5:
+			continue
+		for p: Vector2 in sh.points:
+			var r: Rect2 = Rect2(p, Vector2.ZERO).grow(sh.width * 0.5)
+			box = r if first else box.merge(r)
+			first = false
+	return box.grow(MARK_MARGIN)
 
 
 ## The status marks: the drowsy "z z" (four frames), the bubble ring, the boost chevrons and
@@ -311,10 +349,28 @@ func add_gates() -> void:
 			g.center = g.tile * 0.5
 			g.anchor = g.center
 			_add(g)
+	# A sturdy gate (15.25) is a closed or a fixed one with stone pillars over it.
+	for look: int in [MapArt.Gate.CLOSED, MapArt.Gate.FIXED]:
+		for across: bool in [false, true]:
+			var g: Entry = Entry.new()
+			g.key = sturdy_key(look, across)
+			g.kind = Kind.GATE
+			g.tier = look
+			g.spec = 1
+			g.frame = 1 if across else 0
+			g.tile = Vector2(GATE_TILE, GATE_TILE) * CELL
+			g.center = g.tile * 0.5
+			g.anchor = g.center
+			_add(g)
 
 
 static func gate_key(look: int, across: bool) -> String:
 	return "g:%d:%d" % [look, 1 if across else 0]
+
+
+## The key of a closed or fixed gate with the sturdy pillars over it.
+static func sturdy_key(look: int, across: bool) -> String:
+	return "gs:%d:%d" % [look, 1 if across else 0]
 
 
 ## Lays the sheet out at `scale` texels per local pixel and queues one draw. When that would be
@@ -401,12 +457,16 @@ func paint(canvas: CanvasItem) -> void:
 				Silhouettes.draw_glyph(canvas, &"heart", at, CELL * texel_scale * 0.92)
 			Kind.GATE:
 				MapArt.draw_gate_at(canvas, at, CELL * texel_scale, e.frame == 1, e.tier as MapArt.Gate)
+				if e.spec == 1:
+					MapArt.draw_sturdy(canvas, at, CELL * texel_scale, e.frame == 1)
 			Kind.PIECE:
 				ShotPieces.draw(canvas, e.frame, at, CELL * texel_scale)
 			Kind.ROUTE:
 				RoutePieces.draw(canvas, e.frame, at, CELL * texel_scale)
 			Kind.MARK:
 				Silhouettes.draw_mark(canvas, e.type, at, CELL * texel_scale, e.frame)
+			Kind.GROWTH:
+				Silhouettes.draw_growth(canvas, at, CELL * texel_scale, e.frame)
 			Kind.LOW:
 				_paint_low(canvas, e, at)
 

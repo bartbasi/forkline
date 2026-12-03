@@ -456,7 +456,7 @@ func test_the_atlas_has_every_gate_look_on_both_road_directions() -> void:
 			assert_not_null(e, "look %d, across %s" % [look, across])
 			if e != null:
 				assert_true(e.rect.size.x > 0.0 and e.rect.end.x <= float(MapAtlas.WIDTH), "look %d is on the sheet" % look)
-	assert_eq(atlas.entries.size(), MapArt.Gate.size() * 2)
+	assert_eq(atlas.entries.size(), MapArt.Gate.size() * 2 + 4, "and the sturdy closed and fixed ones (15.25)")
 	# The same through a view, so the OPEN look reaches the sheet the map draws from.
 	var v: MapView = _view(Fx.arena([[Fx.group("scamp", 1, 500)]]))
 	var sheet: MapAtlas = v.get("_atlas") as MapAtlas

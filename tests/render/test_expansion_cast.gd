@@ -671,13 +671,13 @@ func test_the_sheet_lowers_its_sharpness_in_steps_until_it_fits() -> void:
 	small.free()
 
 
-func test_every_status_mark_is_on_the_sheet_and_dug_has_four_frames() -> void:
+func test_every_status_mark_is_on_the_sheet_and_dug_and_night_have_four_frames() -> void:
 	var atlas: MapAtlas = MapAtlas.new()
 	atlas.add_status_marks()
 	atlas.bake(1.0)
 	var count: int = 0
 	for mark: StringName in Silhouettes.MARKS:
-		var frames: int = 4 if mark == &"dug" else 1
+		var frames: int = 4 if (mark == &"dug" or mark == &"night") else 1
 		count += frames
 		var rects: Array = atlas.mark_rects[mark]
 		assert_eq(rects.size(), frames, "%s frames" % mark)

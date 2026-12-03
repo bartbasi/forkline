@@ -2,12 +2,13 @@
 # Free software under the GNU GPL v3 with additional terms: see LICENSE and NOTICE.
 extends "res://tests/base_test.gd"
 ## The save ceilings of docs/ARCHITECTURE.md 14.7 are far ceilings: real levels, Twists,
-## runs and dailies stay far below MAX_WAKERS, and far below the max health ceiling with
+## runs and dailies stay far below MAX_WAKERS and MAX_AURAS, and far below the max health ceiling with
 ## growers counted at their cap. So a real player never meets a refused save. "Far below"
-## here is at most half of MAX_WAKERS and at most a thousandth of the health ceiling.
+## here is at most half of MAX_WAKERS and MAX_AURAS and at most a thousandth of the health ceiling.
 
 const Cx: GDScript = preload("res://tests/sim/fixtures/creature_fixtures.gd")
 const Sx: GDScript = preload("res://tests/sim/fixtures/sim_fixtures.gd")
+const Lx: GDScript = preload("res://tests/sim/fixtures/region11_fixtures.gd")
 
 const SEEDS: int = 40
 const DAYS: Array[String] = ["2026-10-28", "2026-12-31", "2027-06-15"]
@@ -21,19 +22,20 @@ func before_each() -> void:
 
 ## The most creatures with wake_reach the waves on the map at once can hold, as the save
 ## check counts them (Battle._check_crowd), each wave taking the risk card that brings the
-## most. risks: the normalized effects of each risk card that may come.
-func _wakers_at_once(b: Battle, risks: Array) -> int:
+## most. risks: the normalized effects of each risk card that may come. k is the tally's
+## entry: 3 for wakers, 4 for creatures that lend (docs/ARCHITECTURE.md 15.23).
+func _wakers_at_once(b: Battle, risks: Array, k: int = 3) -> int:
 	var tallies: Array[Array] = []
 	for w: int in b.level.waves.size():
-		var best: Array[int] = [0, 0, 0, 0]
+		var best: Array[int] = [0, 0, 0, 0, 0]
 		for risk: Array in [[]] + risks:
-			var tally: Array[int] = [0, 0, 0, 0]
+			var tally: Array[int] = [0, 0, 0, 0, 0]
 			for group: WaveGroup in b._make_mods(w, risk).groups:
 				b._tally(tally, group.enemy, group.count, true)
-			if tally[3] > best[3]:
+			if tally[k] > best[k]:
 				best = tally
 		tallies.append(best)
-	return b._at_once(tallies, 3)
+	return b._at_once(tallies, k)
 
 
 ## The largest max health wave w can give any creature of the catalog, a grower at its
@@ -56,6 +58,8 @@ func _most_health(b: Battle, w: int, risks: Array) -> int:
 func _check(b: Battle, label: String, risks: Array) -> void:
 	var wakers: int = _wakers_at_once(b, risks)
 	assert_true(wakers <= Battle.MAX_WAKERS / 2, "%s: %d wakers at once" % [label, wakers])
+	var auras: int = _wakers_at_once(b, risks, 4)
+	assert_true(auras <= Battle.MAX_AURAS / 2, "%s: %d lenders at once" % [label, auras])
 	for w: int in b.level.waves.size():
 		var health: int = _most_health(b, w, risks)
 		assert_true(health <= Battle.BIG / 1000, "%s wave %d: max health %d" % [label, w + 1, health])
@@ -114,3 +118,18 @@ func test_the_counts_match_the_save_check() -> void:
 		assert_eq(_wakers_at_once(b, []), Battle.MAX_WAKERS, "the two largest waves")
 	assert_null(Cx.battle(grid, [{"groups": [Sx.group("hootling", Battle.MAX_WAKERS)]}, {"groups": [Sx.group("glimmertoad", 1)]}]),
 		"one more is refused at the start")
+
+
+func test_the_lender_counts_match_the_save_check() -> void:
+	# The same for creatures that lend armor (docs/ARCHITECTURE.md 15.23), on the region 11
+	# fixture: MAX_AURAS - 1 Potlids and a Kettlehump give MAX_AURAS, and one more Potlid is
+	# refused at the start.
+	var grid: Array = ["...1...", "...#...", "...#...", "...#...", "...#...", "...#...", "...#...", "...B..."]
+	var cat: Catalog = Lx.catalog()
+	var waves: Array = [{"groups": [Sx.group("potlid", Battle.MAX_AURAS - 1)]}, {"groups": [Sx.group("kettlehump", 1)]}]
+	var b: Battle = Sx.battle(grid, waves, {}, cat)
+	assert_not_null(b)
+	if b != null:
+		assert_eq(_wakers_at_once(b, [], 4), Battle.MAX_AURAS, "the two largest waves")
+	waves[0]["groups"][0]["count"] = Battle.MAX_AURAS
+	assert_null(Sx.battle(grid, waves, {}, cat), "one more is refused at the start")

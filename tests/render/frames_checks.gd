@@ -13,6 +13,9 @@ const Fx: GDScript = preload("res://tests/render/render_fixtures.gd")
 const Sx: GDScript = preload("res://tests/sim/fixtures/sim_fixtures.gd")
 const Tall: GDScript = preload("res://tests/render/tall_map_fixtures.gd")
 const Td: GDScript = preload("res://tests/render/tower_damage_fixtures.gd")
+const St: GDScript = preload("res://tests/render/state_fixtures.gd")
+const Lf: GDScript = preload("res://tests/render/late_fixtures.gd")
+const Dx: GDScript = preload("res://tests/sim/fixtures/damage_fixtures.gd")
 ## The watchdog only catches a hang, so its limits are far above a busy machine's pace (the whole run
 ## took about 100 s on a quiet PC, and a scenario takes a few seconds). One scenario that runs past
 ## SCENARIO_SECONDS, or the run past TOTAL_SECONDS, is a hang. Both are wall clock.
@@ -68,6 +71,12 @@ func _run() -> void:
 		await _play_tall(size)
 	for size: Vector2i in [Fx.COVER, Fx.INNER]:
 		await _play_damage(size)
+	for size: Vector2i in [Fx.COVER, Fx.INNER]:
+		await _play_regions(size)
+	for size: Vector2i in [Fx.COVER, Fx.INNER]:
+		await _play_regions_12_13(size)
+	for size: Vector2i in [Fx.COVER, Fx.INNER]:
+		await _play_regions_14_16(size)
 	print("%d checks, %d failed" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -497,5 +506,256 @@ func _play_damage(size: Vector2i) -> void:
 			total += u
 		print("damage %s: sync mean %.2f ms, p99 %.2f ms over %d frames (dev PC, headless)" % [
 			size, float(total) / float(syncs.size()) / 1000.0, float(syncs[syncs.size() * 99 / 100]) / 1000.0, syncs.size()])
+	host.queue_free()
+	await process_frame
+
+
+## Regions 10 and 11 through real frames (V10, V11): a Lobber wave and a Cragback wave on the small map with a
+## Lighthouse, a Gingerbread House, a Woodpecker Post and a Nettle Hut, every beam, chip, leaf, throw, crumb and
+## thorn star drawn for real, and a ground of hilltops baked and drawn.
+func _play_regions(size: Vector2i) -> void:
+	_begin()
+	var host: SubViewport = SubViewport.new()
+	host.size = size
+	host.transparent_bg = false
+	host.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(host)
+	var label: String = "regions 10 and 11 %s" % size
+	var b: Battle = Td.small("lobber", 3)
+	b.sell_tower(Vector2i(1, 1))
+	b.sell_tower(Vector2i(5, 1))
+	for pair: Array in [[Vector2i(2, 6), &"lighthouse"], [Vector2i(4, 6), &"woodpecker_post"], [Vector2i(1, 1), &"nettle_hut"], [Vector2i(5, 1), &"gingerbread_house"]]:
+		check(b.place_tower(pair[0], pair[1]) == Battle.DONE, "%s: %s stands on %s" % [label, pair[1], pair[0]])
+	var view: MapView = MapView.new()
+	host.add_child(view)
+	view.setup(b)
+	view.fit(Rect2(0, 100, float(size.x), float(size.x) / 7.0 * 9.0))
+	var shots: MapShots = view.get("_shots") as MapShots
+	for i: int in 3:
+		await process_frame
+		view.sync(0.0)
+	b.start_next_wave()
+	var clock: BattleClock = BattleClock.new()
+	clock.speed = 3
+	for i: int in 900:
+		for t: int in clock.advance(1.0 / 60.0):
+			b.step()
+		var events: Array[Dictionary] = b.take_events()
+		view.sync(clock.alpha())
+		view.play_events(events)
+		if i % 40 == 5:
+			view.play_events([
+				{"kind": &"fired", "cell": Vector2i(2, 6), "tower": &"lighthouse", "spec": -1, "targets": [1], "at": [Vector2i(60000, 90000)]},
+				{"kind": &"fired", "cell": Vector2i(4, 6), "tower": &"woodpecker_post", "spec": -1, "targets": [1], "at": [Vector2i(50000, 80000)]},
+				{"kind": &"fired", "cell": Vector2i(1, 1), "tower": &"nettle_hut", "spec": -1, "targets": [1], "at": [Vector2i(60000, 60000)]},
+				{"kind": &"tower_hit", "cell": Vector2i(5, 1), "tower": &"gingerbread_house", "id": 1, "enemy": &"test_biter", "damage": 5, "health": 95},
+				{"kind": &"thorns", "id": 1, "enemy": &"test_biter", "pos": Vector2i(60000, 60000)},
+			])
+		await process_frame
+		check(view.creature_count() == b.enemies.size(), "%s frame %d: a node for each creature" % [label, i])
+		if b.phase == Battle.Phase.WON or b.phase == Battle.Phase.LOST:
+			break
+	check(shots.launched[MapShots.Look.LIGHT] > 0 and shots.launched[MapShots.Look.PECK] > 0 and shots.launched[MapShots.Look.STING] > 0, "%s: beams, chips and leaves flew" % label)
+	check(shots.launched[MapShots.Look.LOB] > 0, "%s: the lobber threw rocks" % label)
+	check(shots.marked[MapShots.Fx.CRUMBS] > 0 and shots.marked[MapShots.Fx.THORN_STAR] > 0, "%s: crumbs and thorn stars were drawn" % label)
+	view.advance_effects(3.0)
+	await process_frame
+	var ground: MapGround = MapGround.new()
+	host.add_child(ground)
+	var premult: CanvasItemMaterial = CanvasItemMaterial.new()
+	premult.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	ground.setup(PackedStringArray(["...1...", ".oH#Ho.", "...#...", ".H.#.H.", "...B..."]), premult, &"saltwind_heights")
+	for i: int in 3:
+		await process_frame
+	check(ground.draw_count() >= 1, "%s: a ground with hilltops was drawn" % label)
+	host.queue_free()
+	await process_frame
+
+
+## Regions 12 and 13 through real frames (V12, V13): the arena with a sturdy gate and a plain one, a wave on it, and
+## every coin fountain, burst ring, spine, hold ring, climb icon, climbed ring, steal and dove streak drawn for real,
+## with the marks `held` and `drummed` on creatures.
+func _play_regions_12_13(size: Vector2i) -> void:
+	_begin()
+	var host: SubViewport = SubViewport.new()
+	host.size = size
+	host.transparent_bg = false
+	host.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(host)
+	var label: String = "regions 12 and 13 %s" % size
+	var mixed: Array = [Fx.group("scamp", 6, 300), Fx.group("gatecrasher", 2, 800, 1000), Fx.group("flitter", 4, 300, 2000)]
+	var b: Battle = Fx.arena([mixed, [Fx.group("scamp", 8, 400)]], 50)
+	b.place_gate(Fx.ARENA_SOCKETS[0])
+	b.place_gate(Fx.ARENA_SOCKETS[3])
+	St.gate_with_sturdy(b, Fx.ARENA_SOCKETS[0], 200)
+	Fx.build(b, Vector2i(4, 4), &"sling_post", 2)
+	Fx.build(b, Vector2i(2, 4), &"lullaby_bell", 2)
+	Fx.build(b, Vector2i(4, 6), &"firework_tower", 3, 0)
+	var view: MapView = MapView.new()
+	host.add_child(view)
+	view.setup(b)
+	view.fit(Rect2(0, 100, float(size.x), float(size.x) / 7.0 * 11.0))
+	var shots: MapShots = view.get("_shots") as MapShots
+	var gates: MapGates = view.get("_gates") as MapGates
+	for i: int in 3:
+		await process_frame
+		view.sync(0.0)
+	var line: Array = [Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3), Vector2i(1, 5)]
+	var routes: Array[Dictionary] = [{"entrance": 1, "walk": line, "break": line, "cracks": [], "steps": [Fx.ARENA_SOCKETS[3]], "fly": false}]
+	view.show_routes(routes)
+	await process_frame
+	check(gates.climb_cells.size() == 1, "%s: the climb icon was drawn" % label)
+	check(gates.sturdy.has(true), "%s: a sturdy gate was drawn" % label)
+	b.start_next_wave()
+	var clock: BattleClock = BattleClock.new()
+	clock.speed = 3
+	var aura: Array[EnemyState] = []
+	for i: int in 700:
+		for t: int in clock.advance(1.0 / 60.0):
+			b.step()
+		var events: Array[Dictionary] = b.take_events()
+		view.sync(clock.alpha())
+		view.play_events(events)
+		if i == 120:
+			for e: EnemyState in b.enemies:
+				if aura.size() < 3:
+					aura.append(St.creature_with_aura(b, e.id))
+			if aura.size() >= 2:
+				aura[0].set("hold_ticks", 400)
+				aura[1].set("drum_pct", 50)
+				if aura.size() >= 3:
+					aura[2].set("hold_ticks", 400)
+					aura[2].set("drum_pct", 50)
+		if i % 40 == 5:
+			view.play_events([
+				{"kind": &"defeated", "id": 99, "enemy": &"popthorn", "pos": Vector2i(40000, 60000), "gold": 3, "extra": 2},
+				{"kind": &"burst", "id": 99, "enemy": &"popthorn", "pos": Vector2i(40000, 60000)},
+				{"kind": &"tower_hit", "cell": Vector2i(4, 4), "tower": &"sling_post", "id": 99, "enemy": &"popthorn", "damage": 5, "health": 95},
+				{"kind": &"tower_hit", "cell": Vector2i(2, 4), "tower": &"lullaby_bell", "id": 99, "enemy": &"popthorn", "damage": 5, "health": 95},
+				{"kind": &"leaked", "id": 98, "enemy": &"pickpocket", "lives": 0, "gold": 7},
+				{"kind": &"held", "cell": Vector2i(4, 4), "ids": [1]},
+				{"kind": &"climbed", "id": 97, "cell": Fx.ARENA_SOCKETS[3]},
+				{"kind": &"fired", "cell": Vector2i(4, 6), "tower": &"dovecote", "spec": -1, "targets": [1], "at": [Vector2i(40000, 60000)]},
+			])
+		await process_frame
+		check(view.creature_count() == b.enemies.size(), "%s frame %d: a node for each creature" % [label, i])
+		if b.phase == Battle.Phase.WON or b.phase == Battle.Phase.LOST:
+			break
+	check(shots.marked[MapShots.Fx.COINS] > 0 and shots.marked[MapShots.Fx.SPINES] > 0, "%s: coins and spines were drawn" % label)
+	check(shots.launched[MapShots.Look.SPINE] > 0 and shots.launched[MapShots.Look.DOVE] > 0, "%s: spines and doves flew" % label)
+	view.advance_effects(3.0)
+	await process_frame
+	var ground: MapGround = MapGround.new()
+	host.add_child(ground)
+	var premult: CanvasItemMaterial = CanvasItemMaterial.new()
+	premult.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	ground.setup(PackedStringArray(["...1...", ".o.#.o.", "...S...", "...S...", "...#...", "...B..."]), premult, &"tenfords")
+	for i: int in 3:
+		await process_frame
+	check(ground.draw_count() >= 1, "%s: a ground with stepping stones was drawn" % label)
+	host.queue_free()
+	await process_frame
+
+
+## Regions 14 to 16 (docs/ARCHITECTURE.md 15.18): a wave of many fliers, droppers, nippers and fluffles with Old
+## Midnight cloaking and uncloaking among them, a Treehouse with growth, a Whirling Vane with its ring and a bent
+## flight line, hushed creatures, a creature sent home, the Kite Post, Fox Den and Treehouse shots and every new
+## throw. Every new _draw() body runs, and the script time of a frame with the crowd is printed.
+func _play_regions_14_16(size: Vector2i) -> void:
+	_begin()
+	var host: SubViewport = SubViewport.new()
+	host.size = size
+	host.transparent_bg = false
+	host.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(host)
+	var label: String = "regions 14 to 16 %s" % size
+	var groups: Array = [
+		Sx.group("old_midnight", 1, 0, 1000), Sx.group("fluffle", 25, 200, 250), Sx.group("dropper", 45, 400, 150),
+		Sx.group("goldnose", 15, 600, 300), Sx.group("grabblepaws", 6, 800, 900), Sx.group("squallwing", 3, 1000, 1500),
+	]
+	var b: Battle = Dx.battle(Dx.PICK_GRID, [{"groups": groups}], {}, Lf.catalog())
+	check(b != null, "%s: the battle is valid" % label)
+	if b == null:
+		host.queue_free()
+		return
+	for cell: Vector2i in Td.NEAR + Td.FAR:
+		b.place_tower(cell, &"lullaby_bell")
+	St.tower_with_growth(b, Td.NEAR[0], 25, 10)
+	St.tower_with_hover(b, Td.NEAR[1], 1500)
+	var view: MapView = MapView.new()
+	host.add_child(view)
+	view.setup(b)
+	view.fit(Rect2(0, 100, float(size.x), float(size.x) / 7.0 * 9.0))
+	var shots: MapShots = view.get("_shots") as MapShots
+	var routes: MapRoutes = view.get("_routes") as MapRoutes
+	for i: int in 3:
+		await process_frame
+		view.sync(0.0)
+	var bend: Array[Dictionary] = [{"entrance": 1, "walk": [], "break": [], "cracks": [], "steps": [], "fly": true, "fly_via": Td.NEAR[1]}]
+	view.show_routes(bend)
+	await process_frame
+	check(routes.lines.size() == 1 and routes.lines[0].has_ring, "%s: the bent line and its ring were drawn" % label)
+	b.start_next_wave()
+	var clock: BattleClock = BattleClock.new()
+	clock.speed = 3
+	var hushed: Array[EnemyState] = []
+	var syncs: Array[int] = []
+	var peak: int = 0
+	for i: int in 600:
+		for t: int in clock.advance(1.0 / 60.0):
+			b.step()
+		var events: Array[Dictionary] = b.take_events()
+		view.sync(clock.alpha())
+		view.play_events(events)
+		if i == 60:
+			for e: EnemyState in b.enemies:
+				if hushed.size() < 4:
+					hushed.append(St.creature_with_hush(b, e.id))
+			for e: EnemyState in hushed:
+				e.set("hush_ticks", 400)
+		if i % 50 == 20:
+			# What the sim does when a Rooster Coop sends a walker home: it leaves the battle, and the event says where.
+			for e: EnemyState in b.enemies:
+				if e.type == &"fluffle":
+					b.enemies.erase(e)
+					view.play_events([{"kind": &"sent_home", "cell": Td.NEAR[0], "id": e.id, "enemy": &"fluffle", "pos": e.pos}])
+					break
+		for e: EnemyState in b.enemies:
+			if e.type == &"old_midnight":
+				e.dig_ticks = 60 if (i / 45) % 2 == 0 else 0
+		if i % 30 == 5:
+			view.play_events([
+				{"kind": &"fired", "cell": Td.NEAR[0], "tower": &"kite_post", "spec": 0, "targets": [1], "at": [Vector2i(30000, 40000)], "to": Vector2i(30000, 80000)},
+				{"kind": &"fired", "cell": Td.NEAR[1], "tower": &"fox_den", "spec": 0, "targets": [1], "at": [Vector2i(30000, 40000)]},
+				{"kind": &"fired", "cell": Td.FAR[0], "tower": &"treehouse", "spec": -1, "targets": [1], "at": [Vector2i(30000, 40000)]},
+				{"kind": &"tower_hit", "cell": Td.NEAR[0], "tower": &"lullaby_bell", "id": 1, "enemy": &"dropper", "damage": 5, "health": 95},
+				{"kind": &"tower_hit", "cell": Td.NEAR[1], "tower": &"lullaby_bell", "id": 2, "enemy": &"squallwing", "damage": 5, "health": 95},
+				{"kind": &"tower_hit", "cell": Td.FAR[0], "tower": &"lullaby_bell", "id": 3, "enemy": &"goldnose", "damage": 5, "health": 95},
+				{"kind": &"tower_hit", "cell": Td.FAR[1], "tower": &"lullaby_bell", "id": 4, "enemy": &"grabblepaws", "damage": 5, "health": 95},
+				{"kind": &"hushed", "id": 5, "enemy": &"goldnose", "pos": Vector2i(30000, 40000)},
+				{"kind": &"fluffed", "id": 7, "enemy": &"fluffle", "pos": Vector2i(30000, 50000)},
+				{"kind": &"released", "id": 8, "source": &"old_midnight", "enemy": &"fluffle", "count": 3, "pos": Vector2i(30000, 50000)},
+			])
+		await process_frame
+		peak = maxi(peak, b.enemies.size())
+		if b.enemies.size() >= 60:
+			syncs.append(view.last_sync_usec)
+		check(view.creature_count() == b.enemies.size(), "%s frame %d: a node for each creature" % [label, i])
+		if b.phase == Battle.Phase.WON or b.phase == Battle.Phase.LOST:
+			break
+	check(peak >= 40, "%s: the crowd was on the map (peak %d)" % [label, peak])
+	check(shots.launched[MapShots.Look.KITE] > 0 and shots.launched[MapShots.Look.POUNCE_SILVER] > 0, "%s: ribbons and pounces flew" % label)
+	check(shots.launched[MapShots.Look.DROP] > 0 and shots.launched[MapShots.Look.SACK] > 0, "%s: stones fell" % label)
+	check(shots.marked[MapShots.Fx.SEEDS] > 0, "%s: seeds were drawn" % label)
+	view.advance_effects(3.0)
+	await process_frame
+	check(not shots.is_busy(), "%s: every effect ended" % label)
+	syncs.sort()
+	if not syncs.is_empty():
+		var total: int = 0
+		for u: int in syncs:
+			total += u
+		print("regions 14 to 16 %s: peak %d live, sync mean %.2f ms, p99 %.2f ms over %d frames (dev PC, headless)" % [
+			size, peak, float(total) / float(syncs.size()) / 1000.0, float(syncs[syncs.size() * 99 / 100]) / 1000.0, syncs.size()])
 	host.queue_free()
 	await process_frame

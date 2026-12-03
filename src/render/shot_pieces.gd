@@ -12,6 +12,7 @@ extends RefCounted
 enum Piece {
 	DISC, RING, DASH, STAR4, STAR8, SPLAT, BEAD, PUFF, BAR, TRAIL, ARC,
 	PUMPKIN, JAR, PEBBLE, STONE, ARROW, ROCKET, ROCKET_HONEY, FLAME, THORN, SNOWBALL,
+	ROCK, CHIP, PIN, LEAF, COIN, DOVE, ACORN,
 }
 
 ## Tile size in cells, and the anchor (the point the piece is placed by) in cells.
@@ -20,12 +21,16 @@ const TILES: Array[Vector2] = [
 	Vector2(1.0, 1.0), Vector2(0.6, 0.6), Vector2(1.0, 1.0), Vector2(1.0, 0.2), Vector2(1.0, 0.4), Vector2(2.0, 2.0),
 	Vector2(1.2, 1.2), Vector2(1.2, 1.2), Vector2(0.6, 0.6), Vector2(0.6, 0.6), Vector2(1.0, 0.4),
 	Vector2(0.7, 0.3), Vector2(0.7, 0.3), Vector2(0.5, 0.2), Vector2(0.56, 0.3), Vector2(0.9, 0.9),
+	Vector2(0.7, 0.7), Vector2(0.5, 0.34), Vector2(0.52, 0.2), Vector2(0.64, 0.36),
+	Vector2(0.4, 0.4), Vector2(0.72, 0.52), Vector2(0.5, 0.5),
 ]
 const ANCHORS: Array[Vector2] = [
 	Vector2(0.5, 0.5), Vector2(1.0, 1.0), Vector2(1.0, 1.0), Vector2(0.5, 0.5), Vector2(0.5, 0.5),
 	Vector2(0.5, 0.5), Vector2(0.3, 0.3), Vector2(0.5, 0.5), Vector2(0.0, 0.1), Vector2(1.0, 0.2), Vector2(1.0, 1.0),
 	Vector2(0.6, 0.6), Vector2(0.6, 0.6), Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(0.85, 0.2),
 	Vector2(0.55, 0.15), Vector2(0.55, 0.15), Vector2(0.4, 0.1), Vector2(0.06, 0.15), Vector2(0.45, 0.45),
+	Vector2(0.35, 0.35), Vector2(0.25, 0.17), Vector2(0.47, 0.1), Vector2(0.05, 0.18),
+	Vector2(0.2, 0.2), Vector2(0.42, 0.36), Vector2(0.25, 0.25),
 ]
 ## What size 1.0 means for the round pieces, as a radius in cells.
 const DISC_R: float = 0.46
@@ -38,6 +43,17 @@ const STONE_R: float = 0.2
 const SNOW_R: float = 0.3
 ## A thorn at size 1.0 reaches this far from its base, in cells.
 const THORN_LENGTH: float = 0.4
+## The thrown rock at size 1.0, as a radius in cells.
+const ROCK_R: float = 0.26
+## A wood chip at size 1.0 is this long, a pin this long from its tip to the back of its head, and a
+## nettle leaf this long from its base to its tip, in cells.
+const CHIP_LENGTH: float = 0.34
+const PIN_LENGTH: float = 0.45
+const LEAF_LENGTH: float = 0.54
+## A round coin at size 1.0, as a radius in cells, ink edge included.
+const COIN_R: float = 0.17
+## An acorn at size 1.0 is this tall from the top of its cap to the foot of its nut, in cells.
+const ACORN_HEIGHT: float = 0.34
 
 static func key(piece: int) -> String:
 	return "s:%d" % piece
@@ -118,6 +134,20 @@ static func draw(canvas: CanvasItem, piece: int, at: Vector2, px: float) -> void
 			canvas.draw_colored_polygon(spike, Color.WHITE)
 		Piece.SNOWBALL:
 			_snowball(canvas, at, px)
+		Piece.ROCK:
+			_rock(canvas, at, px)
+		Piece.CHIP:
+			_chip(canvas, at, px)
+		Piece.PIN:
+			_pin(canvas, at, px)
+		Piece.LEAF:
+			_leaf(canvas, at, px)
+		Piece.COIN:
+			_coin(canvas, at, px)
+		Piece.DOVE:
+			_dove(canvas, at, px)
+		Piece.ACORN:
+			_acorn(canvas, at, px)
 
 
 ## A star of `n` points: tips of `tip` and `short` cells (even and odd), notches of `notch`, with an
@@ -194,3 +224,131 @@ static func _snowball(canvas: CanvasItem, at: Vector2, px: float) -> void:
 	canvas.draw_arc(at, r * 0.62, 0.5, 3.3, 10, Palette.SNOW_WARM_SHADE, r * 0.16, true)
 	canvas.draw_arc(at, r * 0.3, 3.8, 5.6, 6, Palette.SNOW_WARM_SHADE, r * 0.12, true)
 	canvas.draw_circle(at + Vector2(-0.36, -0.4) * r, r * 0.16, Color.WHITE, true, -1.0, true)
+
+
+## A chunky five sided rock with a flat facet and a pale chip of light, white so a quad can tint it.
+static func _rock(canvas: CanvasItem, at: Vector2, px: float) -> void:
+	var shape: PackedVector2Array = PackedVector2Array([Vector2(-0.9, -0.2), Vector2(-0.35, -0.95), Vector2(0.55, -0.8), Vector2(1.0, 0.1), Vector2(0.35, 0.95), Vector2(-0.6, 0.75)])
+	var outer: PackedVector2Array = PackedVector2Array()
+	var inner: PackedVector2Array = PackedVector2Array()
+	for v: Vector2 in shape:
+		outer.append(at + v * ROCK_R * 1.18 * px)
+		inner.append(at + v * ROCK_R * px)
+	canvas.draw_colored_polygon(outer, Palette.INK_LINE)
+	canvas.draw_colored_polygon(inner, Color.WHITE)
+	canvas.draw_line(at + Vector2(-0.1, -0.2) * ROCK_R * px, at + Vector2(0.45, 0.45) * ROCK_R * px, Color(Palette.INK_LINE, 0.55), 0.05 * px, true)
+
+
+## A flat splinter of wood, long and notched, never a bead: a long diamond with a nick in one side.
+static func _chip(canvas: CanvasItem, at: Vector2, px: float) -> void:
+	var shape: PackedVector2Array = PackedVector2Array([Vector2(-0.5, 0.0), Vector2(-0.15, -0.34), Vector2(0.05, -0.1), Vector2(0.5, 0.0), Vector2(0.05, 0.3), Vector2(-0.2, 0.34)])
+	var outer: PackedVector2Array = PackedVector2Array()
+	var inner: PackedVector2Array = PackedVector2Array()
+	for v: Vector2 in shape:
+		outer.append(at + v * CHIP_LENGTH * 1.3 * px)
+		inner.append(at + v * CHIP_LENGTH * px)
+	canvas.draw_colored_polygon(outer, Palette.INK_LINE)
+	canvas.draw_colored_polygon(inner, Color.WHITE)
+
+
+## A pin pointing right, its tip at the anchor, with a round head at the back.
+static func _pin(canvas: CanvasItem, at: Vector2, px: float) -> void:
+	var back: Vector2 = at + Vector2(-PIN_LENGTH + 0.07, 0.0) * px
+	canvas.draw_line(back, at, Palette.INK_LINE, 0.085 * px, true)
+	canvas.draw_line(back, at, Color.WHITE, 0.04 * px, true)
+	canvas.draw_circle(back, 0.075 * px, Palette.INK_LINE, true, -1.0, true)
+	canvas.draw_circle(back, 0.052 * px, Color.WHITE, true, -1.0, true)
+
+
+## A broad toothed leaf pointing right, its base at the anchor, with a vein: the nettle's own shape.
+static func _leaf(canvas: CanvasItem, at: Vector2, px: float) -> void:
+	var half: float = 0.15
+	var right: PackedVector2Array = PackedVector2Array()
+	var left: PackedVector2Array = PackedVector2Array()
+	var n: int = 7
+	for i: int in range(1, n):
+		var t: float = float(i) / float(n)
+		var w: float = half * sin(PI * pow(t, 0.75)) * (1.0 if i % 2 == 1 else 0.7)
+		right.append(at + Vector2(LEAF_LENGTH * t, w) * px)
+		left.append(at + Vector2(LEAF_LENGTH * t, -w) * px)
+	var pts: PackedVector2Array = PackedVector2Array([at])
+	pts.append_array(left)
+	pts.append(at + Vector2(LEAF_LENGTH, 0.0) * px)
+	right.reverse()
+	pts.append_array(right)
+	var outer: PackedVector2Array = PackedVector2Array()
+	for v: Vector2 in pts:
+		outer.append(at + (v - at) * 1.0 + (v - at).normalized() * 0.02 * px if v != at else at + Vector2(-0.03, 0.0) * px)
+	canvas.draw_colored_polygon(outer, Palette.INK_LINE)
+	canvas.draw_colored_polygon(pts, Color.WHITE)
+	canvas.draw_line(at + Vector2(0.03, 0.0) * px, at + Vector2(LEAF_LENGTH * 0.85, 0.0) * px, Color(Palette.INK_LINE, 0.5), 0.03 * px, true)
+
+
+## A round coin: an ink edge, a BRASS rim, a COIN face and an ink slot down the middle, so it reads as a coin
+## without its color. It is round and never a star. Its colors are its own, so a quad tints it only by alpha.
+static func _coin(canvas: CanvasItem, at: Vector2, px: float) -> void:
+	var r: float = COIN_R * px
+	canvas.draw_circle(at, r, Palette.INK_LINE, true, -1.0, true)
+	canvas.draw_circle(at, r * 0.84, Palette.BRASS, true, -1.0, true)
+	canvas.draw_circle(at, r * 0.62, Palette.COIN, true, -1.0, true)
+	canvas.draw_line(at + Vector2(0.0, -r * 0.34), at + Vector2(0.0, r * 0.34), Palette.INK_LINE, r * 0.2, true)
+	canvas.draw_circle(at + Vector2(-r * 0.3, -r * 0.34), r * 0.1, Color(Palette.SPARKLE, 0.9), true, -1.0, true)
+
+
+## A small dove flying right, white so a quad can tint it, with a clay beak. A body, a head, a tail and one
+## wing swept up and back, each with an ink edge. Its anchor is the middle of the body.
+static func _dove(canvas: CanvasItem, at: Vector2, px: float) -> void:
+	var body: PackedVector2Array = PackedVector2Array()
+	for j: int in 14:
+		var a: float = TAU * float(j) / 14.0
+		body.append(Vector2(cos(a) * 0.17, sin(a) * 0.095))
+	var tail: PackedVector2Array = PackedVector2Array([Vector2(-0.12, -0.03), Vector2(-0.32, -0.09), Vector2(-0.3, 0.0), Vector2(-0.32, 0.08), Vector2(-0.12, 0.04)])
+	var wing: PackedVector2Array = PackedVector2Array([Vector2(0.07, -0.06), Vector2(-0.03, -0.27), Vector2(-0.14, -0.25), Vector2(-0.1, -0.06)])
+	var beak: PackedVector2Array = PackedVector2Array([Vector2(0.2, -0.05), Vector2(0.29, -0.015), Vector2(0.2, 0.0)])
+	var parts: Array[PackedVector2Array] = [tail, wing, body]
+	for part: PackedVector2Array in parts:
+		_edged(canvas, part, at, px, Color.WHITE)
+	var head: Vector2 = at + Vector2(0.15, -0.05) * px
+	canvas.draw_circle(head, 0.078 * px, Palette.INK_LINE, true, -1.0, true)
+	canvas.draw_circle(head, 0.062 * px, Color.WHITE, true, -1.0, true)
+	var beak_ink: PackedVector2Array = PackedVector2Array()
+	var beak_fill: PackedVector2Array = PackedVector2Array()
+	for v: Vector2 in beak:
+		beak_ink.append(at + (v + (v - Vector2(0.2, -0.02)) * 0.3) * px)
+		beak_fill.append(at + v * px)
+	canvas.draw_colored_polygon(beak_ink, Palette.INK_LINE)
+	canvas.draw_colored_polygon(beak_fill, Palette.ROOF_CLAY)
+	canvas.draw_circle(at + Vector2(0.17, -0.06) * px, 0.014 * px, Palette.INK_LINE, true, -1.0, true)
+
+
+## One shape filled with `col` over an ink edge a little wider than it, about its own middle.
+static func _edged(canvas: CanvasItem, shape: PackedVector2Array, at: Vector2, px: float, col: Color) -> void:
+	var middle: Vector2 = Vector2.ZERO
+	for v: Vector2 in shape:
+		middle += v
+	middle /= float(shape.size())
+	var outer: PackedVector2Array = PackedVector2Array()
+	var inner: PackedVector2Array = PackedVector2Array()
+	for v: Vector2 in shape:
+		outer.append(at + (v + (v - middle).normalized() * 0.024) * px)
+		inner.append(at + v * px)
+	canvas.draw_colored_polygon(outer, Palette.INK_LINE)
+	canvas.draw_colored_polygon(inner, col)
+
+
+## An acorn: a round nut under a darker cap with a short stalk, in its own colors, so a quad tints it only by alpha.
+## The cap and the stalk make it an acorn, so it reads without its color. Its anchor is the middle of the nut.
+static func _acorn(canvas: CanvasItem, at: Vector2, px: float) -> void:
+	var nut: PackedVector2Array = PackedVector2Array()
+	for j: int in 14:
+		var a: float = TAU * float(j) / 14.0
+		nut.append(Vector2(cos(a) * 0.115, 0.02 + sin(a) * 0.14))
+	_edged(canvas, nut, at, px, Palette.ACORN)
+	var cap: PackedVector2Array = PackedVector2Array()
+	for j: int in 9:
+		var a: float = PI + PI * float(j) / 8.0
+		cap.append(Vector2(cos(a) * 0.135, -0.07 + sin(a) * 0.085))
+	_edged(canvas, cap, at, px, Palette.ACORN_CAP)
+	canvas.draw_line(at + Vector2(0.0, -0.15) * px, at + Vector2(0.03, -0.215) * px, Palette.INK_LINE, 0.06 * px, true)
+	canvas.draw_line(at + Vector2(0.0, -0.15) * px, at + Vector2(0.03, -0.215) * px, Palette.ACORN_CAP, 0.032 * px, true)
+	canvas.draw_circle(at + Vector2(-0.04, 0.0) * px, 0.022 * px, Color(Palette.SPARKLE, 0.8), true, -1.0, true)

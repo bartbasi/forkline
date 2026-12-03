@@ -71,7 +71,15 @@ const FRONT_FRAMES: int = 2
 ## says it. Regions 14 and 15: a Dropper's stone, Squallwing's sack, a Goldnose's
 ## bite and Grabblepaws' grab have their own hit sounds, and hushed (an attack lost
 ## to a hush) is a faint breathy shh, spaced and giving way. The Weather Vane and the
-## Library never fire, and a Library's ring makes no sound of its own.
+## Library never fire, and a Library's ring makes no sound of its own. Region 16: a
+## sent_home event is the Rooster Coop's crow and hop off, in three voices (plain, Loud
+## Rooster, Dawn Chorus, picked by the event's optional `spec` as a `fired` is), fluffed is
+## a faint feathery puff, and Old Midnight has its own voice: a burrowed event for it is
+## the night closing round it (midnight_cloak), a surfaced event the night lifting
+## (midnight_lift), a released event it is the source of its call for Fluffles
+## (midnight_call), and its stomp tower_hit is tower_midnight. A crow and a puff repeat
+## in a big wave, so they are frequent and give way. The cloak, the lift, the call and
+## the stomp carry a message and are spaced a second or more apart.
 const EVENT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"wave_started": &"wave_started",
 	&"spawned": &"spawned",
@@ -109,6 +117,8 @@ const EVENT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"burst": &"burst",
 	&"climbed": &"climbed",
 	&"hushed": &"hushed",
+	&"sent_home": &"sent_home",
+	&"fluffed": &"fluffed",
 }
 ## UI sound names (architecture 3.8). Each is also a sound id.
 const UI_SOUNDS: Array[StringName] = [&"tap", &"refuse", &"star"]
@@ -155,6 +165,14 @@ const GAIN_DB: Dictionary[StringName, float] = {
 	&"shot_fox_den": -15.0, &"shot_silver_fox": -14.0, &"shot_leaping_fox": -14.0,
 	&"tower_dropped": -16.0, &"tower_squalled": -10.0, &"tower_nipped": -16.0,
 	&"tower_grabbed": -10.0, &"hushed": -19.0,
+	# Region 16. A crow is soft and a Loud Rooster or a chorus only a little fuller, because a
+	# big wave has many coops. A Treehouse throws often, so its acorns are as soft as the
+	# other quick shots, and the Mighty Oak's slower throw a little fuller. The puff is as faint
+	# as the hush. Old Midnight's four sounds are low and can be heard, never loud.
+	&"sent_home": -17.0, &"sent_home_loud": -16.0, &"sent_home_chorus": -16.0,
+	&"shot_treehouse": -15.0, &"shot_mighty_oak": -14.0, &"shot_acorn_storm": -16.0,
+	&"fluffed": -18.0, &"midnight_cloak": -11.0, &"midnight_lift": -12.0,
+	&"midnight_call": -10.0, &"tower_midnight": -10.0,
 }
 ## The least time between two starts of the same sound, in ms. Events in the
 ## same frame therefore make one sound, not a stack.
@@ -200,6 +218,14 @@ const GAP_MS: Dictionary[StringName, int] = {
 	&"shot_fox_den": 85, &"shot_silver_fox": 85, &"shot_leaping_fox": 85,
 	&"tower_dropped": 130, &"tower_squalled": 600, &"tower_nipped": 150,
 	&"tower_grabbed": 500, &"hushed": 600,
+	# A crow is never twice in a second and a quarter, however many coops crow, and a chorus
+	# of two creatures in one tick is one crow. Acorns keep the shots' pace. A puff is
+	# spaced like the other breaths. The finale's sounds are one each, however many
+	# bosses (Double Trouble), and well apart.
+	&"sent_home": 1200, &"sent_home_loud": 1200, &"sent_home_chorus": 1200,
+	&"shot_treehouse": 85, &"shot_mighty_oak": 100, &"shot_acorn_storm": 85,
+	&"fluffed": 300, &"midnight_cloak": 1500, &"midnight_lift": 1500,
+	&"midnight_call": 2000, &"tower_midnight": 600,
 }
 ## Shot sounds by tower id: the tower's plain shot, then its tier 3 path 0 and
 ## path 1 (the order of architecture 2.2). The Lullaby Bell and the Bakery never
@@ -225,7 +251,13 @@ const SHOT_SOUNDS: Dictionary[StringName, Array] = {
 	# The Weather Vane and the Library never fire, so they have no row.
 	&"kite_post": [&"shot_kite_post", &"shot_box_kite", &"shot_kite_train"],
 	&"fox_den": [&"shot_fox_den", &"shot_silver_fox", &"shot_leaping_fox"],
+	# The Rooster Coop never fires: its crow is the sent_home event (CROW_SOUNDS).
+	&"treehouse": [&"shot_treehouse", &"shot_mighty_oak", &"shot_acorn_storm"],
 }
+## The Rooster Coop's crow by path: the plain coop, then its tier 3 path 0 (Loud Rooster)
+## and path 1 (Dawn Chorus), the order of SHOT_SOUNDS. A sent_home event may carry the
+## `spec` as a fired event does. Without one, or with any other, it is the plain crow.
+const CROW_SOUNDS: Array[StringName] = [&"sent_home", &"sent_home_loud", &"sent_home_chorus"]
 ## The sound of a tower_hit by the attacker's `enemy` id. Any other attacker, and
 ## a hit with no `enemy`, makes the plain &"tower_hit" thud.
 const HIT_SOUNDS: Dictionary[StringName, StringName] = {
@@ -237,10 +269,11 @@ const HIT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"squallwing": &"tower_squalled",
 	&"goldnose": &"tower_nipped",
 	&"grabblepaws": &"tower_grabbed",
+	&"old_midnight": &"tower_midnight",
 }
 ## Hit sounds that cover every tower the blow reaches (a stomp, Squallwing's drop), so
 ## a decoy among them adds no crunch of its own.
-const AREA_HITS: Array[StringName] = [&"tower_stomped", &"tower_squalled"]
+const AREA_HITS: Array[StringName] = [&"tower_stomped", &"tower_squalled", &"tower_midnight"]
 ## Attackers whose tower hits are silent, because their burst event makes the sound
 ## for the whole burst (EXPANSION2 5.2: a burst hits every tower in reach).
 const SILENT_HITS: Array[StringName] = [&"popthorn", &"boomtum"]
@@ -254,6 +287,13 @@ const SPAWN_SOUNDS: Dictionary[StringName, StringName] = {
 	&"drumkin": &"spawned_drum",
 	&"boomtum": &"spawned_boom",
 }
+## The sound of a burrowed event by the creature's `enemy` id (Old Midnight's cloak is a
+## dig, EXPANSION2 7.5), of a surfaced event the same way, and of a released event by the
+## `source` id (Old Midnight's call for Fluffles is a summon). Any other keeps the plain
+## sound of its kind.
+const CLOAK_SOUNDS: Dictionary[StringName, StringName] = {&"old_midnight": &"midnight_cloak"}
+const LIFT_SOUNDS: Dictionary[StringName, StringName] = {&"old_midnight": &"midnight_lift"}
+const CALL_SOUNDS: Dictionary[StringName, StringName] = {&"old_midnight": &"midnight_call"}
 ## Towers that draw attacks to themselves (EXPANSION2 6.4). A tower_hit that carries
 ## one of these as `tower` is a crunch, unless a stomp hit it along with the rest.
 const DECOY_TOWERS: Array[StringName] = [&"gingerbread_house"]
@@ -274,6 +314,7 @@ const SHOT_IDS: Dictionary[StringName, bool] = {
 	&"shot_dovecote": true, &"shot_royal_dovecote": true, &"shot_dove_flock": true,
 	&"shot_kite_post": true, &"shot_box_kite": true, &"shot_kite_train": true,
 	&"shot_fox_den": true, &"shot_silver_fox": true, &"shot_leaping_fox": true,
+	&"shot_treehouse": true, &"shot_mighty_oak": true, &"shot_acorn_storm": true,
 }
 ## Most shot sounds of any kind at once, so a big wave never turns into a rattle.
 const MAX_SHOTS: int = 4
@@ -286,6 +327,7 @@ const OTHER_COMMON: Array[StringName] = [
 	&"burrowed", &"surfaced", &"blinked", &"tower_hit", &"tower_bitten", &"mended",
 	&"tower_pebbled", &"tower_crumbled", &"thorns", &"burst", &"held", &"climbed",
 	&"defeated_coins", &"spawned_drum", &"tower_dropped", &"tower_nipped", &"hushed",
+	&"sent_home", &"sent_home_loud", &"sent_home_chorus", &"fluffed",
 ]
 
 ## Shots take one of five pitches by tower cell, and puffs and blinks one of three by
@@ -297,10 +339,10 @@ const PUFF_PITCHES: PackedFloat32Array = [0.9, 1.0, 1.12]
 ## and by the id of the creature they belong to.
 const CELL_PITCHED: Array[StringName] = [
 	&"tower_hit", &"tower_bitten", &"mended", &"tower_pebbled", &"tower_crumbled", &"held",
-	&"tower_dropped", &"tower_nipped",
+	&"tower_dropped", &"tower_nipped", &"sent_home", &"sent_home_loud", &"sent_home_chorus",
 ]
 const ID_PITCHED: Array[StringName] = [
-	&"defeated", &"blinked", &"defeated_coins", &"climbed", &"thorns", &"hushed",
+	&"defeated", &"blinked", &"defeated_coins", &"climbed", &"thorns", &"hushed", &"fluffed",
 ]
 
 var _bank: SoundBank = null
@@ -563,7 +605,9 @@ func wait_until_ready() -> void:
 ## `yawned` event with no tower in `cells` is silent, because nothing dozes. A
 ## `tower_hit` picks its sound by `enemy` (and by `tower`, for a decoy), a
 ## `burst` and a `spawned` by `enemy`, a `leaked` with `gold` above 0 is a steal
-## and a `defeated` with `extra` above 0 a pop in a Well's ring (architecture 15.23).
+## and a `defeated` with `extra` above 0 a pop in a Well's ring (architecture 15.23). A
+## `sent_home` picks its crow by `spec`, and Old Midnight's `burrowed`, `surfaced` and
+## `released` (by `source`) have their own sounds.
 static func sound_for(event: Dictionary) -> StringName:
 	var kind: StringName = _name_of(event.get("kind"))
 	if kind == &"":
@@ -579,6 +623,20 @@ static func sound_for(event: Dictionary) -> StringName:
 	if sound == &"spawned":
 		var spawn: StringName = SPAWN_SOUNDS.get(_name_of(event.get("enemy")), sound)
 		return spawn
+	if sound == &"sent_home":
+		var spec_of: Variant = event.get("spec", -1)
+		if typeof(spec_of) == TYPE_INT and int(spec_of) >= 0 and int(spec_of) <= 1:
+			return CROW_SOUNDS[int(spec_of) + 1]
+		return sound
+	if sound == &"burrowed":
+		var cloak: StringName = CLOAK_SOUNDS.get(_name_of(event.get("enemy")), sound)
+		return cloak
+	if sound == &"surfaced":
+		var lift: StringName = LIFT_SOUNDS.get(_name_of(event.get("enemy")), sound)
+		return lift
+	if sound == &"released":
+		var summoned: StringName = CALL_SOUNDS.get(_name_of(event.get("source")), sound)
+		return summoned
 	if sound == &"burst":
 		var burst: StringName = BURST_SOUNDS.get(_name_of(event.get("enemy")), sound)
 		return burst
