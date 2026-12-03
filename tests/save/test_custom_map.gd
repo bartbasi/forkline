@@ -11,6 +11,9 @@ const DamageFx: GDScript = preload("res://tests/sim/fixtures/damage_fixtures.gd"
 const Region11Fx: GDScript = preload("res://tests/sim/fixtures/region11_fixtures.gd")
 
 ## The contract's example map: one entrance, a loop with two sockets, four build spots.
+## The wide catalog offers at least this many tower types: past the cap of 12, and past the
+## 20 an older map may hold.
+const WIDE: int = 22
 const GRID: Array = ["...1...", "o..#..o", ".#####.", ".G.o.#.", ".#...#.", ".#.o.G.", ".#####.", "..oBo.."]
 
 static var _game: GameData = null
@@ -71,26 +74,53 @@ static func _grid(rows: Array) -> Dictionary:
 	return {"grid": rows}
 
 
-## The real catalog plus 12 copies of the Sling Post, test_post_1 to test_post_12: 22 tower types.
+## The real catalog plus copies of the Sling Post, test_post_1 and up, so it offers at least
+## WIDE tower types whatever the real count is. A copy id never matches a real one.
 static func _wide_catalog() -> Catalog:
 	var files: Array = SimFx.stats_files()
+	var real: Array = files[0]["towers"]
+	var real_ids: Array[String] = []
 	var source: Dictionary = {}
-	for item: Dictionary in files[0]["towers"]:
+	for item: Dictionary in real:
+		real_ids.append(String(item["id"]))
 		if item["id"] == "sling_post":
 			source = item
-	var letters: String = "ABCDEFGHIJKL"
-	for n: int in 12:
+	var copies: int = maxi(0, WIDE - real.size())
+	var made: int = 0
+	var n: int = 0
+	while made < copies:
+		n += 1
+		var copy_id: String = "test_post_%d" % n
+		if real_ids.has(copy_id):
+			continue
 		var copy: Dictionary = source.duplicate(true)
-		copy["id"] = "test_post_%d" % (n + 1)
-		copy["name"] = "Test Post %s" % letters[n]
-		copy["plural"] = "Test Posts %s" % letters[n]
+		copy["id"] = copy_id
+		copy["name"] = "Test Post %s" % _letters(n)
+		copy["plural"] = "Test Posts %s" % _letters(n)
 		for s: int in (copy["specs"] as Array).size():
-			copy["specs"][s]["id"] = "test_post_%d_path_%d" % [n + 1, s + 1]
-		(files[0]["towers"] as Array).append(copy)
+			copy["specs"][s]["id"] = "test_post_%d_path_%d" % [n, s + 1]
+		real.append(copy)
+		made += 1
 	var problems: PackedStringArray = Catalog.check(files[0], files[1], files[2])
 	if not problems.is_empty():
 		push_error("the wide catalog: %s" % ", ".join(problems))
 	return Catalog.from_data(files[0], files[1], files[2])
+
+
+## A name part made only of letters: 1 is A, 26 is Z, 27 is AA.
+static func _letters(n: int) -> String:
+	var out: String = ""
+	var left: int = n
+	while left > 0:
+		left -= 1
+		out = String.chr(65 + left % 26) + out
+		left = floori(float(left) / 26.0)
+	return out
+
+
+## The tower types the wide catalog should hold: WIDE, or every real tower when there are more.
+static func _wide_size() -> int:
+	return maxi(WIDE, (SimFx.stats_files()[0]["towers"] as Array).size())
 
 
 static func _wide_ids(wide: Catalog) -> Array:
@@ -444,7 +474,8 @@ func test_at_most_12_towers_above_tier_3() -> void:
 	assert_eq(CustomMap.MAX_HIGH_TIER_TOWERS, 12)
 	var wide: Catalog = _wide_catalog()
 	var ids: Array = _wide_ids(wide)
-	assert_eq(ids.size(), 22)
+	assert_eq(ids.size(), _wide_size(), "the real towers plus copies, no id repeated")
+	assert_true(ids.size() >= WIDE, "%d types" % ids.size())
 	var twelve: Array = ids.slice(0, 12)
 	var thirteen: Array = ids.slice(0, 13)
 	for tier: int in [4, 5, 6]:
@@ -459,7 +490,7 @@ func test_at_most_12_towers_above_tier_3() -> void:
 		assert_eq([entry["cells"], entry["wave"], entry["entrances"], entry["id"], entry["feature"]],
 				[[] as Array[Vector2i], 0, [] as Array[int], &"", &""], "unused keys at their defaults")
 	var all_of_them: Array[Dictionary] = _map({"top_tier": 6, "towers": ids}).problems(wide, _wide_unlocked(wide))
-	assert_eq(all_of_them[0]["count"] if not all_of_them.is_empty() else 0, 22, "the count is every type offered")
+	assert_eq(all_of_them[0]["count"] if not all_of_them.is_empty() else 0, ids.size(), "the count is every type offered")
 	for list: Array in [thirteen, ids]:
 		assert_eq(_wide_codes(_map({"top_tier": 3, "towers": list}), wide), [], "%d at tier 3" % list.size())
 
@@ -481,6 +512,7 @@ func test_too_many_towers_comes_after_locked_and_before_tiers() -> void:
 func test_an_older_map_with_20_towers_loads_and_reports_the_cap() -> void:
 	var wide: Catalog = _wide_catalog()
 	var twenty: Array = _wide_ids(wide).slice(0, 20)
+	assert_eq(twenty.size(), 20, "the wide catalog has 20 to offer")
 	var map: CustomMap = _map({"top_tier": 6, "towers": twenty})
 	assert_not_null(map, "the load check keeps its own ceiling")
 	if map == null:
@@ -748,7 +780,8 @@ func test_new_map_defaults() -> void:
 func test_a_new_map_starts_inside_the_tower_cap() -> void:
 	var wide: Catalog = _wide_catalog()
 	var ids: Array[StringName] = wide.tower_ids()
-	for size: int in [12, 13, 22]:
+	assert_true(ids.size() >= WIDE, "%d types" % ids.size())
+	for size: int in [12, 13, WIDE, ids.size()]:
 		var unlocked_now: Dictionary = {"towers": ids.slice(0, size), "creatures": [&"scamp"], "chars": CustomMap.PLAIN, "top_tier": 6}
 		var map: CustomMap = CustomMap.new_map("Wide", unlocked_now)
 		assert_eq(map.towers.size(), size, "every unlocked tower is allowed")

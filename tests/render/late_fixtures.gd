@@ -20,19 +20,7 @@ const QUIET: Array[String] = ["fluffle", "old_midnight"]
 ## The damage fixture's catalog with the towers of Td.COPIED_TOWERS and every creature of COPIES.
 static func catalog() -> Catalog:
 	var files: Array = Dx.stats_files()
-	var towers: Array = files[0]["towers"]
-	for id: String in Td.COPIED_TOWERS:
-		for t: Dictionary in towers:
-			if t["id"] == "sling_post":
-				var copy: Dictionary = t.duplicate(true)
-				copy["id"] = id
-				copy["name"] = id.capitalize()
-				copy["plural"] = id.capitalize() + "s"
-				for spec: Dictionary in copy["specs"]:
-					spec["id"] = "%s_%s" % [id, spec["id"]]
-					spec["name"] = "Path %s" % (spec["id"] as String).right(1)
-				towers.append(copy)
-				break
+	Td.add_copied_towers(files[0]["towers"])
 	var enemies: Array = files[1]["enemies"]
 	var made: Array = []
 	for row: Array in COPIES:

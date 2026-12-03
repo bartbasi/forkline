@@ -263,7 +263,12 @@ func test_the_level_card_line_about_tower_damage() -> void:
 
 
 func test_the_info_guide_has_a_repairs_page_only_with_tower_damage() -> void:
-	var plain: InfoScreen = InfoScreen.new({}, {}, InfoContent.from_game(Fx.BattleFixtures.game()))
+	# Region 9's real levels have tower damage, so the real game opens the page. Without it
+	# (a game of regions 1 to 8) the page is left out.
+	assert_true(InfoContent.from_game(Fx.BattleFixtures.game()).tower_damage, "the real game has tower damage from 9-4")
+	var no_damage: InfoContent = InfoContent.from_game(Fx.BattleFixtures.game())
+	no_damage.tower_damage = false
+	var plain: InfoScreen = InfoScreen.new({}, {}, no_damage)
 	assert_false(_texts(plain).contains("Repairs"), "the guide is as it was without tower damage")
 	plain.free()
 	var content: InfoContent = InfoContent.new()

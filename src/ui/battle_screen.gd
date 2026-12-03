@@ -640,9 +640,15 @@ func _fit_map() -> void:
 ## on a level with tower damage the Repair all bar too. Fixed for the level, so the range never
 ## changes when the bar comes and goes.
 func _bottom_room() -> float:
+	var room: float = STRIP_ROOM
 	if battle != null and battle.level.tower_damage:
-		return STRIP_ROOM + REPAIR_ROOM
-	return STRIP_ROOM
+		room += REPAIR_ROOM
+	# The hint sits above the strip in the dock, so on a level that has one the last rows must be
+	# able to rise above it too. Fixed for the level like the Repair bar's room, so closing the
+	# hint never moves the map.
+	if battle != null and (not battle.level.hint_text.is_empty() or not battle.twist_effects.is_empty()):
+		room += HintBanner.HEIGHT + GAP
+	return room
 
 
 ## True for a map that scrolls: taller than Layout.FIT_ROWS rows (docs/ARCHITECTURE.md 15.4).

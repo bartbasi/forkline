@@ -20,12 +20,15 @@ const FAR: Array[Vector2i] = [Vector2i(1, 1), Vector2i(5, 1)]
 const COPIED_TOWERS: Array[String] = ["firefly_jar", "tinkers_shed", "lighthouse", "gingerbread_house", "woodpecker_post", "nettle_hut"]
 
 
-## The damage fixture's catalog with the towers of COPIED_TOWERS and two creatures that throw: the Lobber and
-## Cragback (a boss), copies of the test biter with a reach of 4 and 5 tiles. data/stats/ has none of them yet.
-static func catalog() -> Catalog:
-	var files: Array = Dx.stats_files()
-	var towers: Array = files[0]["towers"]
+## Adds a Sling Post copy under each id of COPIED_TOWERS that `towers` does not have yet. A real tower
+## of that id (region 9 on) is left as the data gives it, so a copy never doubles an id.
+static func add_copied_towers(towers: Array) -> void:
+	var have: Dictionary = {}
+	for t: Dictionary in towers:
+		have[t["id"]] = true
 	for id: String in COPIED_TOWERS:
+		if have.has(id):
+			continue
 		for t: Dictionary in towers:
 			if t["id"] == "sling_post":
 				var copy: Dictionary = t.duplicate(true)
@@ -37,6 +40,13 @@ static func catalog() -> Catalog:
 					spec["name"] = "Path %s" % (spec["id"] as String).right(1)
 				towers.append(copy)
 				break
+
+
+## The damage fixture's catalog with the towers of COPIED_TOWERS and two creatures that throw: the Lobber and
+## Cragback (a boss), copies of the test biter with a reach of 4 and 5 tiles. data/stats/ has none of them yet.
+static func catalog() -> Catalog:
+	var files: Array = Dx.stats_files()
+	add_copied_towers(files[0]["towers"])
 	var enemies: Array = files[1]["enemies"]
 	for item: Dictionary in enemies.duplicate():
 		if item["id"] == "test_biter":

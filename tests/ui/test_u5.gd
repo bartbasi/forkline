@@ -199,10 +199,13 @@ func test_info_content_reads_every_tower_creature_and_boss_from_the_catalog() ->
 	var game: GameData = _fixture_game([] as Array[Array])
 	var content: InfoContent = InfoContent.from_game(game)
 	assert_eq(content.towers, game.catalog.tower_ids())
-	assert_eq(content.towers.size(), 10, "the six and the four new towers")
+	assert_eq(content.towers.size(), 12, "the six, the four new towers and region 9's two")
+	for id: StringName in [&"firefly_jar", &"tinkers_shed"]:
+		assert_true(content.towers.has(id), "%s is a tower" % id)
+	assert_true(content.creatures.has(&"gnawler"), "gnawler is a creature")
 	for id: StringName in [&"mossbud", &"hootling", &"snowroller"]:
 		assert_true(content.creatures.has(id), "%s is a creature" % id)
-	for id: StringName in [&"burrowbelly", &"old_hayrick", &"snowsnore", &"glimmertoad", &"grumblesack"]:
+	for id: StringName in [&"burrowbelly", &"old_hayrick", &"snowsnore", &"glimmertoad", &"grumblesack", &"rumblefoot"]:
 		assert_true(content.bosses.has(id), "%s is a boss" % id)
 		assert_false(content.creatures.has(id))
 	assert_eq(content.pictures().size(), game.catalog.enemy_ids().size(), "nothing left out, nothing added")
@@ -249,9 +252,9 @@ func test_info_draws_the_new_towers_creatures_bosses_and_features() -> void:
 	var info: InfoScreen = _keep(InfoScreen.new({}, names, InfoContent.from_game(game))) as InfoScreen
 	var arts: Dictionary = _arts(info)
 	var towers: InfoArt = arts[&"towers"]
-	assert_eq(towers.ids.size(), 10)
-	assert_true(towers.ids.has(&"moth_lantern"))
-	assert_eq(towers.captions.size(), 10)
+	assert_eq(towers.ids.size(), 12)
+	assert_true(towers.ids.has(&"moth_lantern") and towers.ids.has(&"firefly_jar") and towers.ids.has(&"tinkers_shed"))
+	assert_eq(towers.captions.size(), 12)
 	assert_true(towers.captions.has("Scarecrow"))
 	var creatures: InfoArt = arts[&"creatures"]
 	assert_eq(creatures.ids.size(), game.catalog.enemy_ids().size())

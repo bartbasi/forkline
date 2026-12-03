@@ -119,7 +119,8 @@ func _sections(rules: Dictionary) -> Array[Dictionary]:
 			"Each tower looks different, so you can tell them apart by shape alone. Some shoot, some only hit flyers, some slow creatures down, and some make the towers around them better.",
 			"Tap any tower to see its real numbers."]},
 		{"title": "Upgrades", "art": &"tiers", "text": [
-			"Every tower has three tiers. At tier 3 you pick one of two paths. The choice is permanent for that tower. Selling it is the only way to choose again.",
+			"A tower starts with three tiers. At tier 3 you pick one of two paths. The choice is permanent for that tower. Selling it is the only way to choose again.",
+			"From region 9, a tower on a path can go on up to tier 6. A level tells you when a new tier opens. Each one costs more and makes the path you chose stronger.",
 			"An upgrade shows its cost and the numbers before and after, so you can decide first."]},
 		{"title": "Targeting", "text": [
 			"Every tower that attacks has a targeting mode: First, Last or Strong. It starts on First. You can change it at any time, even in the middle of a wave, and it stays through upgrades.",

@@ -992,12 +992,19 @@ func _dock_rects(screen: BattleScreen) -> Array[Rect2]:
 
 func _first_hit(screen: BattleScreen, cells: Array[Vector2i], rects: Array[Rect2]) -> String:
 	for cell: Vector2i in cells:
+		# A map that scrolls promises that every cell can be scrolled fully into view between
+		# the HUD and the dock (docs/ARCHITECTURE.md 15.4): bring this cell to the top of the slot.
+		if screen.map_is_tall():
+			screen.scroll_to_px(float(cell.y) * screen._cell_px())
 		var area: Rect2 = _cell_rect(screen, cell)
 		for r: Rect2 in rects:
 			if r.intersects(area):
+				screen.scroll_to_px(0.0)
 				return "cell %s (rect %s) is covered by %s" % [cell, area, r]
 		if area.end.y > COVER_SAFE.end.y or area.position.y < screen.hud.get_global_rect().end.y - 4.0:
+			screen.scroll_to_px(0.0)
 			return "cell %s is outside the map slot" % cell
+	screen.scroll_to_px(0.0)
 	return ""
 
 
@@ -1090,15 +1097,19 @@ func _dock_level(id: StringName, b: Battle, hint_text: String = "") -> void:
 	var rects: Array[Rect2] = _dock_rects(screen)
 	if screen.hint_banner.get_parent() == screen._dock:
 		var under_map: bool = hint_rect.position.y >= screen._map_bottom() - 1.0
-		check(under_map or screen._free_band_top(HintBanner.HEIGHT) < 0.0, "%s: the hint is in the dock over the map although a free band exists" % id)
+		# A map that scrolls always keeps the hint at the top of the dock, because rows move.
+		check(under_map or screen.map_is_tall() or screen._free_band_top(HintBanner.HEIGHT) < 0.0, "%s: the hint is in the dock over the map although a free band exists" % id)
 	else:
 		check(screen.hint_banner.get_parent() == screen._hint_layer, "%s: the hint is in the dock or on the map layer" % id)
 		rects.append(hint_rect)
 	var hint_hit: String = _first_hit(screen, important, rects)
 	if screen.hint_banner.get_parent() == screen._dock:
 		for cell: Vector2i in important:
+			if screen.map_is_tall():
+				screen.scroll_to_px(float(cell.y) * screen._cell_px())
 			if hint_rect.intersects(_cell_rect(screen, cell)):
 				hint_hit = "cell %s is covered by the hint in the dock %s" % [cell, hint_rect]
+		screen.scroll_to_px(0.0)
 	check(hint_hit.is_empty(), "%s with the hint: %s" % [id, hint_hit])
 	check(hint_rect.size.y >= 150.0, "%s: the hint is a 48 dp target (%s)" % [id, hint_rect.size.y])
 	check(COVER_SAFE.encloses(hint_rect), "%s: the hint is inside the safe area (%s)" % [id, hint_rect])
