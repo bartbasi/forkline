@@ -1,10 +1,10 @@
 # Forkline: Architecture
 
-Owner: architect. Status: revised for phase 7, and brought up to the built sim (S1), the run code (R1, R2), the saves (S2), the run segments (L4), the Twist and run screens (U2), the rules alignment (G1), the run tuning (G3), the security fixes (S4, R4, S5) and the ceilings on stacked effects (S6, S7), 2026-10-25; then to the perk rule (G5, R5), the QA round 3 fixes (docs/reviews/qa-2026-10-26.md), the Fold5 frame times (V2) and the shot rework (commit a68c16c), 2026-10-26; then section 13 marked up to B5, with what is in progress or next, and brought up to the wave start save (QA 2026-10-27 m1), the shot polish and the release build (P2), 2026-10-27. Then change block A12 (section 14), 2026-10-27: the expansion to 8 regions, with its build plan at the end of section 13. Then A12 brought up to S8, A2, R6, S9, A3, V3, U4 and S10a, the V3 follow-up, and the Fold5 rerun (docs/render/perf-fold5-2026-10-27.md), with those steps and G6 marked done in section 13, 2026-10-27. Then A12 amended, 2026-10-28: the music setting, Restart and finger scrolling (3.5, 3.6, 3.8, 5.5, 7.4), the perf test's ratio rule (9.2), the Silhouettes lists (14.9), the doze, grower and tier rules (14.5, 14.7, 14.8), the wake pass (14.12), and a note on `no_lives_lost` (14.6). Then change block A13 (section 15), 2026-12-02: the second expansion to 16 regions, with six tiers, taller maps that scroll, tower damage, the level score, the Advanced run, custom maps and the scoreboards, and its build plan in 15.18. Sections 2 to 14 point to it with "A13".
+Owner: architect. Status: revised for phase 7, and brought up to the built sim (S1), the run code (R1, R2), the saves (S2), the run segments (L4), the Twist and run screens (U2), the rules alignment (G1), the run tuning (G3), the security fixes (S4, R4, S5) and the ceilings on stacked effects (S6, S7), 2026-10-25; then to the perk rule (G5, R5), the QA round 3 fixes (docs/reviews/qa-2026-10-26.md), the Fold5 frame times (V2) and the shot rework (commit a68c16c), 2026-10-26; then section 13 marked up to B5, with what is in progress or next, and brought up to the wave start save (QA 2026-10-27 m1), the shot polish and the release build (P2), 2026-10-27. Then change block A12 (section 14), 2026-10-27: the expansion to 8 regions, with its build plan at the end of section 13. Then A12 brought up to S8, A2, R6, S9, A3, V3, U4 and S10a, the V3 follow-up, and the Fold5 rerun (docs/render/perf-fold5-2026-10-27.md), with those steps and G6 marked done in section 13, 2026-10-27. Then A12 amended, 2026-10-28: the music setting, Restart and finger scrolling (3.5, 3.6, 3.8, 5.5, 7.4), the perf test's ratio rule (9.2), the Silhouettes lists (14.9), the doze, grower and tier rules (14.5, 14.7, 14.8), the wake pass (14.12), and a note on `no_lives_lost` (14.6). Then change block A13 (section 15), 2026-12-02: the second expansion to 16 regions, with six tiers, taller maps that scroll, tower damage, the level score, the Advanced run, custom maps and the scoreboards, and its build plan in 15.18. Sections 2 to 14 point to it with "A13". Then A13 amended (A13b), 2026-12-03: custom maps as docs/design/CUSTOM_MAPS.md asks (15.9), with the hard map rules in MapShape, and the build plan's S15, U14, L9, G10 and G11 (15.18).
 
 This is the contract every agent builds against: folders and owners, ids and data files, every public class with its methods and data shapes, routing, saves, resume, orientation, outbound links, the performance budget, the tests, the build plans for phase 5 (section 11), phase 7 and the expansion (section 13), the expansion's changes (section 14), and the second expansion's changes with their build plan (section 15). Do not invent a public method that another area must call. If you need a change here, put it in your report for the DM.
 
-Sources: docs/BRIEF.md, CLAUDE.md (with Bart's hard stop A decisions), docs/design/RULES.md and docs/art/NAMES.md, and for section 14 docs/design/EXPANSION.md and docs/art/EXPANSION_LOOK.md, and for section 15 Bart's requests of 2026-12-02 in CLAUDE.md and docs/design/PROGRESSION.md (a draft), with EXPANSION2.md and CUSTOM_MAPS.md to come. RULES.md holds every game rule and number, and it wins over this document on every rule. If the two disagree, this document has a bug: report it. "RULES 7.3" means section 7.3 of RULES.md.
+Sources: docs/BRIEF.md, CLAUDE.md (with Bart's hard stop A decisions), docs/design/RULES.md and docs/art/NAMES.md, and for section 14 docs/design/EXPANSION.md and docs/art/EXPANSION_LOOK.md, and for section 15 Bart's requests of 2026-12-02 in CLAUDE.md, docs/design/PROGRESSION.md and docs/design/CUSTOM_MAPS.md (drafts), with EXPANSION2.md to come. RULES.md holds every game rule and number, and it wins over this document on every rule. If the two disagree, this document has a bug: report it. "RULES 7.3" means section 7.3 of RULES.md.
 
 Parts marked (phase 7) belong to the roguelite mode, the daily challenge or Twists. They are built in phase 7, in the order of section 13.
 
@@ -646,6 +646,7 @@ const MAX_GROUPS: int = 8                              # groups in one wave
 const SPAWN_BOUND: int = 120                           # creatures one wave spawns, counting splits
 # A12 adds ROAD_CHARS, MAX_TOWER_KINDS, Feature, feature_at() and slide_dir() (14.2)
 # A13 adds top_tier and tower_damage, and raises MAX_SPOTS and MAX_TOWER_KINDS (15.2, 15.5, 15.11)
+# A13b adds of_grid(), and MapShape (src/sim/map_shape.gd) for the hard map rules (15.9)
 static func check(data: Variant, catalog: Catalog) -> PackedStringArray
 static func from_data(data: Variant, catalog: Catalog) -> LevelData   # null when check() finds anything
 func to_data() -> Dictionary                           # the file shape; from_data(to_data()) gives an equal level
@@ -2107,7 +2108,7 @@ Load checks, only what the sim needs (`LevelData.check`, so every saved level an
 - `P` and `Q` each appear exactly twice or not at all, and the two of a letter are not neighbors (north, south, east or west). So a step between neighbors is always a walk, and a step between cells that are not neighbors is always a twin step.
 - `towers` holds 1 to 10 tower ids.
 
-Every other map rule of RULES 3.5 to 3.9 and 14.2 is a level design rule, checked by tests/levels/ on every level and every run stack (14.13), like the 13 row rule (2.4). Among them: a tunnel is a straight run of 1 to 4 tiles with no fork or bend, and a map has at most 6 tunnel tiles. `MapArt` and `MapView` draw each run as one straight mound. The sim works on any map that passes the load checks: a feature placed badly gives a dead end or an odd route, never a crash, because a walker only steps to a node with a smaller distance.
+Every other map rule of RULES 3.5 to 3.9 and 14.2 is a level design rule, checked by tests/levels/ on every level and every run stack (14.13), like the 13 row rule (2.4). A13b puts the hard ones among them in MapShape (15.9), which tests/levels/ and the custom map check share. They are still not load checks. Among them: a tunnel is a straight run of 1 to 4 tiles with no fork or bend, and a map has at most 6 tunnel tiles. `MapArt` and `MapView` draw each run as one straight mound. The sim works on any map that passes the load checks: a feature placed badly gives a dead end or an odd route, never a crash, because a walker only steps to a node with a smaller distance.
 
 One list of road characters: `LevelData.ROAD_CHARS`, `MapArt.ROAD_CHARS` and `RunSegments.ROAD_CHARS` hold the same characters. tests/sim/test_road_chars.gd checks that, and that `kind_at()` gives a road kind exactly for them.
 
@@ -2458,6 +2459,8 @@ Map rules for tests/levels/ (RULES 3.5 to 3.9, 14.2):
 - Each region's levels use its own feature. Levels 5 and 6 of regions 6 to 8 may add one earlier feature, never two.
 - Run segments: features only in middle segments, never in their top or bottom row, and at most one feature a segment.
 
+A13b: the hard rules among these (a tunnel's shape, its sockets and the tile count; a bridge's four sides, its neighbors and the count; a slide's target and its run) live in MapShape (15.9). From L9 tests/levels/ calls it and keeps the rest.
+
 The tier 0 golden test, tests/run/test_tier_zero.gd: before R6 changes any code, record with today's code and data, into tests/run/fixtures/tier0_golden.json, the plan (3.4) and the SHA-256 of `JSON.stringify(level.to_data())` for run seeds 1 to 200 and for the daily seeds of the 30 days from 2026-10-28, plus `pool()` with no unlocks and with every unlock, and `card_ids()`. Every later build gives the same at tier 0. Only a deliberate change to tier 0 runs, recorded by the DM, may record it again.
 
 ### 14.14 Owners
@@ -2477,9 +2480,9 @@ Bart asked on 2026-12-02 (CLAUDE.md, the three lines of that day) for:
 - a scoreboard for each of campaign, roguelite, daily and custom maps, on this phone only;
 - towers that creatures can damage in regions 9 to 16.
 
-The game designers write docs/design/EXPANSION2.md, PROGRESSION.md (on disk since 2026-12-02, a draft for Bart) and CUSTOM_MAPS.md. RULES.md takes each in once it is approved (G8 and G9 in 15.18). RULES.md wins on every rule, as everywhere in this contract.
+The game designers write docs/design/EXPANSION2.md (in progress), PROGRESSION.md (G9, a draft for Bart) and CUSTOM_MAPS.md (G10, a draft for Bart, whose contract requests A13b settles in 15.9). RULES.md takes each in once it is approved (G8 and G11 in 15.18). RULES.md wins on every rule, as everywhere in this contract.
 
-This block holds the contract changes. It does not wait for the design numbers: it fixes shapes, ids, limits, classes, signals and save fields. Where a design detail is still open, it names an assumption and leaves a hook, marked **(assumption)**. G8 and G9 confirm each one or send a contract change request through the DM. A choice the architect made where the brief and the designs are silent is marked **(architect)**. Bart has not seen these yet. "PROGRESSION 3.2" means section 3.2 of PROGRESSION.md. Where this block differs from sections 1 to 14 it wins, and those sections point here with "A13". The build plan is 15.18.
+This block holds the contract changes. It does not wait for the design numbers: it fixes shapes, ids, limits, classes, signals and save fields. Where a design detail is still open, it names an assumption and leaves a hook, marked **(assumption)**. G8 and G11 confirm each one or send a contract change request through the DM. A choice the architect made where the brief and the designs are silent is marked **(architect)**. Bart has not seen these yet. "PROGRESSION 3.2" means section 3.2 of PROGRESSION.md. Where this block differs from sections 1 to 14 it wins, and those sections point here with "A13". The build plan is 15.18.
 
 ### 15.1 Ids (2.2)
 
@@ -2544,7 +2547,7 @@ Limits: star3 `tier_at_most` takes 1 to one below the level's `top_tier`, so 1 o
 
 **(architect)** A map of 13 rows or fewer is sized as 7.4 says and looks and behaves exactly as today: it never scrolls. A taller map takes the cell a 13 row map would get (`Layout.FIT_ROWS`, 13), raised to at least `Layout.MIN_TOUCH` (160 px) where the slot's width allows. It fills its slot and scrolls up and down. So a tall map's cells are 154 px on the Fold5 cover (49 dp; the width allows no more), about 167 px on the inner screen in landscape (58 dp), 154 px on a 20:9 phone (58 dp) and 160 px on a 16:9 phone (49 dp). That is at least 48 dp on every screen in 7.4's table. A 13 row map on a 16:9 phone stays at 44 dp, as 7.4 accepted.
 
-- **MapScroll** (src/ui/map_scroll.gd, ui-engineer, internal to src/ui/) is a pure RefCounted that holds the scroll. Its range runs from 0, with row 0 at the top of the slot, to the map's height plus the bottom room less the slot's height. The bottom room is the dock's steady height (the folded strip and its gap) in portrait, and 0 in landscape, so the last row can rise above the strip. For a map of 13 rows or fewer the range is 0. It keeps the offset in rows, so after a resize the same rows stay in view, clamped. The map editor uses it too (15.9).
+- **MapScroll** (src/ui/map_scroll.gd, ui-engineer, internal to src/ui/) is a pure RefCounted that holds the scroll. Its range runs from 0, with row 0 at the top of the slot, to the map's height plus the bottom room less the slot's height. The bottom room is the dock's steady height (the folded strip and its gap) in portrait, and 0 in landscape, so the last row can rise above the strip. For a map of 13 rows or fewer the range is 0. It keeps the offset in rows, so after a resize the same rows stay in view, clamped. The map editor does not use it: custom maps have at most 13 rows and never scroll (15.9, A13b).
 - **Input.** A finger that moves 24 px (`TapButton.DEADZONE`) or more scrolls the map up and down, following the finger 1:1. The exception is a finger that went down on a socket where a gate drag can begin in a build phase: that stays a gate drag (`_maybe_begin_drag`). A finger that lifts within 24 px taps, as today, so tap to build does not change. No fling and no sideways scroll.
 - **The view never moves on its own** and follows no creature. Two exceptions. The sheet pan of today (the selected cell stays above an open sheet) adds to the scroll and goes back when the sheet closes. At a level's first start, the hint's cell, if it has one, is scrolled into view.
 - A level, fresh or resumed, opens with row 0 at the top of the slot.
@@ -2564,7 +2567,7 @@ EXPANSION2.md designs this. The contract gives the engine and its save shape. Th
 
 - Campaign levels: the level designer sets it, and tests/levels/ checks the rule above.
 - Advanced run maps: MapAssembler sets it (15.7).
-- Custom maps: `CustomMap.level_data()` sets it (15.9).
+- Custom maps: `CustomMap.level_data(catalog)` sets it (15.9).
 - `RunData.check` refuses `tower_attack` on any creature or boss of tiers 0 to `NORMAL_TIERS` (15.7). So regions 1 to 8, normal runs and the daily never have it, as Bart asked.
 
 **Data** (game-designer; the sim-engineer checks it):
@@ -2726,7 +2729,7 @@ func save_scores(scores: Scores) -> bool
 - Campaign: the total and stars; each opened region with its score and stars; each opened level's best, and its Twist's best under it. Twists are not added to any total.
 - Roguelite: "Runs" and "Advanced runs", the second once Advanced runs exist. The tab shows once runs are open.
 - Daily: `days`, and the streak from daily.json (`Daily.shown_streak`).
-- My maps: each custom map's name and best (15.9), once the map maker exists.
+- My maps: each custom map's name and best, in the order of the map list (15.9), once the map maker is open (`runs_open`, CUSTOM_MAPS 1.1). No total.
 
 **Migration.** Nothing is rewritten and nothing is lost. With no scores.json the boards start empty. Wins and runs from before this update have no score or list entry, and PROGRESSION 2.5 and 5.3 say so to the player. progress.json and daily.json keep their shapes and go on feeding the stars, counters, unlocks and the Daily button. At launch, when daily.json holds a best, the App calls `scores.record_day(record.day, record.best)`, so the day already played shows on the board. That is safe to repeat.
 
@@ -2735,83 +2738,203 @@ func save_scores(scores: Scores) -> bool
 - A won campaign level or Twist: `record_level` with the result's score. The App reads `best()` first, for the end panel.
 - Every end of a normal or Advanced run: `record_run`, and `end_run(now)` when the run counts (15.7).
 - Every end of a daily: `record_day(run.day, result)`, beside `DailyRecord.record_finish`.
-- A won custom map: its own best (15.9).
+- A won custom map: its own best, in its map file through `save_map`, not in scores.json, and only while the map still matches the battle (15.9).
 
 ### 15.9 Custom maps (3.5, 5)
 
-A custom map is made of the level shape's own keys (2.4), so it becomes a level by adding fixed keys. `LevelData.check`, `Battle` and everything after them run it unchanged.
+A custom map is made of the level shape's own keys (2.4), so it becomes a level by adding fixed keys. `LevelData.check`, `Battle` and everything after them run it unchanged. docs/design/CUSTOM_MAPS.md gives the player's rules: the editor, waves, setup, checks, play and every string. This section is their contract, as A13b settled it on 2026-12-03. The answers to CUSTOM_MAPS 10 close this section.
 
 ```json
 {"format": 1, "id": "map_3", "name": "Two Hills",
  "grid": ["...1...", "o..#..o", ".#####.", ".G.o.#.", ".#...#.", ".#.o.G.", ".#####.", "..oBo.."],
- "start_gold": 300, "gates": 1, "towers": ["sling_post", "pumpkin_catapult"],
- "waves": [{"groups": [{"enemy": "scamp", "count": 6, "entrance": 1, "at_ms": 0, "every_ms": 1000}]}],
+ "start_gold": 300, "gates": 1, "top_tier": 3, "towers": ["sling_post", "pumpkin_catapult"],
+ "waves": [{"strength": 100, "groups": [{"enemy": "scamp", "count": 6, "entrance": 1, "at_ms": 0, "every_ms": 1500}]}],
  "best": 2750}
 ```
 
-- `level_data()` adds `"format": 1`, `"id"` (the map's id), `"name"`, `"strength": 100`, `"star3": {"kind": "no_lives_lost"}`, and `"tower_damage": true` when a creature its waves bring has `tower_attack` (15.5). It adds no hint, Twist or `top_tier` **(assumption: CUSTOM_MAPS.md may add a strength or a top tier later; each is a key the level shape already has)**. `star3` is there only because the level shape needs it, as on a run map: custom maps have no stars.
-- Played on Normal only **(assumption: the player sets the gold; if CUSTOM_MAPS.md offers Relaxed, the score halves as on a campaign level, PROGRESSION 5.5)**.
+- `level_data(catalog)` adds `"format": 1`, `"id"` (the map's id, or `"map_0"` for a map never saved, which no saved game accepts), `"name"`, `"strength": 100`, `"star3": {"kind": "no_lives_lost"}` and `"top_tier"` when it is above 3. From S14 it also adds `"tower_damage": true` when a creature its waves bring has `tower_attack`, counting what creatures summon, split into or release (15.5). No hint and no Twist. `star3` is there only because the level shape needs it, as on a run map: custom maps have no stars.
+- Played on Normal only: 20 lives (rules.json `start_lives`) and the map's gold. No Relaxed, no stars, no hint and no Twist (CUSTOM_MAPS 4.4, 6.1).
+- The play content of a map is its `grid`, `start_gold`, `gates`, `top_tier`, `towers` and `waves`: everything in `to_data()` but `format`, `id`, `name` and `best`.
 
-**The load check**, `CustomMap.from_data`, accepts a map still being made, so the player can save one that is not yet playable:
+**The load check**, `CustomMap.from_data`, accepts a map still being made, so a map that is not yet playable is kept. All or nothing:
 
 - `format` 1. `id` is `map_<n>`, n from 1 to `MAX_MAPS`, equal to its file's name. `name` follows the name rule below.
-- `grid`: `MAP_ROWS_MIN` to `MAP_ROWS_MAX` rows of 7 characters of `LevelData.GRID_CHARS`. Nothing else about the map is checked here: not the routes, the entrances, the home or the counts.
-- `start_gold` 0 to 100,000; `gates` 0 to 3; `towers` 0 to `MAX_TOWER_KINDS` ids with no repeats; `waves` 0 to 40, each with 0 to 8 groups, each group in the shape and limits of 2.4. Ids must be well formed. Unknown ones load, and the play check refuses them.
+- `grid`: `ROWS_MIN` to `ROWS_MAX` rows, 8 to 13, of 7 characters of `LevelData.GRID_CHARS`. The editor draws the whole map, so a taller one never reaches it. Nothing else about the map is checked here: not the routes, the entrances, the home or the counts.
+- `start_gold` 0 to 100,000; `gates` 0 to 3; `top_tier` 3 to 6; `towers` 0 to `LevelData.MAX_TOWER_KINDS` ids with no repeats.
+- `waves`: 0 to `MAX_WAVES`, each with 0 to `MAX_GROUPS` groups and a `strength` of 50 to 1,000, read as 100 when missing and always written. Each group has the shape and limits of 2.4, except `entrance`: 1 to 4 here, because a map in progress may send creatures from an entrance it does not have yet. The play check matches it to the map.
+- Ids must be well formed. Unknown ones load, and the play check refuses them.
 - `best`, optional: 0 to `Battle.SCORE_MAX`. Missing means none.
-- Unknown keys are ignored and dropped at the next write. A later build that widens what a map may hold must raise the map format, so an older build leaves such a map alone (5.2) instead of refusing it.
+- Unknown keys are ignored and dropped at the next write. A later build that widens what a map may hold (more rows, a new grid character, a new key) must raise the map format, so an older build leaves such a map alone (5.2) instead of refusing it.
 
-**The play check**, `problems(game, progress)`, gives every code that applies, in this order, each once. Empty means playable. Fixed UI text says each one in words.
+**The play check**, `problems(catalog, unlocked)`, gives one entry for each code that applies, in the order of the table. Empty means playable. Inside a code the cases are tried in the table's order, and the first that applies makes the entry. "First" means first in reading order on the map, by an item's first cell (rows from the top, each from the left), or first in wave order, then group order. Every entry holds every key below, unused ones at their defaults, so the UI writes CUSTOM_MAPS 5.2's message and marks without working anything out:
 
-| Code | When |
-|---|---|
-| `&"base"` | Not exactly one home |
-| `&"entrances"` | No entrance, more than 4, one off the map edge, or numbers with a gap (the editor numbers them) |
-| `&"wide_road"` | A 2 by 2 block of road |
-| `&"bottom_row"` | A 13 row map whose bottom row is not all scenery (2.4) |
-| `&"no_route"` | An entrance with no way home |
-| `&"spots"` | No build spot, or more than `MAX_SPOTS` |
-| `&"sockets"` | More than 8 sockets, or fewer sockets than gates |
-| `&"stumps"` | A stump letter (`P` or `Q`) that is not there exactly twice, or whose two stumps are neighbors (14.2) |
-| `&"towers"` | No tower, or one the player has not unlocked |
-| `&"waves"` | No wave, a wave with no group, or a group from an entrance the map lacks |
-| `&"creatures"` | A creature the player has not unlocked |
-| `&"features"` | A feature character the player has not unlocked |
-| `&"crowded"` | A wave past the spawn bound (2.4), or `Battle.create` refuses the level (below) |
-| `&"invalid"` | `LevelData.check` finds a problem that no code above covers. A bug. |
+| Key | Type | Default and meaning |
+|---|---|---|
+| code | StringName | |
+| case | StringName | |
+| cells | Array[Vector2i] | `[]`. The cells the editor marks. |
+| wave | int | 0. The wave, counted from 1. |
+| entrances | Array[int] | `[]`. Entrance numbers 1 to 4 (A to D). |
+| id | StringName | `&""`. A tower or creature. |
+| feature | StringName | `&""`. `tunnel`, `bridge`, `slide` or `stump`. |
+| count | int | 0 |
+| limit | int | 0 |
 
-- **Unlocks** **(architect: unlocked means met in a cleared campaign level; CUSTOM_MAPS.md may narrow it)**. `CustomMap.unlocked(game, progress)` gives the towers that cleared campaign levels offer, the creatures their wave groups bring (bosses included), and the grid characters their maps use. Twists add nothing.
+| Order | Code | Case | When | Details |
+|---|---|---|---|---|
+| 1 | `base` | `none` | No village | |
+| 1 | `base` | `many` | More than one | cells: every village |
+| 2 | `entrances` | `none` | No entrance | |
+| 2 | `entrances` | `edge` | An entrance off the map edge | entrances, cells: that one |
+| 2 | `entrances` | `gap` | A number missing below the highest | entrances: the lowest one missing |
+| 2 | `entrances` | `twice` | A number used twice | entrances: that number; cells: its entrances |
+| 3 | `wide_road` | `block` | A 2 by 2 block of road | cells: its 4 tiles |
+| 4 | `bottom_row` | `row` | A 13 row map whose bottom row is not all scenery (2.4) | cells: those tiles |
+| 5 | `no_route` | `cut` | With no gates, an entrance with no way home. Checked only when codes 1 and 2 found nothing. | entrances, cells: every such entrance, by number |
+| 6 | `spots` | `none` | No build spot | |
+| 6 | `spots` | `many` | More than `LevelData.MAX_SPOTS` | count, limit |
+| 7 | `sockets` | `many` | More than `LevelData.MAX_SOCKETS` | count, limit |
+| 7 | `sockets` | `short` | Fewer sockets than gates | count: the sockets; limit: the gates |
+| 8 | `stumps` | `lone` | A stump letter that is not there exactly twice | cells: that letter's stumps |
+| 8 | `stumps` | `touch` | Twin stumps that are neighbors | cells: both |
+| 9 | `tunnels` | MapShape's | The first `tunnels` entry of `MapShape.problems()` (below) | cells |
+| 10 | `bridges` | MapShape's | The first `bridges` entry | cells |
+| 11 | `slides` | MapShape's | The first `slides` entry | cells |
+| 12 | `towers` | `none` | No tower | |
+| 12 | `towers` | `locked` | A tower not in `unlocked["towers"]` | id |
+| 13 | `tiers` | `locked` | `top_tier` above `unlocked["top_tier"]` | count: the map's top tier; limit: the unlocked one |
+| 14 | `waves` | `none` | No wave | |
+| 14 | `waves` | `empty` | A wave with no group | wave |
+| 14 | `waves` | `entrance` | A group from an entrance number the grid lacks | wave; entrances: that number |
+| 15 | `creatures` | `locked` | A creature or boss not in `unlocked["creatures"]` | wave, id |
+| 16 | `features` | `locked` | A grid character not in `unlocked["chars"]` | feature: its kind; cells: every tile of that kind |
+| 17 | `limits` | `bosses` | A wave whose groups bring more than `MAX_BOSSES` bosses | wave, count, limit |
+| 17 | `limits` | `creature` | A wave whose groups bring more of one creature than `WAVE_LIMITS` allows. The creatures are tried in `WAVE_LIMITS` order (`mender`, `hootling`, `mistwisp`, as CUSTOM_MAPS 5.2 lists them), each through the waves in order. | wave, id, count, limit |
+| 18 | `crowded` | `spawn` | A wave that spawns more than `LevelData.SPAWN_BOUND`, counted as 2.4 counts | wave, count, limit |
+| 18 | `crowded` | `save` | The last step: `Battle.create` refuses the level | |
+| 19 | `invalid` | `level` | The last step: `LevelData.from_data` refuses the level. A bug. | |
+
+- **The last step** runs only when the list is still empty. It makes the level, `LevelData.from_data(level_data(catalog), catalog)`, and null gives `invalid`. Then `Battle.create(level, catalog, false, [])`, and null gives `crowded` with case `save`. So every map that passes can be played and saved.
+- An id the catalog does not know (a damaged file, or a map from a newer build) is `locked` too. The UI then writes the sentence without the name.
+- `no_route` and the shape checks need a level for a grid that may break the load checks. `LevelData.of_grid` gives one (below).
+- **Names in messages come from the data** (2.1; tests/project/ suggests a check). So the `limits` lines take the creature's name instead of a fixed plural. One way to say it: "Mender: wave 4 brings 22. A wave brings at most 20." And "Each Puffball counts as 4." is built from the data, for each creature in the wave with a `split_count` **(architect; the game designer may reword them within 2.1 in G11)**. The words "bosses", "Tunnel", "Bridge", "Ice slide" and "Hollow stumps" are fixed text, as 14.1 allows.
+
+**MapShape** holds the hard map rules of RULES 3.6 to 3.8 that `LevelData.check` leaves out (14.2). The play check and tests/levels/ share it, so each rule is written once. It is not a load check: no saved battle or run map is checked against it in play.
+
+```gdscript
+class_name MapShape extends RefCounted                 # src/sim/map_shape.gd (sim-engineer): pure, and it never routes
+const MAX_TUNNEL_TILES: int = 6
+const MAX_TUNNEL_RUN: int = 4
+const MAX_BRIDGES: int = 3
+const MIN_SLIDE_RUN: int = 2
+static func problems(level: LevelData) -> Array[Dictionary]
+    # every break, each {"code": StringName, "case": StringName, "cells": Array[Vector2i]}, ordered by code as in the
+    # table below, then by case, then by the reading order of the first cell. Each tunnel, bridge, pair of bridges,
+    # slide or run appears once for each case it breaks.
+# LevelData (sim-engineer)
+static func of_grid(grid: PackedStringArray) -> LevelData
+    # only the grid and what it gives (rows, base, entrances, sockets, spots), unchecked, for MapShape and RoadMap on a
+    # map in progress; never played. Null unless it has Sim.MAP_ROWS_MIN to Sim.MAP_ROWS_MAX rows of 7 GRID_CHARS. With
+    # two homes, the first; entrances by number, each number's first cell, up to the first number missing.
+```
+
+| Code | Case | Rule | cells |
+|---|---|---|---|
+| `tunnels` | `shape` | Tunnel tiles joined north, south, east or west are one tunnel. It is a straight run of 1 to `MAX_TUNNEL_RUN` tiles in one row or one column, and each of its tiles has exactly two road neighbors, on opposite sides, in the line of the tunnel (RULES 3.6). | the tunnel's tiles |
+| `tunnels` | `socket` | No tunnel tile is next to a socket (3.6). | the tunnel tile, then the socket |
+| `tunnels` | `many` | At most `MAX_TUNNEL_TILES` tunnel tiles (3.6). | none |
+| `bridges` | `sides` | Road on all four sides, so never on the map edge (3.7). | the bridge |
+| `bridges` | `touch` | No two bridges are neighbors (3.7). | both bridges |
+| `bridges` | `many` | At most `MAX_BRIDGES` bridges (3.7). | none |
+| `slides` | `target` | The tile a slide's arrow points to is road (3.8). | the slide |
+| `slides` | `run` | Slide tiles joined north, south, east or west are one run: straight, `MIN_SLIDE_RUN` or more tiles long, every arrow the same and pointing along it (3.8). | the run's tiles |
+
+The level design guides stay in tests/levels/ only: a tunnel's share of a route, each bridge, slide and stump pair on some route, no slide a dead end, and each region's own feature. The stump rules are `LevelData.check`'s (14.2). A map feature that EXPANSION2.md adds brings its hard rules here in its own amendment (15.11).
+
+**Unlocks** (CUSTOM_MAPS 4.7). `CustomMap.unlocked(game, progress)` reads the campaign levels that `progress.cleared()`, won on Normal or Relaxed. Twists add nothing.
+
+- `towers`: the towers those levels offer. `creatures`: the creatures and bosses their wave groups bring. Both in campaign order of first appearance (levels in campaign order, then `towers` in file order, groups in wave order), so the pickers need no sort.
+- `chars`: `PLAIN` always (scenery, road, socket, spot, entrances 1 to 4, the home), plus every group in `FEATURES` that any of those grids uses, whole: the four slide arrows together, and both stump letters together.
+- `top_tier`: the highest `top_tier` among those levels, and 3 when none is higher.
+- `FEATURES` lists the features the map maker offers. A feature that EXPANSION2.md adds joins it only by amendment, with a tool (CUSTOM_MAPS 4.7). Until then a map with it shows `features`, and a level with it cannot be copied.
+
+**The editor's limits** are CustomMap constants. `problems()` checks them, except the row count, which `from_data` checks because the editor draws the whole map. So a later change to the other limits never stops a saved map from loading.
+
+| Constant | Value | Checked by |
+|---|---|---|
+| `ROWS_MIN`, `ROWS_MAX` | 8 and 13 (CUSTOM_MAPS 2.2) | `from_data` |
+| `MAX_WAVES` | 40, as `LevelData.MAX_WAVES` | `from_data`; `waves` for none |
+| `MAX_GROUPS` | 8, as `LevelData.MAX_GROUPS` | `from_data`; `waves` for none |
+| `GROUP_MAX` | 120: the most one group's stepper offers | the UI; past it, `crowded` |
+| `BOSS_GROUP_MAX` | 2: a boss group holds 1 or 2 | the UI; past it, `limits` |
+| `MAX_BOSSES` | 2 bosses in one wave's groups | `limits` |
+| `WAVE_LIMITS` | `mender` 20, `hootling` 6 and `mistwisp` 6 in one wave | `limits` |
+
+- They count a wave's own groups, not what a boss summons or releases (CUSTOM_MAPS 3.6). Two waves at once then stay inside every save tally of 5.6 and 14.7: at most 4 bosses, so at most 4 that summon (8 allowed); 40 healers (40 allowed); and 6 Hootlings and 2 Glimmertoads a wave, so 16 that wake (40 allowed).
+- A creature with no row, such as a new healer from EXPANSION2.md, is still safe: the last step's `Battle.create` refuses a map that could pass a tally, as `crowded` (`save`). EXPANSION2.md adds a row for a creature that needs a message of its own (CUSTOM_MAPS 3.6).
+- The value lists of CUSTOM_MAPS 3.5 and 4.1 (strength, times, gold) are the UI's. Each sits inside the level shape's limits (2.4), so neither check needs them.
+- The painting refusals of CUSTOM_MAPS 2.5 read `Sim.MAX_ENTRANCES`, `LevelData.MAX_SPOTS`, `LevelData.MAX_SOCKETS`, `MapShape.MAX_TUNNEL_TILES` and `MapShape.MAX_BRIDGES`. The letters `P` and `Q` allow two stump pairs.
 - **Every custom battle can be saved.** `Battle.create` gains S7's rule for the at once tallies: it returns null for a level whose waves, each with all its groups still to come, pass the tallies of 5.6 and 14.7 (8 that summon, 40 that heal, 40 that wake), counted as `Battle.from_data` counts them. So no battle starts that a save of could not load. Real levels never come near them (tests/save/).
-- The editor's own limits from CUSTOM_MAPS.md sit inside these, as constants in CustomMap checked by `problems()`, never by `from_data`, so a later change to them never stops a saved map from loading.
 
-**Names.** The player types them: 1 to 24 characters after cleaning. Allowed: the letters A to Z and a to z, the digits 0 to 9, the space, and `' - . , ! ?`. `clean_name(text)` drops every other character, joins runs of spaces, trims both ends and cuts to 24. The editor runs it on every edit, and `from_data` refuses a name that it would change. A name shows only as plain Label text: never BBCode, never used as a format string, never in a file name or a path. The file name comes from the id.
+**New maps and copies** (CUSTOM_MAPS 1.4):
+
+- `new_map(name, unlocked)`: 11 rows of scenery; one wave at strength 100 of 6 `scamp` from entrance 1, at 0 ms, 1,500 ms apart; every unlocked tower; the unlocked top tier; 300 gold; 0 gates; no best; id `&""`.
+- `from_level(level, name)` is Copy a level: the level's grid, starting gold, gates, top tier, towers and waves, each wave's strength written out (its own, or else the level's), and no hint, star rule or Twist. It gives null for a level of more than `ROWS_MAX` rows or with a grid character outside `PLAIN` and `FEATURES`, so the UI also uses it to pick which cleared levels to list. A level it accepts copies to a map with no problems, since clearing the level unlocked everything in it (tests/save/).
+- Copy, on a map card: `from_data(map.to_data())`, then id `&""`, no best and the new name. It needs no method of its own.
+- The UI picks every name by CUSTOM_MAPS 1.5: "My map N", numbered copies, and a level's name through `clean_name`. Names are unique among the player's maps, ignoring case, by the UI's rule only. `from_data` never checks it.
+
+**The best** belongs to the play content.
+
+- `matches(level, catalog)` is true when `LevelData.from_data(level_data(catalog), catalog)` equals `level` in every key of `to_data()` but `name`.
+- **The editor** keeps a copy of the map as it was when it opened. Each write keeps that best while the play content equals the copy's, and writes no best otherwise. So any change clears the best in the file at once, and undoing every change before leaving brings it back (CUSTOM_MAPS 2.7). Play closes the editor, and it opens fresh each time, with its copy and its Undo list starting over (CUSTOM_MAPS 2.6), so an old copy never writes back an old best.
+- **A win**, however the battle began (the map card, the editor's Play, Play again, Try again or Continue): the App loads the maps and takes the one with the battle's level id. Only when there is one and it `matches(battle.level, catalog)` does the App keep the larger of its best and the score, and save the map. Otherwise nothing is recorded, and the end panel shows the score with no line about the best. So a map changed by any path, or an id freed and then taken by a new map, never gets a score that was not won on it. There is no test play (CUSTOM_MAPS 6.1).
+- A loss, Restart and Abandon record nothing.
+
+**Names.** The player types them: 1 to 24 characters after cleaning. Allowed: the letters A to Z and a to z, the digits 0 to 9, the space, and `' - . , ! ?`. `clean_name(text)` drops every other character, joins runs of spaces, trims both ends and cuts to 24. The editor runs it on every edit, and `from_data` refuses a name that it would change. A name shows only as plain Label text: never BBCode, never used as a format string, never in a file name or a path. The file name comes from the id. A sentence that puts a period after a name ending in `.`, `!` or `?` leaves that period out (CUSTOM_MAPS 1.5).
 
 **Storage** (sim-engineer):
 
-- `user://maps/map_<n>.json`, with its `.tmp` and `.bak`, written atomically (5.3), at most 64 KB each, at most 50 maps **(assumption: CUSTOM_MAPS.md may lower it)**.
-- `SaveStore.load_maps()` probes only the 50 possible names and never lists the folder. Each map loads as 5.4 loads a file. A locked copy or a newer format: the map is left out and left alone, and its slot stays taken. A map whose every copy fails: left out and every copy deleted, so it never comes back and its slot frees. It never crashes. The App calls it when the map maker or ScoreScreen opens, not at launch.
-- `save_map(map)`: a map with id `&""` takes the lowest n with no copy of `map_<n>` on disk. False when all 50 are taken, the file is locked or the write failed.
+- `user://maps/map_<n>.json`, with its `.tmp` and `.bak`, written atomically (5.3), at most 64 KB each, at most 50 maps (CUSTOM_MAPS 1.6).
+- `SaveStore.load_maps()` probes only the 50 possible names and never lists the folder. Each map loads as 5.4 loads a file. A locked copy or a newer format: the map is left out and left alone, and its slot stays taken. A map whose every copy fails: left out and every copy deleted, so it never comes back and its slot frees. It never crashes. The App calls it when the map maker or ScoreScreen opens and at a custom map's win, not at launch.
+- `save_map(map)`: a map with id `&""` takes the lowest n with no copy of `map_<n>` on disk, and gets that id only when the write succeeds. False when all 50 are taken, the file is locked or the write failed.
+- New map, Copy and Copy a level make nothing when `save_map` returns false, and show CUSTOM_MAPS 1.2's line, so the editor only ever holds a map with an id. A later write that fails leaves the last good copy on disk and stops nothing. A win on content that never reached the file records no best (the best, above).
 - `delete_map(id)` deletes every copy.
+- **When a map is written.** A new map (New map, Copy, Copy a level) at once, so it takes its slot. In the editor, after every change and every Undo, once the touch that made it ends, and again on leaving, at Play, and in `leave_app()` (focus loss, app pause and close request). And when a win raises its best. There is no Save button. Writing after every change keeps every change through a crash or a forced stop with the app in front, which brings no focus loss (section 6). A write whose text equals the last text written to that file is skipped (5.1), so a touch that changed nothing costs no write.
 
 ```gdscript
 class_name CustomMap extends RefCounted                # src/save/custom_map.gd (sim-engineer)
 const FORMAT: int = 1
 const MAX_MAPS: int = 50
 const NAME_MAX: int = 24
+const ROWS_MIN: int = 8
+const ROWS_MAX: int = 13
+const MAX_WAVES: int = 40
+const MAX_GROUPS: int = 8
+const GROUP_MAX: int = 120
+const BOSS_GROUP_MAX: int = 2
+const MAX_BOSSES: int = 2
+const WAVE_LIMITS: Dictionary[StringName, int] = {&"mender": 20, &"hootling": 6, &"mistwisp": 6}
+const PLAIN: String = ".#Go1234B"                      # always unlocked
+const FEATURES: Array[String] = ["T", "X", "^v<>", "PQ"]   # the features the map maker offers, each unlocked whole
 var id: StringName                                     # &"map_1" to &"map_50"; &"" until first saved
 var name: String
 var grid: PackedStringArray
 var start_gold: int
 var gates: int
+var top_tier: int                                      # 3 to 6
 var towers: Array[StringName]
-var waves: Array[Dictionary]                           # the wave shape of 2.4, as plain checked data
+var waves: Array[Dictionary]                           # the wave shape of 2.4 as plain checked data, every strength written out
 var best: int                                          # the best score; -1 for none
-static func blank(rows: int) -> CustomMap              # all scenery, no towers, no waves
+static func new_map(name: String, unlocked: Dictionary) -> CustomMap   # CUSTOM_MAPS 1.4's defaults
+static func from_level(level: LevelData, name: String) -> CustomMap    # Copy a level; null when the map maker cannot hold it
 static func clean_name(text: String) -> String
 static func unlocked(game: GameData, progress: Progress) -> Dictionary
-                                                       # {"towers": Array[StringName], "creatures": Array[StringName], "chars": String}
-func problems(game: GameData, progress: Progress) -> Array[StringName]
-func level_data() -> Dictionary                        # the level shape of 2.4
-func to_data() -> Dictionary
+                                                       # {"towers": Array[StringName], "creatures": Array[StringName],
+                                                       # "chars": String, "top_tier": int}
+func problems(catalog: Catalog, unlocked: Dictionary) -> Array[Dictionary]   # the play check; empty means playable
+func level_data(catalog: Catalog) -> Dictionary        # the level shape of 2.4
+func matches(level: LevelData, catalog: Catalog) -> bool   # the same play content as level
+func to_data() -> Dictionary                           # best only when it is 0 or more
 static func from_data(data: Variant) -> CustomMap      # null when invalid
 # SaveStore
 func load_maps() -> Array[CustomMap]                   # every valid map, by id number
@@ -2821,14 +2944,43 @@ func delete_map(id: StringName) -> void
 
 **Playing one** (App, ui-engineer):
 
-- A fourth saved game, mode `custom` (`SavedGame.CUSTOM`), in game_custom.json (1 MB), so a custom battle resumes at the exact moment like the others (brief 3.10, section 6). The Continue card resumes the most recent of the four and says "Map: " and the map's name. `SavedGame.from_data` for `custom`: `level_id` is a map id and equals the battle's level id; `twist` is false and `run` null; the battle holds no Twist, kept or risk effects and no `wave_risk`, has `gates_added` 0 and `gates_open` false, is not Relaxed, and its level's `top_tier` is 3. It is not matched to a map file, because the battle holds its level.
-- Start: `problems()` empty, then `LevelData.from_data(map.level_data(), catalog)`, then `Battle.create(level, catalog, false, [])`, then BattleScreen with region `&""`, so the ground follows the map's features (14.9), and with `stars_in_play` false.
-- End: a win started from the map list keeps the larger of `best` and the score, then saves the map. A test play from inside the editor, if CUSTOM_MAPS.md has one, records nothing (PROGRESSION 5.5). Restart and Abandon record nothing, as on a campaign level.
-- Editing or deleting a map that has a saved game asks first and ends that game. So a score never lands on a changed map, and a freed id is safe to reuse. An edit that changes anything but the name clears `best`; renaming does not (PROGRESSION 5.5).
-- The editor saves the map when the player taps Save or leaves it, and on focus loss and app pause (`leave_app()`).
+- The Map maker button on ModeScreen opens with the roguelite, at rules.json `run_stars` (`progress.runs_open(game)`), and shows the roguelite's locked line until then (CUSTOM_MAPS 1.1). No new key. The My maps board shows from the same moment.
+- A fourth saved game, mode `custom` (`SavedGame.CUSTOM`), in game_custom.json (1 MB), so a custom battle resumes at the exact moment like the others (brief 3.10, section 6). The Continue card resumes the most recent of the four. It says "Map: ", the name of the saved battle's level, then the wave as the other modes write it, with the period rule above. `SavedGame.from_data` for `custom`: `level_id` is a map id and equals the battle's level id; `twist` is false and `run` null; the battle holds no Twist, kept or risk effects and no `wave_risk`, has `gates_added` 0 and `gates_open` false, and is not Relaxed. Its level's `top_tier` may be 3 to 6, as any level's. It is not matched to a map file, because the battle holds its level.
+- Start, from the map card or the editor's Play: `problems()` is empty (Play is off otherwise), and the map is written. Then `LevelData.from_data(map.level_data(catalog), catalog)`, `Battle.create(level, catalog, false, [])`, and BattleScreen with region `&""`, so the ground follows the map's features (14.9), and with `stars_in_play` false. Starting a map while a custom game is saved asks first, and a yes ends that game, recording nothing (CUSTOM_MAPS 6.2).
+- Restart in Pause, and Play again and Try again on the end panel, start a new battle on the ended battle's level. The map still holds that level, because editing a map ends its saved game first (next line).
+- Editing or deleting the map of the saved custom game asks first and ends that game, recording nothing (CUSTOM_MAPS 1.4, 2.7).
+- The end panel is CUSTOM_MAPS 6.3's, with the best as above.
+- `leave_app()` with the editor open has the editor write its map.
 - No import, no export and no sharing.
 
-**Screens** (ui-engineer, internal to src/ui/): MapsScreen, the list with each map's name and best, and New, Play, Edit and Delete; and MapEditor. The editor draws with `MapArt` on its own Control and needs no Battle. It uses the cell size rule of 15.4 and MapScroll for a tall map, so its cells are the battle's size. A tap paints a cell and a drag scrolls, as on the battle map. Every control is at least `MIN_TOUCH`. The render engineer builds nothing for the editor.
+**Screens** (ui-engineer, internal to src/ui/). MapsScreen: the list of CUSTOM_MAPS 1.2, by name from A to Z ignoring case, then by id; New map; Copy a level with its list of cleared levels; and the map card of 1.3, with Play or Resume and Start over, Edit, Copy and Delete. MapEditor: CUSTOM_MAPS 2 to 5. The editor draws with `MapArt` on its own Control, with the ground `MapArt.ground_of(&"", grid)`, and needs no Battle. The render engineer builds nothing for it.
+
+- The editor shows the whole map and never scrolls, so a drag paints (CUSTOM_MAPS 2.3). `TapButton.DEADZONE`, 24 px, divides a tap from a drag. It does not use MapScroll.
+- Its cells are the battle's for that row count on that screen (7.4), so at least 48 dp on the Fold5 cover. There a 12 or 13 row map leaves only about 289 or 134 px under it (7.4), less than the tools, the status line and Play need. So the editor may float controls over the map's lowest rows, as the battle's dock does, as long as every cell the player can paint stays reachable. A 13 row map's bottom row stays empty and cannot be painted (CUSTOM_MAPS 2.2), so controls may cover it. Every control is at least `MIN_TOUCH`. Landscape puts the controls in the side column (7.4).
+- The status line, What to fix and the marks come from `problems()`, run after every change, with `unlocked()` read once when the editor opens.
+
+**A13b: the answers to CUSTOM_MAPS 10** (2026-12-03, the architect, while Bart sleeps). Each follows the designer's recommendation in CUSTOM_MAPS 9, so Bart's answers there can still change it.
+
+| # | Request | Answer | Why |
+|---|---|---|---|
+| 1 | 8 to 13 rows, no scrolling, drag painting | Accepted | The editor shows the whole map. A taller map would need a later format, which this build leaves alone. |
+| 2 | No Save button | Accepted, plus a write after every change | A crash or a forced stop in front brings no focus loss, and CUSTOM_MAPS 2.7 promises every change is kept. |
+| 3 | Whole features and the top tier from `unlocked()` | Accepted | `PLAIN`, `FEATURES` and `top_tier`. |
+| 4 | The map's `top_tier` | Accepted | 3 to 6 in the file, in `level_data()` above 3, and in the `custom` saved game. |
+| 5 | Codes `tunnels`, `bridges`, `slides`, `tiers` and `limits` | Accepted | In CUSTOM_MAPS 5.2's order. The hard rules move to MapShape in src/sim/; tests/levels/ uses it from L9, and the guides stay in the tests. |
+| 6 | Details for each problem | Accepted, with a new signature | One Dictionary per code, with its case and every detail. `problems()` takes the catalog and `unlocked()`, read once. |
+| 7 | The editor's limits as constants | Accepted, without fixed plurals | Constants in CustomMap. 2.1 keeps creature names in the data, so the `limits` lines use the name. |
+| 8 | The best stays only with its content | Accepted | The editor's write rule, and `matches()` at every win. |
+| 9 | A win from the editor's Play records | Accepted | There is no test play. |
+| 10 | New map defaults | Accepted | `new_map(name, unlocked)` replaces `blank(rows)`. |
+| 11 | Copy a level | Accepted | `from_level(level, name)`, null for a level the map maker cannot hold. |
+| 12 | Opens at `run_stars` | Accepted | `runs_open()`; no new key. |
+| 13 | 20 lives | Accepted | `start_lives`; no new key. |
+| 14 | Continue card, button and title | Accepted | |
+| 15 | MapsScreen with Copy, Copy a level and the map card | Accepted | |
+| 16 | Names unique by the UI only | Accepted | |
+
+Two fixes of the architect's own: `level_data()` takes the catalog, which `tower_damage` needs; and a group's `entrance` loads as 1 to 4, because a map in progress may send creatures from an entrance it does not have yet.
 
 ### 15.10 Saves and migration (section 5)
 
@@ -2836,9 +2988,9 @@ New files, all in `user://`, written atomically, read through the JSON parser on
 
 | File | Holds | Written | Cap |
 |---|---|---|---|
-| scores.json | 15.8 | after a level, Twist, run, daily or custom map is recorded | 64 KB |
+| scores.json | 15.8 | after a level, Twist, run or daily is recorded. A custom map's best is in its own file (15.9). | 64 KB |
 | game_custom.json | a custom map's battle (15.9) | as the other saved games (5.1) | 1 MB |
-| maps/map_1.json to maps/map_50.json | one custom map each | on Save, on leaving the editor, on focus loss and app pause | 64 KB each |
+| maps/map_1.json to maps/map_50.json | one custom map each | when it is made; in the editor after every change and Undo, on leaving it, at Play, on focus loss, app pause and close request; and when a win raises its best (15.9) | 64 KB each |
 
 What keeps every existing save loading:
 
@@ -2920,7 +3072,7 @@ The budget on the Fold5, at 3x on both screens, on a 20 row map at its most crow
 Checked in tests/save/:
 
 - scores.json at every cap (256 and 256 entries with 32 character ids at `SCORE_MAX`, 10 and 10 runs, 30 days): about 27 KB, under its 64 KB cap.
-- A custom map at every cap (20 rows, 40 waves of 8 groups, 32 towers, a 24 character name): about 35 KB, under its 64 KB cap.
+- A custom map at every cap (13 rows, 40 waves of 8 groups with 32 character ids, 32 towers, a 24 character name): about 35 KB, under its 64 KB cap.
 - progress.json with all 96 levels, their Twists and every seen id: far under 64 KB.
 - A saved battle on a 20 row map at its most crowded moment: under 250 KB, far under 1 MB.
 
@@ -2928,16 +3080,18 @@ Checked in tests/save/:
 
 | Folder | Owner | Adds |
 |---|---|---|
-| tests/sim/ | sim-engineer | `high_tiers` and its checks; upgrades to tier 6, the refusal order at top tiers 3 to 6 and under a Twist cap, `upgrade_options` at every tier, the spec kept, the star queries; `top_tier` read, and written only when not 3; star3 caps below the top tier; 20 row maps: routing, the seal check and the line method at the far corner; tower damage: every rule of 15.5 at its edges, the tick order, the events, the queries, the repair and sell prices, `add_tower` refused in a damage battle; the score: every part, Relaxed, a Twist, 0 unless won, its ceiling, equal after a save and load mid-wave; `Battle.create` refusing the at once tallies; the pre-A13 fixture and S8's load and play on equal; hostile saves for every new key; snapshot, restore and continue equal to an uninterrupted run at tier 6 and with tower damage; the perf case (15.15) |
-| tests/save/ | sim-engineer | Scores: shape, defaults, hostile files, every ceiling, the run order with Relaxed halves and ties, the same day kept once, the daily record merged at launch, `advanced_open` at both edges of the window and the slack; CustomMap: maps in progress load, hostile maps, names (characters outside the set, runs of spaces, 25 characters), every `problems()` code, `unlocked()`; the map store: 50 slots, the lowest free id, a damaged map skipped and deleted, a locked map and a newer format left alone, never a crash; the `custom` saved game round trip and its refusals; GameData with 16 regions and `advanced.level`; the sizes of 15.16 and the launch time |
-| tests/levels/ | level-designer | `top_tier` as PROGRESSION 1.2 sets it, and none on regions 1 to 8; every tower a level offers has its tiers; `tower_damage` exactly when a creature the level can bring has `tower_attack`, with towers that have health; the row counts of EXPANSION2.md; at most 12 towers a level, if EXPANSION2.md agrees; every map rule of 14.13 on taller maps |
+| tests/sim/ | sim-engineer | `high_tiers` and its checks; upgrades to tier 6, the refusal order at top tiers 3 to 6 and under a Twist cap, `upgrade_options` at every tier, the spec kept, the star queries; `top_tier` read, and written only when not 3; star3 caps below the top tier; 20 row maps: routing, the seal check and the line method at the far corner; tower damage: every rule of 15.5 at its edges, the tick order, the events, the queries, the repair and sell prices, `add_tower` refused in a damage battle; the score: every part, Relaxed, a Twist, 0 unless won, its ceiling, equal after a save and load mid-wave; `Battle.create` refusing the at once tallies; the pre-A13 fixture and S8's load and play on equal; hostile saves for every new key; snapshot, restore and continue equal to an uninterrupted run at tier 6 and with tower damage; MapShape (A13b): every case of its table at its edges (tunnels of 1, 4 and 5 tiles, a bend, a fork, a dead end, a socket beside, 6 and 7 tunnel tiles; a bridge on the edge, one short of road, two side by side, 3 and 4 bridges; a slide pointing off the map and at scenery, runs of 1 and 2 tiles, a bend, mixed arrows), its order, and no entry on any real level or run map; `LevelData.of_grid` on hostile grids, never a crash; the perf case (15.15) |
+| tests/save/ | sim-engineer | Scores: shape, defaults, hostile files, every ceiling, the run order with Relaxed halves and ties, the same day kept once, the daily record merged at launch, `advanced_open` at both edges of the window and the slack; CustomMap (as A13b settled it): maps in progress load, 8 to 13 rows (7 and 14 refused), `top_tier`, a group's entrance 1 to 4, every strength written out; hostile maps; names (characters outside the set, runs of spaces, 25 characters); every `problems()` code and case with its details and in order, `no_route` only after codes 1 and 2, the last step only on an empty list, an unknown id as `locked`; a map at each editor limit and one past it; `unlocked()`: whole features, the plain characters, the top tier, campaign order; `new_map`'s defaults; `from_level` on every campaign level, each copy it makes with no problems when that level's content is unlocked, null for the rest; `matches()`: equal, after a rename, after a change to the play content, and a reused id; the map store: 50 slots, the lowest free id, the id set only on a good write, a damaged map skipped and deleted, a locked map and a newer format left alone, never a crash; the `custom` saved game round trip at top tiers 3 to 6 and its refusals; GameData with 16 regions and `advanced.level`; the sizes of 15.16 and the launch time |
+| tests/levels/ | level-designer | `top_tier` as PROGRESSION 1.2 sets it, and none on regions 1 to 8; every tower a level offers has its tiers; `tower_damage` exactly when a creature the level can bring has `tower_attack`, with towers that have health; the row counts of EXPANSION2.md; at most 12 towers a level, if EXPANSION2.md agrees; every map rule of 14.13 on taller maps; from L9, the hard rules of tunnels, bridges and slides through MapShape, with the guides kept in the fixture (15.9) |
 | tests/run/ | roguelite-engineer | `advanced` and its checks; `NORMAL_TIERS`; `assemble` with and without `advanced`, strengths and gold included; `RunSession.advanced` saved, missing and refused; the golden test |
 | tests/theme/ | art-director | Tiers 1 to 6 inside their boxes and distinct; the two marks; `draw_ground` on hostile grids; each region's cast and ground (E{r}.0) |
 | tests/render/ | render-engineer | A 20 row fixture: clipping at the top, middle and bottom of the scroll, `cell_at` and `enemy_at` after a scroll, the ground under its texture cap; tier 4 to 6 looks; damage bars and marks only with `tower_damage`; no node leak |
-| tests/ui/ | ui-engineer | Taller maps: the cell size on each screen of 7.4's table, a drag scrolls, a tap builds, a gate drag from a socket still drags, a resize keeps the rows, a fold mid-wave pauses; the dock test on maps that scroll, at both ends; the tier 4 to 6 and damage panels; the 32 tower build panel at both Fold5 sizes; the score lines on the end panel and level card; the Advanced offer with a stand-in clock (inside the window, at each edge, past it, in the slack, beyond the slack, no record, a run under `min_waves`); recording at every end; ScoreScreen; the map maker: touch sizes, names, save, edit, delete, play, resume, and the question before editing a map with a saved game; the campaign map |
+| tests/ui/ | ui-engineer | Taller maps: the cell size on each screen of 7.4's table, a drag scrolls, a tap builds, a gate drag from a socket still drags, a resize keeps the rows, a fold mid-wave pauses; the dock test on maps that scroll, at both ends; the tier 4 to 6 and damage panels; the 32 tower build panel at both Fold5 sizes; the score lines on the end panel and level card; the Advanced offer with a stand-in clock (inside the window, at each edge, past it, in the slack, beyond the slack, no record, a run under `min_waves`); recording at every end; ScoreScreen; the map maker (A13b): a tap paints, a drag paints every tile it passes with no gap and never scrolls, the refusals, touch sizes, every paintable cell reachable on a 13 row map on the Fold5 cover, names unique ignoring case, a write after every change and on leaving, Play, focus loss and app pause, the best cleared by a change and back after undoing every change, a win from the editor's Play recorded, a win on a map that no longer matches not recorded, New map, Copy, Copy a level, Delete, play, Restart, resume, the questions before editing or deleting a map with a saved game, the Continue card's period rule; the campaign map |
 | tests/audio/ | audio-engineer | The three new events; each region's `fired` sounds |
 
-Owners: no new path. CustomMap, Scores and the store methods are the sim-engineer's, in src/save/. MapScroll, MapsScreen, MapEditor and ScoreScreen are the ui-engineer's, in src/ui/. The design files are the game designer's in docs/design/, and docs/art/EXPANSION2_LOOK.md is the art director's.
+Owners: no new path. CustomMap, Scores and the store methods are the sim-engineer's, in src/save/. MapShape and `LevelData.of_grid` are the sim-engineer's, in src/sim/. MapScroll, MapsScreen, MapEditor and ScoreScreen are the ui-engineer's, in src/ui/. The design files are the game designer's in docs/design/, and docs/art/EXPANSION2_LOOK.md is the art director's.
+
+A13b moves the hard map rules of tunnels, bridges and slides out of tests/levels/fixtures/map_rules.gd, the level-designer's, into MapShape, the sim-engineer's. So the owner of those rules changes from the level-designer to the sim-engineer. The fixture stays the level-designer's, keeps the level design guides and calls MapShape for the rest (L9). No path changes owner, so the table in CLAUDE.md stays as it is.
 
 ### 15.18 Build plan
 
@@ -2952,7 +3106,7 @@ Ground rules:
 - Names stay provisional until Bart sees them (CLAUDE.md), so they never hold up a step. An id is fixed when it lands and does not follow a later rename (15.1).
 - The DM checks each new region on the Fold5, on both screens, scrolling and folding mid-wave, once U11, U12, V6 and V7 are in.
 - At most four agents at once. Sizes: S is a short task, M a normal one, L a large one that the DM may split where the row says.
-- Labels: commits already use S12, G7, U6 to U9 and A9, so this plan goes on at S13, G8, U10, V6, A4, AU2, R7, B8, QA6 and SEC4. The campaign map, the DM's task U7, is U10 here, because commit ed4ec27 is already called U7.
+- Labels: commits already use S12, G7, U6 to U9, A9 and L8, so this plan goes on at S13, G8, U10, V6, A4, AU2, R7, B8, L9, QA6 and SEC4. The campaign map, the DM's task U7, is U10 here, because commit ed4ec27 is already called U7. The DM's commits call PROGRESSION.md G9 (9ac6343) and CUSTOM_MAPS.md G10 (6f6676e), so CUSTOM_MAPS.md's fold into RULES.md is G11.
 
 Engine steps:
 
@@ -2960,26 +3114,28 @@ Engine steps:
 |---|---|---|---|---|---|
 | **U10** | ui-engineer (in progress) | M | The campaign map (15.14) | this contract | its tests/ui/ rows; screenshots at both Fold5 sizes |
 | **G8** | game-designer | M | RULES.md with EXPANSION2.md, PROGRESSION.md and tower damage folded in, confirming or changing each assumption of 15.2 and 15.5 to 15.8; the rules.json numbers of 15.5 and 15.6 | the approved design files | The DM checks RULES.md against section 15. Any difference is a contract change request. |
-| **S13** | sim-engineer | L | First, with today's build: a mid-wave game_level.json fixture. Then 15.2 and 15.3: `high_tiers`, `TowerType.top_tier()`, LevelData's `top_tier`, tiers in Battle, the new tier limits, `MAP_ROWS_MAX` 20, `MAX_SPOTS` 32, `MAX_TOWER_KINDS` 32, enemies 128, `region_stars` 16 | this contract | its tests/sim/ rows; both old saves load and play on equal |
+| **S13** | sim-engineer (in progress) | L | First, with today's build: a mid-wave game_level.json fixture. Then 15.2 and 15.3: `high_tiers`, `TowerType.top_tier()`, LevelData's `top_tier`, tiers in Battle, the new tier limits, `MAP_ROWS_MAX` 20, `MAX_SPOTS` 32, `MAX_TOWER_KINDS` 32, enemies 128, `region_stars` 16 | this contract | its tests/sim/ rows; both old saves load and play on equal |
 | **A4** | art-director | M | 15.12 for every region: tiers 4 to 6, the two marks, `draw_ground` on any grid. Then docs/art/EXPANSION2_LOOK.md | this contract; EXPANSION2.md for the look file | tests/theme/; one sheet of tiers 1 to 6 of two towers, with both marks |
 | **AU2** | audio-engineer | S | Sounds or deliberate silences for the three events of 15.5. The names are fixed here, so it needs no sim | this contract | tests/audio/ |
-| **S15** | sim-engineer | M | 15.8 to 15.10 in src/save/: Scores, CustomMap, the map store, SavedGame `custom`, GameData with 16 regions; and `Battle.create`'s at once rule (15.9) | S13 | the tests/save/ rows |
+| **S15** | sim-engineer | L | 15.8 to 15.10 in src/save/: Scores; CustomMap as A13b settled it (the load check, `problems()` with its cases and details, `unlocked()`, `new_map`, `from_level`, `matches`, `level_data(catalog)`); the map store; SavedGame `custom` at top tiers 3 to 6; GameData with 16 regions. In src/sim/: MapShape and `LevelData.of_grid`, and `Battle.create`'s at once rule (15.9). The DM may split MapShape, `of_grid` and `problems()` off as S15b. | S13; G10 | the tests/save/ rows, and the tests/sim/ rows for MapShape and `of_grid` |
 | **R7** | roguelite-engineer | M | 15.7 in src/run/ | S13 | the tests/run/ rows; the golden test |
 | **V6** | render-engineer | M | 15.4 and 15.13 for taller maps and the tier looks | S13, A4 | tests/render/; screenshots of a 20 row fixture scrolled to the middle, on both screens |
 | **U11** | ui-engineer | M | 15.4: MapScroll, scrolling in BattleScreen, the dock and hint on maps that scroll. The DM integrates it with V6. | S13, U10 | its tests/ui/ rows; screenshots at the top, middle and bottom, at both Fold5 sizes |
 | **S14** | sim-engineer | L | 15.5 and 15.6: tower damage and the score, and the perf case (15.15); GameData's check of `advanced.level` (15.7). The DM lands it with G8's rules.json keys as one step. | S15, R7, G8 | its tests/sim/ and tests/save/ rows |
 | **U13** | ui-engineer | M | ScoreScreen (15.8), read only, on fixture scores | S15 | its tests/ui/ rows; screenshots |
-| **G9** | game-designer | S | docs/design/CUSTOM_MAPS.md, then into RULES.md: the editor's limits inside 15.9, the unlock rule, and each assumption of 15.9 | a free slot | as G8 |
+| **G10** | game-designer (done, 6f6676e) | S | docs/design/CUSTOM_MAPS.md. A13b settles its contract requests (15.9). | a free slot | the DM checked it; A13b answered section 10 |
+| **G11** | game-designer | S | CUSTOM_MAPS.md's short section into RULES.md (its limits and unlock rule), and its `limits` lines reworded within 2.1 (15.9) | G10; Bart's answers to CUSTOM_MAPS 9, or the DM's go ahead | as G8 |
+| **L9** | level-designer | S | tests/levels/fixtures/map_rules.gd takes its hard rules of tunnels, bridges and slides from MapShape and keeps the level design guides, so each rule is written once (15.9, 15.17) | S15 (or S15b) | tests/levels/ pass and check the same rules as before |
 | **V7** | render-engineer | S | 15.13 for tower damage | S14, A4 | tests/render/ |
 | **U12** | ui-engineer | L | 15.14: the tower panel for tiers 4 to 6 and damage, star sentences, the scrolling build panel, the score on EndPanel and LevelCard, the Advanced offer on RunCard with `App.clock_source`, the run end lines, recording at every end (15.8), the Continue card's name for an Advanced run. The DM may split damage off. | S14, R7, U13 | its tests/ui/ rows; screenshots |
 | **B8** | balance-analyst | M | The bots (PROGRESSION 6): tiers 4 to 6 in the plain mixed recipe, tall and wide searches, repairs and selling under damage, the score in every report, Advanced runs at every tier | S14, R7 | the bots play fixtures with each; a trial report |
-| **U14** | ui-engineer | L | The map maker (15.9): MapsScreen, MapEditor, playing and resuming a custom map, the `custom` saved game in the App and its Continue card, and the My maps board | S14, S15, U11, U13, G9 | its tests/ui/ rows; screenshots |
+| **U14** | ui-engineer | L | The map maker (15.9 and CUSTOM_MAPS.md): the Map maker button; MapsScreen with the list, the map card, Copy and Copy a level; MapEditor with tap and drag painting and no scrolling, the tools and their refusals, Waves, Setup, Undo, the status line, What to fix and the marks; the writes after every change; the best rule; playing, restarting and resuming a custom map, the `custom` saved game in the App, its Continue card and end panel, and the win check; and the My maps board. The DM may split it: the list, card and play first, then the editor. | S14, S15, U12, U13; G10 with Bart's answers or the DM's go ahead | its tests/ui/ rows; screenshots of the editor at 8 and 13 rows on both Fold5 screens, with every tool and every paintable cell reachable on the cover, and of the list, the map card and a custom map's end panel |
 
 Suggested waves, at most four agents each. The DM starts a step once what it depends on is in:
 
 1. Now: U10 (running), S13, A4, AU2. G8 as soon as the design files are approved; it can take AU2's place.
 2. After S13: S15, R7, V6 and U11.
-3. After S15, R7 and G8: S14, U13, and G9 when a slot opens.
+3. After S15, R7 and G8: S14 and U13, and L9 and G11 when a slot opens.
 4. After S14: U12, V7 and B8. Then U14, beside the region loop.
 
 The region loop, for each region r from 9 to 16, at content tier r - 4:
@@ -2999,6 +3155,6 @@ Last:
 | **B9** | balance-analyst | M | The final reports: all 96 levels and every Twist, runs at tiers 0 and 4, Advanced runs at every tier from 5 to 12, and the daily at tiers 0 to 4 | E16.4 | every bar met, or the misses listed for the game designer |
 | **V8** | render-engineer | S | The Fold5 at the most crowded wave B9 finds, on a 20 row map, at 3x on both screens, scrolling, with a fold mid-wave (15.15) | V7, B9 | the numbers within 15.15 |
 | **QA6** | qa-reviewer | M | All of A13 on the Fold5: taller maps, tiers, damage, scores, Advanced runs, the map maker, the scoreboards and the campaign map; a save from the build before A13; the launch time | U14, E16.4 | a QA report in docs/reviews/ |
-| **SEC4** | security-reviewer | M | Custom map files and names, scores.json, the clock and every new save key, against tampered files | S14, S15, R7, U14 | a security report in docs/reviews/ |
+| **SEC4** | security-reviewer | M | Custom map files and names, the play check on hostile maps, scores.json, the clock and every new save key, against tampered files | S14, S15, R7, U14 | a security report in docs/reviews/ |
 
 The second expansion is done when all tests pass; the bots meet RULES 12.6 for all 96 levels and their Twists, the run bars at tiers 0 and 4, and PROGRESSION 6.3's bars for Advanced runs; the tier 0 golden test passes; the old saves load; the Fold5 holds 60 fps at the most crowded wave on a 20 row map on both screens while scrolling; killing the app mid-wave in every mode, custom maps included, resumes at that moment; and every Critical and High review finding is fixed.
