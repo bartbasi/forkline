@@ -271,6 +271,26 @@ static func add_tier_6_packs(parsed: Dictionary) -> void:
 	packs.insert(3, crag)
 
 
+## Puts the packs the real tier 7 needs into parsed fixture files (E11.1c): band 4 packs with the
+## Potlid and the Wobbler and a band 6 pack for Kettlehump. Call it after add_tier_6_packs. For
+## tests that pair the real run.json, which lists tier 7, with fixture segments and packs.
+static func add_tier_7_packs(parsed: Dictionary) -> void:
+	var packs: Array = parsed["segments/packs.json"]["packs"]
+	var lid: Dictionary = (_find_pack(packs, "band4_pack0")).duplicate(true)
+	lid["id"] = "band4_potlid"
+	lid["waves"][1]["groups"][0]["enemy"] = "potlid"
+	packs.insert(4, lid)
+	var wob: Dictionary = (_find_pack(packs, "band4_pack1")).duplicate(true)
+	wob["id"] = "band4_wobbler"
+	wob["waves"][1]["groups"][0]["enemy"] = "wobbler"
+	packs.insert(5, wob)
+	var kettle: Dictionary = (_find_pack(packs, "band6_pack0")).duplicate(true)
+	kettle["id"] = "band6_kettlehump"
+	kettle["boss"] = "kettlehump"
+	kettle["waves"][2]["groups"][0]["enemy"] = "kettlehump"
+	packs.insert(6, kettle)
+
+
 static func _find_pack(packs: Array, id: String) -> Dictionary:
 	for item: Variant in packs:
 		if (item as Dictionary)["id"] == id:

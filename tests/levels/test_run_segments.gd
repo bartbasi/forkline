@@ -31,15 +31,16 @@ const BAKERY_NEIGHBORS: int = 3
 ## RULES 14.3 and docs/ARCHITECTURE.md 2.4, 2.9: a boss wave's own strength.
 const STRENGTH_MIN: int = 50
 const STRENGTH_MAX: int = 1000
-## RULES 12.5: at most 6 of each of these creatures in a pack wave, with any one risk card.
-const CAPPED_CREATURES: Array[String] = ["mistwisp", "hootling"]
+## RULES 12.5: at most 6 of each of these creatures in a pack wave, with any one risk card. EXPANSION2 7.8 adds the Potlid.
+const CAPPED_CREATURES: Array[String] = ["mistwisp", "hootling", "potlid"]
 const CAPPED_MOST: int = 6
 ## RULES 14.3: each content tier adds packs with its creatures in every band from the first band where a
 ## pack can show them, plus two band 6 packs for its boss. A band 2 pack already shows its three new
 ## creatures, one a wave, so no wave is left to show a tier creature as if new: the packs of every tier
 ## start in band 3, the Mossbud and the Sleepyhead of band 2 included. Tier 5's Gnawler, a band 2 creature,
-## first comes in band 3 packs too (EXPANSION2 11.3). Tier 6's Lobber and Leafcloak are band 3 creatures.
-const TIER_FIRST_BAND: Dictionary = {1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3}
+## first comes in band 3 packs too (EXPANSION2 11.3). Tier 6's Lobber and Leafcloak are band 3 creatures. Tier 7's
+## Potlid and Wobbler are band 4 creatures, so its packs start in band 4.
+const TIER_FIRST_BAND: Dictionary = {1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 4}
 ## RULES 14.2: which feature each map character belongs to.
 const FEATURE_KINDS: Dictionary = {"T": "tunnel", "X": "bridge", "^": "slide", "v": "slide", "<": "slide", ">": "slide", "P": "stump", "Q": "stump"}
 ## TUNING_R5.md 1.6: on a tunnel stack the best first gate adds at least this many steps outside tunnels.
@@ -834,7 +835,7 @@ func test_each_tier_adds_packs_in_its_bands() -> void:
 			assert_true(used.has(String(creature)), "tier %d's %s is in some pack" % [tier, creature])
 
 
-## RULES 12.5: at most 6 Mistwisps and 6 Hootlings in a pack wave, counted as the 120 bound counts them:
+## RULES 12.5 and EXPANSION2 7.8: at most 6 Mistwisps, 6 Hootlings and 6 Potlids in a pack wave, counted as the 120 bound counts them:
 ## with no risk card and with each risk card in turn (the boss wave never gets one), boss summons not counted.
 func test_at_most_6_mistwisps_and_hootlings_a_pack_wave() -> void:
 	if data == null:

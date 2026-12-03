@@ -402,5 +402,71 @@
         {"cost": 260, "health": 680, "thorns": 38},
         {"cost": 340, "health": 790, "thorns": 50}
       ]}
+   ]},
+  {"id": "woodpecker_post", "name": "Woodpecker Post", "plural": "Woodpecker Posts",
+   "info": "Each peck takes 1 armor away for good. Can't hit flyers.",
+   "kind": "attack",
+   "tiers": [
+     {"cost": 110, "reach": 250, "hits": "ground", "damage": 4, "reload_ms": 500, "peck": 1,
+      "health": 100},
+     {"cost": 120, "reach": 300, "hits": "ground", "damage": 5, "reload_ms": 400, "peck": 1,
+      "health": 100}
+   ],
+   "specs": [
+     {"id": "ironbeak", "name": "Ironbeak", "info": "Each peck takes 2 armor away.",
+      "cost": 220, "reach": 300, "hits": "ground", "damage": 8, "reload_ms": 400, "peck": 2,
+      "health": 100,
+      "high_tiers": [
+        {"cost": 280, "reach": 300, "hits": "ground", "damage": 12, "reload_ms": 400, "peck": 2,
+         "health": 100},
+        {"cost": 330, "reach": 350, "hits": "ground", "damage": 15, "reload_ms": 400, "peck": 3,
+         "health": 100},
+        {"cost": 440, "reach": 350, "hits": "ground", "damage": 20, "reload_ms": 400, "peck": 3,
+         "health": 100}
+      ]},
+     {"id": "twin_beaks", "name": "Twin Beaks", "info": "Pecks two walkers at once.",
+      "cost": 220, "reach": 300, "hits": "ground", "damage": 5, "reload_ms": 400, "targets": 2,
+      "peck": 1, "health": 100,
+      "high_tiers": [
+        {"cost": 280, "reach": 300, "hits": "ground", "damage": 7, "reload_ms": 400, "targets": 2,
+         "peck": 1, "health": 100},
+        {"cost": 330, "reach": 350, "hits": "ground", "damage": 10, "reload_ms": 400, "targets": 3,
+         "peck": 1, "health": 100},
+        {"cost": 440, "reach": 350, "hits": "ground", "damage": 13, "reload_ms": 400, "targets": 3,
+         "peck": 1, "health": 100}
+      ]}
+   ]},
+  {"id": "nettle_hut", "name": "Nettle Hut", "plural": "Nettle Huts",
+   "info": "Its sting hurts a walker over 3 s. Armor blunts each sting. Can't hit flyers.",
+   "kind": "attack",
+   "tiers": [
+     {"cost": 120, "reach": 250, "hits": "ground", "damage": 2, "reload_ms": 1000, "sting": 2,
+      "sting_ms": 3000, "health": 100},
+     {"cost": 130, "reach": 300, "hits": "ground", "damage": 3, "reload_ms": 1000, "sting": 3,
+      "sting_ms": 3000, "health": 100}
+   ],
+   "specs": [
+     {"id": "great_nettle", "name": "Great Nettle", "info": "A much stronger sting.",
+      "cost": 230, "reach": 300, "hits": "ground", "damage": 4, "reload_ms": 1000, "sting": 7,
+      "sting_ms": 3000, "health": 100,
+      "high_tiers": [
+        {"cost": 290, "reach": 300, "hits": "ground", "damage": 4, "reload_ms": 1000, "sting": 10,
+         "sting_ms": 3000, "health": 100},
+        {"cost": 350, "reach": 350, "hits": "ground", "damage": 4, "reload_ms": 1000, "sting": 13,
+         "sting_ms": 3000, "health": 100},
+        {"cost": 460, "reach": 350, "hits": "ground", "damage": 4, "reload_ms": 1000, "sting": 18,
+         "sting_ms": 3000, "health": 100}
+      ]},
+     {"id": "nettle_patch", "name": "Nettle Patch", "info": "Stings every walker near its target.",
+      "cost": 230, "reach": 300, "hits": "ground", "damage": 4, "reload_ms": 1000, "splash": 100,
+      "sting": 3, "sting_ms": 3000, "health": 100,
+      "high_tiers": [
+        {"cost": 290, "reach": 300, "hits": "ground", "damage": 4, "reload_ms": 1000, "splash": 100,
+         "sting": 4, "sting_ms": 3000, "health": 100},
+        {"cost": 350, "reach": 300, "hits": "ground", "damage": 4, "reload_ms": 1000, "splash": 150,
+         "sting": 6, "sting_ms": 3000, "health": 100},
+        {"cost": 460, "reach": 350, "hits": "ground", "damage": 4, "reload_ms": 1000, "splash": 150,
+         "sting": 8, "sting_ms": 3000, "health": 100}
+      ]}
    ]}
 ]}

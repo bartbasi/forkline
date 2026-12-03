@@ -117,5 +117,16 @@
   {"id": "cragback", "name": "Cragback",
    "info": "Throws rocks at towers. Only towers within 2.5 tiles can aim at it.",
    "health": 3600, "armor": 3, "speed": 35, "lives": 20, "bounty": 400, "boss": true,
-   "tower_attack": {"damage": 25, "reach": 300, "every_ms": 4000, "pick": "nearest"}, "cloak": 250}
+   "tower_attack": {"damage": 25, "reach": 300, "every_ms": 4000, "pick": "nearest"}, "cloak": 250},
+  {"id": "potlid", "name": "Potlid",
+   "info": "Creatures beside it get 3 more armor. Strip it with pecks or big hits.",
+   "health": 120, "armor": 3, "speed": 70, "lives": 2, "bounty": 14,
+   "lend": {"armor": 3, "reach": 150}},
+  {"id": "wobbler", "name": "Wobbler",
+   "info": "No single hit takes more than 5% of its health. Many small hits beat it.",
+   "health": 200, "armor": 0, "speed": 80, "lives": 2, "bounty": 18, "cap_pct": 5},
+  {"id": "kettlehump", "name": "Kettlehump",
+   "info": "Creatures near it get 4 more armor. No hit takes more than 2% of its health.",
+   "health": 4000, "armor": 6, "speed": 30, "lives": 20, "bounty": 450, "boss": true,
+   "lend": {"armor": 4, "reach": 200}, "cap_pct": 2}
 ]}

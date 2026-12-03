@@ -160,7 +160,7 @@ func _buy(battle: Battle, plan: Array[Dictionary], cursor: Array[int]) -> void:
 		elif step == 1:
 			done = battle.upgrade_tower(cell)
 		elif step == 2:
-			done = battle.upgrade_tower(cell, 0)
+			done = battle.upgrade_tower(cell, int(item.get("path", 0)))
 		else:
 			done = battle.upgrade_tower(cell, -1)
 		if done == &"too_poor":
@@ -259,10 +259,24 @@ func test_the_plain_mixed_recipe_wins_every_level_in_5_to_10_minutes() -> void:
 ## RULES 12.4 and EXPANSION2 8.4: star 3 can be earned. From region 10 on, the plain mixed recipe bent to the level's star 3
 ## wins on Normal with star 3 at its best gate placement: a tier cap stops its upgrades at the cap, a tower count keeps its
 ## first towers, a ban leaves the tower out, and a kinds limit keeps the Sling Post, the Pumpkin Catapult, the Longbow Loft and
-## the Lullaby Bell, in that order, up to the limit. This shows the star is in reach; the balance bots judge how hard it is.
+## the Lullaby Bell, in that order, up to the limit. An early calls goal calls the next wave once a wave has at most
+## CALL_LEFT creatures left on the map, once per wave, until the goal is met. A no lives lost goal plays the written build
+## in FLAWLESS, since a recipe that leaks nothing must know the map. This shows the star is in reach; the balance bots
+## judge how hard it is.
 const STAR3_FROM_REGION: int = 10
 const STAR3_KINDS: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"longbow_loft", &"lullaby_bell"]
 const STAR3_BIT: int = 4
+const CALL_LEFT: int = 3
+## A build that loses no lives, per level: its gates, then [x, y, tower, tier 3 path, top tier] in build order, bought
+## as the recipe buys. Found by a search over the level's spots (11-6, 2026-12-03).
+const FLAWLESS: Dictionary = {
+	"r11_l6": {"gates": [[3, 10], [3, 13]], "build": [
+		[5, 1, "pumpkin_catapult", 1, 5], [0, 8, "pumpkin_catapult", 1, 2], [2, 13, "pumpkin_catapult", 0, 6],
+		[3, 1, "sling_post", 1, 5], [5, 9, "sling_post", 1, 2], [0, 5, "firefly_jar", 0, 4], [5, 11, "longbow_loft", 1, 3],
+		[1, 13, "longbow_loft", 1, 4], [6, 13, "longbow_loft", 1, 4], [3, 6, "lighthouse", 0, 6], [6, 15, "scarecrow", 1, 2],
+		[0, 15, "bakery", 0, 3], [3, 4, "sling_post", 1, 6], [6, 4, "sling_post", 1, 6], [6, 6, "sling_post", 1, 5],
+		[6, 8, "sling_post", 1, 5]]},
+}
 
 
 func test_a_star3_recipe_earns_star_3_from_region_10() -> void:
@@ -295,9 +309,17 @@ func test_a_star3_recipe_earns_star_3_from_region_10() -> void:
 				item["top"] = mini(int(item["top"]), int(star["value"]))
 		elif kind == &"towers_at_most":
 			plan.resize(mini(plan.size(), int(star["value"])))
-		assert_true([&"tier_at_most", &"towers_at_most", &"tower_ban", &"kinds_at_most"].has(kind), "%s: the recipe knows star 3 kind %s" % [id, kind])
+		var placements: Array[Array] = _placements(level)
+		var calls: int = int(star["value"]) if kind == &"early_calls_at_least" else 0
+		if kind == &"no_lives_lost":
+			assert_true(FLAWLESS.has(id), "%s: a written build for no lives lost" % id)
+			if not FLAWLESS.has(id):
+				continue
+			plan = _written(FLAWLESS[id]["build"])
+			placements = [_cells(FLAWLESS[id]["gates"])]
+		assert_true([&"tier_at_most", &"towers_at_most", &"tower_ban", &"kinds_at_most", &"early_calls_at_least", &"no_lives_lost"].has(kind), "%s: the recipe knows star 3 kind %s" % [id, kind])
 		var earned: bool = false
-		for gates: Array in _placements(level):
+		for gates: Array in placements:
 			var battle: Battle = Battle.create(level, catalog, false, [])
 			if battle == null:
 				continue
@@ -305,15 +327,35 @@ func test_a_star3_recipe_earns_star_3_from_region_10() -> void:
 			for cell: Vector2i in gates:
 				battle.place_gate(cell)
 			var cursor: Array[int] = [0]
+			var left: int = calls
 			while battle.phase == Battle.Phase.BUILD and battle.tick < TICK_CAP:
 				_repair(battle)
 				_buy(battle, plan, cursor)
 				if battle.start_next_wave() != Battle.DONE:
 					break
+				var called: bool = false
 				while battle.phase == Battle.Phase.WAVE and battle.tick < TICK_CAP:
 					battle.step()
+					if not called and left > 0 and battle.phase == Battle.Phase.WAVE and battle.enemies.size() <= CALL_LEFT and battle.start_next_wave() == Battle.DONE:
+						left -= 1
+						called = true
 			if int(battle.result()["stars"]) & STAR3_BIT != 0:
 				earned = true
 				break
 		assert_true(earned, "%s: the star 3 recipe earns star 3 on Normal" % id)
 	assert_true(checked >= 6, "region 10's levels were played, so the rule is exercised")
+
+
+## A written build as recipe items.
+func _written(build: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for item: Array in build:
+		out.append({"cell": Vector2i(int(item[0]), int(item[1])), "type": StringName(item[2]), "path": int(item[3]), "top": int(item[4])})
+	return out
+
+
+func _cells(pairs: Array) -> Array:
+	var out: Array = []
+	for pair: Array in pairs:
+		out.append(Vector2i(int(pair[0]), int(pair[1])))
+	return out

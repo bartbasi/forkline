@@ -187,6 +187,10 @@ func test_every_creature_and_boss_plays_a_full_wave_with_no_leak() -> void:
 		var groups: Array = [Fx.group(String(id), 1 if boss else 8, 500)]
 		if id == &"mender":
 			groups = [Fx.group("scamp", 6, 300, 0), Fx.group("mender", 2, 500, 0)]
+		if id == &"kettlehump":
+			# The arena's six towers cannot pop a Kettlehump (armor 6, cap 2%), so a few Scamps
+			# walk ahead of it and give the view a puff to show.
+			groups = [Fx.group("scamp", 6, 300, 0), Fx.group("kettlehump", 1, 500, 0)]
 		var b: Battle = Fx.arena([groups], 50 if boss else 100)
 		var gatecrasher: bool = id == &"gatecrasher" or id == &"old_tusk"
 		if gatecrasher:

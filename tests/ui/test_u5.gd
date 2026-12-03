@@ -199,7 +199,7 @@ func test_info_content_reads_every_tower_creature_and_boss_from_the_catalog() ->
 	var game: GameData = _fixture_game([] as Array[Array])
 	var content: InfoContent = InfoContent.from_game(game)
 	assert_eq(content.towers, game.catalog.tower_ids())
-	assert_eq(content.towers.size(), 14, "the six, the four new towers, region 9's two and region 10's two")
+	assert_eq(content.towers.size(), 16, "the six, the four new towers, region 9's two, region 10's two and region 11's two")
 	for id: StringName in [&"firefly_jar", &"tinkers_shed"]:
 		assert_true(content.towers.has(id), "%s is a tower" % id)
 	assert_true(content.creatures.has(&"gnawler"), "gnawler is a creature")
@@ -252,9 +252,9 @@ func test_info_draws_the_new_towers_creatures_bosses_and_features() -> void:
 	var info: InfoScreen = _keep(InfoScreen.new({}, names, InfoContent.from_game(game))) as InfoScreen
 	var arts: Dictionary = _arts(info)
 	var towers: InfoArt = arts[&"towers"]
-	assert_eq(towers.ids.size(), 14)
+	assert_eq(towers.ids.size(), 16)
 	assert_true(towers.ids.has(&"moth_lantern") and towers.ids.has(&"firefly_jar") and towers.ids.has(&"tinkers_shed"))
-	assert_eq(towers.captions.size(), 14)
+	assert_eq(towers.captions.size(), 16)
 	assert_true(towers.captions.has("Scarecrow"))
 	var creatures: InfoArt = arts[&"creatures"]
 	assert_eq(creatures.ids.size(), game.catalog.enemy_ids().size())
