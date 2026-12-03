@@ -66,6 +66,8 @@ var own_armor: int = 0                                 # data armor plus a Twist
 var cap_pct: int = 0                                   # the type's hit cap, 0 for none (15.22)
 var lend_armor: int = 0                                # the type's lend, 0 for none, and its reach in sub-units
 var lend_reach: int = 0
+var drum_give: int = 0                                 # the type's drum, 0 for none, and its reach in sub-units
+var drum_reach: int = 0
 var thorns: int = 0                                    # thorns owed this tick, landing in the towers step; 0 between ticks
 ## Internal and saved: ticks until a popped bubble is back (0 when up), the tick of
 ## the next summon batch (0 for none), the tick of the next heal (0 for none), the
@@ -92,3 +94,11 @@ var sting_ticks: int = 0
 ## The best lend on it now, worked out in step 2(f) and on load, never saved. Its armor is
 ## its own plus this, less its pecks, never below 0.
 var lent: int = 0
+## Region 12 (docs/ARCHITECTURE.md 15.22), saved when not 0: ticks of hold left, above 0 while
+## a Cuckoo Clock holds it (0 to 1,200), then ticks of rest before any clock can hold it
+## again (0 to Battle.REST_TICKS). Never both above 0.
+var hold_ticks: int = 0
+var rest_ticks: int = 0
+## The best drum on it now, in percent, worked out in step 2(f) and on load, never saved. It
+## moves this much faster.
+var drum_pct: int = 0

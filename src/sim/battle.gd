@@ -16,7 +16,8 @@ extends RefCounted
 ## Jar's jumps and the Tinker's Shed, the first support kind and beat tower; from region 10,
 ## hilltops, the Lighthouse's build up, the Gingerbread House (kind decoy) with decoys first
 ## and thorns, and cloaks (15.20, 15.22); from region 11, the Woodpecker Post's pecks, the
-## Nettle Hut's stings, lends and the hit cap (15.22).
+## Nettle Hut's stings, lends and the hit cap (15.22); from region 12, the Wishing Well, the
+## Cuckoo Clock's holds and rests, bursts, drums and steals (15.5, 15.22).
 
 enum Phase { BUILD, WAVE, WON, LOST }
 const FORMAT: int = 1
@@ -64,10 +65,10 @@ const MAX_HEALERS: int = 40
 ## 14.7). The wake pass checks the creatures near each one, so this keeps a tampered save's
 ## wake pass cheap. Play stays far below: at most 6 Hootlings a wave (RULES 12.5).
 const MAX_WAKERS: int = 40
-## Creatures that lend armor (and from region 12 drum), counted the same way
-## (docs/ARCHITECTURE.md 15.23). The aura pass measures the creatures near each one, so this
-## keeps a tampered save's pass cheap. Play stays far below: at most 6 Potlids a wave
-## (EXPANSION2 7.8), and a custom map at most 6 a wave and 2 bosses.
+## Creatures that lend armor or drum, counted the same way (docs/ARCHITECTURE.md 15.23); one
+## that does both counts once. The aura passes measure the creatures near each one, so this
+## keeps a tampered save's passes cheap. Play stays far below: at most 6 Potlids and 6
+## Drumkins a wave (EXPANSION2 7.8), and a custom map at most 6 of each a wave and 2 bosses.
 const MAX_AURAS: int = 40
 ## The most armor pecks can take from one creature (15.22): far above any armor and lend
 ## the data allows, so play never meets it.
@@ -76,8 +77,12 @@ const MAX_PECKS: int = 3000
 const STING_EVERY: int = 10
 ## The most one sting may deal a tick, as the data allows (15.21).
 const MAX_STING: int = 100000
-## The ids one heal event lists: the first in id order. The map marks at most 6.
+## The ids one heal event lists: the first in id order. The map marks at most 6. A `held`
+## event lists as many (15.23).
 const HEAL_EVENT_IDS: int = 6
+## After a hold, 2.0 s before any Cuckoo Clock can hold the creature again (docs/ARCHITECTURE.md
+## 15.22, EXPANSION2 6.8): a RULES number no balance pass tunes, so not in rules.json.
+const REST_TICKS: int = 40
 ## What a hilltop adds to a tower's reach, in hundredths of a tile (docs/ARCHITECTURE.md
 ## 15.20, RULES 3.10): a RULES number no balance pass tunes, so not in rules.json.
 const HILLTOP_REACH: int = 50
@@ -105,7 +110,7 @@ const ENEMY_KEYS: PackedStringArray = [
 const ENEMY_OPTIONAL: PackedStringArray = ["fright_pct", "fright_ticks"]
 ## Optional on load, 0 when missing, and written only when not 0, so a battle with none of
 ## them saves byte for byte as before (docs/ARCHITECTURE.md 15.23).
-const ENEMY_IF_SET: PackedStringArray = ["pecks", "sting", "sting_ticks"]
+const ENEMY_IF_SET: PackedStringArray = ["pecks", "sting", "sting_ticks", "hold_ticks", "rest_ticks"]
 
 
 ## A batch of creatures being released at one spot (6.2). Internal.
@@ -178,7 +183,12 @@ var _cloakers: int = 0                                 # creatures with a cloak,
 var _stings_on: bool = false                           # some creature may be stung (15.22)
 var _lenders: Array[EnemyState] = []                   # creatures that lend armor, in id order (15.22)
 var _lent_on: bool = false                             # some creature may hold a lend
-# The aura pass, as the wake pass: per cell, a chain of the lenders whose reach touches it.
+var _drummers: Array[EnemyState] = []                  # creatures that drum, in id order (15.22)
+var _drummed_on: bool = false                          # some creature may be drummed
+var _holds_on: bool = false                            # some creature may be held or resting (15.22)
+var _has_wells: bool = false                           # a working Wishing Well stands (15.22)
+# The aura passes, as the wake pass: per cell, a chain of the lenders (then the drummers)
+# whose reach touches it.
 var _aura_head: PackedInt32Array = PackedInt32Array()
 var _aura_link: PackedInt32Array = PackedInt32Array()
 var _aura_who: PackedInt32Array = PackedInt32Array()
@@ -753,7 +763,7 @@ func enemy_numbers(id: int) -> Dictionary:
 	var type: EnemyType = catalog.enemy(enemy.type)
 	return {
 		"health": enemy.health, "max_health": enemy.max_health, "armor": enemy.armor,
-		"speed": enemy.speed * enemy.speed_pct * (100 - enemy.slow_pct) / 10000, "base_speed": enemy.speed,
+		"speed": enemy.speed * enemy.speed_pct * (100 - enemy.slow_pct) * (100 + enemy.drum_pct) / 1000000, "base_speed": enemy.speed,
 		"flying": enemy.flying, "lives": enemy.lives, "bounty": enemy.bounty,
 		"heal": _scaled(type.heal, enemy.wave) if type.heal > 0 else 0,
 		"slow_pct": enemy.slow_pct, "slow_ms": enemy.slow_ticks * Sim.MS_PER_TICK,
@@ -766,6 +776,10 @@ func enemy_numbers(id: int) -> Dictionary:
 		# 15.23: the sting and its time left, the pecks taken and the best lend; armor above
 		# counts the lend and the pecks.
 		"sting": enemy.sting, "sting_ms": enemy.sting_ticks * Sim.MS_PER_TICK, "pecks": enemy.pecks, "lent": enemy.lent,
+		# 15.23: the hold's time left and the best drum; speed above counts the drum. The steal
+		# at its wave's strength, 0 for none (S19).
+		"held_ms": enemy.hold_ticks * Sim.MS_PER_TICK, "drum_pct": enemy.drum_pct,
+		"steal": _scaled(type.steal, enemy.wave) if type.steal > 0 else 0,
 	}
 
 
@@ -823,7 +837,8 @@ func wave_count() -> int:
 
 
 ## One row per group in spawn order, at that wave's strength, with the Twist and, for
-## the next wave, a waiting risk card (9.1).
+## the next wave, a waiting risk card (9.1). `steal` is a Pickpocket's take there, 0 for
+## none (S19).
 func wave_preview(index: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if index < 0 or index >= level.waves.size():
@@ -835,6 +850,7 @@ func wave_preview(index: int) -> Array[Dictionary]:
 			"enemy": group.enemy, "count": group.count, "entrance": group.entrance + 1,
 			"health": _max_health(group.enemy, index, mods), "bounty": _bounty(type.bounty, index),
 			"heal": _scaled(type.heal, index) if type.heal > 0 else 0,
+			"steal": _scaled(type.steal, index) if type.steal > 0 else 0,
 		})
 	return out
 
@@ -1027,8 +1043,8 @@ func _begin_release(source: EnemyState, type: StringName, count: int, gap: int, 
 ## Step 2 (8.1, docs/ARCHITECTURE.md 14.5). (a) Per creature in id order: bubbles, slows,
 ## heals, break timers. (b) Per creature in id order: regrow, nap and dig, then the fright
 ## and low timers. (c) Per tower in spot order: doze timers, then a keep lamp's build_idle
-## (15.22). (d) Per creature in id order: yawns. (e) Wake. (f) Lends (15.22). (i) Tower
-## attacks (15.5). Bubble, slow, fright and low timers change only their own creature and
+## (15.22). (d) Per creature in id order: yawns. (e) Wake. (f) Lends and drums (15.22).
+## (g) Per creature in id order: hold and rest timers. (i) Tower attacks (15.5). Bubble, slow, fright and low timers change only their own creature and
 ## send nothing, and heals and breaks read none of them but a breaker's own slow, so each
 ## runs as its own pass with the same results and events. A pass over a list holds only
 ## the creatures it can change, and a pass with nothing to do is skipped. A napping
@@ -1047,8 +1063,8 @@ func _timer_step() -> void:
 	for enemy: EnemyState in _actors:
 		if enemy.heal_at > 0 and enemy.heal_at <= tick:
 			_heal(enemy)
-		if enemy.breaking > 0 and enemy.nap_ticks == 0:
-			_break_tick(enemy)
+		if enemy.breaking > 0 and enemy.nap_ticks == 0 and enemy.hold_ticks == 0:
+			_break_tick(enemy)                         # a held one's stops too (15.22)
 	for enemy: EnemyState in _timed:
 		# Regrow, nap and dig (RULES 6.2, 6.3), in that order. A timer that moves on does
 		# so whether its effect happened or not.
@@ -1079,8 +1095,9 @@ func _timer_step() -> void:
 			_yawn(enemy)
 	if _awake_set or not _wakers.is_empty():
 		_work_out_wake(true)
-	if not _lenders.is_empty() or _lent_on:
-		_work_out_auras()
+	_work_out_auras()
+	if _holds_on:
+		_hold_timers()
 	if not _attackers.is_empty():
 		_attack_step()
 
@@ -1089,11 +1106,11 @@ func _timer_step() -> void:
 ## attack, in id order, runs its timer down by 50 * (100 - slow) a tick, as a breaker's
 ## timer runs (RULES 7.7), unless it naps. At 0 or less the timer adds every_ms * 100, so it
 ## attacks at most once a tick, and between ticks the timer is 1 to every_ms * 100. Then it
-## attacks, unless it is out of reach: then that attack is lost. Only a battle with tower
-## damage lists attackers.
+## attacks, unless it is out of reach: then that attack is lost. A held creature's timer
+## stops, as a napping one's (15.22). Only a battle with tower damage lists attackers.
 func _attack_step() -> void:
 	for enemy: EnemyState in _attackers:
-		if enemy.nap_ticks > 0:
+		if enemy.nap_ticks > 0 or enemy.hold_ticks > 0:
 			continue
 		enemy.attack_left -= Sim.MS_PER_TICK * (100 - enemy.slow_pct)
 		if enemy.attack_left > 0:
@@ -1300,25 +1317,34 @@ func _work_out_wake(end_slows: bool) -> void:
 	_awake_set = not _awake_list.is_empty()
 
 
-## Step 2(f), lends (docs/ARCHITECTURE.md 15.22, EXPANSION2 7.2): a creature's `lent` is the
-## best lend among the other creatures that lend whose reach holds its center, compared
-## squared, and its armor follows. A lender out of reach still lends; a napping one gives
-## nothing (DM, 2026-10-27). Also on load, so the panels read right.
-## As the wake pass does, each cell lists the lenders whose reach touches it, so a creature
-## is measured only against those. The lenders go in from the smallest lend up, and a list
-## is read from its last one in, so it runs from the biggest lend down and a creature stops
-## at the first lender in reach: that is the best. Only a creature whose lend changed has
-## its armor worked out again.
+## Step 2(f), lends and drums (docs/ARCHITECTURE.md 15.22, EXPANSION2 7.2). Also on load, so
+## the panels read right. Each pass runs only while a creature lends (drums), or one may
+## still hold a lend (a drum) that must go back to 0.
 func _work_out_auras() -> void:
+	if not _lenders.is_empty() or _lent_on:
+		_lent_on = _aura_pass(_lenders, false)
+	if not _drummers.is_empty() or _drummed_on:
+		_drummed_on = _aura_pass(_drummers, true)
+
+
+## One aura pass. A creature's `lent` (`drum_pct` for drums) is the best lend (drum) among the
+## other creatures in `sources` whose reach holds its center, compared squared, and its
+## armor follows a lend. A source out of reach still gives; a napping one gives nothing (DM,
+## 2026-10-27). As the wake pass does, each cell lists the sources whose reach touches it,
+## so a creature is measured only against those. The sources go in from the smallest value
+## up, and a list is read from its last one in, so it runs from the biggest value down and
+## a creature stops at the first source in reach: that is the best. Only a creature whose
+## lend changed has its armor worked out again. True when some creature holds one.
+func _aura_pass(sources: Array[EnemyState], drum: bool) -> bool:
 	var rows: int = map.rows
 	var last: int = Sim.MAP_COLUMNS - 1
-	var order: PackedInt64Array = PackedInt64Array()      # lend armor * 2^16 + the lender's place in _lenders
-	for n: int in _lenders.size():
-		var lender: EnemyState = _lenders[n]
-		if lender.nap_ticks == 0:
-			order.append(lender.lend_armor * 65536 + n)
-	order.sort()                                       # _lenders holds at most MAX_ENEMIES, below 2^16
-	var spots: PackedInt64Array = PackedInt64Array()      # x, y, reach squared, armor and id of each lender
+	var order: PackedInt64Array = PackedInt64Array()      # value * 2^16 + the source's place in sources
+	for n: int in sources.size():
+		var source: EnemyState = sources[n]
+		if source.nap_ticks == 0:
+			order.append((source.drum_give if drum else source.lend_armor) * 65536 + n)
+	order.sort()                                       # sources holds at most MAX_ENEMIES, below 2^16
+	var spots: PackedInt64Array = PackedInt64Array()      # x, y, reach squared, value and id of each source
 	spots.resize(order.size() * 5)
 	if not order.is_empty():
 		_aura_head.fill(-1)
@@ -1326,16 +1352,16 @@ func _work_out_auras() -> void:
 		_aura_who.resize(0)
 	var k: int = 0
 	for item: int in order:
-		var lender: EnemyState = _lenders[item % 65536]
-		var x: int = lender.pos.x
-		var y: int = lender.pos.y
-		var reach: int = lender.lend_reach
+		var source: EnemyState = sources[item % 65536]
+		var x: int = source.pos.x
+		var y: int = source.pos.y
+		var reach: int = source.drum_reach if drum else source.lend_reach
 		var reach_sq: int = reach * reach
 		spots[k] = x
 		spots[k + 1] = y
 		spots[k + 2] = reach_sq
-		spots[k + 3] = lender.lend_armor
-		spots[k + 4] = lender.id
+		spots[k + 3] = item / 65536
+		spots[k + 4] = source.id
 		# Positions are never below 0; a flyer may stand on the map's far edge, and counts in
 		# the last column or row. Only cells whose nearest point is in reach.
 		var row_end: int = mini((y + reach) / Sim.UNIT, rows - 1)
@@ -1355,11 +1381,11 @@ func _work_out_auras() -> void:
 				_aura_who.append(k)
 				_aura_head[cell] = _aura_who.size() - 1
 		k += 5
-	var lending: bool = not spots.is_empty()
+	var giving: bool = not spots.is_empty()
 	var any: bool = false
 	for enemy: EnemyState in enemies:
 		var best: int = 0
-		if lending:
+		if giving:
 			var p: Vector2i = enemy.pos
 			var i: int = _aura_head[mini(p.y / Sim.UNIT, rows - 1) * Sim.MAP_COLUMNS + mini(p.x / Sim.UNIT, last)]
 			while i >= 0:
@@ -1372,17 +1398,37 @@ func _work_out_auras() -> void:
 				if dx * dx + dy * dy <= spots[j + 2]:
 					best = spots[j + 3]
 					break
-		if best != enemy.lent:
+		if drum:
+			enemy.drum_pct = best
+		elif best != enemy.lent:
 			enemy.lent = best
 			enemy.armor = maxi(0, enemy.own_armor + best - enemy.pecks)      # _set_armor(), inlined
 		any = any or best > 0
-	_lent_on = any
+	return any
 
 
 ## Armor now (docs/ARCHITECTURE.md 15.22): its own, plus the best lend, less its pecks, never
 ## below 0. Worked out again whenever one of them changes.
 static func _set_armor(enemy: EnemyState) -> void:
 	enemy.armor = maxi(0, enemy.own_armor + enemy.lent - enemy.pecks)
+
+
+## Step 2(g), holds (docs/ARCHITECTURE.md 15.22): each creature in id order runs its hold down
+## a tick, and when the hold ends its rest of REST_TICKS begins; otherwise a rest runs down.
+## So a hold and a rest are never both above 0. The hold runs down whether or not the
+## creature naps.
+func _hold_timers() -> void:
+	var on: bool = false
+	for enemy: EnemyState in enemies:
+		if enemy.hold_ticks > 0:
+			enemy.hold_ticks -= 1
+			if enemy.hold_ticks == 0:
+				enemy.rest_ticks = REST_TICKS
+			on = true
+		elif enemy.rest_ticks > 0:
+			enemy.rest_ticks -= 1
+			on = on or enemy.rest_ticks > 0
+	_holds_on = on
 
 
 ## RULES 6.2, Regrow: unless it naps, it gains its regrow at its wave's strength (rounded
@@ -1529,11 +1575,25 @@ func _ring_step(reuse: bool = false) -> void:
 
 
 ## Step 3, after Bells and Scarecrows: the beat towers, each kind in spot order
-## (docs/ARCHITECTURE.md 15.22). Region 9 brings the Tinker's Shed. A beat runs down 5,000
-## a tick, 50 ms at rate 100, and no boost ever speeds it. At 0 or less a tower with
-## something to act on acts and adds its reload; one with nothing waits at 0, as a pulse
-## does. A knocked out tower does nothing and its timer waits (15.5).
+## (docs/ARCHITECTURE.md 15.22): Cuckoo Clocks (region 12), then Tinker's Sheds (region 9). A
+## beat runs down 5,000 a tick, 50 ms at rate 100, and no boost ever speeds it. At 0 or less
+## a tower with something to act on acts and adds its reload; one with nothing waits at 0,
+## as a pulse does. A knocked out tower does nothing and its timer waits (15.5).
 func _beat_step() -> void:
+	for tower: TowerState in towers:
+		if tower.kind != &"hold" or tower.knocked_out:
+			continue
+		tower.reload -= Sim.MS_PER_TICK * 100
+		if tower.reload > 0:
+			continue
+		if not _bucket_ok:
+			_bucket(false)
+		var ids: Array[int] = _hold_from(tower)
+		if ids.is_empty():
+			tower.reload = 0
+			continue
+		_reloaded(tower, tower.stats)
+		_emit({"kind": &"held", "cell": tower.cell, "ids": ids})
 	for tower: TowerState in towers:
 		if tower.kind != &"mend" or tower.knocked_out:
 			continue
@@ -1546,6 +1606,50 @@ func _beat_step() -> void:
 			continue
 		_reloaded(tower, tower.stats)
 		_emit({"kind": &"mended", "cell": tower.cell, "cells": cells})
+
+
+## 15.22, Holds: every creature of the clock's hits kind in its ring that can be hit (the
+## bucket, as a ring reads it: a low flyer counts as a walker, 5.15) and is not held or
+## resting gets hold_ms / 50 ticks of hold, a boss hold_ms / 100 (EXPANSION2 6.8: half,
+## rounded down to a multiple of 50 ms). A boss whose half rounds to 0 is not held. Hidden,
+## cloaked and awake creatures are held too: a hold is not a hit and not a slow. Returns
+## the ids of the first HEAL_EVENT_IDS held, in id order; [] when it held none.
+func _hold_from(clock: TowerState) -> Array[int]:
+	var stats: TowerStats = clock.stats
+	var reach: int = stats.reach * 200
+	var reach_sq: int = reach * reach
+	var center: Vector2i = Sim.center(clock.cell)
+	var ring: PackedInt32Array = PackedInt32Array()
+	if stats.hits_ground:
+		for cell: int in clock.near_cells:
+			var i: int = _head[cell]
+			while i >= 0:
+				ring.append(i)
+				i = _link[i]
+	ring.append_array(_flyer_list if stats.hits_air else _low_list)
+	var ticks: int = stats.hold_ms / Sim.MS_PER_TICK
+	var boss_ticks: int = stats.hold_ms / (2 * Sim.MS_PER_TICK)
+	var held: PackedInt32Array = PackedInt32Array()
+	for i: int in ring:
+		var enemy: EnemyState = enemies[i]
+		if enemy.health <= 0 or enemy.hold_ticks > 0 or enemy.rest_ticks > 0:
+			continue
+		var d: Vector2i = enemy.pos - center
+		if d.x * d.x + d.y * d.y > reach_sq:
+			continue
+		var length: int = boss_ticks if catalog.enemy(enemy.type).boss else ticks
+		if length <= 0:
+			continue
+		enemy.hold_ticks = length
+		held.append(i)
+	var ids: Array[int] = []
+	if held.is_empty():
+		return ids
+	_holds_on = true
+	held.sort()                                        # indexes in enemies run in id order
+	for n: int in mini(held.size(), HEAL_EVENT_IDS):
+		ids.append(enemies[held[n]].id)
+	return ids
 
 
 ## 15.22, Mend: the working towers other than the shed whose centers are within its reach
@@ -1582,12 +1686,13 @@ func _mend_from(shed: TowerState) -> Array[Vector2i]:
 
 
 ## Step 4: movement, in id order. A creature at the base center is removed and costs its
-## lives. A napping creature stays where it is (6.2). A blink that is due comes first,
-## then the usual move (6.2, Blink).
+## lives, or takes its steal (15.22). A napping or held creature stays where it is (6.2,
+## 15.22). A blink that is due comes first, then the usual move (6.2, Blink), with any drum.
 func _move_step() -> void:
 	_bucket_ok = false
 	var naps: bool = _nappers > 0
 	var blinks: bool = _blinkers > 0
+	var holds: bool = _holds_on
 	for enemy: EnemyState in enemies:
 		var pos: Vector2i = enemy.pos
 		enemy.prev_pos = pos
@@ -1599,8 +1704,12 @@ func _move_step() -> void:
 			pos = enemy.pos
 		if naps and enemy.nap_ticks > 0:
 			continue
-		# rate is speed * 10 * speed_pct, so this is the move of speed * 10 * speed_pct * (100 - slow) / 10000.
-		var amount: int = enemy.rate * (100 - enemy.slow_pct) / 10000
+		if holds and enemy.hold_ticks > 0:
+			continue                                   # a held creature stays (15.22)
+		# rate is speed * 10 * speed_pct, so this is the move of speed * 10 * speed_pct * (100 - slow) / 10000,
+		# and with a drum times (100 + drum) / 100 (15.22, Speed): the same number when the drum is 0.
+		var amount: int = enemy.rate * (100 - enemy.slow_pct) / 10000 if enemy.drum_pct == 0 \
+				else enemy.rate * (100 - enemy.slow_pct) * (100 + enemy.drum_pct) / 1000000
 		var through: bool = false
 		if enemy.flying:
 			enemy.flown += amount
@@ -1621,13 +1730,20 @@ func _move_step() -> void:
 	_compact()
 
 
-## A creature that reached the base is removed and costs its lives. True when that loses
-## the game (lives 0 or less), which ends the movement step at once.
+## A creature that reached the base is removed and costs its lives, or takes its steal.
+## True when that loses the game (lives 0 or less), which ends the movement step at once.
 func _leak(enemy: EnemyState) -> bool:
 	enemy.health = 0
 	_removed = true
 	lives -= enemy.lives
-	_emit({"kind": &"leaked", "id": enemy.id, "enemy": enemy.type, "lives": enemy.lives})
+	# 15.22, Steal: a creature with a steal costs no lives (its lives are 0) and takes its
+	# steal at its wave's strength, at most the gold held.
+	var taken: int = 0
+	var steal: int = catalog.enemy(enemy.type).steal
+	if steal > 0:
+		taken = mini(_scaled(steal, enemy.wave), gold)
+		gold -= taken
+	_emit({"kind": &"leaked", "id": enemy.id, "enemy": enemy.type, "lives": enemy.lives, "gold": taken})
 	if lives > 0:
 		return false
 	phase = Phase.LOST
@@ -1643,8 +1759,8 @@ func _leak(enemy: EnemyState) -> bool:
 func _blink(enemy: EnemyState) -> bool:
 	var type: EnemyType = catalog.enemy(enemy.type)
 	enemy.blink_at += type.blink_ms / Sim.MS_PER_TICK
-	if enemy.nap_ticks > 0:
-		return false
+	if enemy.nap_ticks > 0 or enemy.hold_ticks > 0:
+		return false                                   # lost while napping or held (15.22)
 	var from: Vector2i = enemy.pos
 	var through: bool = _walk(enemy, type.blink_tiles * Sim.UNIT)
 	enemy.prev_pos = enemy.pos
@@ -2066,7 +2182,8 @@ func _line_victims(a: Vector2i, b: Vector2i, d: Vector2i, n: int, stats: TowerSt
 
 
 ## Step 6: in id order, a creature that is down naps instead if it still can (6.2), and
-## defeats pay their bounties and Puffballs queue their Puffs (4.5, 6.2); then boss
+## defeats pay their bounties with any Well's extra, burst (15.5) and Puffballs queue their
+## Puffs (4.5, 6.2); then boss
 ## health events, in id order: speed ups from the next tick, health releases starting on
 ## the next tick, even if the same hit defeated the boss (6.3). In play only a hit lowers
 ## health (_hit), so with no creature down the defeats need no pass.
@@ -2079,15 +2196,53 @@ func _defeat_step() -> void:
 			if enemy.naps and not enemy.napped:
 				_nap(enemy)
 				continue
-			gold = mini(gold + enemy.bounty, BIG)
+			# 15.22, Wells: the best working Well whose ring holds it adds its percent of the
+			# bounty, rounded down, and `extra` is that part of `gold`.
+			var extra: int = _well_extra(enemy) if _has_wells else 0
+			gold = mini(gold + enemy.bounty + extra, BIG)
 			_removed = true
-			_emit({"kind": &"defeated", "id": enemy.id, "enemy": enemy.type, "pos": enemy.pos, "gold": enemy.bounty})
+			_emit({"kind": &"defeated", "id": enemy.id, "enemy": enemy.type, "pos": enemy.pos, "gold": enemy.bounty + extra,
+				"extra": extra})
 			var type: EnemyType = catalog.enemy(enemy.type)
+			if _damage and not type.burst.is_empty():
+				_burst(enemy, type.burst)
 			if type.split_into != &"":
 				_begin_release(enemy, type.split_into, type.split_count, type.split_gap_ms / Sim.MS_PER_TICK, tick + 1)
 	for enemy: EnemyState in _watched:
 		_health_events(enemy)
 	_compact()
+
+
+## 15.22, Wells: the bounty times the best well_pct among the working Wishing Wells whose
+## reach holds the creature's center, compared squared, over 100, rounded down. 0 when none.
+## The bounty is at most MAX_GAIN and the percent 1,000, so the product stays small.
+func _well_extra(enemy: EnemyState) -> int:
+	var best: int = 0
+	for tower: TowerState in towers:
+		if tower.kind != &"well" or tower.knocked_out or tower.stats.well_pct <= best:
+			continue
+		var reach: int = tower.stats.reach * 200
+		var d: Vector2i = enemy.pos - Sim.center(tower.cell)
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			best = tower.stats.well_pct
+	return enemy.bounty * best / 100
+
+
+## 15.5, Bursts: in the defeats step, after its bounty, the `burst` event, then every working
+## tower within the burst's reach of the creature's center takes its damage, in spot order,
+## decoys included, with no thorns. Only with tower damage. From S22 a hushed creature does
+## not burst.
+func _burst(enemy: EnemyState, burst: Dictionary) -> void:
+	_emit({"kind": &"burst", "id": enemy.id, "enemy": enemy.type, "pos": enemy.pos})
+	var reach: int = int(burst["reach"]) * 200
+	var reach_sq: int = reach * reach
+	var damage: int = burst["damage"]
+	for tower: TowerState in towers:
+		if tower.knocked_out:
+			continue
+		var d: Vector2i = Sim.center(tower.cell) - enemy.pos
+		if d.x * d.x + d.y * d.y <= reach_sq:
+			_hurt(tower, enemy, damage)
 
 
 ## RULES 6.2, Nap: instead of its first defeat it wakes later with half its max health,
@@ -2529,7 +2684,7 @@ func _effects_changed() -> void:
 		_refresh_tower(tower)
 		_keep_damage(tower, old_stats.health)
 		_fit_build(tower, old_stats)
-		if tower.kind == &"attack" or tower.kind == &"mend":
+		if tower.kind == &"attack" or tower.kind == &"mend" or tower.kind == &"hold":
 			tower.reload = mini(tower.reload, tower.stats.reload_ms * 100)
 	_refresh_boosts()
 	for enemy: EnemyState in enemies:
@@ -2780,18 +2935,21 @@ func _refresh_tower(tower: TowerState) -> void:
 ## Bakeries whose reach covers its tile center. Bells, Bakeries and the Bakery itself
 ## get nothing. A knocked out tower gives and gets nothing (docs/ARCHITECTURE.md 15.5).
 ## Worked out again whenever a tower or a card effect changes, and at each knock-out and
-## repair.
+## repair, with what a tick can skip: rings, beats and Wells (15.22).
 func _refresh_boosts() -> void:
 	_has_rings = false
 	_has_beats = false
+	_has_wells = false
 	for tower: TowerState in towers:
 		tower.got_pct = 0
 		tower.got_damage = 0
 		tower.boosting = 0
 		if (tower.kind == &"slow" or tower.kind == &"fright") and not tower.knocked_out:
 			_has_rings = true
-		if tower.kind == &"mend" and not tower.knocked_out:
+		if (tower.kind == &"mend" or tower.kind == &"hold") and not tower.knocked_out:
 			_has_beats = true
+		if tower.kind == &"well" and not tower.knocked_out:
+			_has_wells = true
 	for bakery: TowerState in towers:
 		if bakery.kind != &"boost" or bakery.knocked_out:
 			continue
@@ -2991,6 +3149,8 @@ func _derive(enemy: EnemyState) -> void:
 	enemy.cap_pct = data.cap_pct
 	enemy.lend_armor = int(data.lend["armor"]) if not data.lend.is_empty() else 0
 	enemy.lend_reach = int(data.lend["reach"]) * 200 if not data.lend.is_empty() else 0
+	enemy.drum_give = int(data.drum["pct"]) if not data.drum.is_empty() else 0
+	enemy.drum_reach = int(data.drum["reach"]) * 200 if not data.drum.is_empty() else 0
 	enemy.speed = data.speed
 	if not data.speed_up.is_empty():
 		enemy.speed += enemy.ups * int(data.speed_up["add"])
@@ -3069,6 +3229,8 @@ func _track(enemy: EnemyState) -> void:
 		_attackers.append(enemy)
 	if not data.lend.is_empty():
 		_lenders.append(enemy)
+	if not data.drum.is_empty():
+		_drummers.append(enemy)
 
 
 func _place(enemy: EnemyState) -> void:
@@ -3129,6 +3291,8 @@ func _compact() -> void:
 		_attackers = _alive(_attackers)
 	if not _lenders.is_empty():
 		_lenders = _alive(_lenders)
+	if not _drummers.is_empty():
+		_drummers = _alive(_drummers)
 
 
 static func _alive(list: Array[EnemyState]) -> Array[EnemyState]:
@@ -3247,6 +3411,11 @@ func to_data() -> Dictionary:
 			item["sting"] = enemy.sting
 		if enemy.sting_ticks != 0:
 			item["sting_ticks"] = enemy.sting_ticks
+		# 15.23: a hold and a rest, each only when not 0.
+		if enemy.hold_ticks != 0:
+			item["hold_ticks"] = enemy.hold_ticks
+		if enemy.rest_ticks != 0:
+			item["rest_ticks"] = enemy.rest_ticks
 		if enemy.flying:
 			item["fly_from"] = DataCheck.cell_data(enemy.fly_from)
 			item["flown"] = enemy.flown
@@ -3395,9 +3564,9 @@ func _load(data: Variant, stats: Catalog, chk: DataCheck) -> bool:
 		return false
 	_refresh_boosts()
 	# Out of reach, hidden and awake are worked out again for the loaded battle
-	# (docs/ARCHITECTURE.md 14.5), and lends from where creatures stand (15.22). Slows wait
-	# for the next timers step, as in play, and the next step 2(f) works the lends out again
-	# before anything reads them.
+	# (docs/ARCHITECTURE.md 14.5), and lends and drums from where creatures stand (15.22).
+	# Slows wait for the next timers step, as in play, and the next step 2(f) works the lends
+	# and drums out again before anything reads them.
 	_bucket(true)
 	_work_out_wake(false)
 	_work_out_auras()
@@ -3681,6 +3850,7 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 		_frights_on = _frights_on or enemy.fright_ticks > 0
 		_lows_on = _lows_on or enemy.low_ticks > 0
 		_stings_on = _stings_on or enemy.sting_ticks > 0
+		_holds_on = _holds_on or enemy.hold_ticks > 0 or enemy.rest_ticks > 0
 
 
 ## 14.7: regrow, nap, dig, yawn and blink, each between ticks as play leaves it; and the
@@ -3707,14 +3877,19 @@ func _load_own_timers(enemy: EnemyState, type: EnemyType, item: Dictionary, path
 
 
 ## 15.23: pecks 0 to MAX_PECKS; a sting 0 to MAX_STING with 0 to 1,200 ticks left, both 0 or
-## both above 0. Any creature may hold them. The armor follows the pecks; the lend is worked
-## out once every creature is loaded.
+## both above 0; a hold of 0 to 1,200 ticks and a rest of 0 to REST_TICKS, never both above
+## 0. Any creature may hold them. The armor follows the pecks; the lend and the drum are
+## worked out once every creature is loaded.
 func _load_marks(enemy: EnemyState, item: Dictionary, path: String, chk: DataCheck) -> void:
 	enemy.pecks = chk.integer(item, "pecks", path, 0, MAX_PECKS)
 	enemy.sting = chk.integer(item, "sting", path, 0, MAX_STING)
 	enemy.sting_ticks = chk.integer(item, "sting_ticks", path, 0, 60000 / Sim.MS_PER_TICK)
 	if (enemy.sting == 0) != (enemy.sting_ticks == 0):
 		chk.fail(path + ".sting_ticks", "a sting has both its damage and its time")
+	enemy.hold_ticks = chk.integer(item, "hold_ticks", path, 0, 60000 / Sim.MS_PER_TICK)
+	enemy.rest_ticks = chk.integer(item, "rest_ticks", path, 0, REST_TICKS)
+	if enemy.hold_ticks > 0 and enemy.rest_ticks > 0:
+		chk.fail(path + ".rest_ticks", "a creature rests only after its hold")
 	_set_armor(enemy)
 
 
@@ -3849,7 +4024,7 @@ func _check_crowd(chk: DataCheck) -> void:
 	if _at_once(tallies, 3) > MAX_WAKERS:
 		chk.fail("enemies", "more than %d creatures that wake others can be on the map at once" % MAX_WAKERS)
 	if _at_once(tallies, 4) > MAX_AURAS:
-		chk.fail("enemies", "more than %d creatures that lend armor can be on the map at once" % MAX_AURAS)
+		chk.fail("enemies", "more than %d creatures that lend armor or drum can be on the map at once" % MAX_AURAS)
 
 
 ## True when `count` more creatures of `type` to come keep the crowd at most MAX_ENEMIES,
@@ -3898,7 +4073,8 @@ func _at_once(tallies: Array[Array], k: int) -> int:
 ## each with what it can still let out: a split, and a health release unless it has begun
 ## (`release`). Released creatures let out nothing (2.6), so this goes one level deep.
 ## Summons are left out: they come for as long as the boss lives, and MAX_SUMMONERS
-## bounds the bosses. A summoned creature never heals, wakes others or lends (2.6, 14.4, 15.21).
+## bounds the bosses. A summoned creature never heals, wakes others, lends or drums (2.6,
+## 14.4, 15.21).
 func _tally(tally: Array[int], type: StringName, count: int, release: bool) -> void:
 	var data: EnemyType = catalog.enemy(type)
 	var n: int = mini(count, ID_CEILING)                # a far cap, so no sum can overflow
@@ -3909,7 +4085,7 @@ func _tally(tally: Array[int], type: StringName, count: int, release: bool) -> v
 		tally[2] += n
 	if data.wake_reach > 0:
 		tally[3] += n
-	if not data.lend.is_empty():
+	if not data.lend.is_empty() or not data.drum.is_empty():
 		tally[4] += n
 	if data.split_into != &"":
 		_tally(tally, data.split_into, n * data.split_count, false)

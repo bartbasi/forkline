@@ -106,7 +106,7 @@ func test_same_tick_groups_spawn_in_wave_data_order_rules_8_1() -> void:
 func test_strength_scales_health_and_bounty_not_armor_or_speed_rules_6_4() -> void:
 	var b: Battle = Fx.battle(Fx.LINE_GRID, [{"strength": 150, "groups": [Fx.group("shellback", 1), Fx.group("scamp", 1)]}], {}, catalog)
 	var preview: Array[Dictionary] = b.wave_preview(0)
-	assert_eq(preview[0], {"enemy": &"shellback", "count": 1, "entrance": 1, "health": 135, "bounty": 18, "heal": 0})
+	assert_eq(preview[0], {"enemy": &"shellback", "count": 1, "entrance": 1, "health": 135, "bounty": 18, "heal": 0, "steal": 0})
 	assert_eq(preview[1]["bounty"], 8, "7.5 rounds half up to 8")
 	assert_eq(b.wave_preview(1).size(), 0)
 	b.start_next_wave()

@@ -41,7 +41,7 @@ static func play_on(b: Battle) -> Dictionary:
 			b.start_next_wave()
 		b.step()
 		for event: Dictionary in b.take_events():
-			events.append(var_to_str(event))
+			events.append(var_to_str(_as_made(event)))
 		states.append(JSON.stringify(digest(b)))
 		if b.tick % EVERY == 0:
 			checkpoints.append(_checkpoint(b.tick, states, events))
@@ -64,6 +64,18 @@ static func digest(b: Battle) -> Array:
 	for g: GateState in b.gates:
 		gates.append([g.cell.x, g.cell.y, g.fixed, g.broken])
 	return [b.tick, int(b.phase), b.gold, b.lives, b.waves_started, b.running.duplicate(), creatures, towers, gates]
+
+
+## An event as the build that made the expected file sent it. S19 added `extra` to
+## `defeated` and `gold` to `leaked` (docs/ARCHITECTURE.md 15.23); with no Well and no
+## steal they are 0, so they drop here. A value above 0 stays and changes the hash.
+static func _as_made(event: Dictionary) -> Dictionary:
+	var out: Dictionary = event.duplicate()
+	if out["kind"] == &"defeated" and out.get("extra", -1) == 0:
+		out.erase("extra")
+	if out["kind"] == &"leaked" and out.get("gold", -1) == 0:
+		out.erase("gold")
+	return out
 
 
 static func _checkpoint(tick: int, states: PackedStringArray, events: PackedStringArray) -> Dictionary:

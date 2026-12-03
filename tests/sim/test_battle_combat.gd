@@ -351,5 +351,5 @@ func test_a_defeated_creature_is_not_targeted_again_rules_8_1() -> void:
 	assert_eq(b.tower_at(Vector2i(4, 1)).reload, 0, "and waits at 0")
 	var defeated: Array[Dictionary] = Fx.events_of(events, &"defeated")
 	assert_eq(defeated.size(), 1)
-	assert_eq(defeated[0], {"kind": &"defeated", "id": 0, "enemy": &"pip", "pos": Sim.center(Vector2i(3, 0)) + Vector2i(0, pip.speed * 10), "gold": pip.bounty})
+	assert_eq(defeated[0], {"kind": &"defeated", "id": 0, "enemy": &"pip", "pos": Sim.center(Vector2i(3, 0)) + Vector2i(0, pip.speed * 10), "gold": pip.bounty, "extra": 0})
 

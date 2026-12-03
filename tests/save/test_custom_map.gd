@@ -9,6 +9,7 @@ const Fx: GDScript = preload("res://tests/save/fixtures/save_fixtures.gd")
 const SimFx: GDScript = preload("res://tests/sim/fixtures/sim_fixtures.gd")
 const DamageFx: GDScript = preload("res://tests/sim/fixtures/damage_fixtures.gd")
 const Region11Fx: GDScript = preload("res://tests/sim/fixtures/region11_fixtures.gd")
+const Region12Fx: GDScript = preload("res://tests/sim/fixtures/region12_fixtures.gd")
 
 ## The contract's example map: one entrance, a loop with two sockets, four build spots.
 ## The wide catalog offers at least this many tower types: past the cap of 12, and past the
@@ -575,7 +576,7 @@ func test_the_editor_limits_at_and_past_each() -> void:
 	assert_eq(_first(order)["id"], &"mender", "menders are tried first, through every wave")
 	var bosses_first: CustomMap = _map({"waves": [{"strength": 100, "groups": [_group("mender", 21)]}, {"strength": 100, "groups": [_group("old_tusk", 3)]}]})
 	assert_eq(_first(bosses_first)["case"], &"bosses")
-	assert_eq(CustomMap.WAVE_LIMITS.keys(), [&"mender", &"hootling", &"mistwisp", &"potlid"])
+	assert_eq(CustomMap.WAVE_LIMITS.keys(), [&"mender", &"hootling", &"mistwisp", &"potlid", &"drumkin"])
 
 
 ## docs/ARCHITECTURE.md 15.24 (S18): at most 6 Potlids a wave, tried after the Mistwisp, on
@@ -605,6 +606,37 @@ func test_potlids_have_a_wave_limit_and_stay_inside_max_auras() -> void:
 		{"strength": 100, "groups": [_group("mistwisp", 7)]}]})
 	found = order.problems(cat, open)
 	assert_eq(found[0]["id"] if not found.is_empty() else &"", &"mistwisp", "the Mistwisp is tried first")
+
+
+## docs/ARCHITECTURE.md 15.24 (S19): at most 6 Drumkins a wave, tried after the Potlid, on a
+## catalog that holds both (region12_fixtures.gd, until E12.1 brings them to data/). Two
+## waves of 6 Potlids, 6 Drumkins and 2 drumming bosses stay inside MAX_AURAS.
+func test_drumkins_have_a_wave_limit_and_stay_inside_max_auras() -> void:
+	var cat: Catalog = Region12Fx.catalog()
+	assert_not_null(cat)
+	if cat == null:
+		return
+	assert_eq(CustomMap.WAVE_LIMITS[&"drumkin"], 6)
+	var open: Dictionary = {"towers": cat.tower_ids(), "creatures": cat.enemy_ids(), "chars": CustomMap.CHARS, "top_tier": 6}
+	var full: Array = [_group("potlid", 6), _group("drumkin", 6), _group("boomtum", 2)]
+	var at: CustomMap = _map({"waves": [{"strength": 100, "groups": full}, {"strength": 100, "groups": full.duplicate(true)}]})
+	assert_eq(at.problems(cat, open), [] as Array[Dictionary], "two waves of 6 Potlids, 6 Drumkins and 2 Boomtums can be played")
+	var made: LevelData = LevelData.from_data(at.level_data(cat), cat)
+	assert_not_null(made)
+	if made != null:
+		assert_true(made.tower_damage, "Boomtum bursts, so the map has tower damage")
+		assert_not_null(Battle.create(made, cat, false, []), "28 lenders and drummers at once, inside MAX_AURAS")
+	var past: CustomMap = _map({"waves": [{"strength": 100, "groups": [_group("scamp", 1)]},
+		{"strength": 100, "groups": [_group("drumkin", 6), _group("drumkin", 1)]}]})
+	var found: Array[Dictionary] = past.problems(cat, open)
+	assert_false(found.is_empty())
+	if not found.is_empty():
+		assert_eq([found[0]["code"], found[0]["case"], found[0]["wave"], found[0]["id"], found[0]["count"], found[0]["limit"]],
+				[&"limits", &"creature", 2, &"drumkin", 7, 6])
+	var order: CustomMap = _map({"waves": [{"strength": 100, "groups": [_group("drumkin", 7)]},
+		{"strength": 100, "groups": [_group("potlid", 7)]}]})
+	found = order.problems(cat, open)
+	assert_eq(found[0]["id"] if not found.is_empty() else &"", &"potlid", "the Potlid is tried first")
 
 
 func test_crowded_counts_splits() -> void:

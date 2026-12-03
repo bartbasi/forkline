@@ -9,6 +9,7 @@ extends "res://tests/base_test.gd"
 const Cx: GDScript = preload("res://tests/sim/fixtures/creature_fixtures.gd")
 const Sx: GDScript = preload("res://tests/sim/fixtures/sim_fixtures.gd")
 const Lx: GDScript = preload("res://tests/sim/fixtures/region11_fixtures.gd")
+const Fx12: GDScript = preload("res://tests/sim/fixtures/region12_fixtures.gd")
 
 const SEEDS: int = 40
 const DAYS: Array[String] = ["2026-10-28", "2026-12-31", "2027-06-15"]
@@ -23,7 +24,7 @@ func before_each() -> void:
 ## The most creatures with wake_reach the waves on the map at once can hold, as the save
 ## check counts them (Battle._check_crowd), each wave taking the risk card that brings the
 ## most. risks: the normalized effects of each risk card that may come. k is the tally's
-## entry: 3 for wakers, 4 for creatures that lend (docs/ARCHITECTURE.md 15.23).
+## entry: 3 for wakers, 4 for creatures that lend or drum (docs/ARCHITECTURE.md 15.23).
 func _wakers_at_once(b: Battle, risks: Array, k: int = 3) -> int:
 	var tallies: Array[Array] = []
 	for w: int in b.level.waves.size():
@@ -132,4 +133,20 @@ func test_the_lender_counts_match_the_save_check() -> void:
 	if b != null:
 		assert_eq(_wakers_at_once(b, [], 4), Battle.MAX_AURAS, "the two largest waves")
 	waves[0]["groups"][0]["count"] = Battle.MAX_AURAS
+	assert_null(Sx.battle(grid, waves, {}, cat), "one more is refused at the start")
+
+
+func test_the_drummer_counts_match_the_save_check() -> void:
+	# The same for creatures that drum (docs/ARCHITECTURE.md 15.23, S19), on the region 12
+	# fixture: lenders and drummers share MAX_AURAS, a boss that drums counts, and one more
+	# is refused at the start.
+	var grid: Array = ["...1...", "...#...", "...#...", "...#...", "...#...", "...#...", "...#...", "...B..."]
+	var cat: Catalog = Fx12.catalog()
+	var waves: Array = [{"groups": [Sx.group("drumkin", Battle.MAX_AURAS - 21), Sx.group("potlid", 20)]},
+		{"groups": [Sx.group("boomtum", 1)]}]
+	var b: Battle = Sx.battle(grid, waves, {}, cat)
+	assert_not_null(b)
+	if b != null:
+		assert_eq(_wakers_at_once(b, [], 4), Battle.MAX_AURAS, "the two largest waves")
+	waves[0]["groups"][0]["count"] = Battle.MAX_AURAS - 20
 	assert_null(Sx.battle(grid, waves, {}, cat), "one more is refused at the start")

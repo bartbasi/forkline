@@ -23,9 +23,9 @@ const MAX_BOSSES: int = 2
 const MAX_HIGH_TIER_TOWERS: int = 12
 ## The most of each creature one wave may bring, tried in this order (docs/ARCHITECTURE.md
 ## 15.9, 15.24). Two waves of them, with 4 bosses, stay inside Battle's at once ceilings:
-## MAX_HEALERS, MAX_WAKERS and MAX_AURAS (12 Potlids and 4 bosses at most lend armor). S19
-## adds &"drumkin": 6 after the Potlid.
-const WAVE_LIMITS: Dictionary[StringName, int] = {&"mender": 20, &"hootling": 6, &"mistwisp": 6, &"potlid": 6}
+## MAX_HEALERS, MAX_WAKERS and MAX_AURAS (12 Potlids, 12 Drumkins and 4 bosses at most lend
+## armor or drum: 28 of 40).
+const WAVE_LIMITS: Dictionary[StringName, int] = {&"mender": 20, &"hootling": 6, &"mistwisp": 6, &"potlid": 6, &"drumkin": 6}
 const CHARS: String = ".#Go1234BTX^v<>PQ"              # the grid characters a format 1 map may hold; never follows GRID_CHARS
 const PLAIN: String = ".#Go1234B"                      # always unlocked
 const FEATURES: Array[String] = ["T", "X", "^v<>", "PQ"]   # the features the map maker offers, each unlocked whole

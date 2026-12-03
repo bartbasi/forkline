@@ -36,6 +36,8 @@ var thorns: int = 0                                    # a decoy: what each atta
 var peck: int = 0                                      # Woodpecker Post: armor each hit takes away for good, 0 for none (15.21)
 var sting: int = 0                                     # Nettle Hut: the sting a hit leaves, per tick, 0 for none (15.21)
 var sting_ms: int = 0                                  # how long that sting lasts, a multiple of 500
+var well_pct: int = 0                                  # Wishing Well: a pop in its ring pays this percent more, 0 for none (15.21)
+var hold_ms: int = 0                                   # Cuckoo Clock: how long each beat holds a creature, 0 for none (15.21)
 
 
 ## The tower numbers the UI shows (docs/ARCHITECTURE.md 3.1, 14.6).
@@ -48,7 +50,7 @@ func numbers() -> Dictionary:
 		"pulse": pulse, "line": line, "lure_ms": lure_ms, "fright_pct": fright_pct, "fright_ms": fright_ms,
 		"max_health": health, "jumps": jumps, "jump_reach": jump_reach, "mend": mend, "mend_all": mend_all,
 		"build_step": build_step, "build_max": build_max, "build_keep_ms": build_keep_ms, "thorns": thorns,
-		"peck": peck, "sting": sting, "sting_ms": sting_ms,
+		"peck": peck, "sting": sting, "sting_ms": sting_ms, "well_pct": well_pct, "hold_ms": hold_ms,
 	}
 
 
@@ -85,4 +87,6 @@ func copy() -> TowerStats:
 	out.peck = peck
 	out.sting = sting
 	out.sting_ms = sting_ms
+	out.well_pct = well_pct
+	out.hold_ms = hold_ms
 	return out

@@ -27,6 +27,7 @@ const Dx: GDScript = preload("res://tests/sim/fixtures/damage_fixtures.gd")
 const Rx: GDScript = preload("res://tests/sim/fixtures/region9_fixtures.gd")
 const Hx: GDScript = preload("res://tests/sim/fixtures/region10_fixtures.gd")
 const Lx: GDScript = preload("res://tests/sim/fixtures/region11_fixtures.gd")
+const Wx: GDScript = preload("res://tests/sim/fixtures/region12_fixtures.gd")
 
 const COPIES: int = 3
 ## How far above its base a case's ratio may go before the test fails.
@@ -634,6 +635,55 @@ func test_time_per_tick_with_region_11() -> void:
 		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
 	assert_true(m["peak"] >= 200, "about 240 at the peak: %d" % m["peak"])
 	_report("region 11", m, 150, 100, 6.30)
+
+
+## Region 12 (docs/ARCHITECTURE.md 15.25, S19): the tall map of 15.15 with all 32 spots
+## built at tiers 4 to 6, with tower damage: Cuckoo Clocks of both paths holding the crowd,
+## Wishing Wells of both paths paying for pops, Tinker's Sheds mending what bursts scratch;
+## and in each wave the most drummers a real wave brings, 6 Drumkins (EXPANSION2 7.8) and
+## Boomtum, among Popthorns that burst and Pickpockets. About 240 live over two waves.
+## Its base ratio was measured on the dev PC on 2026-12-03 (4.94, peak 233). At the
+## MAX_AURAS ceiling, 19 Drumkins and Boomtum a wave, the drums cost about 0.9 of a
+## reference run more a tick (5.86).
+func _build_region_12() -> Battle:
+	var files: Array = Wx.stats_files()
+	var paces: Dictionary = {"drumkin": {"health": 150}, "popthorn": {"health": 150}, "pickpocket": {"health": 150},
+		"boomtum": {"speed": 40, "health": 300}}
+	for item: Dictionary in files[1]["enemies"]:
+		if paces.has(item["id"]):
+			item.merge(paces[item["id"]], true)
+	var stats: Catalog = Catalog.from_data(files[0], files[1], files[2])
+	var waves: Array = [
+		{"strength": 1000, "groups": [Fx.group("boomtum", 1), Fx.group("drumkin", 6, 0, 300), Fx.group("popthorn", 60, 0, 100),
+			Fx.group("pickpocket", 53, 50, 100)]},
+		{"strength": 1000, "groups": [Fx.group("boomtum", 1), Fx.group("drumkin", 6, 0, 300), Fx.group("popthorn", 60, 0, 100),
+			Fx.group("pickpocket", 53, 50, 100)]},
+	]
+	var b: Battle = Wx.battle(Tf.TALL_GRID, waves, true, {}, stats)
+	if b == null:
+		return null
+	var kinds: Array[StringName] = [&"cuckoo_clock", &"sling_post", &"wishing_well", &"pumpkin_catapult", &"cuckoo_clock",
+		&"tinkers_shed", &"bakery", &"firefly_jar"]
+	var k: int = 0
+	for cell: Vector2i in b.level.spots:
+		var type: StringName = kinds[k % kinds.size()]
+		k += 1
+		assert_eq(b.place_tower(cell, type), Battle.DONE, "%s at %s" % [type, cell])
+		var top: int = 4 + k % 3
+		for tier: int in range(2, top + 1):
+			assert_eq(b.upgrade_tower(cell, k % 2 if tier == 3 else -1), Battle.DONE, "%s to tier %d" % [type, tier])
+	return b
+
+
+func test_time_per_tick_with_region_12() -> void:
+	var m: Dictionary = _measure(_build_region_12, 150, 4000)
+	if m.is_empty():
+		return
+	var kinds: Dictionary = m["kinds"]
+	for kind: StringName in [&"fired", &"defeated", &"held", &"burst", &"tower_hit"]:
+		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
+	assert_true(m["peak"] >= 200, "about 240 at the peak: %d" % m["peak"])
+	_report("region 12", m, 150, 100, 4.95)
 
 
 func test_time_per_tick_in_the_crowded_expansion_case() -> void:

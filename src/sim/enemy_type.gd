@@ -53,3 +53,10 @@ var cloak: int = 0                                     # 15.21: only a tower wit
 ## or {} for none.
 var lend: Dictionary = {}
 var cap_pct: int = 0                                   # 15.21: no hit takes more than this percent of its max health; 0 for none
+## 15.5, 15.21: when it is defeated, every working tower within reach takes damage. {"damage": int,
+## "reach": int}, or {} for none.
+var burst: Dictionary = {}
+## 15.21: every other creature within reach moves pct percent faster. {"pct": int, "reach": int},
+## or {} for none.
+var drum: Dictionary = {}
+var steal: int = 0                                     # 15.21: at the base it takes this much gold (lives 0); 0 for none

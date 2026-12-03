@@ -7,8 +7,9 @@ extends RefCounted
 
 const FORMAT: int = 1
 ## The tower kinds (2.6, 14.4). A13c's support kinds join with their regions (15.21):
-## `mend`, the Tinker's Shed, with region 9; `decoy`, the Gingerbread House, with region 10.
-const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright", "mend", "decoy"]
+## `mend`, the Tinker's Shed, with region 9; `decoy`, the Gingerbread House, with region 10;
+## `well`, the Wishing Well, and `hold`, the Cuckoo Clock, with region 12.
+const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright", "mend", "decoy", "well", "hold"]
 const HITS: PackedStringArray = ["ground", "air", "both"]
 const MAX_TOWERS: int = 32
 const MAX_ENEMIES: int = 128                           # creatures and bosses (docs/ARCHITECTURE.md 15.11)
@@ -25,6 +26,7 @@ const ENEMY_OPTIONAL: PackedStringArray = [
 	"split_gap_ms", "break_ms", "summon", "speed_up", "release", "regrow", "regrow_ms", "mist", "dazzle",
 	"nap_ms", "dig_first_ms", "dig_every_ms", "dig_ms", "grow_pct", "grow_cap_pct", "yawn_ms", "yawn_reach",
 	"doze_ms", "blink_ms", "blink_tiles", "wake_reach", "tower_attack", "cloak", "lend", "cap_pct",
+	"burst", "drum", "steal",
 ]
 ## tower_attack's picks (docs/ARCHITECTURE.md 15.5).
 const PICKS: PackedStringArray = ["nearest", "costly", "all"]
@@ -111,7 +113,7 @@ func _read_towers(data: Variant, chk: DataCheck) -> void:
 		type.info = chk.text(item, "info", path, 80)
 		var kind_value: Variant = item.get("kind", "")
 		if not DataCheck.is_string(kind_value) or not TOWER_KINDS.has(String(kind_value)):
-			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright, mend or decoy")
+			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright, mend, decoy, well or hold")
 			continue
 		type.kind = StringName(String(kind_value))
 		var tiers: Array = chk.array(item, "tiers", path, 2, 2)
@@ -180,6 +182,12 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 			# 15.21: the Gingerbread House. Its job is to be hit, so it always has health.
 			required.append("health")
 			optional.append("thorns")
+		&"well":
+			# 15.21: the Wishing Well. No hits, no beat, no targeting.
+			required.append("well_pct")
+		&"hold":
+			# 15.21: the Cuckoo Clock, a beat tower that holds the creatures of its hits kind.
+			required.append_array(["hits", "reload_ms", "hold_ms"])
 	# docs/ARCHITECTURE.md 15.5: a tower's health, for levels with tower damage.
 	if kind != &"decoy":
 		optional.append("health")
@@ -238,6 +246,10 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 	stats.sting_ms = chk.integer(item, "sting_ms", path, 500, 60000, 500)
 	if item.has("sting") != item.has("sting_ms"):
 		chk.fail(path, "sting and sting_ms come together")
+	# 15.21: the Wishing Well's extra gold and the Cuckoo Clock's hold. A hold is whole ticks,
+	# as every other time a tower block holds.
+	stats.well_pct = chk.integer(item, "well_pct", path, 1, 1000)
+	stats.hold_ms = chk.integer(item, "hold_ms", path, 50, 60000, 50)
 	# 14.4: one way of attacking at most, with no splash, and one target for pulses and lines.
 	var ways: int = (1 if stats.pulse else 0) + (1 if stats.line > 0 else 0) + (1 if stats.lure_ms > 0 else 0)
 	if ways > 1:
@@ -325,7 +337,7 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 		type.health = chk.integer(item, "health", path, 1, 1000000, 1, 1)
 		type.armor = chk.integer(item, "armor", path, 0, 1000)
 		type.speed = chk.integer(item, "speed", path, 1, 1000, 1, 1)
-		type.lives = chk.integer(item, "lives", path, 1, 1000, 1, 1)
+		type.lives = chk.integer(item, "lives", path, 0, 1000, 1, 1)                # 0 only with steal (15.21)
 		type.bounty = chk.integer(item, "bounty", path, 1, 100000, 1, 1)
 		type.flying = chk.boolean(item, "flying", path)
 		type.boss = chk.boolean(item, "boss", path)
@@ -381,6 +393,14 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 		if item.has("lend"):
 			type.lend = _read_lend(item["lend"], DataCheck.join(path, "lend"), chk)
 		type.cap_pct = chk.integer(item, "cap_pct", path, 1, 100)              # 15.21
+		# 15.5, 15.21: a burst when popped, a drum, and a steal that takes the place of lives.
+		if item.has("burst"):
+			type.burst = _read_pair(item["burst"], DataCheck.join(path, "burst"), "damage", 100000, chk)
+		if item.has("drum"):
+			type.drum = _read_pair(item["drum"], DataCheck.join(path, "drum"), "pct", 1000, chk)
+		type.steal = chk.integer(item, "steal", path, 1, 100000)
+		if (type.lives == 0) != item.has("steal"):
+			chk.fail(path, "lives 0 comes only with steal, and steal only with lives 0")
 		if type.id == &"":
 			continue
 		if _enemies.has(type.id):
@@ -393,7 +413,7 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 	# others itself, so releases cannot chain, and a flyer releases only flyers
 	# (a walker needs a road step to start from, RULES 6.2). So does a gate breaker: it
 	# walks the route with no gates, where a released walker could have no open way on.
-	# A summoned creature never heals, wakes others or lends armor.
+	# A summoned creature never heals, wakes others, lends armor or drums.
 	for id: StringName in _enemy_ids:
 		var type: EnemyType = _enemies[id]
 		var path: String = paths[id]
@@ -412,6 +432,8 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 			# The same for lenders (Battle.MAX_AURAS, docs/ARCHITECTURE.md 15.21).
 			if summoned != null and not summoned.lend.is_empty():
 				chk.fail(DataCheck.join(path, "summon.enemy"), "a summoned creature cannot lend armor")
+			if summoned != null and not summoned.drum.is_empty():
+				chk.fail(DataCheck.join(path, "summon.enemy"), "a summoned creature cannot drum")
 		if not type.release.is_empty():
 			_check_released(type, type.release["enemy"], DataCheck.join(path, "release.enemy"), chk)
 
@@ -486,17 +508,24 @@ static func _read_tower_attack(data: Variant, path: String, chk: DataCheck) -> D
 ## docs/ARCHITECTURE.md 15.21: a lend, {"armor": 1 to 1,000, "reach": 1 to 1,000}. {} when it is
 ## not an object.
 static func _read_lend(data: Variant, path: String, chk: DataCheck) -> Dictionary:
-	if not chk.object(data, path, ["armor", "reach"]):
+	return _read_pair(data, path, "armor", 1000, chk)
+
+
+## docs/ARCHITECTURE.md 15.5, 15.21: an object of exactly `key` (1 to `most`) and "reach" (1 to
+## 1,000): a lend, a burst or a drum. {} when it is not an object.
+static func _read_pair(data: Variant, path: String, key: String, most: int, chk: DataCheck) -> Dictionary:
+	if not chk.object(data, path, [key, "reach"]):
 		return {}
 	var item: Dictionary = data
 	return {
-		"armor": chk.integer(item, "armor", path, 1, 1000, 1, 1),
+		key: chk.integer(item, key, path, 1, most, 1, 1),
 		"reach": chk.integer(item, "reach", path, 1, 1000, 1, 1),
 	}
 
 
 ## docs/ARCHITECTURE.md 15.5: true when the creature, or one it summons, splits into or
-## releases, attacks towers. Each id is looked at once. False for an unknown id.
+## releases, attacks towers or bursts (S19). Each id is looked at once. False for an
+## unknown id.
 func hurts_towers(id: StringName) -> bool:
 	var seen: Dictionary[StringName, bool] = {}
 	var to_see: Array[StringName] = [id]
@@ -508,7 +537,7 @@ func hurts_towers(id: StringName) -> bool:
 		var type: EnemyType = _enemies.get(next, null)
 		if type == null:
 			continue
-		if not type.tower_attack.is_empty():
+		if not type.tower_attack.is_empty() or not type.burst.is_empty():
 			return true
 		if type.split_into != &"":
 			to_see.append(type.split_into)
