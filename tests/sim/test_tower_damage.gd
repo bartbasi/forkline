@@ -123,10 +123,11 @@ func test_hurts_towers_follows_splits_summons_and_releases() -> void:
 	assert_true(cat.hurts_towers(&"test_moth_mother"), "releases droppers")
 	for id: StringName in [&"scamp", &"puffball", &"grumblesack", &"old_tusk", &"nobody", &""]:
 		assert_false(cat.hurts_towers(id), "%s does not" % id)
-	# Regions 1 to 8 never have tower damage (Bart, 2026-12-02).
+	# Regions 1 to 8 never have tower damage (Bart, 2026-12-02): no creature they bring hurts towers.
 	var real: Catalog = Fx.catalog()
 	for id: StringName in real.enemy_ids():
-		assert_false(real.hurts_towers(id), "real creature %s" % id)
+		# The region 9 creatures that do (EXPANSION2 4.1).
+		assert_eq(real.hurts_towers(id), [&"gnawler", &"rumblefoot"].has(id), "real creature %s" % id)
 
 
 # The switch (15.5).

@@ -2,9 +2,10 @@
 # Free software under the GNU GPL v3 with additional terms: see LICENSE and NOTICE.
 extends "res://tests/base_test.gd"
 ## Content tiers in src/save/ (docs/ARCHITECTURE.md 14.8, RULES 14.9 and 16): GameData's
-## checks of the tiers' levels and Progress.tier(). run.json `tiers` is empty until region
-## 5's data lands (E5.1), so these tests give a copy of the real data fixture tiers whose
-## levels are the boss levels of regions 1 to 4, standing in for those of regions 5 to 8.
+## checks of the tiers' levels and Progress.tier(). These tests give a copy of the real data
+## fixture tiers whose levels are the boss levels of regions 1 to 4, each listing nothing new.
+## Normal runs never have tower damage (15.5), so a creature that hurts towers must come with a
+## tier above 4. The copy's creatures hurt no towers, so any count of fixture tiers is valid.
 
 const Fx: GDScript = preload("res://tests/save/fixtures/save_fixtures.gd")
 
@@ -21,6 +22,11 @@ func before_each() -> void:
 		for file_name: String in DirAccess.get_files_at(Fx.DATA.path_join(sub)):
 			if file_name.get_extension() == "json":
 				_put(sub + "/" + file_name, FileAccess.get_file_as_string(Fx.DATA.path_join(sub).path_join(file_name)))
+	var path: String = root.path_join("stats/enemies.json")
+	var enemies: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for item: Variant in enemies["enemies"]:
+		(item as Dictionary).erase("tower_attack")
+	_put("stats/enemies.json", JSON.stringify(enemies))
 
 
 func after_each() -> void:
@@ -73,13 +79,17 @@ func test_a_tier_level_that_is_not_the_last_of_a_region_is_a_problem() -> void:
 	var cases: Dictionary = {
 		"the first level of a region": ["r1_l1"],
 		"the fifth level of a region": ["r1_l6", "r2_l5"],
-		"a level in no region": ["r9_l6"],
+		"a level in no region": ["r1_l7"],
 		"a level id that names no file": ["nowhere"],
 	}
 	for name: String in cases:
+		# Region 1 has 6 levels, so a 7th is a real level file that no region lists.
+		if name == "a level in no region":
+			_put("levels/r1_l7.json", FileAccess.get_file_as_string(root.path_join("levels/r1_l1.json")))
 		var game: GameData = _game(cases[name])
 		assert_true(_has_problem(game, "is not the last level of a campaign region"), "%s: %s" % [name, "\n".join(game.problems)])
 		assert_null(game.run, "%s: no run data" % name)
+		DirAccess.remove_absolute(root.path_join("levels/r1_l7.json"))
 
 
 func test_tiers_out_of_campaign_order_are_a_problem() -> void:

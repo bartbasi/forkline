@@ -236,3 +236,26 @@ static func files() -> Dictionary:
 
 static func run_data() -> RunData:
 	return RunData.from_data(files(), catalog())
+
+
+## Puts the packs the real tier 5 needs into parsed fixture files (E9.1): a band 3 pack with the
+## Gnawler and a band 6 pack for Rumblefoot. For tests that pair the real run.json, which lists
+## tier 5, with fixture segments and packs. The real catalog knows both creatures.
+static func add_tier_5_packs(parsed: Dictionary) -> void:
+	var packs: Array = parsed["segments/packs.json"]["packs"]
+	var chew: Dictionary = (_find_pack(packs, "band3_pack0")).duplicate(true)
+	chew["id"] = "band3_gnawler"
+	chew["waves"][1]["groups"][0]["enemy"] = "gnawler"
+	packs.insert(0, chew)
+	var rumble: Dictionary = (_find_pack(packs, "band6_pack0")).duplicate(true)
+	rumble["id"] = "band6_rumblefoot"
+	rumble["boss"] = "rumblefoot"
+	rumble["waves"][2]["groups"][0]["enemy"] = "rumblefoot"
+	packs.insert(1, rumble)
+
+
+static func _find_pack(packs: Array, id: String) -> Dictionary:
+	for item: Variant in packs:
+		if (item as Dictionary)["id"] == id:
+			return item
+	return {}

@@ -61,6 +61,23 @@ const PLAN: Dictionary = {
 	"r8_l4": {"gates": 3, "sockets": 7, "waves": 12, "strength": 280, "gold": 950, "star3": ["tower_ban", "lullaby_bell"], "highlight": "spot"},
 	"r8_l5": {"gates": 3, "sockets": 7, "waves": 12, "strength": 290, "gold": 950, "star3": ["kinds_at_most", 3], "highlight": "none"},
 	"r8_l6": {"gates": 3, "sockets": 7, "waves": 12, "strength": 300, "gold": 1000, "star3": ["no_lives_lost", 0], "highlight": "spot"},
+	"r9_l1": {"gates": 1, "sockets": 3, "waves": 12, "strength": 310, "gold": 1100, "star3": ["towers_at_most", 7], "highlight": "spot"},
+	"r9_l2": {"gates": 2, "sockets": 4, "waves": 12, "strength": 315, "gold": 1100, "star3": ["tower_ban", "pumpkin_catapult"], "highlight": "spot"},
+	"r9_l3": {"gates": 2, "sockets": 4, "waves": 12, "strength": 320, "gold": 1150, "star3": ["tier_at_most", 4], "highlight": "spot"},
+	"r9_l4": {"gates": 2, "sockets": 4, "waves": 12, "strength": 325, "gold": 1150, "star3": ["towers_at_most", 8], "highlight": "spot"},
+	"r9_l5": {"gates": 2, "sockets": 5, "waves": 12, "strength": 330, "gold": 1200, "star3": ["gates_at_most", 1], "highlight": "spot"},
+	"r9_l6": {"gates": 2, "sockets": 5, "waves": 12, "strength": 335, "gold": 1250, "star3": ["no_lives_lost", 0], "highlight": "spot"},
+}
+
+## EXPANSION2 8.3 and RULES 5.16: from region 9 on, each level's rows, build spots and top tier. Every other level
+## keeps the top tier of 3 (docs/ARCHITECTURE.md 15.2).
+const A13_PLAN: Dictionary = {
+	"r9_l1": {"rows": 14, "spots": 12, "top_tier": 4},
+	"r9_l2": {"rows": 14, "spots": 13, "top_tier": 4},
+	"r9_l3": {"rows": 15, "spots": 13, "top_tier": 5},
+	"r9_l4": {"rows": 15, "spots": 14, "top_tier": 5},
+	"r9_l5": {"rows": 15, "spots": 14, "top_tier": 5},
+	"r9_l6": {"rows": 15, "spots": 15, "top_tier": 6},
 }
 
 ## docs/ARCHITECTURE.md 2.8 and RULES 13: each level's Twist as effects. The level designer picks
@@ -115,6 +132,12 @@ const TWISTS: Dictionary = {
 	"r8_l4": [{"type": "count_pct", "pct": 200, "flyers": true, "last_wave": false}],
 	"r8_l5": [{"type": "set_lives", "lives": 5}],
 	"r8_l6": [{"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
+	"r9_l1": [{"type": "set_gates", "count": 0}],
+	"r9_l2": [{"type": "ban_tower", "tower": "sling_post"}],
+	"r9_l3": [{"type": "start_gold_pct", "pct": 50}],
+	"r9_l4": [{"type": "no_selling"}],
+	"r9_l5": [{"type": "tier_cap", "tier": 4}],
+	"r9_l6": [{"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
 }
 
 ## RULES 12.2: the towers each level brings.
@@ -128,6 +151,8 @@ const NEW_TOWERS: Dictionary = {
 	"r6_l2": ["scarecrow"],
 	"r7_l2": ["snow_fort"],
 	"r8_l2": ["moth_lantern"],
+	"r9_l2": ["firefly_jar"],
+	"r9_l5": ["tinkers_shed"],
 }
 
 ## RULES 12.2 and 12.3: the creature each level brings and its first wave, 1 based.
@@ -158,41 +183,53 @@ const NEW_CREATURES: Dictionary = {
 	"r8_l3": ["blinker", 2],
 	"r8_l4": ["hootling", 3],
 	"r8_l6": ["glimmertoad", 12],
+	"r9_l4": ["gnawler", 3],
+	"r9_l6": ["rumblefoot", 12],
 }
 
 ## RULES 3.5 and 12.1: the kind of map feature each region brings (map_rules.gd FEATURE_KINDS). Regions 1 to 4 have none.
 const REGION_FEATURES: Dictionary = {"lantern_hill": "", "millbrook": "", "willow_fen": "", "moonspire_keep": "", "hollow_lanes": "tunnel",
-	"russet_orchards": "bridge", "frostpine_ridge": "slide", "starglen": "stump"}
+	"russet_orchards": "bridge", "frostpine_ridge": "slide", "starglen": "stump",
+	"copper_gorge": ""}
 ## RULES 3.5 and 12.3: levels 5 and 6 of regions 6 to 8 may add one earlier feature, never two. 7-5 adds tunnels, 8-5 a bridge.
 const EXTRA_FEATURES: Dictionary = {"r7_l5": "tunnel", "r8_l5": "bridge"}
 ## RULES 12.2: the level where each feature first appears, as that region's first level.
 const NEW_FEATURES: Dictionary = {"tunnel": "r5_l1", "bridge": "r6_l1", "slide": "r7_l1", "stump": "r8_l1"}
 ## RULES 12.5: at most 6 of each of these creatures in one wave, with the level's Twist, boss summons not counted.
-const CAPPED_CREATURES: Array[StringName] = [&"mistwisp", &"hootling"]
+## EXPANSION2 7.8 adds the Potlid, the Drumkin and the Leafcloak.
+const CAPPED_CREATURES: Array[StringName] = [&"mistwisp", &"hootling", &"potlid", &"drumkin", &"leafcloak"]
 const CAPPED_MOST: int = 6
 
 ## RULES 3.1 and 3.4: map rows and build spots per region, and entrances per region (12.3).
+## Region 9 follows EXPANSION2 2.9.
 const REGION_ROWS: Dictionary = {"lantern_hill": [8, 11], "millbrook": [10, 13], "willow_fen": [10, 13], "moonspire_keep": [10, 13], "hollow_lanes": [10, 13], "russet_orchards": [10, 13],
-	"frostpine_ridge": [10, 13], "starglen": [10, 13]}
+	"frostpine_ridge": [10, 13], "starglen": [10, 13], "copper_gorge": [14, 15]}
 const REGION_SPOTS: Dictionary = {"lantern_hill": [5, 7], "millbrook": [7, 9], "willow_fen": [8, 10], "moonspire_keep": [9, 11], "hollow_lanes": [9, 11], "russet_orchards": [10, 12],
-	"frostpine_ridge": [10, 12], "starglen": [11, 12]}
+	"frostpine_ridge": [10, 12], "starglen": [11, 12], "copper_gorge": [12, 15]}
 const REGION_ENTRANCES: Dictionary = {"lantern_hill": [1, 1], "millbrook": [1, 2], "willow_fen": [1, 2], "moonspire_keep": [2, 3], "hollow_lanes": [1, 2], "russet_orchards": [1, 2],
-	"frostpine_ridge": [1, 2], "starglen": [1, 3]}
+	"frostpine_ridge": [1, 2], "starglen": [1, 3], "copper_gorge": [1, 2]}
 ## RULES 12.3: region 5 has one entrance, then two from 5-5. Regions 6 and 7 have one on their first level, then two.
-## Region 8 has one on 8-1, then two, and three on 8-5.
+## Region 8 has one on 8-1, then two, and three on 8-5. Region 9 has one on 9-1 and 9-2, then two (EXPANSION2 8.3).
 const LEVEL_ENTRANCES: Dictionary = {"r5_l1": 1, "r5_l2": 1, "r5_l3": 1, "r5_l4": 1, "r5_l5": 2, "r5_l6": 2,
 	"r6_l1": 1, "r6_l2": 2, "r6_l3": 2, "r6_l4": 2, "r6_l5": 2, "r6_l6": 2,
 	"r7_l1": 1, "r7_l2": 2, "r7_l3": 2, "r7_l4": 2, "r7_l5": 2, "r7_l6": 2,
-	"r8_l1": 1, "r8_l2": 2, "r8_l3": 2, "r8_l4": 2, "r8_l5": 3, "r8_l6": 2}
+	"r8_l1": 1, "r8_l2": 2, "r8_l3": 2, "r8_l4": 2, "r8_l5": 3, "r8_l6": 2,
+	"r9_l1": 1, "r9_l2": 1, "r9_l3": 2, "r9_l4": 2, "r9_l5": 2, "r9_l6": 2}
 
 ## RULES 12.5: a new creature's first wave holds 3 to 5 of it. A boss comes alone.
 const FIRST_WAVE_COUNT: Array[int] = [3, 5]
-## docs/ARCHITECTURE.md 2.4 spawn bound, and RULES 12.5's aim for a readable screen.
+## docs/ARCHITECTURE.md 2.4 spawn bound, and RULES 12.5's aim for a readable screen. EXPANSION2 7.8 allows 100 on
+## maps of 17 rows or more.
 const SPAWN_BOUND: int = 120
 const SPAWN_AIM: int = 80
+const SPAWN_AIM_TALL: int = 100
+const SPAWN_AIM_TALL_FROM_ROWS: int = 17
 ## RULES 12.5: a level lasts 5 to 10 minutes at 1x, counting the wave phases with no
-## early calls plus 15 s for each build phase. Only the floor is checked here.
+## early calls plus 15 s for each build phase, and 8 to 12 from region 9 on. Only the floor is checked here.
 const LENGTH_MS: Array[int] = [5 * 60 * 1000, 10 * 60 * 1000]
+const LONG_LENGTH_MS: Array[int] = [8 * 60 * 1000, 12 * 60 * 1000]
+## The first region, counted from 1, whose levels last 8 to 12 minutes and follow EXPANSION2.md.
+const SECOND_EXPANSION_REGION: int = 9
 const BUILD_MS: int = 15 * 1000
 
 var catalog: Catalog = null
@@ -213,6 +250,18 @@ func before_each() -> void:
 
 func _level(id: String) -> LevelData:
 	return levels.get(id, null) as LevelData
+
+
+## The region a level is in, counted from 1 in campaign order, or 0 for a level campaign.json does not list.
+func _region_number(id: String) -> int:
+	var data: Variant = Files.campaign()
+	if not (data is Dictionary) or not (data.get("regions") is Array):
+		return 0
+	var regions: Array = data["regions"]
+	for i: int in regions.size():
+		if regions[i] is Dictionary and (regions[i].get("levels", []) as Array).has(id):
+			return i + 1
+	return 0
 
 
 ## The creature kinds in one wave, in group order, without repeats.
@@ -375,7 +424,8 @@ func test_spawn_bound_holds() -> void:
 				var split: int = 0 if enemy == null else enemy.split_count
 				total += group.count * (1 + split)
 			assert_true(total <= SPAWN_BOUND, "%s wave %d spawns %d, the bound is %d" % [id, i + 1, total, SPAWN_BOUND])
-			assert_true(total <= SPAWN_AIM, "%s wave %d spawns %d, RULES 12.5 aims for %d or fewer" % [id, i + 1, total, SPAWN_AIM])
+			var aim: int = SPAWN_AIM_TALL if level.rows >= SPAWN_AIM_TALL_FROM_ROWS else SPAWN_AIM
+			assert_true(total <= aim, "%s wave %d spawns %d, RULES 12.5 aims for %d or fewer" % [id, i + 1, total, aim])
 
 
 ## Every way to place up to `left` gates on the sockets, the empty set included.
@@ -458,7 +508,8 @@ func test_longest_unslowed_play_is_at_least_5_minutes() -> void:
 				var last_ms: int = (group.at_tick + (group.count - 1) * group.every_ticks) * Sim.MS_PER_TICK
 				end_ms = maxi(end_ms, last_ms + _stay_ms(enemy, longest[group.entrance], level.gates))
 			total_ms += end_ms
-		assert_true(total_ms >= LENGTH_MS[0], "%s: the longest unslowed play is %.1f min, RULES 12.5 asks at least 5" % [id, total_ms / 60000.0])
+		var floor_ms: int = LONG_LENGTH_MS[0] if _region_number(id) >= SECOND_EXPANSION_REGION else LENGTH_MS[0]
+		assert_true(total_ms >= floor_ms, "%s: the longest unslowed play is %.1f min, RULES 12.5 asks at least %d" % [id, total_ms / 60000.0, floor_ms / 60000])
 
 
 func test_star3_follows_rules_12_4() -> void:
@@ -561,7 +612,8 @@ func test_a_highlighted_spot_sees_the_open_route() -> void:
 			short_reach = catalog.enemy(SET_BACK_HIGHLIGHT[id]).yawn_reach
 		for tower: StringName in level.towers:
 			var type: TowerType = catalog.tower(tower)
-			if type == null or type.kind == &"boost":
+			# A Bakery boosts and a Tinker's Shed mends towers: their reach is for towers, not road.
+			if type == null or type.kind == &"boost" or type.kind == &"mend":
 				continue
 			var reach: int = type.stats(1, -1).reach
 			if reach <= short_reach:
@@ -1200,3 +1252,279 @@ static func _distance_to_line(point: Vector2, from: Vector2, to: Vector2) -> flo
 	var along: Vector2 = to - from
 	var t: float = clampf((point - from).dot(along) / along.length_squared(), 0.0, 1.0)
 	return point.distance_to(from + along * t)
+
+
+## EXPANSION2 8.3 and RULES 5.16: from region 9 on, each level has its planned rows, build spots and top tier.
+## Every other level keeps the top tier of 3, so regions 1 to 8 play exactly as before (docs/ARCHITECTURE.md 15.2).
+func test_rows_spots_and_top_tier_follow_expansion2_8_3() -> void:
+	for id: String in order:
+		var level: LevelData = _level(id)
+		if level == null:
+			continue
+		if not A13_PLAN.has(id):
+			assert_eq(level.top_tier, LevelData.TOP_TIER_MIN, "%s keeps the top tier of 3" % id)
+			assert_true(_region_number(id) < SECOND_EXPANSION_REGION, "%s has a row in A13_PLAN" % id)
+			continue
+		var plan: Dictionary = A13_PLAN[id]
+		assert_eq(level.rows, int(plan["rows"]), "%s rows" % id)
+		assert_eq(level.spots.size(), int(plan["spots"]), "%s build spots" % id)
+		assert_eq(level.top_tier, int(plan["top_tier"]), "%s top tier" % id)
+
+
+## Every tower a level offers climbs to the level's top tier (docs/ARCHITECTURE.md 15.2, 15.17).
+func test_every_offered_tower_has_the_levels_tiers() -> void:
+	for id: String in order:
+		var level: LevelData = _level(id)
+		if level == null:
+			continue
+		for tower: StringName in level.towers:
+			var type: TowerType = catalog.tower(tower)
+			assert_true(type != null and type.top_tier() >= level.top_tier, "%s: %s climbs to tier %d" % [id, tower, level.top_tier])
+
+
+## docs/ARCHITECTURE.md 15.5: a level has tower damage exactly when some creature its waves bring hurts towers,
+## counting what it splits into, summons or releases. Regions 1 to 8 never have it (Bart, 2026-12-02).
+func test_tower_damage_exactly_when_a_creature_hurts_towers() -> void:
+	var with_damage: int = 0
+	for id: String in order:
+		var level: LevelData = _level(id)
+		if level == null:
+			continue
+		var hurts: bool = false
+		for wave: WaveData in level.waves:
+			for group: WaveGroup in wave.groups:
+				if catalog.hurts_towers(group.enemy):
+					hurts = true
+		assert_eq(level.tower_damage, hurts, "%s: tower damage is on exactly when a creature hurts towers" % id)
+		if level.tower_damage:
+			with_damage += 1
+			assert_true(_region_number(id) >= SECOND_EXPANSION_REGION, "%s: no tower damage before region 9" % id)
+			for tower: StringName in level.towers:
+				var type: TowerType = catalog.tower(tower)
+				assert_true(type != null and type.stats(1, -1).health > 0, "%s: %s has health" % [id, tower])
+	assert_true(with_damage >= 1, "some level has tower damage, so the rule is exercised")
+
+
+## EXPANSION2 8.2, the towers a level of regions 9 to 16 offers: at most 12; the Tinker's Shed and the Gingerbread House
+## only where creatures hurt towers; the Gatehouse only where gate breakers come; and on a level whose waves bring
+## flyers, at least three attacking towers that hit them. (Rule 6, two attacking kinds left by star 3, is checked above.)
+const MOST_TOWERS: int = 12
+const DAMAGE_ONLY_TOWERS: Array[StringName] = [&"tinkers_shed", &"gingerbread_house"]
+const FLYER_ANSWERS: int = 3
+
+
+func test_tower_lists_follow_expansion2_8_2() -> void:
+	var checked: int = 0
+	for id: String in order:
+		var level: LevelData = _level(id)
+		if level == null or _region_number(id) < SECOND_EXPANSION_REGION:
+			continue
+		checked += 1
+		assert_true(level.towers.size() <= MOST_TOWERS, "%s offers %d towers, at most %d" % [id, level.towers.size(), MOST_TOWERS])
+		for tower: StringName in DAMAGE_ONLY_TOWERS:
+			if level.towers.has(tower):
+				assert_true(level.tower_damage, "%s offers %s only with tower damage" % [id, tower])
+		var breakers: bool = false
+		var flyers: bool = false
+		for wave: WaveData in level.waves:
+			for group: WaveGroup in wave.groups:
+				var enemy: EnemyType = catalog.enemy(group.enemy)
+				if enemy == null:
+					continue
+				breakers = breakers or enemy.break_ms > 0
+				flyers = flyers or _brings_flyers(enemy)
+		if level.towers.has(&"gatehouse"):
+			assert_true(breakers, "%s offers the Gatehouse only where gate breakers come" % id)
+		if flyers:
+			var answers: int = 0
+			for tower: StringName in level.towers:
+				var type: TowerType = catalog.tower(tower)
+				if type != null and type.kind == &"attack" and type.stats(1, -1).hits_air:
+					answers += 1
+			assert_true(answers >= FLYER_ANSWERS, "%s brings flyers and offers %d towers that hit them" % [id, answers])
+	assert_true(checked >= 1, "some level is in region 9 or later, so the rules are exercised")
+
+
+## A flyer, or a creature that splits into, summons or releases one.
+func _brings_flyers(enemy: EnemyType) -> bool:
+	if enemy.flying:
+		return true
+	for other: Variant in [enemy.split_into, enemy.summon.get("enemy", &""), enemy.release.get("enemy", &"")]:
+		var type: EnemyType = catalog.enemy(StringName(str(other)))
+		if type != null and type.flying:
+			return true
+	return false
+
+
+## RULES 12.5 and EXPANSION2 8.3: on a level with tower damage, a creature that hurts towers comes in at least one wave
+## of every four waves in a row, so repairs stay part of the level.
+const HURT_EVERY: int = 4
+
+
+func test_a_creature_that_hurts_towers_comes_every_four_waves() -> void:
+	for id: String in order:
+		var level: LevelData = _level(id)
+		if level == null or not level.tower_damage:
+			continue
+		var hurting: Array[bool] = []
+		for wave: WaveData in level.waves:
+			var hurts: bool = false
+			for group: WaveGroup in wave.groups:
+				if catalog.hurts_towers(group.enemy):
+					hurts = true
+			hurting.append(hurts)
+		for start: int in range(0, maxi(1, hurting.size() - HURT_EVERY + 1)):
+			var any: bool = false
+			for i: int in range(start, mini(start + HURT_EVERY, hurting.size())):
+				if hurting[i]:
+					any = true
+			assert_true(any, "%s: waves %d to %d bring no creature that hurts towers" % [id, start + 1, mini(start + HURT_EVERY, hurting.size())])
+
+
+## RULES 12.5 and EXPANSION2 12.3: on a map with tower damage, build spots stand right beside the road (within 1.5 tiles
+## of a road tile), one tile back (up to 2.5) and two tiles back (further), so the reach of each attacker decides which
+## spots are safe.
+const BESIDE_REACH: int = 150
+const ONE_BACK_REACH: int = 250
+
+
+func test_damage_maps_have_spots_at_every_distance_from_the_road() -> void:
+	for id: String in order:
+		var level: LevelData = _level(id)
+		if level == null or not level.tower_damage:
+			continue
+		var counts: Array[int] = [0, 0, 0]
+		for spot: Vector2i in level.spots:
+			var near: int = _nearest_road(level, spot)
+			if near <= BESIDE_REACH * BESIDE_REACH:
+				counts[0] += 1
+			elif near <= ONE_BACK_REACH * ONE_BACK_REACH:
+				counts[1] += 1
+			else:
+				counts[2] += 1
+		assert_true(counts[0] >= 1 and counts[1] >= 1 and counts[2] >= 1, "%s: spots beside, one back and two back from the road: %s" % [id, counts])
+
+
+## The squared distance, in hundredths of a tile, from a cell's center to the nearest road tile's center.
+func _nearest_road(level: LevelData, cell: Vector2i) -> int:
+	var best: int = 1 << 30
+	for r: int in level.rows:
+		for c: int in Sim.MAP_COLUMNS:
+			if level.is_road(Vector2i(c, r)):
+				var dx: int = (c - cell.x) * 100
+				var dy: int = (r - cell.y) * 100
+				best = mini(best, dx * dx + dy * dy)
+	return best
+
+
+## EXPANSION2 8.4, 9-4 and 9-6: "A spot two tiles from the road." The highlighted spot is exactly two tiles from the
+## nearest road tile, so it is out of reach of the creature's attack from every road tile: the Gnawler's bite on 9-4,
+## Rumblefoot's stomp on 9-6.
+const OUT_OF_REACH_HIGHLIGHT: Dictionary = {"r9_l4": &"gnawler", "r9_l6": &"rumblefoot"}
+
+
+func test_the_two_tiles_back_highlights_are_out_of_attack_reach() -> void:
+	for id: String in OUT_OF_REACH_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		var enemy: EnemyType = catalog.enemy(OUT_OF_REACH_HIGHLIGHT[id])
+		assert_true(level != null and enemy != null and not enemy.tower_attack.is_empty(), "%s and the %s load" % [id, OUT_OF_REACH_HIGHLIGHT[id]])
+		if level == null or enemy == null or enemy.tower_attack.is_empty():
+			continue
+		assert_eq(level.kind_at(level.hint_cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		var reach: int = int(enemy.tower_attack["reach"])
+		var near: int = _nearest_road(level, level.hint_cell)
+		assert_eq(near, 200 * 200, "%s: the highlighted spot %s is two tiles from the road" % [id, level.hint_cell])
+		assert_true(near > reach * reach, "%s: the highlighted spot %s is out of the %s's reach" % [id, level.hint_cell, OUT_OF_REACH_HIGHLIGHT[id]])
+
+
+## EXPANSION2 8.4, 9-5: "A spot beside the two spots nearest the road." A tier 1 Tinker's Shed on the highlighted spot
+## reaches at least two spots right beside the road, and the spot itself is out of a Gnawler's bite.
+const MEND_HIGHLIGHT: Array[String] = ["r9_l5"]
+
+
+func test_the_mend_highlight_reaches_two_spots_beside_the_road() -> void:
+	var shed: TowerType = catalog.tower(&"tinkers_shed")
+	var gnawler: EnemyType = catalog.enemy(&"gnawler")
+	assert_true(shed != null and gnawler != null, "the Tinker's Shed and the Gnawler load")
+	if shed == null or gnawler == null:
+		return
+	var mend_reach: int = shed.stats(1, -1).reach
+	var bite: int = int(gnawler.tower_attack.get("reach", 0))
+	for id: String in MEND_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		assert_true(level.towers.has(&"tinkers_shed"), "%s offers the Tinker's Shed" % id)
+		assert_eq(level.kind_at(level.hint_cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		assert_true(_nearest_road(level, level.hint_cell) > bite * bite, "%s: the highlighted spot is out of a bite" % id)
+		var mended: int = 0
+		for spot: Vector2i in level.spots:
+			var dx: int = (spot.x - level.hint_cell.x) * 100
+			var dy: int = (spot.y - level.hint_cell.y) * 100
+			if spot != level.hint_cell and dx * dx + dy * dy <= mend_reach * mend_reach and _nearest_road(level, spot) <= BESIDE_REACH * BESIDE_REACH:
+				mended += 1
+		assert_true(mended >= 2, "%s: a Tinker's Shed on %s reaches %d spots beside the road" % [id, level.hint_cell, mended])
+
+
+## RULES 12.4 and EXPANSION2 8.4: from region 9 on, no two levels in a row share a star 3 kind, 8-6 and 9-1 included.
+func test_star3_kinds_change_from_level_to_level_from_region_9() -> void:
+	var checked: int = 0
+	for i: int in range(1, order.size()):
+		if _region_number(order[i]) < SECOND_EXPANSION_REGION:
+			continue
+		var before: LevelData = _level(order[i - 1])
+		var level: LevelData = _level(order[i])
+		if before == null or level == null:
+			continue
+		checked += 1
+		assert_ne(level.star3.get("kind", &""), before.star3.get("kind", &""), "%s and %s share a star 3 kind" % [order[i - 1], order[i]])
+	assert_true(checked >= 1, "some level is in region 9 or later, so the rule is exercised")
+
+
+## RULES 13 and EXPANSION2 8.4: no level's Twist repeats its star 3: a tier cap, a tower ban or a gate count.
+const TWIST_OF_STAR3: Dictionary = {&"tier_at_most": "tier_cap", &"tower_ban": "ban_tower", &"gates_at_most": "set_gates"}
+
+
+func test_no_twist_repeats_its_star3_from_region_9() -> void:
+	for id: String in order:
+		var level: LevelData = _level(id)
+		if level == null or _region_number(id) < SECOND_EXPANSION_REGION:
+			continue
+		var kind: StringName = level.star3.get("kind", &"")
+		for effect: Dictionary in level.twist_effects:
+			if TWIST_OF_STAR3.get(kind, "") != effect["type"]:
+				continue
+			if kind == &"tower_ban":
+				assert_ne(StringName(str(effect["tower"])), level.star3.get("tower", &""), "%s: the Twist bans the tower star 3 bans" % id)
+			else:
+				fail("%s: the Twist %s repeats star 3 %s" % [id, effect["type"], kind])
+
+
+## EXPANSION2 8.4, 9-1: "The spot that sees the most road." No spot sees more road tiles within 2.5 tiles than the
+## highlighted one (RULES 12.6 step 1).
+const MOST_ROAD_HIGHLIGHT: Array[String] = ["r9_l1"]
+const SEEN_REACH: int = 250
+
+
+func test_the_most_road_highlight_sees_the_most_road() -> void:
+	for id: String in MOST_ROAD_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		assert_eq(level.kind_at(level.hint_cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		var seen: int = _road_seen(level, level.hint_cell)
+		for spot: Vector2i in level.spots:
+			assert_true(_road_seen(level, spot) <= seen, "%s: %s sees more road than the highlighted %s" % [id, spot, level.hint_cell])
+
+
+func _road_seen(level: LevelData, cell: Vector2i) -> int:
+	var seen: int = 0
+	for r: int in level.rows:
+		for c: int in Sim.MAP_COLUMNS:
+			var dx: int = (c - cell.x) * 100
+			var dy: int = (r - cell.y) * 100
+			if level.is_road(Vector2i(c, r)) and dx * dx + dy * dy <= SEEN_REACH * SEEN_REACH:
+				seen += 1
+	return seen

@@ -288,5 +288,62 @@
         {"cost": 400, "reach": 400, "hits": "air", "damage": 9, "reload_ms": 700, "targets": 3,
          "lure_ms": 4000, "health": 100}
       ]}
+   ]},
+  {"id": "firefly_jar", "name": "Firefly Jar", "plural": "Firefly Jars",
+   "info": "Its spark jumps from creature to creature. Hits walkers and flyers.",
+   "kind": "attack",
+   "tiers": [
+     {"cost": 120, "reach": 250, "hits": "both", "damage": 6, "reload_ms": 1000, "jumps": 2,
+      "jump_reach": 150, "health": 100},
+     {"cost": 130, "reach": 300, "hits": "both", "damage": 9, "reload_ms": 1000, "jumps": 2,
+      "jump_reach": 150, "health": 100}
+   ],
+   "specs": [
+     {"id": "firefly_swarm", "name": "Firefly Swarm", "info": "Its spark jumps four times.",
+      "cost": 230, "reach": 300, "hits": "both", "damage": 12, "reload_ms": 1000, "jumps": 4,
+      "jump_reach": 150, "health": 100,
+      "high_tiers": [
+        {"cost": 290, "reach": 300, "hits": "both", "damage": 17, "reload_ms": 1000, "jumps": 4,
+         "jump_reach": 150, "health": 100},
+        {"cost": 350, "reach": 350, "hits": "both", "damage": 23, "reload_ms": 1000, "jumps": 5,
+         "jump_reach": 150, "health": 100},
+        {"cost": 460, "reach": 350, "hits": "both", "damage": 30, "reload_ms": 1000, "jumps": 5,
+         "jump_reach": 150, "health": 100}
+      ]},
+     {"id": "far_flicker", "name": "Far Flicker",
+      "info": "A bigger spark that jumps further, even across the grass.",
+      "cost": 230, "reach": 300, "hits": "both", "damage": 18, "reload_ms": 1000, "jumps": 2,
+      "jump_reach": 250, "health": 100,
+      "high_tiers": [
+        {"cost": 290, "reach": 300, "hits": "both", "damage": 26, "reload_ms": 1000, "jumps": 2,
+         "jump_reach": 250, "health": 100},
+        {"cost": 350, "reach": 350, "hits": "both", "damage": 34, "reload_ms": 1000, "jumps": 2,
+         "jump_reach": 300, "health": 100},
+        {"cost": 460, "reach": 350, "hits": "both", "damage": 45, "reload_ms": 1000, "jumps": 2,
+         "jump_reach": 300, "health": 100}
+      ]}
+   ]},
+  {"id": "tinkers_shed", "name": "Tinker's Shed", "plural": "Tinker's Sheds",
+   "info": "Mends damaged towers near it during waves. Deals no damage.",
+   "kind": "mend",
+   "tiers": [
+     {"cost": 100, "reach": 150, "reload_ms": 1000, "mend": 3, "health": 100},
+     {"cost": 100, "reach": 200, "reload_ms": 1000, "mend": 5, "health": 100}
+   ],
+   "specs": [
+     {"id": "master_tinker", "name": "Master Tinker", "info": "Mends faster and reaches further.",
+      "cost": 190, "reach": 250, "reload_ms": 1000, "mend": 10, "health": 100,
+      "high_tiers": [
+        {"cost": 240, "reach": 250, "reload_ms": 1000, "mend": 12, "health": 100},
+        {"cost": 290, "reach": 250, "reload_ms": 1000, "mend": 15, "health": 100},
+        {"cost": 380, "reach": 250, "reload_ms": 1000, "mend": 18, "health": 100}
+      ]},
+     {"id": "patch_crew", "name": "Patch Crew", "info": "Mends every damaged tower in reach at once.",
+      "cost": 190, "reach": 200, "reload_ms": 1000, "mend": 3, "mend_all": true, "health": 100,
+      "high_tiers": [
+        {"cost": 240, "reach": 200, "reload_ms": 1000, "mend": 4, "mend_all": true, "health": 100},
+        {"cost": 290, "reach": 250, "reload_ms": 1000, "mend": 4, "mend_all": true, "health": 100},
+        {"cost": 380, "reach": 250, "reload_ms": 1000, "mend": 5, "mend_all": true, "health": 100}
+      ]}
    ]}
 ]}

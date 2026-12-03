@@ -3,7 +3,7 @@
 extends "res://tests/base_test.gd"
 ## GameData with 16 regions (docs/ARCHITECTURE.md 15.11, 15.15): the campaign takes as many
 ## regions as rules.json `region_stars` has values, up to 16. Each test works on a copy of the
-## real data, with the 48 levels spread over 16 regions of 3.
+## real data, with every level of the real campaign spread over 16 regions.
 
 const Fx: GDScript = preload("res://tests/save/fixtures/save_fixtures.gd")
 
@@ -35,15 +35,37 @@ func _edit_json(relative: String, change: Callable) -> void:
 	_put(relative, JSON.stringify(data))
 
 
-## Every level of the real campaign, in order, in regions of 3.
+## Every level of the real campaign, in order, in `count` regions. The real regions are split
+## until there are enough: the longest is cut in two, its first half before its second, so
+## each real region's last level stays the last of a region and run.json's tiers stay valid.
 static func _regions(count: int) -> Array:
-	var ids: Array = []
-	for region: Variant in (JSON.parse_string(FileAccess.get_file_as_string(Fx.DATA.path_join("levels/campaign.json"))) as Dictionary)["regions"]:
-		ids.append_array((region as Dictionary)["levels"])
+	var lists: Array[Array] = []
+	for region: Variant in _real_campaign():
+		lists.append((region as Dictionary)["levels"])
+	while lists.size() < count:
+		var longest: int = 0
+		for i: int in lists.size():
+			if lists[i].size() > lists[longest].size():
+				longest = i
+		var whole: Array = lists[longest]
+		var half: int = whole.size() / 2
+		lists[longest] = whole.slice(half)
+		lists.insert(longest, whole.slice(0, half))
 	var out: Array = []
-	for r: int in count:
-		out.append({"id": "region_%d" % (r + 1), "name": "Region %d" % (r + 1), "levels": ids.slice(r * 3, r * 3 + 3)})
+	for r: int in lists.size():
+		out.append({"id": "region_%d" % (r + 1), "name": "Region %d" % (r + 1), "levels": lists[r]})
 	return out
+
+
+static func _real_campaign() -> Array:
+	return (JSON.parse_string(FileAccess.get_file_as_string(Fx.DATA.path_join("levels/campaign.json"))) as Dictionary)["regions"]
+
+
+static func _real_level_count() -> int:
+	var count: int = 0
+	for region: Variant in _real_campaign():
+		count += ((region as Dictionary)["levels"] as Array).size()
+	return count
 
 
 static func _stars(count: int) -> Array:
@@ -61,7 +83,7 @@ func test_sixteen_regions_load() -> void:
 	print("  GameData.load_from with 16 regions: %d ms" % ((Time.get_ticks_usec() - start) / 1000))
 	assert_eq(game.problems, PackedStringArray())
 	assert_eq(game.campaign.size(), 16)
-	assert_eq(game.levels.size(), 48)
+	assert_eq(game.levels.size(), _real_level_count(), "every real level, each listed once")
 	assert_eq(game.catalog.rules.region_stars.size(), Catalog.MAX_REGIONS)
 	assert_not_null(game.run, "each run tier's level is still the last of a region")
 	var progress: Progress = Progress.new()

@@ -69,10 +69,10 @@ static func _ids(list: Array[StringName]) -> Array[String]:
 	return out
 
 
-## {"plan": {...}, "hash": String} for one seed at tier 0, or {} when the run cannot be built.
-static func entry(run_seed: int, data: RunData, catalog_value: Catalog) -> Dictionary:
-	var picks: Dictionary = MapAssembler.plan(run_seed, data)
-	var level: LevelData = MapAssembler.assemble(run_seed, data, catalog_value)
+## {"plan": {...}, "hash": String} for one seed at a content tier (0 by default), or {} when the run cannot be built.
+static func entry(run_seed: int, data: RunData, catalog_value: Catalog, tier: int = 0) -> Dictionary:
+	var picks: Dictionary = MapAssembler.plan(run_seed, data, tier)
+	var level: LevelData = MapAssembler.assemble(run_seed, data, catalog_value, tier)
 	if picks.is_empty() or level == null:
 		return {}
 	var packs: Array[StringName] = picks["packs"]
@@ -156,3 +156,33 @@ static func compute(files: Dictionary = {}) -> Dictionary:
 		"runs": runs,
 		"dailies": dailies,
 	}
+
+
+## What the tiers 1 to 4 golden file pins (E9.1): for each tier, the plan and level hash of run seeds
+## 1 to TIER_SEEDS and of the first TIER_DAYS daily seeds, and the card lists. Recorded with the build
+## before region 9 joined the run files, so tier 5 content never leaks into tiers 1 to 4 (RULES 14.9).
+const TIER_GOLDEN_PATH: String = "res://tests/run/fixtures/tiers_1_4_golden.json"
+const TIER_SEEDS: int = 40
+const TIER_DAYS: int = 10
+
+
+static func compute_tiers(data: RunData, cat: Catalog) -> Dictionary:
+	var out: Dictionary = {"format": 1}
+	for tier: int in range(1, RunData.NORMAL_TIERS + 1):
+		var runs: Dictionary = {}
+		for run_seed: int in range(1, TIER_SEEDS + 1):
+			runs[str(run_seed)] = entry(run_seed, data, cat, tier)
+		var dailies: Dictionary = {}
+		var listed: Array[String] = days()
+		for i: int in TIER_DAYS:
+			var item: Dictionary = entry(RunSeeds.daily_seed(listed[i]), data, cat, tier)
+			item["seed"] = RunSeeds.daily_seed(listed[i])
+			dailies[listed[i]] = item
+		out[str(tier)] = {
+			"pool_none": _ids(data.pool({}, tier)),
+			"pool_every": _ids(data.pool(EVERY_UNLOCK, tier)),
+			"card_ids": _ids(data.card_ids(tier)),
+			"runs": runs,
+			"dailies": dailies,
+		}
+	return out

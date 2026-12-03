@@ -176,9 +176,10 @@ static func _check_perk_effect(effect: Dictionary, tower: StringName, path: Stri
 
 
 ## True when the tower's kind has the stat (2.11): reach for any tower; damage and reload_ms
-## for an attacking tower; splash for an attacking tower without pulse, line or lure_ms and
-## targets for one without pulse or line (14.8); slow_pct for a Bell or an attacking tower with a slow on some tier or path;
-## boost_pct and boost_damage for a Bakery.
+## for an attacking tower; splash for an attacking tower without pulse, line, jumps or lure_ms and
+## targets for one without pulse, line or jumps (14.8, 15.7); slow_pct for a Bell or an attacking tower
+## with a slow on some tier or path; boost_pct and boost_damage for a Bakery. Every tier of every
+## path counts, tiers 4 to 6 too.
 static func has_stat(tower: TowerType, stat: String) -> bool:
 	match stat:
 		"reach":
@@ -194,11 +195,8 @@ static func has_stat(tower: TowerType, stat: String) -> bool:
 				return true
 			if tower.kind != &"attack":
 				return false
-			for tier: int in [1, 2]:
-				if tower.stats(tier, -1).slow_ms > 0:
-					return true
-			for spec: int in [0, 1]:
-				if tower.stats(3, spec).slow_ms > 0:
+			for block: TowerStats in _blocks(tower):
+				if block.slow_ms > 0:
 					return true
 			return false
 		"boost_pct", "boost_damage":
@@ -206,17 +204,26 @@ static func has_stat(tower: TowerType, stat: String) -> bool:
 	return false
 
 
-## True when some stat block of the tower has `pulse` or `line` (14.4), or, with
+## Every stat block of a tower: tiers 1 and 2, then each path's tier 3 and, from region 9, its
+## tiers 4 to 6.
+static func _blocks(tower: TowerType) -> Array[TowerStats]:
+	var out: Array[TowerStats] = []
+	for tier: int in [1, 2]:
+		var block: TowerStats = tower.stats(tier, -1)
+		if block != null:
+			out.append(block)
+	for tier: int in range(3, tower.top_tier() + 1):
+		for spec: int in [0, 1]:
+			var block: TowerStats = tower.stats(tier, spec)
+			if block != null:
+				out.append(block)
+	return out
+
+
+## True when some stat block of the tower has `pulse`, `line` or `jumps` (14.4, 15.7), or, with
 ## `area_only` false, also `lure_ms` (a lure tower has no splash).
 static func _has_block(tower: TowerType, area_only: bool) -> bool:
-	var blocks: Array[TowerStats] = []
-	for tier: int in [1, 2]:
-		blocks.append(tower.stats(tier, -1))
-	for spec: int in [0, 1]:
-		blocks.append(tower.stats(3, spec))
-	for block: TowerStats in blocks:
-		if block == null:
-			continue
+	for block: TowerStats in _blocks(tower):
 		if is_area_block(block):
 			return true
 		if not area_only:
@@ -226,12 +233,15 @@ static func _has_block(tower: TowerType, area_only: bool) -> bool:
 	return false
 
 
-## True when a stat block has `pulse` true or `line` above 0. A block without those fields (the
-## stats before regions 5 to 8) has neither, so this reads them by name and never fails on them.
+## True when a stat block has `pulse` true, `line` above 0 or `jumps` above 0. A block without
+## those fields (the stats before regions 5 to 9) has none, so this reads them by name and never
+## fails on them.
 static func is_area_block(block: Object) -> bool:
 	var pulse: Variant = block.get(&"pulse")
 	var line: Variant = block.get(&"line")
-	return (typeof(pulse) == TYPE_BOOL and pulse) or (typeof(line) == TYPE_INT and line > 0)
+	var jumps: Variant = block.get(&"jumps")
+	return (typeof(pulse) == TYPE_BOOL and pulse) or (typeof(line) == TYPE_INT and line > 0) \
+		or (typeof(jumps) == TYPE_INT and jumps > 0)
 
 
 ## Every tower not in the run's start has exactly one tower card, and no start tower has.

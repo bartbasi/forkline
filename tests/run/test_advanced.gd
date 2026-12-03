@@ -66,9 +66,13 @@ func test_without_the_block_there_is_no_advanced_run() -> void:
 	assert_null(RunSession.start(1, "", false, Ax.pool(plain, 5), plain, catalog, 5, true))
 
 
-func test_real_run_json_has_no_block_yet() -> void:
+func test_real_run_json_has_the_block_of_the_contract() -> void:
 	var real: Dictionary = Fx.read("res://data/runs/run.json")
-	assert_false((real as Dictionary).has("advanced"), "E9.1 adds it")
+	var want: Dictionary = Ax.advanced_block()
+	var have: Dictionary = real["advanced"]
+	assert_eq(have.size(), want.size(), "E9.1 added it, with the keys 15.7 writes")
+	for key: String in want.keys():
+		assert_eq(have.get(key), want[key], "advanced.%s" % key)
 
 
 func test_the_block_must_be_an_object_with_exactly_its_keys() -> void:

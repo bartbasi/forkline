@@ -97,5 +97,14 @@
    "info": "Hops ahead every 6 seconds. Can't be slowed. At half health, 6 Flitters fly out.",
    "health": 3600, "armor": 4, "speed": 35, "lives": 20, "bounty": 400, "boss": true,
    "blink_ms": 6000, "blink_tiles": 3, "wake_reach": 200,
-   "release": {"at_pct": 50, "enemy": "flitter", "count": 6, "gap_ms": 300}}
+   "release": {"at_pct": 50, "enemy": "flitter", "count": 6, "gap_ms": 300}},
+  {"id": "gnawler", "name": "Gnawler",
+   "info": "Bites the nearest tower within 1.5 tiles. Keep towers back, or pop it fast.",
+   "health": 70, "armor": 0, "speed": 90, "lives": 1, "bounty": 10,
+   "tower_attack": {"damage": 5, "reach": 150, "every_ms": 2000, "pick": "nearest"}},
+  {"id": "rumblefoot", "name": "Rumblefoot",
+   "info": "Stomps towers near it every 5 seconds. At half health, 4 Gnawlers come out.",
+   "health": 3600, "armor": 2, "speed": 35, "lives": 20, "bounty": 400, "boss": true,
+   "tower_attack": {"damage": 20, "reach": 150, "every_ms": 5000, "pick": "all"},
+   "release": {"at_pct": 50, "enemy": "gnawler", "count": 4, "gap_ms": 300}}
 ]}

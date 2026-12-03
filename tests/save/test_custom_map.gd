@@ -699,7 +699,11 @@ func test_unlocked_follows_cleared_levels_in_campaign_order() -> void:
 	var every: Dictionary = CustomMap.unlocked(game, progress)
 	assert_eq(every["chars"], CustomMap.CHARS)
 	assert_false((every["creatures"] as Array).has(&"puff"), "the Puff only comes out of Puffballs")
-	assert_eq(every["top_tier"], 3)
+	var highest: int = 3
+	for id: StringName in game.levels:
+		highest = maxi(highest, game.levels[id].top_tier)
+	assert_eq(every["top_tier"], highest, "the highest top tier of the campaign")
+	assert_eq(highest, 6, "region 9 levels upgrade through 6 tiers")
 
 
 func test_unlocked_takes_the_highest_top_tier() -> void:
@@ -757,13 +761,15 @@ func test_copy_a_level_on_every_campaign_level() -> void:
 	var game: GameData = _real()
 	var progress: Progress = Progress.new()
 	var count: int = 0
+	var tall: int = 0
 	for region: Dictionary in game.campaign:
 		for id: StringName in region["levels"]:
 			progress.record_level(id, 1)
 			var level: LevelData = game.levels[id]
 			var map: CustomMap = CustomMap.from_level(level, level.name)
 			if level.rows > CustomMap.ROWS_MAX:
-				assert_null(map, String(id))
+				assert_null(map, "%s has %d rows, so it does not copy" % [id, level.rows])
+				tall += 1
 				continue
 			assert_not_null(map, String(id))
 			if map == null:
@@ -777,7 +783,9 @@ func test_copy_a_level_on_every_campaign_level() -> void:
 			map.id = &"map_7"
 			var loaded: CustomMap = CustomMap.from_data(JSON.parse_string(JSON.stringify(map.to_data())))
 			assert_not_null(loaded, "%s copies to a map that loads" % id)
-	assert_eq(count, game.levels.size(), "every level of regions 1 to 8 copies")
+	assert_eq(count + tall, game.levels.size(), "every campaign level was tried")
+	assert_true(count >= 48, "every level of regions 1 to 8 fits and copies: %d" % count)
+	assert_true(tall > 0, "some region 9 levels are taller than a custom map")
 
 
 func test_copy_a_level_refuses_what_the_map_maker_cannot_hold() -> void:

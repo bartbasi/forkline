@@ -85,6 +85,7 @@ func _read(path: String, cap: int) -> Variant:
 ## creatures and one for each boss). The real run.json lists the tiers.
 func _files() -> Dictionary:
 	var files: Dictionary = Tx.files()
+	Tx.add_tier_5_packs(files)
 	files["runs/run.json"] = _read(RUN_PATH, 16384)
 	files["cards/cards.json"] = _read(CARDS_PATH, 262144)
 	return files
@@ -130,7 +131,7 @@ func test_wave_17_has_strength_260() -> void:
 
 func test_the_real_cards_are_the_34_of_the_contract_in_order() -> void:
 	var data: RunData = RunData.from_data(_files(), catalog)
-	assert_eq(data.cards.size(), CARDS.size() + TIER_1_CARDS.size() + TIER_2_CARDS.size() + TIER_3_CARDS.size() + TIER_4_CARDS.size(), "the 34 of tier 0, then 2 for each of tiers 1 to 4")
+	assert_eq(data.cards.size(), CARDS.size() + TIER_1_CARDS.size() + TIER_2_CARDS.size() + TIER_3_CARDS.size() + TIER_4_CARDS.size() + 4, "the 34 of tier 0, then 2 for each of tiers 1 to 4, then the 4 of tier 5 (test_tier_5.gd)")
 	var ids: Array[StringName] = data.card_ids()
 	for i: int in CARDS.size():
 		var want: Array = CARDS[i]
@@ -415,7 +416,7 @@ func test_the_real_tier_3_in_run_json() -> void:
 
 func test_the_real_tier_4_in_run_json() -> void:
 	var data: RunData = RunData.from_data(_files(), catalog)
-	assert_eq(data.tiers.size(), 4)
+	assert_true(data.tiers.size() >= 4)
 	assert_eq(data.tiers[3]["level"], &"r8_l6")
 	assert_eq(data.tiers[3]["towers"], [&"moth_lantern"])
 	assert_eq(data.tiers[3]["creatures"], TIER_4_CREATURES)
@@ -908,7 +909,7 @@ func test_the_daily_follows_its_tier() -> void:
 	assert_not_null(data)
 	if data == null:
 		return
-	var tiers: int = data.tiers.size() + 1
+	var tiers: int = RunData.NORMAL_TIERS + 1
 	var differs: Array[int] = []
 	differs.resize(tiers)
 	differs.fill(0)

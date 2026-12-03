@@ -37,8 +37,9 @@ const CAPPED_MOST: int = 6
 ## RULES 14.3: each content tier adds packs with its creatures in every band from the first band where a
 ## pack can show them, plus two band 6 packs for its boss. A band 2 pack already shows its three new
 ## creatures, one a wave, so no wave is left to show a tier creature as if new: the packs of every tier
-## start in band 3, the Mossbud and the Sleepyhead of band 2 included.
-const TIER_FIRST_BAND: Dictionary = {1: 3, 2: 3, 3: 3, 4: 3}
+## start in band 3, the Mossbud and the Sleepyhead of band 2 included. Tier 5's Gnawler, a band 2 creature,
+## first comes in band 3 packs too (EXPANSION2 11.3).
+const TIER_FIRST_BAND: Dictionary = {1: 3, 2: 3, 3: 3, 4: 3, 5: 3}
 ## RULES 14.2: which feature each map character belongs to.
 const FEATURE_KINDS: Dictionary = {"T": "tunnel", "X": "bridge", "^": "slide", "v": "slide", "<": "slide", ">": "slide", "P": "stump", "Q": "stump"}
 ## TUNING_R5.md 1.6: on a tunnel stack the best first gate adds at least this many steps outside tunnels.

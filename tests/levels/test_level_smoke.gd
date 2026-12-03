@@ -3,8 +3,10 @@
 extends "res://tests/base_test.gd"
 ## Every real level played on the real sim by the plain mixed recipe of RULES 12.6: the stand-in
 ## for a thoughtful first try. It is played once for every gate placement the level allows, and
-## its best placement must win on Normal, last 5 to 10 minutes at 1x (RULES 12.5) and be
-## repeatable. It proves each level plays through with no script errors. It does not judge
+## its best placement must win on Normal, last 5 to 10 minutes at 1x (8 to 12 from region 9 on,
+## RULES 12.5) and be repeatable. On a level whose top tier is above 3 the attackers climb on to it,
+## and on a level with tower damage the recipe repairs at the start of each build phase, as the
+## balance bots do (EXPANSION2 12.2). It proves each level plays through with no script errors. It does not judge
 ## balance beyond that: the balance bots in tools/balance/ do that.
 ## Each level prints one line: the best placement, lives left and the length.
 
@@ -14,8 +16,11 @@ const Files: GDScript = preload("res://tests/levels/fixtures/level_files.gd")
 const TICK_CAP: int = 20 * 60 * Sim.TICKS_PER_SECOND
 ## RULES 12.5 counts 15 s for each build phase when it measures a level's length.
 const BUILD_SECONDS: int = 15
-## RULES 12.5: a level lasts 5 to 10 minutes at 1x.
+## RULES 12.5: a level lasts 5 to 10 minutes at 1x, and 8 to 12 from region 9 on.
 const LENGTH_MINUTES: Array[float] = [5.0, 10.0]
+const LONG_LENGTH_MINUTES: Array[float] = [8.0, 12.0]
+## The first region, counted from 1, whose levels follow EXPANSION2.md.
+const SECOND_EXPANSION_REGION: int = 9
 ## RULES 12.6 step 4: the attacking towers in turn. The Firework Tower and the Moth Lantern join the turn
 ## only on a level whose waves bring flyers.
 const TURN: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"longbow_loft", &"bramble_cottage", &"snow_fort", &"firework_tower", &"moth_lantern"]
@@ -31,7 +36,8 @@ func before_each() -> void:
 
 
 ## RULES 12.6 steps 1 to 5: [{"cell", "type", "top"}] in build order, where top is the highest
-## tier the recipe buys. In region 1 it stops at tier 2. Bells and Scarecrows stay at tier 2.
+## tier the recipe buys. In region 1 it stops at tier 2. Bells and Scarecrows stay at tier 2. On a level whose top
+## tier is above 3, attackers climb to it, or to their own top tier when that is lower (PROGRESSION 6.1).
 func _recipe(level: LevelData, first_region: bool) -> Array[Dictionary]:
 	var ranked: Array[Vector2i] = _spot_order(level)
 	var bakery_cell: Vector2i = Vector2i(-1, -1)
@@ -68,7 +74,11 @@ func _recipe(level: LevelData, first_region: bool) -> Array[Dictionary]:
 			out.append({"cell": cell, "type": &"scarecrow", "top": 2})
 			scarecrow_done = true
 			continue
-		out.append({"cell": cell, "type": attackers[turn % attackers.size()], "top": 2 if first_region else 3})
+		var type: StringName = attackers[turn % attackers.size()]
+		var top: int = 2 if first_region else 3
+		if level.top_tier > LevelData.TOP_TIER_MIN:
+			top = mini(level.top_tier, catalog.tower(type).top_tier())
+		out.append({"cell": cell, "type": type, "top": top})
 		turn += 1
 	if bakery_cell != Vector2i(-1, -1):
 		out.append({"cell": bakery_cell, "type": &"bakery", "top": 2})
@@ -134,9 +144,10 @@ func _collect(level: LevelData, map: RoadMap, start: int, current: Array, out: A
 		_collect(level, map, i + 1, next, out)
 
 
-## RULES 12.6 step 6: buy strictly in order, only in build phases, waiting when too poor.
+## RULES 12.6 step 6: buy strictly in order, only in build phases, waiting when too poor. Every build, then every
+## tier 2, then every tier 3, and so on up to tier 6.
 func _buy(battle: Battle, plan: Array[Dictionary], cursor: Array[int]) -> void:
-	while cursor[0] < plan.size() * 3:
+	while cursor[0] < plan.size() * LevelData.TOP_TIER_MAX:
 		var step: int = cursor[0] / plan.size()
 		var item: Dictionary = plan[cursor[0] % plan.size()]
 		if step + 1 > int(item["top"]):
@@ -148,8 +159,10 @@ func _buy(battle: Battle, plan: Array[Dictionary], cursor: Array[int]) -> void:
 			done = battle.place_tower(cell, item["type"])
 		elif step == 1:
 			done = battle.upgrade_tower(cell)
-		else:
+		elif step == 2:
 			done = battle.upgrade_tower(cell, 0)
+		else:
+			done = battle.upgrade_tower(cell, -1)
 		if done == &"too_poor":
 			return
 		cursor[0] += 1
@@ -166,6 +179,8 @@ func _play(level: LevelData, plan: Array[Dictionary], gates: Array) -> Dictionar
 	var cursor: Array[int] = [0]
 	var wave1_lives: int = -1
 	while battle.phase == Battle.Phase.BUILD and battle.tick < TICK_CAP:
+		if level.tower_damage:
+			_repair(battle)
 		_buy(battle, plan, cursor)
 		if battle.start_next_wave() != Battle.DONE:
 			break
@@ -177,6 +192,16 @@ func _play(level: LevelData, plan: Array[Dictionary], gates: Array) -> Dictionar
 	return {"won": battle.phase == Battle.Phase.WON, "lost": battle.phase == Battle.Phase.LOST,
 		"lives": int(result["lives_left"]), "cleared": int(result["waves_cleared"]), "ticks": battle.tick,
 		"waves": battle.wave_count(), "wave1_lives": wave1_lives, "digest": JSON.stringify(battle.to_data()).hash()}
+
+
+## EXPANSION2 12.2, the bots' repair rule: Repair all when it can pay; else tower by tower in spot order while gold
+## lasts, stopping at the first one it cannot pay.
+func _repair(battle: Battle) -> void:
+	if battle.repair_all_cost() <= 0 or battle.repair_all() == Battle.DONE:
+		return
+	for spot: Vector2i in battle.level.spots:
+		if battle.repair_cost(spot) > 0 and battle.repair_tower(spot) == &"too_poor":
+			return
 
 
 func _better(a: Dictionary, b: Dictionary) -> bool:
@@ -192,6 +217,10 @@ func _better(a: Dictionary, b: Dictionary) -> bool:
 func test_the_plain_mixed_recipe_wins_every_level_in_5_to_10_minutes() -> void:
 	var regions: Dictionary = Files.region_of()
 	var first_region: String = str(regions.get("r1_l1", ""))
+	var region_names: Array[String] = []
+	for id: String in Files.campaign_order():
+		if not region_names.has(str(regions.get(id, ""))):
+			region_names.append(str(regions.get(id, "")))
 	for id: String in Files.campaign_order():
 		var level: LevelData = Files.level(id, catalog)
 		assert_not_null(level, "%s loads" % id)
@@ -212,11 +241,14 @@ func test_the_plain_mixed_recipe_wins_every_level_in_5_to_10_minutes() -> void:
 		if best.is_empty():
 			continue
 		var minutes: float = (float(best["ticks"]) / Sim.TICKS_PER_SECOND + BUILD_SECONDS * int(best["waves"])) / 60.0
+		var length: Array[float] = LENGTH_MINUTES
+		if region_names.find(str(regions.get(id, ""))) + 1 >= SECOND_EXPANSION_REGION:
+			length = LONG_LENGTH_MINUTES
 		assert_true(bool(best["won"]), "%s: the plain mixed recipe wins on Normal at its best gates (RULES 12.6)" % id)
 		assert_true(int(best["wave1_lives"]) > 0, "%s: the recipe survives wave 1" % id)
 		if bool(best["won"]):
 			assert_eq(int(best["cleared"]), int(best["waves"]), "%s: a win clears every wave" % id)
-			assert_true(minutes >= LENGTH_MINUTES[0] and minutes <= LENGTH_MINUTES[1], "%s: the recipe's win lasts %.1f min at 1x, RULES 12.5 asks 5 to 10" % [id, minutes])
+			assert_true(minutes >= length[0] and minutes <= length[1], "%s: the recipe's win lasts %.1f min at 1x, RULES 12.5 asks %d to %d" % [id, minutes, int(length[0]), int(length[1])])
 		var again: Dictionary = _play(level, plan, best_gates)
 		assert_eq(again.get("digest", 0), best["digest"], "%s: the same play gives the same battle" % id)
 		print("    %s: %s with gates %s, %d lives left, %d of %d waves cleared, %.1f min at 1x with %d s per build phase" % [
