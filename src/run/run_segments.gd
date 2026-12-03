@@ -11,7 +11,7 @@ extends RefCounted
 const KINDS: PackedStringArray = ["top", "middle", "bottom"]
 const INDEX_MAX: int = 256
 ## Road cells: the plain ones and the map features (docs/ARCHITECTURE.md 14.2).
-const ROAD_CHARS: String = "#G1234BTX^v<>PQ"
+const ROAD_CHARS: String = "#G1234BTX^v<>PQS"
 
 
 ## The ids listed in index.json, or [] with problems. Missing is reported by the caller.

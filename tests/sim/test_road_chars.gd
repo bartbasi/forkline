@@ -15,7 +15,7 @@ func _kind_of(ch: String) -> LevelData.Kind:
 
 
 func test_the_three_lists_hold_the_same_characters_contract_14_2() -> void:
-	assert_eq(LevelData.ROAD_CHARS, "#G1234BTX^v<>PQ")
+	assert_eq(LevelData.ROAD_CHARS, "#G1234BTX^v<>PQS")
 	assert_eq(MapArt.ROAD_CHARS, LevelData.ROAD_CHARS, "MapArt")
 	assert_eq(RunSegments.ROAD_CHARS, LevelData.ROAD_CHARS, "RunSegments")
 	for i: int in LevelData.ROAD_CHARS.length():
@@ -47,7 +47,7 @@ func test_each_road_character_has_its_kind() -> void:
 		"#": LevelData.Kind.ROAD, "G": LevelData.Kind.SOCKET, "B": LevelData.Kind.BASE,
 		"1": LevelData.Kind.ENTRANCE, "2": LevelData.Kind.ENTRANCE, "3": LevelData.Kind.ENTRANCE, "4": LevelData.Kind.ENTRANCE,
 	}
-	for ch: String in "TX^v<>PQ":
+	for ch: String in "TX^v<>PQS":
 		want[ch] = LevelData.Kind.ROAD
 	assert_eq(want.size(), LevelData.ROAD_CHARS.length())
 	for ch: String in want:

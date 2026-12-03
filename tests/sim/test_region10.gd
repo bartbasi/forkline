@@ -147,7 +147,7 @@ func test_hostile_decoys_are_refused() -> void:
 	for tower: Dictionary in files[0]["towers"]:
 		if tower["id"] == "gingerbread_house":
 			tower["kind"] = "wall"
-	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend, decoy, well or hold"))
+	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend, decoy, well, hold or guard"))
 
 
 func test_hostile_cloaks_are_refused() -> void:
@@ -197,7 +197,7 @@ func test_max_spots_counts_hilltops() -> void:
 
 
 func test_map_shape_counts_hilltops() -> void:
-	assert_eq(MapShape.CODES, [&"tunnels", &"bridges", &"slides", &"hilltops"] as Array[StringName], "after slides")
+	assert_eq(MapShape.CODES.slice(0, 4), [&"tunnels", &"bridges", &"slides", &"hilltops"] as Array[StringName], "after slides")
 	assert_eq(MapShape.CASES[&"hilltops"], [&"many", &"share"])
 	assert_eq(MapShape.MAX_HILLTOPS, 4)
 	assert_eq(MapShape.problems(LevelData.of_grid(PackedStringArray(Hx.HILL_GRID))), [] as Array[Dictionary])

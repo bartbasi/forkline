@@ -285,7 +285,7 @@ func test_the_fixture_and_map_shape_agree_on_broken_campaign_maps() -> void:
 	assert_eq(differ, 0, "broken copies where the two differ, of %d" % compared)
 	assert_true(compared >= 3000, "%d broken copies compared" % compared)
 	for code: StringName in MapShape.CODES:
-		if code == MapShape.HILLTOPS:
-			continue # No broken copy adds a hilltop. tests/sim/test_region10.gd covers its cases.
+		if code == MapShape.HILLTOPS or code == MapShape.STONES:
+			continue # No broken copy adds a hilltop or stones. tests/sim/test_region10.gd and test_region13.gd cover their cases.
 		for case: StringName in MapShape.CASES[code]:
 			assert_true(seen.has("%s/%s" % [code, case]), "some broken copy breaks %s %s" % [code, case])

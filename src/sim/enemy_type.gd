@@ -60,3 +60,6 @@ var burst: Dictionary = {}
 ## or {} for none.
 var drum: Dictionary = {}
 var steal: int = 0                                     # 15.21: at the base it takes this much gold (lives 0); 0 for none
+## 15.21, 15.22: a walker that climbs closed gates that are not sturdy, on the breaker route:
+## &"over", or &"break" to break each as it leaves it; &"" for none. A climber has break_ms.
+var climb: StringName = &""

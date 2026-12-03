@@ -5,13 +5,15 @@ extends RefCounted
 ## One checked level or assembled run map (docs/ARCHITECTURE.md 2.3, 2.4). Read only.
 
 enum Kind { SCENERY, ROAD, SOCKET, SPOT, ENTRANCE, BASE }
-## Map features (docs/ARCHITECTURE.md 14.2, RULES 3.5 to 3.9). Each is a road tile.
-enum Feature { NONE, TUNNEL, BRIDGE, SLIDE, STUMP }
+## Map features (docs/ARCHITECTURE.md 14.2, 15.20, RULES 3.5 to 3.9, 3.11). Each is a road tile.
+## STONES comes last, so the others keep their numbers.
+enum Feature { NONE, TUNNEL, BRIDGE, SLIDE, STUMP, STONES }
 const FORMAT: int = 1
-## `H` is a build spot on a hilltop (docs/ARCHITECTURE.md 15.20): a spot, not road.
-const GRID_CHARS: String = ".#Go1234BTX^v<>PQH"
+## `H` is a build spot on a hilltop and `S` a road tile of stepping stones
+## (docs/ARCHITECTURE.md 15.20).
+const GRID_CHARS: String = ".#Go1234BTX^v<>PQHS"
 ## The characters kind_at() gives ROAD, SOCKET, ENTRANCE or BASE for.
-const ROAD_CHARS: String = "#G1234BTX^v<>PQ"
+const ROAD_CHARS: String = "#G1234BTX^v<>PQS"
 const MAX_TOWER_KINDS: int = 32                        # the towers a level offers; 10 before A13 (15.11)
 const MAX_SPOTS: int = 32                              # 24 before A13 (15.3)
 const MAX_SOCKETS: int = 8
@@ -131,7 +133,7 @@ func kind_at(cell: Vector2i) -> Kind:
 			return Kind.BASE
 		49, 50, 51, 52:  # "1" to "4"
 			return Kind.ENTRANCE
-		84, 88, 94, 118, 60, 62, 80, 81:  # the features: "T", "X", "^", "v", "<", ">", "P", "Q"
+		84, 88, 94, 118, 60, 62, 80, 81, 83:  # the features: "T", "X", "^", "v", "<", ">", "P", "Q", "S"
 			return Kind.ROAD
 	return Kind.SCENERY
 
@@ -149,6 +151,8 @@ func feature_at(cell: Vector2i) -> Feature:
 			return Feature.SLIDE
 		80, 81:  # "P", "Q"
 			return Feature.STUMP
+		83:  # "S" (15.20)
+			return Feature.STONES
 	return Feature.NONE
 
 

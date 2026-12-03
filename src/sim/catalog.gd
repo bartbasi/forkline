@@ -8,8 +8,9 @@ extends RefCounted
 const FORMAT: int = 1
 ## The tower kinds (2.6, 14.4). A13c's support kinds join with their regions (15.21):
 ## `mend`, the Tinker's Shed, with region 9; `decoy`, the Gingerbread House, with region 10;
-## `well`, the Wishing Well, and `hold`, the Cuckoo Clock, with region 12.
-const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright", "mend", "decoy", "well", "hold"]
+## `well`, the Wishing Well, and `hold`, the Cuckoo Clock, with region 12; `guard`, the
+## Gatehouse, with region 13.
+const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright", "mend", "decoy", "well", "hold", "guard"]
 const HITS: PackedStringArray = ["ground", "air", "both"]
 const MAX_TOWERS: int = 32
 const MAX_ENEMIES: int = 128                           # creatures and bosses (docs/ARCHITECTURE.md 15.11)
@@ -26,8 +27,10 @@ const ENEMY_OPTIONAL: PackedStringArray = [
 	"split_gap_ms", "break_ms", "summon", "speed_up", "release", "regrow", "regrow_ms", "mist", "dazzle",
 	"nap_ms", "dig_first_ms", "dig_every_ms", "dig_ms", "grow_pct", "grow_cap_pct", "yawn_ms", "yawn_reach",
 	"doze_ms", "blink_ms", "blink_tiles", "wake_reach", "tower_attack", "cloak", "lend", "cap_pct",
-	"burst", "drum", "steal",
+	"burst", "drum", "steal", "climb",
 ]
+## A climber's ways (docs/ARCHITECTURE.md 15.21).
+const CLIMBS: PackedStringArray = ["over", "break"]
 ## tower_attack's picks (docs/ARCHITECTURE.md 15.5).
 const PICKS: PackedStringArray = ["nearest", "costly", "all"]
 
@@ -113,7 +116,7 @@ func _read_towers(data: Variant, chk: DataCheck) -> void:
 		type.info = chk.text(item, "info", path, 80)
 		var kind_value: Variant = item.get("kind", "")
 		if not DataCheck.is_string(kind_value) or not TOWER_KINDS.has(String(kind_value)):
-			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright, mend, decoy, well or hold")
+			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright, mend, decoy, well, hold or guard")
 			continue
 		type.kind = StringName(String(kind_value))
 		var tiers: Array = chk.array(item, "tiers", path, 2, 2)
@@ -159,14 +162,17 @@ func _read_towers(data: Variant, chk: DataCheck) -> void:
 
 func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, chk: DataCheck) -> TowerStats:
 	var stats: TowerStats = TowerStats.new()
-	# 15.21: reach is required on every kind but decoy.
-	var required: PackedStringArray = ["cost"] if kind == &"decoy" else ["cost", "reach"]
+	# 15.21: reach is required on every kind but decoy, and on attack blocks without
+	# whole_map. A whole_map block holds no reach.
+	var whole_value: Variant = (data as Dictionary).get("whole_map", null) if typeof(data) == TYPE_DICTIONARY else null
+	var whole: bool = kind == &"attack" and typeof(whole_value) == TYPE_BOOL and bool(whole_value)
+	var required: PackedStringArray = ["cost"] if kind == &"decoy" or whole else ["cost", "reach"]
 	var optional: PackedStringArray = PackedStringArray()
 	match kind:
 		&"attack":
 			required.append_array(["hits", "damage", "reload_ms"])
 			optional.append_array(["splash", "targets", "pierce", "slow_pct", "slow_ms", "pulse", "line", "lure_ms",
-				"jumps", "jump_reach", "build_step", "build_max", "build_keep_ms", "peck", "sting", "sting_ms"])
+				"jumps", "jump_reach", "build_step", "build_max", "build_keep_ms", "peck", "sting", "sting_ms", "whole_map"])
 		&"slow":
 			required.append_array(["hits", "slow_pct", "slow_ms"])
 		&"boost":
@@ -188,6 +194,9 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 		&"hold":
 			# 15.21: the Cuckoo Clock, a beat tower that holds the creatures of its hits kind.
 			required.append_array(["hits", "reload_ms", "hold_ms"])
+		&"guard":
+			# 15.21: the Gatehouse. No hits, no beat, no targeting.
+			required.append("sturdy_pct")
 	# docs/ARCHITECTURE.md 15.5: a tower's health, for levels with tower damage.
 	if kind != &"decoy":
 		optional.append("health")
@@ -250,6 +259,9 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 	# as every other time a tower block holds.
 	stats.well_pct = chk.integer(item, "well_pct", path, 1, 1000)
 	stats.hold_ms = chk.integer(item, "hold_ms", path, 50, 60000, 50)
+	# 15.21: the Gatehouse's sturdy gates and the Dovecote's whole map.
+	stats.sturdy_pct = chk.integer(item, "sturdy_pct", path, 101, 1000)
+	stats.whole_map = chk.boolean(item, "whole_map", path)
 	# 14.4: one way of attacking at most, with no splash, and one target for pulses and lines.
 	var ways: int = (1 if stats.pulse else 0) + (1 if stats.line > 0 else 0) + (1 if stats.lure_ms > 0 else 0)
 	if ways > 1:
@@ -269,6 +281,9 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 		chk.fail(path, "build_step comes with one target and no splash, pulse, line or lure_ms")
 	if item.has("build_step") and item.has("jumps"):
 		chk.fail(path, "holds at most one of jumps and build_step")
+	# 15.21: whole_map comes with none of splash, pulse, line and lure_ms.
+	if stats.whole_map and (ways > 0 or stats.splash > 0):
+		chk.fail(path, "whole_map comes without splash, pulse, line or lure_ms")
 	# 15.21: at most one of the fields that say whom a tower aims at first. The Fox Den's
 	# pounce_pct joins them with region 15.
 	var firsts: int = (1 if item.has("lure_ms") else 0) + (1 if item.has("peck") else 0) + (1 if item.has("sting") else 0)
@@ -310,6 +325,10 @@ static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> 
 	for block: TowerStats in blocks:
 		if (block.sting > 0) != (blocks[0].sting > 0):
 			chk.fail(path, "sting is on every stat block or on none")
+			break
+	for block: TowerStats in blocks:
+		if block.whole_map != blocks[0].whole_map:
+			chk.fail(path, "whole_map is on every stat block or on none")
 			break
 	# 15.5: health is on every stat block of a tower or on none.
 	for block: TowerStats in blocks:
@@ -401,6 +420,17 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 		type.steal = chk.integer(item, "steal", path, 1, 100000)
 		if (type.lives == 0) != item.has("steal"):
 			chk.fail(path, "lives 0 comes only with steal, and steal only with lives 0")
+		# 15.21: a climber walks, and breaks the sturdy gates it meets in its break_ms.
+		if item.has("climb"):
+			var climb_value: Variant = item["climb"]
+			if not DataCheck.is_string(climb_value) or not CLIMBS.has(String(climb_value)):
+				chk.fail(DataCheck.join(path, "climb"), "must be over or break")
+			else:
+				type.climb = StringName(String(climb_value))
+			if not item.has("break_ms"):
+				chk.fail(path, "climb needs break_ms")
+			if type.flying:
+				chk.fail(path, "only walkers climb")
 		if type.id == &"":
 			continue
 		if _enemies.has(type.id):

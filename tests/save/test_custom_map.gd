@@ -202,14 +202,17 @@ func test_grid_characters_are_format_1_s_own() -> void:
 	assert_eq(CustomMap.CHARS, CustomMap.PLAIN + "".join(PackedStringArray(CustomMap.FEATURES)))
 	assert_false(CustomMap.CHARS.contains("H"), "no hilltops in format 1 (docs/ARCHITECTURE.md 15.20)")
 	assert_true(LevelData.GRID_CHARS.contains("H"), "though a level may hold them")
+	assert_false(CustomMap.CHARS.contains("S"), "no stepping stones in format 1 either")
+	assert_true(LevelData.GRID_CHARS.contains("S") and LevelData.ROAD_CHARS.contains("S"), "though a level may hold them")
 
 
 ## 15.20: the play check reads MapShape's codes of tunnels, bridges and slides, in its order,
-## and no hilltop code, since a custom map holds no `H`.
+## and neither the hilltop code nor the stones code, since a custom map holds no `H` and no `S`.
 func test_the_play_check_reads_no_hilltop_code() -> void:
 	assert_eq(CustomMap.SHAPE_CODES, [&"tunnels", &"bridges", &"slides"] as Array[StringName])
 	assert_eq(MapShape.CODES.slice(0, 3), CustomMap.SHAPE_CODES, "in MapShape's order")
 	assert_false(CustomMap.SHAPE_CODES.has(MapShape.HILLTOPS))
+	assert_false(CustomMap.SHAPE_CODES.has(MapShape.STONES))
 
 
 func test_top_tier_3_to_6() -> void:

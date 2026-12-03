@@ -54,7 +54,7 @@ func test_every_feature_character_loads_as_road_contract_14_2() -> void:
 	assert_eq(level.sockets, [Vector2i(5, 10)] as Array[Vector2i], "a feature is never a socket")
 	# Each character, one at a time, on the line map. Some of them cut the line (a slide
 	# that points off it), but none is an unknown character.
-	for ch: String in ["T", "X", "^", "v", "<", ">", "P", "Q"]:
+	for ch: String in ["T", "X", "^", "v", "<", ">", "P", "Q", "S"]:
 		var grid: Array = Fx.LINE_GRID.duplicate()
 		grid[4] = "...%s..." % ch
 		assert_false(_has(_problems(grid), "unknown character"), "%s is a known character" % ch)
@@ -65,7 +65,7 @@ func test_every_feature_character_loads_as_road_contract_14_2() -> void:
 	assert_true(_has(_problems(["...1...", "...#...", "...Z...", "...#...", "...#...", "...#...", "...#...", "...B..."]), "unknown character"), "Z is not")
 	for ch: String in LevelData.ROAD_CHARS:
 		assert_true(LevelData.GRID_CHARS.contains(ch), "%s is a grid character" % ch)
-	assert_eq(LevelData.ROAD_CHARS, "#G1234BTX^v<>PQ")
+	assert_eq(LevelData.ROAD_CHARS, "#G1234BTX^v<>PQS")
 
 
 func test_slide_dir_gives_each_arrow_its_way_out_contract_14_2() -> void:

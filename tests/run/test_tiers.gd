@@ -364,7 +364,7 @@ func test_a_pack_counts_what_its_creatures_summon_split_into_or_release() -> voi
 
 func test_segments_take_the_feature_characters_as_road() -> void:
 	assert_eq(RunSegments.ROAD_CHARS, LevelData.ROAD_CHARS, "one list of road characters")
-	assert_eq(RunSegments.ROAD_CHARS, "#G1234BTX^v<>PQ")
+	assert_eq(RunSegments.ROAD_CHARS, "#G1234BTX^v<>PQS")
 	assert_eq(data.segment(&"mid_stumps")["bottom_ports"], [3], "a stump counts as road too")
 	# A feature in the port rows counts as a road cell there.
 	assert_eq(data.segment(&"mid_tunnel")["bottom_ports"], [3])

@@ -4,4 +4,3 @@ extends TowerStats
 ## Stats with the whole map flag S20 will add (docs/ARCHITECTURE.md 15.21), for render checks. When the sim has
 ## it, delete this line and the fixture reads the sim's own.
 
-var whole_map: bool = false

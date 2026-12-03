@@ -4,4 +4,3 @@ extends GateState
 ## A gate with the sturdy share S20 will add (docs/ARCHITECTURE.md 15.22), for render checks. When the sim has
 ## it, delete this line and the fixture reads the sim's own.
 
-var sturdy_pct: int = 100

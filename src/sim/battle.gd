@@ -17,7 +17,9 @@ extends RefCounted
 ## hilltops, the Lighthouse's build up, the Gingerbread House (kind decoy) with decoys first
 ## and thorns, and cloaks (15.20, 15.22); from region 11, the Woodpecker Post's pecks, the
 ## Nettle Hut's stings, lends and the hit cap (15.22); from region 12, the Wishing Well, the
-## Cuckoo Clock's holds and rests, bursts, drums and steals (15.5, 15.22).
+## Cuckoo Clock's holds and rests, bursts, drums and steals (15.5, 15.22); from region 13,
+## stepping stones, the Gatehouse (kind guard) with its sturdy gates, the Dovecote's whole
+## map, and climbers (15.20, 15.22).
 
 enum Phase { BUILD, WAVE, WON, LOST }
 const FORMAT: int = 1
@@ -86,6 +88,12 @@ const REST_TICKS: int = 40
 ## What a hilltop adds to a tower's reach, in hundredths of a tile (docs/ARCHITECTURE.md
 ## 15.20, RULES 3.10): a RULES number no balance pass tunes, so not in rules.json.
 const HILLTOP_REACH: int = 50
+## How fast a walker moves on stepping stones, in percent (docs/ARCHITECTURE.md 15.20, RULES
+## 3.11): a RULES number no balance pass tunes, so not in rules.json.
+const STONE_PCT: int = 50
+## A whole map tower's reach squared (15.22): above any distance squared on a map of
+## MAP_ROWS_MAX rows, and far inside an int.
+const WHOLE_MAP_SQ: int = 1 << 62
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 const MAX_LIVES: int = 1000000
 const ID_CEILING: int = 2147483648                     # 2^31
@@ -173,6 +181,8 @@ var _free_dist: PackedInt32Array = PackedInt32Array()  # distances per node with
 var _closed_mask: PackedByteArray = PackedByteArray()  # per cell: 1 for a cell closed to walkers now
 # Map features (14.2, RULES 3.5). On a map with none, no rule below costs anything a tick.
 var _tunnel: PackedByteArray = PackedByteArray()       # per cell: 1 for a tunnel tile
+var _stones: PackedByteArray = PackedByteArray()       # per cell: 1 for a stepping stone tile (15.20)
+var _has_stones: bool = false                          # the map has stepping stones
 var _has_stumps: bool = false                          # the map has twin steps
 var _reach_features: bool = false                      # tunnels or stumps: walkers can be out of reach
 var _has_rings: bool = false                          # a working Bell or Scarecrow stands
@@ -313,6 +323,7 @@ func _setup(level_data: LevelData, stats: Catalog) -> void:
 	_head.resize(map.size())
 	_closed_mask.resize(map.size())
 	_tunnel.resize(map.size())
+	_stones.resize(map.size())
 	_misty.resize(map.size())
 	_wake_head.resize(map.size())
 	_aura_head.resize(map.size())
@@ -325,6 +336,9 @@ func _setup(level_data: LevelData, stats: Catalog) -> void:
 			LevelData.Feature.STUMP:
 				_has_stumps = true
 				_reach_features = true
+			LevelData.Feature.STONES:
+				_stones[i] = 1
+				_has_stones = true
 	_refund_pct = stats.rules.refund_pct
 	_damage = level_data.tower_damage
 
@@ -763,7 +777,8 @@ func enemy_numbers(id: int) -> Dictionary:
 	var type: EnemyType = catalog.enemy(enemy.type)
 	return {
 		"health": enemy.health, "max_health": enemy.max_health, "armor": enemy.armor,
-		"speed": enemy.speed * enemy.speed_pct * (100 - enemy.slow_pct) * (100 + enemy.drum_pct) / 1000000, "base_speed": enemy.speed,
+		"speed": enemy.speed * enemy.speed_pct * (100 - enemy.slow_pct) * (100 + enemy.drum_pct) * _stone_pct(enemy) / 100000000,
+		"base_speed": enemy.speed,
 		"flying": enemy.flying, "lives": enemy.lives, "bounty": enemy.bounty,
 		"heal": _scaled(type.heal, enemy.wave) if type.heal > 0 else 0,
 		"slow_pct": enemy.slow_pct, "slow_ms": enemy.slow_ticks * Sim.MS_PER_TICK,
@@ -797,7 +812,12 @@ func closed_cells() -> Array[Vector2i]:
 
 ## Route lines (docs/ARCHITECTURE.md 4.8), one entry per entrance. "The next wave"
 ## includes the Twist and a waiting risk card; with gates_open waiting, every gate
-## shows open (RULES 14.5).
+## shows open (RULES 14.5). From region 13 (15.23) the break line also shows for a wave
+## with a climber from that entrance. On it `cracks` holds the closed gates a breaker or a
+## `break` climber would break, and the sturdy ones an `over` climber must break; `steps`
+## holds the other closed gates an `over` climber would climb. So no gate is in both, and a
+## gate that a climber and a breaker both reach is a crack. Sturdy is read for each socket
+## from the towers now.
 func routes(closed: Array[Vector2i]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var next: WaveMods = _mods_for(waves_started) if waves_started < level.waves.size() else null
@@ -808,23 +828,33 @@ func routes(closed: Array[Vector2i]) -> Array[Dictionary]:
 	for i: int in level.entrances.size():
 		var fly: bool = false
 		var breaker: bool = false
+		var climber: bool = false
 		if next != null:
 			for group: WaveGroup in next.groups:
 				if group.entrance != i:
 					continue
-				if catalog.enemy(group.enemy).flying:
+				var type: EnemyType = catalog.enemy(group.enemy)
+				if type.flying:
 					fly = true
 				elif _break_ms(group.enemy) > 0:
-					breaker = true
+					if type.climb == &"over":
+						climber = true
+					else:
+						breaker = true
 		var walk_line: Array[Vector2i] = map.route(level.entrances[i], dist)
 		var break_line: Array[Vector2i] = []
 		var cracks: Array[Vector2i] = []
-		if breaker:
+		var steps: Array[Vector2i] = []
+		if breaker or climber:
 			break_line = map.route(level.entrances[i], _free_dist)
 			for cell: Vector2i in break_line:
-				if shut.has(cell):
+				if not shut.has(cell):
+					continue
+				if breaker or _sturdy_at(cell) > 100:
 					cracks.append(cell)
-		out.append({"entrance": i + 1, "walk": walk_line, "break": break_line, "cracks": cracks, "fly": fly})
+				else:
+					steps.append(cell)
+		out.append({"entrance": i + 1, "walk": walk_line, "break": break_line, "cracks": cracks, "steps": steps, "fly": fly})
 	return out
 
 
@@ -1494,22 +1524,32 @@ func _heal(mender: EnemyState) -> void:
 		_emit({"kind": &"healed", "id": mender.id, "ids": ids})
 
 
-## 7.7: a breaker's timer runs at (1 minus its slow). When it runs out the gate ahead
-## breaks now and distances are worked out again (7.8). If the gate ahead is no longer
-## closed (another breaker broke it), the breaking is over and it walks on.
+## 7.7: a breaker's timer runs at (1 minus its slow), divided by the gate's sturdy share
+## over 100 (docs/ARCHITECTURE.md 15.22): today's rate at 100, never below 50 a tick, and a
+## change mid-break changes the rate at once and keeps the time so far. When it runs out the
+## gate ahead breaks now and distances are worked out again (7.8). If the gate ahead is no
+## longer closed (another breaker broke it), or a climber's gate is no longer sturdy, the
+## breaking is over and it walks on: a climber climbs it.
 func _break_tick(enemy: EnemyState) -> void:
 	var ahead: Vector2i = map.node_cell(map.next_node(enemy.to_node, _free_dist))
-	if not _is_closed(ahead):
+	var gate: GateState = _gate_at(ahead) if _is_closed(ahead) else null
+	if gate == null or (enemy.climb != &"" and gate.sturdy_pct <= 100):
 		enemy.breaking = 0
 		return
-	enemy.breaking -= Sim.MS_PER_TICK * (100 - enemy.slow_pct)
+	enemy.breaking -= Sim.MS_PER_TICK * (100 - enemy.slow_pct) * 100 / gate.sturdy_pct
 	if enemy.breaking > 0:
 		return
 	enemy.breaking = 0
-	_gate_at(ahead).broken = true
+	_break_gate(gate)
+
+
+## 7.6: the gate breaks now, open to every walker until the next build phase, and distances
+## are worked out again (7.8).
+func _break_gate(gate: GateState) -> void:
+	gate.broken = true
 	_gates_whole = false
 	_refresh_dist()
-	_emit({"kind": &"gate_broken", "cell": ahead})
+	_emit({"kind": &"gate_broken", "cell": gate.cell})
 
 
 ## Step 3, rings, towers in spot order: every creature of the right kind in a Bell's
@@ -1687,12 +1727,15 @@ func _mend_from(shed: TowerState) -> Array[Vector2i]:
 
 ## Step 4: movement, in id order. A creature at the base center is removed and costs its
 ## lives, or takes its steal (15.22). A napping or held creature stays where it is (6.2,
-## 15.22). A blink that is due comes first, then the usual move (6.2, Blink), with any drum.
+## 15.22). A blink that is due comes first, then the usual move (6.2, Blink), with any drum,
+## and at STONE_PCT for a walker whose center is on stepping stones when that move starts
+## (15.20, 15.22). Climbers climb in _walk().
 func _move_step() -> void:
 	_bucket_ok = false
 	var naps: bool = _nappers > 0
 	var blinks: bool = _blinkers > 0
 	var holds: bool = _holds_on
+	var stones: bool = _has_stones
 	for enemy: EnemyState in enemies:
 		var pos: Vector2i = enemy.pos
 		enemy.prev_pos = pos
@@ -1710,6 +1753,9 @@ func _move_step() -> void:
 		# and with a drum times (100 + drum) / 100 (15.22, Speed): the same number when the drum is 0.
 		var amount: int = enemy.rate * (100 - enemy.slow_pct) / 10000 if enemy.drum_pct == 0 \
 				else enemy.rate * (100 - enemy.slow_pct) * (100 + enemy.drum_pct) / 1000000
+		# 15.22, Speed: on a stone, the whole product over 10^8, which is the line above at 100.
+		if stones and not enemy.flying and _stones[_cell_index(pos)] == 1:
+			amount = enemy.rate * (100 - enemy.slow_pct) * (100 + enemy.drum_pct) * STONE_PCT / 100000000
 		var through: bool = false
 		if enemy.flying:
 			enemy.flown += amount
@@ -1771,9 +1817,11 @@ func _blink(enemy: EnemyState) -> bool:
 ## Moves a walker along the node graph, deciding at cell centers (7.3, docs/ARCHITECTURE.md
 ## 14.3). Returns true when it reaches the base. A breaker whose next node holds a closed
 ## gate stops at this center and starts breaking it (7.7); the rest of its movement this
-## tick is lost. A twin step done this tick sets prev_pos to the twin's center, where it
-## landed, so nothing is drawn across the jump. A grower grows at each center it reaches
-## (6.2, Grow).
+## tick is lost. A climber does that only at a sturdy gate: at any other closed gate it walks
+## on into the gate's cell, sending `climbed`, and the gate stays closed for everyone else. A
+## `break` climber breaks the closed gate whose center it leaves (15.22). A twin step done
+## this tick sets prev_pos to the twin's center, where it landed, so nothing is drawn across
+## the jump. A grower grows at each center it reaches (6.2, Grow).
 func _walk(enemy: EnemyState, amount: int) -> bool:
 	var dist: PackedInt32Array = _free_dist if enemy.breaker else _dist
 	var budget: int = amount
@@ -1784,20 +1832,27 @@ func _walk(enemy: EnemyState, amount: int) -> bool:
 				return true
 			var next: int = map.next_node(enemy.to_node, dist)
 			var next_cell: Vector2i = map.node_cell(next)
+			var climbs: bool = false
 			if enemy.breaker and _is_closed(next_cell):
-				# It starts breaking the moment it reaches the center (7.7).
-				if enemy.breaking == 0:
-					enemy.breaking = enemy.break_ms * 100
-					_emit({"kind": &"break_started", "id": enemy.id, "cell": next_cell})
-				break
+				climbs = enemy.climb != &"" and _gate_at(next_cell).sturdy_pct <= 100
+				if not climbs:
+					# It starts breaking the moment it reaches the center (7.7).
+					if enemy.breaking == 0:
+						enemy.breaking = enemy.break_ms * 100
+						_emit({"kind": &"break_started", "id": enemy.id, "cell": next_cell})
+					break
 			if budget <= 0 or next == enemy.to_node:
 				break
+			if enemy.climb == &"break" and _is_closed(enemy.to_cell):
+				_break_gate(_gate_at(enemy.to_cell))
 			enemy.breaking = 0
 			enemy.from_cell = enemy.to_cell
 			enemy.to_cell = next_cell
 			enemy.to_node = next
 			enemy.progress = 0
 			enemy.step_dir = next_cell - enemy.from_cell
+			if climbs:
+				_emit({"kind": &"climbed", "id": enemy.id, "cell": next_cell})
 		var room: int = Sim.UNIT - enemy.progress
 		if budget < room:
 			enemy.progress += budget
@@ -2442,7 +2497,7 @@ func _work_out_mist() -> bool:
 ## (15.22). A block holds at most one of the three (15.21).
 func _pick_targets(tower: TowerState, stats: TowerStats) -> Array[int]:
 	var reach: int = stats.reach * 200
-	var reach_sq: int = reach * reach
+	var reach_sq: int = WHOLE_MAP_SQ if stats.whole_map else reach * reach    # 15.22, Whole map
 	var center: Vector2i = Sim.center(tower.cell)
 	var found: PackedInt32Array = PackedInt32Array()
 	var to_go: PackedInt32Array = PackedInt32Array()
@@ -2935,8 +2990,10 @@ func _refresh_tower(tower: TowerState) -> void:
 ## Bakeries whose reach covers its tile center. Bells, Bakeries and the Bakery itself
 ## get nothing. A knocked out tower gives and gets nothing (docs/ARCHITECTURE.md 15.5).
 ## Worked out again whenever a tower or a card effect changes, and at each knock-out and
-## repair, with what a tick can skip: rings, beats and Wells (15.22).
+## repair, with what a tick can skip: rings, beats and Wells (15.22); and with them the
+## sturdy gates (15.22).
 func _refresh_boosts() -> void:
+	_refresh_sturdy()
 	_has_rings = false
 	_has_beats = false
 	_has_wells = false
@@ -3033,6 +3090,37 @@ func _refresh_dist() -> void:
 	_closed_mask.fill(0)
 	for cell: Vector2i in closed:
 		_closed_mask[map.index(cell)] = 1
+	_refresh_sturdy()
+
+
+## docs/ARCHITECTURE.md 15.22, Sturdy gates: each gate's sturdy_pct, worked out whenever a
+## tower or a gate changes (through _refresh_boosts and _refresh_dist) and on load.
+func _refresh_sturdy() -> void:
+	for gate: GateState in gates:
+		gate.sturdy_pct = _sturdy_at(gate.cell)
+
+
+## The best sturdy_pct of the working Gatehouses whose reach, a hilltop's included, holds the
+## socket's center; 100 when none does. For any socket, so routes() can ask for one with no
+## gate yet.
+func _sturdy_at(cell: Vector2i) -> int:
+	var best: int = 100
+	var center: Vector2i = Sim.center(cell)
+	for tower: TowerState in towers:
+		if tower.kind != &"guard" or tower.knocked_out or tower.stats.sturdy_pct <= best:
+			continue
+		var reach: int = tower.stats.reach * 200
+		var d: Vector2i = Sim.center(tower.cell) - center
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			best = tower.stats.sturdy_pct
+	return best
+
+
+## 15.22, Speed: STONE_PCT for a walker whose center is on stepping stones, 100 otherwise.
+func _stone_pct(enemy: EnemyState) -> int:
+	if _has_stones and not enemy.flying and _stones[_cell_index(enemy.pos)] == 1:
+		return STONE_PCT
+	return 100
 
 
 func _is_closed(cell: Vector2i) -> bool:
@@ -3161,6 +3249,7 @@ func _derive(enemy: EnemyState) -> void:
 	enemy.flying = data.flying
 	enemy.break_ms = _break_ms(enemy.type)
 	enemy.breaker = enemy.break_ms > 0
+	enemy.climb = data.climb
 	enemy.watched = not data.speed_up.is_empty() or not data.release.is_empty()
 	enemy.mist = data.mist
 	enemy.dazzle = data.dazzle
@@ -3307,6 +3396,7 @@ static func _alive(list: Array[EnemyState]) -> Array[EnemyState]:
 func _refresh_reach(tower: TowerState) -> void:
 	tower.near_cells = PackedInt32Array()
 	var reach: int = tower.stats.reach * 200
+	var whole: bool = tower.stats.whole_map               # 15.22: every map cell is near it
 	var center: Vector2i = Sim.center(tower.cell)
 	for row: int in map.rows:
 		for column: int in Sim.MAP_COLUMNS:
@@ -3317,7 +3407,7 @@ func _refresh_reach(tower: TowerState) -> void:
 			var ny: int = clampi(center.y, row * Sim.UNIT, (row + 1) * Sim.UNIT)
 			var dx: int = nx - center.x
 			var dy: int = ny - center.y
-			if dx * dx + dy * dy <= reach * reach:
+			if whole or dx * dx + dy * dy <= reach * reach:
 				tower.near_cells.append(map.index(cell))
 
 
@@ -3832,7 +3922,7 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 			if enemy.fly_length <= 0:
 				chk.fail(path + ".fly_from", "must not be the base center")
 		else:
-			_load_step(item, path, enemy.breaker, chk)
+			_load_step(item, path, enemy.breaker, chk, enemy.climb)
 			enemy.from_cell = _loaded_from
 			enemy.to_cell = _loaded_to
 			enemy.to_node = _loaded_node
@@ -3902,8 +3992,10 @@ var _loaded_node: int = -1
 ## A walker's step (docs/ARCHITECTURE.md 14.3): a step of the graph, a neighbor step or a
 ## twin step, with progress 0 to UNIT; or one road cell that is not a bridge, with the
 ## walker at its center (old saves, and releases at an entrance). Neither cell is closed,
-## and the node it is heading to has an open route on, on the distances it walks.
-func _load_step(item: Dictionary, path: String, breaker: bool, chk: DataCheck) -> void:
+## and the node it is heading to has an open route on, on the distances it walks. A climber
+## (15.23) may step onto a closed gate it climbs, and an `over` climber step off one too; a
+## `break` climber broke the gate it stepped off.
+func _load_step(item: Dictionary, path: String, breaker: bool, chk: DataCheck, climb: StringName = &"") -> void:
 	_loaded_node = -1
 	_loaded_from = chk.cell(item["from"], path + ".from", level.rows)
 	_loaded_to = chk.cell(item["to"], path + ".to", level.rows)
@@ -3925,7 +4017,9 @@ func _load_step(item: Dictionary, path: String, breaker: bool, chk: DataCheck) -
 		chk.fail(path, "must walk between joined cells")
 		return
 	var dist: PackedInt32Array = _free_dist if breaker else _dist
-	if _is_closed(_loaded_from) or _is_closed(_loaded_to) or dist[node] < 0:
+	var from_ok: bool = not _is_closed(_loaded_from) or (climb == &"over" and _loaded_from != _loaded_to)
+	var to_ok: bool = not _is_closed(_loaded_to) or climb != &""
+	if not from_ok or not to_ok or dist[node] < 0:
 		chk.fail(path, "must have an open route to the base")
 		return
 	_loaded_node = node

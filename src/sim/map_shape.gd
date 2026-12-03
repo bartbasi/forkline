@@ -3,28 +3,33 @@
 class_name MapShape
 extends RefCounted
 ## The hard map rules of tunnels, bridges and slides (RULES 3.6 to 3.8), and of hilltops
-## (RULES 3.10), that LevelData.check leaves out (docs/ARCHITECTURE.md 14.2, 15.9, 15.20).
-## Pure: it reads the grid and never routes. It is not a load check. The map maker's play
-## check and tests/levels/ share it; the play check reads no hilltop code, since a custom
-## map holds no `H` (15.20).
+## and stepping stones (RULES 3.10, 3.11), that LevelData.check leaves out
+## (docs/ARCHITECTURE.md 14.2, 15.9, 15.20). Pure: it reads the grid and never routes. It
+## is not a load check. The map maker's play check and tests/levels/ share it; the play
+## check reads neither the hilltop code nor the stones code, since a custom map holds no
+## `H` and no `S` (15.20).
 
 const MAX_TUNNEL_TILES: int = 6
 const MAX_TUNNEL_RUN: int = 4
 const MAX_BRIDGES: int = 3
 const MIN_SLIDE_RUN: int = 2
 const MAX_HILLTOPS: int = 4
+const MAX_STONE_RUN: int = 3
+const MAX_STONES: int = 8
 const TUNNELS: StringName = &"tunnels"
 const BRIDGES: StringName = &"bridges"
 const SLIDES: StringName = &"slides"
 const HILLTOPS: StringName = &"hilltops"
+const STONES: StringName = &"stones"
 ## Each code's cases, in the order of the table in 15.9.
 const CASES: Dictionary[StringName, Array] = {
 	&"tunnels": [&"shape", &"socket", &"many"],
 	&"bridges": [&"sides", &"touch", &"many"],
 	&"slides": [&"target", &"run"],
 	&"hilltops": [&"many", &"share"],
+	&"stones": [&"run", &"touch", &"many"],
 }
-const CODES: Array[StringName] = [&"tunnels", &"bridges", &"slides", &"hilltops"]
+const CODES: Array[StringName] = [&"tunnels", &"bridges", &"slides", &"hilltops", &"stones"]
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 
@@ -39,6 +44,7 @@ static func problems(level: LevelData) -> Array[Dictionary]:
 	_bridges(level, found)
 	_slides(level, found)
 	_hilltops(level, found)
+	_stones(level, found)
 	# One whole number per entry: code, case, first cell, then the order found, which keeps
 	# entries with the same first cell in the order they were found.
 	var keys: Array[int] = []
@@ -197,3 +203,38 @@ static func _hilltops(level: LevelData, found: Array[Dictionary]) -> void:
 		found.append(_entry(HILLTOPS, &"many", [] as Array[Vector2i]))
 	if count * 4 > level.spots.size():
 		found.append(_entry(HILLTOPS, &"share", [] as Array[Vector2i]))
+
+
+## RULES 3.11 (docs/ARCHITECTURE.md 15.20): stone tiles joined north, south, east or west are
+## one run, straight and 1 to MAX_STONE_RUN tiles long; no stone tile is next to a tunnel,
+## bridge, slide or stump tile; and a map has at most MAX_STONES stone tiles.
+static func _stones(level: LevelData, found: Array[Dictionary]) -> void:
+	var tiles: Array[Vector2i] = _tiles(level, LevelData.Feature.STONES)
+	for run: Array in _groups(tiles):
+		var cells: Array[Vector2i] = []
+		cells.assign(run)
+		if not _straight_run(cells):
+			found.append(_entry(STONES, &"run", cells))
+	for cell: Vector2i in tiles:
+		var next_to: Array[Vector2i] = []
+		for side: Vector2i in SIDES:
+			var feature: LevelData.Feature = level.feature_at(cell + side)
+			if feature != LevelData.Feature.NONE and feature != LevelData.Feature.STONES:
+				next_to.append(cell + side)
+		next_to.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return Sim.cell_before(a, b))
+		for other: Vector2i in next_to:
+			found.append(_entry(STONES, &"touch", [cell, other] as Array[Vector2i]))
+	if tiles.size() > MAX_STONES:
+		found.append(_entry(STONES, &"many", [] as Array[Vector2i]))
+
+
+## 1 to MAX_STONE_RUN tiles, all in one row or all in one column.
+static func _straight_run(cells: Array[Vector2i]) -> bool:
+	if cells.is_empty() or cells.size() > MAX_STONE_RUN:
+		return false
+	var in_row: bool = true
+	var in_column: bool = true
+	for cell: Vector2i in cells:
+		in_row = in_row and cell.y == cells[0].y
+		in_column = in_column and cell.x == cells[0].x
+	return in_row or in_column

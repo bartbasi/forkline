@@ -29,8 +29,8 @@ const WAVE_LIMITS: Dictionary[StringName, int] = {&"mender": 20, &"hootling": 6,
 const CHARS: String = ".#Go1234BTX^v<>PQ"              # the grid characters a format 1 map may hold; never follows GRID_CHARS
 const PLAIN: String = ".#Go1234B"                      # always unlocked
 const FEATURES: Array[String] = ["T", "X", "^v<>", "PQ"]   # the features the map maker offers, each unlocked whole
-## MapShape's codes the play check reads, in its order. A custom map holds no `H`, so the
-## hilltop code never applies to one, and the play check reads it not at all (15.20).
+## MapShape's codes the play check reads, in its order. A custom map holds no `H` and no `S`,
+## so the hilltop and stones codes never apply to one, and the play check reads neither (15.20).
 const SHAPE_CODES: Array[StringName] = [&"tunnels", &"bridges", &"slides"]
 ## The kind of each group in FEATURES, as problems() names it.
 const FEATURE_KINDS: Array[StringName] = [&"tunnel", &"bridge", &"slide", &"stump"]

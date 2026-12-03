@@ -68,6 +68,7 @@ var lend_armor: int = 0                                # the type's lend, 0 for 
 var lend_reach: int = 0
 var drum_give: int = 0                                 # the type's drum, 0 for none, and its reach in sub-units
 var drum_reach: int = 0
+var climb: StringName = &""                            # the type's climb (15.22): &"over", &"break" or &"" for none
 var thorns: int = 0                                    # thorns owed this tick, landing in the towers step; 0 between ticks
 ## Internal and saved: ticks until a popped bubble is back (0 when up), the tick of
 ## the next summon batch (0 for none), the tick of the next heal (0 for none), the

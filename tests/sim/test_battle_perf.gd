@@ -28,6 +28,7 @@ const Rx: GDScript = preload("res://tests/sim/fixtures/region9_fixtures.gd")
 const Hx: GDScript = preload("res://tests/sim/fixtures/region10_fixtures.gd")
 const Lx: GDScript = preload("res://tests/sim/fixtures/region11_fixtures.gd")
 const Wx: GDScript = preload("res://tests/sim/fixtures/region12_fixtures.gd")
+const Mx: GDScript = preload("res://tests/sim/fixtures/region13_fixtures.gd")
 
 const COPIES: int = 3
 ## How far above its base a case's ratio may go before the test fails.
@@ -684,6 +685,77 @@ func test_time_per_tick_with_region_12() -> void:
 		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
 	assert_true(m["peak"] >= 200, "about 240 at the peak: %d" % m["peak"])
 	_report("region 12", m, 150, 100, 4.95)
+
+
+## Region 13 (docs/ARCHITECTURE.md 15.25, S20): a tall map of 20 rows and 32 spots whose
+## two branches meet at the top and the bottom, the west one through a socket and the east
+## one over a run of three stepping stones. The gate is closed, with two Gatehouses beside it
+## at tiers 4 to 6, so the Stiltwalkers and Highstep stop and break a sturdy gate while the
+## Scamps wade the stones; Dovecotes of both paths reach all of it. All 32 spots built at
+## tiers 4 to 6. About 220 live over two waves. Its base ratio was measured on the dev PC on
+## 2026-12-03 (5.38, peak 216).
+const STONE_TALL_GRID: Array = [
+	"...1...",
+	"...#...",
+	".#####.",
+	"o#o.o#o",
+	".#.o.#.",
+	"o#o.o#o",
+	".#.o.#.",
+	"o#o.o#o",
+	".G.o.S.",
+	"o#o.oSo",
+	".#.o.S.",
+	"o#o.o#o",
+	".#...#.",
+	"o#o.o#o",
+	".#...#.",
+	"o#o.o#o",
+	".#...#.",
+	".#####.",
+	"...#...",
+	"...B...",
+]
+
+
+func _build_region_13() -> Battle:
+	var files: Array = Mx.stats_files()
+	var paces: Dictionary = {"stiltwalker": {"health": 150}, "highstep": {"speed": 40, "health": 300, "lives": 1}}
+	for item: Dictionary in files[1]["enemies"]:
+		if paces.has(item["id"]):
+			item.merge(paces[item["id"]], true)
+	var stats: Catalog = Catalog.from_data(files[0], files[1], files[2])
+	var waves: Array = [
+		{"strength": 1000, "groups": [Fx.group("highstep", 1), Fx.group("stiltwalker", 60, 0, 100), Fx.group("scamp", 59, 50, 100)]},
+		{"strength": 1000, "groups": [Fx.group("highstep", 1), Fx.group("stiltwalker", 60, 0, 100), Fx.group("scamp", 59, 50, 100)]},
+	]
+	var b: Battle = Mx.battle(STONE_TALL_GRID, waves, false, {"gates": 1}, stats)
+	if b == null:
+		return null
+	assert_eq(b.place_gate(Vector2i(1, 8)), Battle.DONE)
+	var kinds: Array[StringName] = [&"dovecote", &"sling_post", &"pumpkin_catapult", &"dovecote", &"bakery",
+		&"firefly_jar", &"sling_post", &"cuckoo_clock"]
+	var k: int = 0
+	for cell: Vector2i in b.level.spots:
+		var type: StringName = &"gatehouse" if cell == Vector2i(0, 7) or cell == Vector2i(2, 9) else kinds[k % kinds.size()]
+		k += 1
+		assert_eq(b.place_tower(cell, type), Battle.DONE, "%s at %s" % [type, cell])
+		var top: int = 4 + k % 3
+		for tier: int in range(2, top + 1):
+			assert_eq(b.upgrade_tower(cell, k % 2 if tier == 3 else -1), Battle.DONE, "%s to tier %d" % [type, tier])
+	assert_true(b.gates[0].sturdy_pct > 100, "the gate is sturdy")
+	return b
+
+
+func test_time_per_tick_with_region_13() -> void:
+	var m: Dictionary = _measure(_build_region_13, 150, 4000)
+	if m.is_empty():
+		return
+	var kinds: Dictionary = m["kinds"]
+	for kind: StringName in [&"fired", &"defeated", &"break_started"]:
+		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
+	assert_true(m["peak"] >= 200, "about 220 at the peak: %d" % m["peak"])
+	_report("region 13", m, 150, 100, 5.40)
 
 
 func test_time_per_tick_in_the_crowded_expansion_case() -> void:

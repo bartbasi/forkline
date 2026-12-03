@@ -28,7 +28,7 @@ const GROUNDS: Array[StringName] = [&"lantern_hill", &"millbrook", &"willow_fen"
 	&"hollow_lanes", &"russet_orchards", &"frostpine_ridge", &"starglen",
 	&"copper_gorge", &"saltwind_heights", &"heatherfold", &"fairmeadow", &"tenfords", &"breezy_downs", &"blossomvale", &"dawnreach"]
 ## The road characters, the same as LevelData.ROAD_CHARS (contract 14.2).
-const ROAD_CHARS: String = "#G1234BTX^v<>PQ"
+const ROAD_CHARS: String = "#G1234BTX^v<>PQS"
 ## Stepping stones (contract 15.20), drawn as road ahead of the sim. ROAD_CHARS
 ## takes `S` in one step with the sim's S20, because tests in three areas pin
 ## that string; this keeps the drawing the same before and after.
