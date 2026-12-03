@@ -42,6 +42,9 @@ var best_label: Label
 var twist_best_label: Label
 ## "Creatures here can damage towers." on a level with tower damage (EXPANSION2 5.9). Null on others.
 var damage_label: Label
+## The names of the towers this level offers, one label each, on levels whose towers can go above tier 3
+## (regions 9 to 16, EXPANSION2 8.2). Empty on every other level.
+var tower_names: Array[Label] = []
 
 ## The Twist block. All null when the level has no Twist or it is not open yet.
 var twist_relaxed: bool = false
@@ -81,6 +84,8 @@ func _init(game: GameData, progress: Progress, id: StringName, has_saved: bool, 
 	_fill_scores(scores, id)
 	if not level.hint_text.is_empty():
 		column.add_child(_hint(level))
+	if level.top_tier > LevelData.TOP_TIER_MIN and not level.towers.is_empty():
+		column.add_child(_tower_list(game, level))
 	column.add_child(_difficulty(game, level, saved))
 	if saved:
 		saved_label = UiKit.label("Your saved game is on %s." % ("Relaxed" if saved_relaxed else "Normal"), &"Label")
@@ -179,6 +184,33 @@ func _hint(level: LevelData) -> Control:
 	box.add_child(UiKit.heading("Hint"))
 	hint_label = UiKit.label(level.hint_text)
 	box.add_child(hint_label)
+	return box.get_parent() as Control
+
+
+## "Towers on this level": each tower the level offers, a small picture and its name. Each level of the later
+## regions offers at most 12 of the towers the player has met, so the card says which (EXPANSION2 8.2).
+func _tower_list(game: GameData, level: LevelData) -> Control:
+	var box: VBoxContainer = UiKit.section()
+	box.add_child(UiKit.heading("Towers on this level"))
+	var flow: HFlowContainer = HFlowContainer.new()
+	flow.add_theme_constant_override(&"h_separation", 24)
+	flow.add_theme_constant_override(&"v_separation", 8)
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for id: StringName in level.towers:
+		var type: TowerType = game.catalog.tower(id)
+		if type == null:
+			continue
+		var chip: HBoxContainer = HBoxContainer.new()
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		chip.add_theme_constant_override(&"separation", 8)
+		chip.add_child(GlyphIcon.new(64.0).show_tower(id, 1, -1))
+		var name_label: Label = UiKit.label(type.name, &"SoftLabel")
+		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chip.add_child(name_label)
+		tower_names.append(name_label)
+		flow.add_child(chip)
+	box.add_child(flow)
 	return box.get_parent() as Control
 
 

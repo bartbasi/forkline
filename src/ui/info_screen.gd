@@ -24,6 +24,7 @@ const FEATURE_TEXT: Dictionary[StringName, String] = {
 	&"bridge": "Bridge: two roads cross on a plank deck and do not join. Walkers go straight across.",
 	&"slide": "Ice slide: a one-way road. A walker leaves it only the way its chevrons point.",
 	&"stumps": "Hollow stumps: twins with the same carved symbol. A walker can step from one to the other, and is out of reach on the way.",
+	&"hilltop": "Hilltop: a build spot on a knoll. A tower there reaches 0.5 tiles further.",
 }
 
 ## The Repairs page (EXPANSION2 5.9). It shows only when some level has tower damage, so the guide
@@ -168,7 +169,10 @@ func _sections(rules: Dictionary) -> Array[Dictionary]:
 func _features_section() -> Dictionary:
 	if _content.features.is_empty():
 		return {}
-	var text: Array[String] = ["Later regions add map features to the roads. Each one shows on the map by its shape."]
+	var lead: String = "Later regions add map features to the roads. Each one shows on the map by its shape."
+	if _content.features.has(&"hilltop"):
+		lead = "Later regions add map features to the roads and the build spots. Each one shows on the map by its shape."
+	var text: Array[String] = [lead]
 	for id: StringName in _content.features:
 		text.append(FEATURE_TEXT[id])
 	text.append("The route line always shows where walkers will go.")

@@ -9,7 +9,7 @@ extends RefCounted
 
 ## Feature id to the grid characters that make it.
 const FEATURE_CHARS: Dictionary[StringName, String] = {
-	&"tunnel": "T", &"bridge": "X", &"slide": "^v<>", &"stumps": "PQ",
+	&"tunnel": "T", &"bridge": "X", &"slide": "^v<>", &"stumps": "PQ", &"hilltop": "H",
 }
 
 var towers: Array[StringName] = []

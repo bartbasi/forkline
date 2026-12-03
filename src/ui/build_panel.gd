@@ -48,6 +48,9 @@ var need_labels: Dictionary[StringName, Label] = {}
 var name_label: Label = null
 var info_label: Label = null
 var build_button: TapButton = null
+## "On a hilltop: reaches 0.5 tiles further." under the numbers, for a spot on a hilltop and a tower
+## that has a reach (EXPANSION2 4.4). Null otherwise.
+var hilltop_label: Label = null
 ## The warning label above the Build button, or null when the chosen tower is safe.
 var star_warning_label: Label = null
 ## The scrolling card grid, or null when the cards are not in one (10 towers or fewer).
@@ -192,7 +195,13 @@ func _rebuild(options: Array[Dictionary]) -> void:
 	column.add_child(name_label)
 	info_label = UiKit.label(type.info, &"SoftLabel")
 	column.add_child(info_label)
-	column.add_child(_rows(BattleText.tower_rows(chosen["numbers"], type.kind)))
+	column.add_child(_rows(BattleText.tower_rows(chosen["numbers"], type.kind, true)))
+	hilltop_label = null
+	if battle.level.is_hilltop(cell) and int(chosen["numbers"].get("reach", 0)) > 0:
+		# The reach above already counts the hilltop (docs/ARCHITECTURE.md 15.20): the line says why.
+		hilltop_label = UiKit.label(BattleText.hilltop_line(), &"SoftLabel")
+		hilltop_label.name = "HilltopLabel"
+		column.add_child(hilltop_label)
 	star_warning_label = null
 	if warns(&"build", selected):
 		# A tower over the limit, a banned tower, or a kind over the limit (RULES 10.6).

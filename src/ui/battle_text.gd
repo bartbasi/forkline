@@ -13,6 +13,16 @@ extends RefCounted
 ## milliseconds, speed in hundredths of a tile a second.
 
 const AIM_NAMES: PackedStringArray = ["First", "Last", "Strong"]
+## The change rows of regions 9 to 12 that may stack (see `stacks`).
+const STACKABLE_LABELS: PackedStringArray = [
+	"Mends", "Jump reach", "Keeps build up", "Armor taken", "Sting length", "Hold time", "Chimes every", "Most build up",
+	"Extra gold", "Towers mended", "Top hit",
+]
+## A change row stacks above this many characters of its name and both values.
+const STACK_ABOVE: int = 22
+## The support kinds of regions 9 to 12 (docs/ARCHITECTURE.md 15.21). They have no damage, rate or
+## targeting, so their panels show their own numbers (EXPANSION2 6). Later regions add theirs.
+const SUPPORT_KINDS: Array[StringName] = [&"mend", &"decoy", &"well", &"hold"]
 
 
 ## Hundredths of a tile as tiles with no needless zeros: 250 is "2.5", 75 is "0.75".
@@ -33,6 +43,33 @@ static func tiles_text(hundredths: int) -> String:
 	if hundredths == 100:
 		return "1 tile"
 	return "%s tiles" % tiles(hundredths)
+
+
+## Milliseconds as seconds, exactly: 4000 is "4.0 s" and 750 is "0.75 s". `seconds` rounds up to
+## a tenth, which would turn a 0.75 s hold into "0.8 s", so the new tower rows use this.
+static func time_text(ms: int) -> String:
+	if ms % 100 == 0:
+		return "%s s" % seconds(ms)
+	@warning_ignore("integer_division")
+	return "%s s" % tiles(ms / 10)
+
+
+## The line for a spot on a hilltop (EXPANSION2 4.4).
+static func hilltop_line() -> String:
+	return "On a hilltop: reaches %s tiles further." % tiles(Battle.HILLTOP_REACH)
+
+
+## What a mend gives, long ("5 health a second") or short for a before and after row ("5 a second").
+static func mend_text(mend: int, every_ms: int, long: bool = true) -> String:
+	var unit: String = " health" if long else ""
+	if every_ms == 1000:
+		return "%d%s a second" % [mend, unit]
+	return "%d%s every %s" % [mend, unit, time_text(every_ms)]
+
+
+## A creature count: "1 more creature", "4 more creatures".
+static func more_creatures(count: int) -> String:
+	return "%d more creature%s" % [count, "" if count == 1 else "s"]
 
 
 ## The wave number the HUD and the Continue card both show: the wave being played,
@@ -259,9 +296,13 @@ static func shortfall(reason: StringName, price: int, gold: int) -> int:
 
 
 ## The rows of a tower's own numbers, as [label, value] pairs, for the build card
-## and the tapped tower (RULES 9.3). `numbers` comes from the Battle queries.
-static func tower_rows(numbers: Dictionary, kind: StringName) -> Array[PackedStringArray]:
+## and the tapped tower (RULES 9.3). `numbers` comes from the Battle queries. `with_health` adds a
+## decoy's health, for the build card and the first sight card: the tapped tower has its own
+## health section.
+static func tower_rows(numbers: Dictionary, kind: StringName, with_health: bool = false) -> Array[PackedStringArray]:
 	var rows: Array[PackedStringArray] = []
+	if SUPPORT_KINDS.has(kind):
+		return _support_rows(numbers, kind, with_health)
 	var got_pct: int = int(numbers.get("got_pct", 0))
 	var got_damage: int = int(numbers.get("got_damage", 0))
 	var reach: int = int(numbers.get("reach", 0))
@@ -291,10 +332,13 @@ static func tower_rows(numbers: Dictionary, kind: StringName) -> Array[PackedStr
 	var damage: String = str(int(numbers.get("damage", 0)))
 	if got_damage > 0:
 		damage += " +%d" % got_damage
-	rows.append(PackedStringArray(["Damage", damage]))
+	var builds: bool = int(numbers.get("build_step", 0)) > 0
+	# A Lighthouse's own damage is its first hit; the build up comes on top (EXPANSION2 6.3).
+	rows.append(PackedStringArray(["First hit" if builds else "Damage", damage]))
 	rows.append(PackedStringArray(["Rate", "%s/s" % rate(int(numbers.get("reload_ms", 0)), got_pct)]))
 	rows.append(PackedStringArray([range_label(pulse), tiles_text(reach)]))
 	rows.append(PackedStringArray(["Hits", hits_text(numbers)]))
+	rows.append_array(_attack_extra_rows(numbers))
 	if pulse:
 		rows.append(PackedStringArray(["Pulse", "All in ring"]))
 	if int(numbers.get("line", 0)) > 0:
@@ -314,6 +358,51 @@ static func tower_rows(numbers: Dictionary, kind: StringName) -> Array[PackedStr
 	return rows
 
 
+## The rows of the attack towers of regions 9 to 12, each only when the tower has the number: a
+## chain's jumps (EXPANSION2 6.1), a build up (6.3), pecks (6.5) and a sting (6.6).
+static func _attack_extra_rows(numbers: Dictionary) -> Array[PackedStringArray]:
+	var rows: Array[PackedStringArray] = []
+	if int(numbers.get("jumps", 0)) > 0:
+		rows.append(PackedStringArray(["Jumps", "To %s" % more_creatures(int(numbers["jumps"]))]))
+		rows.append(PackedStringArray(["Jump reach", tiles_text(int(numbers.get("jump_reach", 0)))]))
+	if int(numbers.get("build_step", 0)) > 0:
+		rows.append(PackedStringArray(["Build up", "Up to %d more damage on one creature" % int(numbers.get("build_max", 0))]))
+		rows.append(PackedStringArray(["Each hit adds", "+%d" % int(numbers["build_step"])]))
+		if int(numbers.get("build_keep_ms", 0)) > 0:
+			rows.append(PackedStringArray(["Keeps build up", "Until %s with no hit" % time_text(int(numbers["build_keep_ms"]))]))
+		rows.append(PackedStringArray(["Top hit", str(int(numbers.get("damage", 0)) + int(numbers.get("build_max", 0)))]))
+	if int(numbers.get("peck", 0)) > 0:
+		rows.append(PackedStringArray(["Armor taken", "%d a hit, for good" % int(numbers["peck"])]))
+	if int(numbers.get("sting", 0)) > 0:
+		rows.append(PackedStringArray(["Sting", "%d every 0.5 s for %s" % [int(numbers["sting"]), time_text(int(numbers.get("sting_ms", 0)))]]))
+	return rows
+
+
+## The rows of a mend, decoy, well or hold tower (EXPANSION2 6.2, 6.4, 6.7, 6.8).
+static func _support_rows(numbers: Dictionary, kind: StringName, with_health: bool) -> Array[PackedStringArray]:
+	var rows: Array[PackedStringArray] = []
+	var reach: int = int(numbers.get("reach", 0))
+	match kind:
+		&"mend":
+			rows.append(PackedStringArray(["Mends", mend_text(int(numbers.get("mend", 0)), int(numbers.get("reload_ms", 0)))]))
+			rows.append(PackedStringArray(["Reach", tiles_text(reach)]))
+			rows.append(PackedStringArray(["Towers mended", "Every damaged one in reach" if bool(numbers.get("mend_all", false)) else "1"]))
+		&"decoy":
+			if with_health:
+				rows.append(PackedStringArray(["Health", str(int(numbers.get("max_health", 0)))]))
+			if int(numbers.get("thorns", 0)) > 0:
+				rows.append(PackedStringArray(["Thorns", "Pays back %d when hit" % int(numbers["thorns"])]))
+		&"well":
+			rows.append(PackedStringArray(["Extra gold", "%d%% on each pop" % int(numbers.get("well_pct", 0))]))
+			rows.append(PackedStringArray(["Ring", tiles_text(reach)]))
+		&"hold":
+			rows.append(PackedStringArray(["Hold time", time_text(int(numbers.get("hold_ms", 0)))]))
+			rows.append(PackedStringArray(["Chimes every", time_text(int(numbers.get("reload_ms", 0)))]))
+			rows.append(PackedStringArray(["Ring", tiles_text(reach)]))
+			rows.append(PackedStringArray(["Affects", hits_text(numbers)]))
+	return rows
+
+
 ## "Ring" for a pulse, which hits everything in it, and "Range" for every other attack.
 static func range_label(pulse: bool) -> String:
 	return "Ring" if pulse else "Range"
@@ -329,11 +418,16 @@ static func doze_text(ms: int) -> String:
 ## the tower gets now, so a rate is shown as it will really be.
 static func change_rows(before: Dictionary, after: Dictionary, kind: StringName, got_pct: int = 0) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if SUPPORT_KINDS.has(kind):
+		_support_changes(out, before, after, kind)
+		return out
 	var ring_kind: bool = kind == &"slow" or kind == &"fright"
 	if kind != &"slow" and kind != &"boost" and kind != &"fright":
-		_change(out, "Damage", str(int(before.get("damage", 0))), str(int(after.get("damage", 0))))
+		var builds: bool = int(after.get("build_step", 0)) > 0
+		_change(out, "First hit" if builds else "Damage", str(int(before.get("damage", 0))), str(int(after.get("damage", 0))))
 		_change(out, "Rate", rate(int(before.get("reload_ms", 0)), got_pct), rate(int(after.get("reload_ms", 0)), got_pct))
 		_change(out, "Targets", str(int(before.get("targets", 1))), str(int(after.get("targets", 1))))
+		_attack_changes(out, before, after)
 	if kind == &"boost":
 		_change(out, "Rate boost", "+%d%%" % int(before.get("boost_pct", 0)), "+%d%%" % int(after.get("boost_pct", 0)))
 		_change(out, "Damage bonus", "+%d" % int(before.get("boost_damage", 0)), "+%d" % int(after.get("boost_damage", 0)))
@@ -356,6 +450,61 @@ static func change_rows(before: Dictionary, after: Dictionary, kind: StringName,
 		_change(out, "Hits", hits_short(before), hits_short(after))
 	_change(out, "Armor", "Blunts" if not bool(before.get("pierce", false)) else "Ignored", "Blunts" if not bool(after.get("pierce", false)) else "Ignored")
 	return out
+
+
+## True when an upgrade's change row should stack in a narrow path card: the name on its own line, the
+## words below. "Affects" always did. The rows of regions 9 to 12 stack when their words would run wider
+## than the card (about 22 characters with the name), so the cards of regions 1 to 8 look as before.
+static func stacks(change: Dictionary) -> bool:
+	var label: String = change["label"]
+	if label == "Affects":
+		return true
+	if not STACKABLE_LABELS.has(label):
+		return false
+	return label.length() + String(change["before"]).length() + String(change["after"]).length() > STACK_ABOVE
+
+
+## The numbers an upgrade changes on the attack towers of regions 9 to 12.
+static func _attack_changes(out: Array[Dictionary], before: Dictionary, after: Dictionary) -> void:
+	_change(out, "Jumps", str(int(before.get("jumps", 0))), str(int(after.get("jumps", 0))))
+	if int(after.get("jumps", 0)) > 0:
+		_change(out, "Jump reach", tiles_text(int(before.get("jump_reach", 0))), tiles_text(int(after.get("jump_reach", 0))))
+	if int(after.get("build_step", 0)) > 0:
+		_change(out, "Each hit adds", "+%d" % int(before.get("build_step", 0)), "+%d" % int(after.get("build_step", 0)))
+		_change(out, "Most build up", "+%d" % int(before.get("build_max", 0)), "+%d" % int(after.get("build_max", 0)))
+		_change(out, "Top hit", str(int(before.get("damage", 0)) + int(before.get("build_max", 0))), str(int(after.get("damage", 0)) + int(after.get("build_max", 0))))
+		_change(out, "Keeps build up", _keep_or_no(int(before.get("build_keep_ms", 0))), _keep_or_no(int(after.get("build_keep_ms", 0))))
+	_change(out, "Armor taken", "%d a hit" % int(before.get("peck", 0)), "%d a hit" % int(after.get("peck", 0)))
+	_change(out, "Sting a tick", str(int(before.get("sting", 0))), str(int(after.get("sting", 0))))
+	_change(out, "Sting length", time_text(int(before.get("sting_ms", 0))), time_text(int(after.get("sting_ms", 0))))
+
+
+## The numbers an upgrade changes on a mend, decoy, well or hold tower.
+static func _support_changes(out: Array[Dictionary], before: Dictionary, after: Dictionary, kind: StringName) -> void:
+	match kind:
+		&"mend":
+			_change(out, "Mends", mend_text(int(before.get("mend", 0)), int(before.get("reload_ms", 0)), false), mend_text(int(after.get("mend", 0)), int(after.get("reload_ms", 0)), false))
+			_change(out, "Reach", tiles_text(int(before.get("reach", 0))), tiles_text(int(after.get("reach", 0))))
+			_change(out, "Towers mended", "1" if not bool(before.get("mend_all", false)) else "All", "1" if not bool(after.get("mend_all", false)) else "All")
+		&"decoy":
+			_change(out, "Health", str(int(before.get("max_health", 0))), str(int(after.get("max_health", 0))))
+			_change(out, "Thorns", _number_or_none(int(before.get("thorns", 0))), _number_or_none(int(after.get("thorns", 0))))
+		&"well":
+			_change(out, "Extra gold", "%d%%" % int(before.get("well_pct", 0)), "%d%%" % int(after.get("well_pct", 0)))
+			_change(out, "Ring", tiles_text(int(before.get("reach", 0))), tiles_text(int(after.get("reach", 0))))
+		&"hold":
+			_change(out, "Hold time", time_text(int(before.get("hold_ms", 0))), time_text(int(after.get("hold_ms", 0))))
+			_change(out, "Chimes every", time_text(int(before.get("reload_ms", 0))), time_text(int(after.get("reload_ms", 0))))
+			_change(out, "Ring", tiles_text(int(before.get("reach", 0))), tiles_text(int(after.get("reach", 0))))
+			_change(out, "Affects", hits_text(before), hits_text(after))
+
+
+static func _keep_or_no(ms: int) -> String:
+	return time_text(ms) if ms > 0 else "No"
+
+
+static func _number_or_none(value: int) -> String:
+	return str(value) if value > 0 else "none"
 
 
 ## A splash of 0 is "none" (RULES 5.7), never "0 tiles".
@@ -386,6 +535,41 @@ static func refund_text(now: int, before: int, percent: int) -> String:
 	return "Full refund: bought this build phase."
 
 
+## The rows for what a creature does that the five plain numbers leave out, from its data
+## (EXPANSION2 5.9, 7.2): the damage it does to towers, its cloak, the armor it lends, its drum, its
+## hit cap and its steal. `max_health` is the creature's own (the cap is a share of it), `steal` its take at
+## its wave's strength, and `tower_damage` whether the level has tower damage, which the tower attack
+## rows need. Nothing for a creature with none of them, so the creatures of regions 1 to 8 read as ever.
+static func creature_rows(type: EnemyType, max_health: int, steal: int, tower_damage: bool) -> Array[PackedStringArray]:
+	var rows: Array[PackedStringArray] = []
+	if tower_damage and not type.tower_attack.is_empty():
+		var attack: Dictionary = type.tower_attack
+		rows.append(PackedStringArray(["Tower damage", "%d every %s" % [int(attack["damage"]), time_text(int(attack["every_ms"]))]]))
+		rows.append(PackedStringArray(["Tower reach", tiles_text(int(attack["reach"]))]))
+	if tower_damage and not type.burst.is_empty():
+		var named: bool = not type.tower_attack.is_empty()
+		rows.append(PackedStringArray(["Burst damage" if named else "Tower damage", "%d when popped" % int(type.burst["damage"])]))
+		rows.append(PackedStringArray(["Burst reach" if named else "Tower reach", tiles_text(int(type.burst["reach"]))]))
+	if type.cloak > 0:
+		rows.append(PackedStringArray(["Cloaked", "Only towers within %s can aim at it" % tiles_text(type.cloak)]))
+	if not type.lend.is_empty():
+		rows.append(PackedStringArray(["Lends armor", "%d to others within %s" % [int(type.lend["armor"]), tiles_text(int(type.lend["reach"]))]]))
+	if not type.drum.is_empty():
+		rows.append(PackedStringArray(["Drums", "Others within %s move %d%% faster" % [tiles_text(int(type.drum["reach"])), int(type.drum["pct"])]]))
+	if type.cap_pct > 0:
+		rows.append(PackedStringArray(["Hit cap", "%d%% of its health, %d a hit" % [type.cap_pct, hit_cap(max_health, type.cap_pct)]]))
+	if type.steal > 0:
+		rows.append(PackedStringArray(["Steals", "%d gold if it gets through" % steal]))
+	return rows
+
+
+## The most one hit can take from a capped creature: its share of max health, rounded half up, at least 1
+## (EXPANSION2 7.2).
+static func hit_cap(max_health: int, cap_pct: int) -> int:
+	@warning_ignore("integer_division")
+	return maxi(1, (max_health * cap_pct + 50) / 100)
+
+
 ## The status lines of a tapped creature (RULES 8.8, 9.4). Empty when there are none.
 ## `more` holds what the numbers do not: `dig_ms`, the time left dug under (a dug creature is
 ## out of reach, and says why), and `grown_from`, the max health a grower started with.
@@ -395,6 +579,16 @@ static func status_lines(numbers: Dictionary, more: Dictionary = {}) -> PackedSt
 		out.append("Slowed %d%% for %s s" % [int(numbers["slow_pct"]), seconds(int(numbers["slow_ms"]))])
 	if int(numbers.get("fright_pct", 0)) > 0 and int(numbers.get("fright_ms", 0)) > 0:
 		out.append("Frightened: takes %d%% more damage for %s s" % [int(numbers["fright_pct"]), seconds(int(numbers["fright_ms"]))])
+	if int(numbers.get("sting", 0)) > 0 and int(numbers.get("sting_ms", 0)) > 0:
+		out.append("Stung: %d every 0.5 s, %s left" % [int(numbers["sting"]), time_text(int(numbers["sting_ms"]))])
+	if int(numbers.get("held_ms", 0)) > 0:
+		out.append("Held: %s left" % time_text(int(numbers["held_ms"])))
+	if int(numbers.get("lent", 0)) > 0:
+		out.append("Lent armor: %d more from a creature beside it" % int(numbers["lent"]))
+	if int(numbers.get("pecks", 0)) > 0:
+		out.append("Pecked: %d armor taken for good" % int(numbers["pecks"]))
+	if int(numbers.get("drum_pct", 0)) > 0:
+		out.append("Drummed: %d%% faster" % int(numbers["drum_pct"]))
 	if bool(numbers.get("bubble", false)):
 		out.append("Bubble up")
 	elif int(numbers.get("bubble_ms", 0)) > 0:

@@ -23,16 +23,17 @@ const MAX_PER_ROW: int = 6
 const MIN_PER_ROW: int = 2
 ## The four map features (contract 14.1), in the order of the regions that bring them: fixed text,
 ## the small map each one is drawn on, and the ground of the region that brings it.
-const FEATURE_IDS: Array[StringName] = [&"tunnel", &"bridge", &"slide", &"stumps"]
+const FEATURE_IDS: Array[StringName] = [&"tunnel", &"bridge", &"slide", &"stumps", &"hilltop"]
 const FEATURE_NAMES: Dictionary[StringName, String] = {
-	&"tunnel": "Tunnel", &"bridge": "Bridge", &"slide": "Ice slide", &"stumps": "Hollow stumps",
+	&"tunnel": "Tunnel", &"bridge": "Bridge", &"slide": "Ice slide", &"stumps": "Hollow stumps", &"hilltop": "Hilltop",
 }
 const FEATURE_GRIDS: Dictionary[StringName, PackedStringArray] = {
 	&"tunnel": ["...", "#T#", "..."], &"bridge": [".#.", "#X#", ".#."],
 	&"slide": [".v.", ".v.", ".#."], &"stumps": ["P#.", "...", ".#P"],
+	&"hilltop": [".#H", ".#.", ".#o"],
 }
 const FEATURE_GROUNDS: Dictionary[StringName, StringName] = {
-	&"tunnel": &"hollow_lanes", &"bridge": &"russet_orchards", &"slide": &"frostpine_ridge", &"stumps": &"starglen",
+	&"tunnel": &"hollow_lanes", &"bridge": &"russet_orchards", &"slide": &"frostpine_ridge", &"stumps": &"starglen", &"hilltop": &"saltwind_heights",
 }
 const WALK_GRID: PackedStringArray = ["..o....", "1#####B", "....o.."]
 const GATES_GRID: PackedStringArray = ["...1...", "...#...", ".#####.", ".G.o.G.", ".##B##."]

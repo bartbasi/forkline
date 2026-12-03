@@ -109,7 +109,7 @@ func _show_tower(id: StringName) -> void:
 	_head(GlyphIcon.new(180.0).show_tower(id, 1, -1), type.name, "Costs %d" % type.stats(1, -1).cost)
 	info_label = UiKit.label(type.info)
 	_page.add_child(info_label)
-	_page.add_child(_rows(BattleText.tower_rows(type.stats(1, -1).numbers(), type.kind)))
+	_page.add_child(_rows(BattleText.tower_rows(type.stats(1, -1).numbers(), type.kind, true)))
 
 
 func _show_enemy(id: StringName, wave: int) -> void:
@@ -123,10 +123,12 @@ func _show_enemy(id: StringName, wave: int) -> void:
 	_page.add_child(info_label)
 	var health: int = type.health
 	var bounty: int = type.bounty
+	var steal: int = type.steal
 	for entry: Dictionary in battle.wave_preview(wave):
 		if entry["enemy"] == id:
 			health = int(entry["health"])
 			bounty = int(entry["bounty"])
+			steal = int(entry.get("steal", type.steal))
 			break
 	var rows: Array[PackedStringArray] = [
 		PackedStringArray(["Health", str(health)]),
@@ -135,6 +137,8 @@ func _show_enemy(id: StringName, wave: int) -> void:
 		PackedStringArray(["Lives lost", str(type.lives)]),
 		PackedStringArray(["Gold when defeated", str(bounty)]),
 	]
+	# What it does to towers, its cloak, lend, drum, cap and steal: nothing for a creature without them.
+	rows.append_array(BattleText.creature_rows(type, health, steal, battle.level.tower_damage))
 	_page.add_child(_rows(rows))
 
 

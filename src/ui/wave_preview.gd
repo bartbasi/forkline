@@ -334,6 +334,8 @@ func _row(entry: Dictionary) -> TapRow:
 		var numbers: String = "Health %d, gold %d when defeated" % [int(entry["health"]), int(entry["bounty"])]
 		if int(entry["heal"]) > 0:
 			numbers += ", heals %d" % int(entry["heal"])
+		if int(entry.get("steal", 0)) > 0:
+			numbers += ", steals %d gold" % int(entry["steal"])
 		row.body.add_child(UiKit.label(numbers, &"Label"))
 	return row
 

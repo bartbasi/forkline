@@ -55,6 +55,11 @@ var doze_label: Label = null
 ## The "Health" value and the bar under it, null on a level without tower damage.
 var health_label: Label = null
 var health_bar: HealthBar = null
+## The "Build up now" value of a Lighthouse, or null. It changes with every hit, so it is written in place.
+var build_label: Label = null
+## "On a hilltop: reaches 0.5 tiles further." under the numbers, or null when the tower is not on a hilltop
+## or has no reach (EXPANSION2 4.4).
+var hilltop_label: Label = null
 var knocked_label: Label = null
 ## The Repair button, null while the tower is at full health. Its note says why it is off.
 var repair_button: TapButton = null
@@ -205,6 +210,8 @@ func refresh() -> void:
 	# The time left dozing changes every tick, so only whether the tower dozes is part of the signature.
 	var shown: Dictionary = numbers.duplicate()
 	shown["doze_ms"] = int(numbers.get("doze_ms", 0)) > 0
+	# The build up changes with every hit: it is written in place (_update_build).
+	shown.erase("build")
 	if _damage_on():
 		# A hit changes these every few seconds: they are written in place (_update_damage).
 		for key: String in ["health", "repair", "sell"]:
@@ -218,6 +225,8 @@ func refresh() -> void:
 	if doze_label != null:
 		doze_label.text = BattleText.doze_text(int(numbers.get("doze_ms", 0)))
 	_update_damage(tower, numbers)
+	if build_label != null:
+		build_label.text = "+%d" % int(numbers.get("build", 0))
 
 
 ## The tapped tower's numbers. Tests replace this to give a tower a doze time.
@@ -250,6 +259,8 @@ func _rebuild(tower: TowerState, numbers: Dictionary, options: Array[Dictionary]
 	confirm_button = null
 	permanent_label = null
 	doze_label = null
+	build_label = null
+	hilltop_label = null
 	health_label = null
 	health_bar = null
 	knocked_label = null
@@ -297,6 +308,9 @@ func _stats(numbers: Dictionary, type: TowerType) -> Control:
 	grid.add_theme_constant_override(&"h_separation", 48)
 	grid.add_theme_constant_override(&"v_separation", 6)
 	var rows: Array[PackedStringArray] = BattleText.tower_rows(numbers, type.kind)
+	if int(numbers.get("build_step", 0)) > 0:
+		# The build it has now, beside the numbers it can reach (EXPANSION2 6.3).
+		rows.append(PackedStringArray(["Build up now", "+%d" % int(numbers.get("build", 0))]))
 	rows.append(PackedStringArray(["Total spent", str(int(numbers["spent"]))]))
 	if wide and not _selling_off():
 		# The narrow side panel leaves it out: the Sell button right below shows the same number.
@@ -308,12 +322,25 @@ func _stats(numbers: Dictionary, type: TowerType) -> Control:
 			doze_label = r.value_label
 		elif row[0] == "Sell value":
 			sell_value_label = r.value_label
+		elif row[0] == "Build up now":
+			build_label = r.value_label
 		grid.add_child(r)
+	if battle.level.is_hilltop(cell) and int(numbers.get("reach", 0)) > 0:
+		# The range above already counts the hilltop (docs/ARCHITECTURE.md 15.20): the line says why.
+		var box: VBoxContainer = VBoxContainer.new()
+		box.add_theme_constant_override(&"separation", 6)
+		box.add_child(grid)
+		hilltop_label = UiKit.label(BattleText.hilltop_line(), &"SoftLabel")
+		hilltop_label.name = "HilltopLabel"
+		box.add_child(hilltop_label)
+		return box
 	return grid
 
 
 ## Targeting belongs to attacking towers that aim. A pulse (the Bramble Cottage) aims at nothing,
-## and the Bell, Scarecrow and Bakery are not attackers (RULES 9.3).
+## and the Bell, Scarecrow and Bakery are not attackers (RULES 9.3). The support towers of regions 9
+## to 12 (Tinker's Shed, Gingerbread House, Wishing Well, Cuckoo Clock) are not attackers either: the
+## Battle refuses `set_aim` for them with `no_aim`, so they get no targeting row.
 func has_aim(numbers: Dictionary, type: TowerType) -> bool:
 	return type.kind == &"attack" and not bool(numbers.get("pulse", false))
 
@@ -437,8 +464,9 @@ func _path_card(type: TowerType, option: Dictionary, got_pct: int) -> TapRow:
 	card.body.add_child(top)
 	card.body.add_child(UiKit.label(type.spec_info(spec), &"CardMutedLabel"))
 	for change: Dictionary in BattleText.change_rows(option["before"], option["after"], type.kind, got_pct):
-		# "Affects" holds whole words, too long for the narrow card beside its name.
-		card.body.add_child(StatRow.change(change["label"], change["before"], change["after"], &"CardMutedLabel", &"CardLabel", Palette.TEXT_DARK, 36, change["label"] == "Affects"))
+		# "Affects" holds whole words, too long for the narrow card beside its name, and so do the longer
+		# rows of regions 9 to 12 (BattleText.stacks).
+		card.body.add_child(StatRow.change(change["label"], change["before"], change["after"], &"CardMutedLabel", &"CardLabel", Palette.TEXT_DARK, 36, BattleText.stacks(change)))
 	var cost_line: Label = UiKit.label(_cost_text(option), &"CardLabel")
 	cost_labels[spec] = cost_line
 	card.body.add_child(cost_line)

@@ -23,6 +23,10 @@ var speed_row: StatRow
 var lives_row: StatRow
 var bounty_row: StatRow
 var heal_row: StatRow
+## The rows for what this creature does to towers and to others (BattleText.creature_rows): its tower
+## attack, cloak, lend, drum, hit cap and steal. Filled when the panel opens on a creature; empty for
+## a creature with none of them.
+var special_box: VBoxContainer
 var info_label: Label
 var status_box: VBoxContainer
 var picture: GlyphIcon
@@ -62,6 +66,9 @@ func _init() -> void:
 	heal_row = StatRow.pair("Heals nearby", "")
 	for row: StatRow in [armor_row, speed_row, lives_row, bounty_row, heal_row]:
 		column.add_child(row)
+	special_box = VBoxContainer.new()
+	special_box.add_theme_constant_override(&"separation", 6)
+	column.add_child(special_box)
 	info_label = UiKit.label("", &"SoftLabel")
 	column.add_child(info_label)
 	status_box = VBoxContainer.new()
@@ -85,6 +92,7 @@ func show_enemy(id: int) -> void:
 		move_label.text = "Flies" if type.flying else "Walks"
 		info_label.text = type.info
 		heal_row.visible = type.heal > 0
+		_fill_special(enemy, type)
 	refresh()
 
 
@@ -121,6 +129,17 @@ func refresh() -> void:
 	if type.heal > 0:
 		heal_row.value_label.text = "%d every %s s" % [int(numbers["heal"]), BattleText.seconds(type.heal_ms)]
 	_set_status(BattleText.status_lines(numbers, _more()))
+
+
+## The rows of what this creature does (BattleText.creature_rows), made once per creature. They
+## are the creature's data, so they do not change while the panel is open.
+func _fill_special(enemy: EnemyState, type: EnemyType) -> void:
+	for old: Node in special_box.get_children():
+		special_box.remove_child(old)
+		old.free()
+	var numbers: Dictionary = battle.enemy_numbers(enemy.id)
+	for row: PackedStringArray in BattleText.creature_rows(type, enemy.max_health, int(numbers.get("steal", 0)), battle.level.tower_damage):
+		special_box.add_child(StatRow.pair(row[0], row[1]))
 
 
 ## What the numbers leave out: the time left dug under, and the max health a grower began with.
