@@ -44,8 +44,10 @@ func _pcts(effect: Dictionary, n: int) -> Array[Dictionary]:
 func _sling_damage(effects: Array[Dictionary]) -> int:
 	var most: int = 0
 	var type: TowerType = catalog.tower(&"sling_post")
-	for step: Array in [[1, -1], [2, -1], [3, 0], [3, 1]]:
+	for step: Array in [[1, -1], [2, -1], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0], [6, 1]]:
 		var base: TowerStats = type.stats(step[0], step[1])
+		if base == null:
+			continue                                       # tiers 4 to 6 only where the data has them (15.2)
 		most = maxi(most, Modifiers.tower_stats(base, &"sling_post", effects, true).damage)
 	return most
 

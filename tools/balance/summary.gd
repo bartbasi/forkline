@@ -15,6 +15,7 @@ extends SceneTree
 
 const LEVELS: Array[String] = ["r1_l1", "r1_l2", "r1_l3", "r1_l4", "r1_l5", "r1_l6"]
 const Fixtures: GDScript = preload("res://tools/balance/fixtures.gd")
+const FixturesB8: GDScript = preload("res://tools/balance/fixtures_b8.gd")
 const BUILD_SECONDS: int = 15
 
 var _dir: String = ""
@@ -23,12 +24,14 @@ var _dir: String = ""
 var _game: GameData = null
 var _pass_levels: Array[String] = []
 var _attackers: Array[String] = []
+var _only: String = ""                                  # only=scores (B8): print the score table alone
 
 
 func _initialize() -> void:
 	var whatif: bool = false
 	var pass_mode: bool = false
 	var fixture: bool = false
+	var fixture_b8: bool = false
 	var chosen: PackedStringArray = PackedStringArray()
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("dir="):
@@ -41,12 +44,19 @@ func _initialize() -> void:
 			fixture = true
 		if argument.begins_with("levels="):
 			chosen = argument.trim_prefix("levels=").split(",", false)
-	_game = Fixtures.game() if fixture else GameData.load_from("res://data")
+		if argument.begins_with("only="):
+			_only = argument.trim_prefix("only=")
+		if argument == "fixture=b8":
+			fixture_b8 = true
+	_game = Fixtures.game() if fixture else (FixturesB8.game() if fixture_b8 else GameData.load_from("res://data"))
 	if _game == null:
 		quit(2)
 		return
 	if chosen.is_empty() and fixture:
 		for level_id: StringName in Fixtures.LEVEL_IDS:
+			_pass_levels.append(String(level_id))
+	elif chosen.is_empty() and fixture_b8:
+		for level_id: StringName in FixturesB8.LEVEL_IDS:
 			_pass_levels.append(String(level_id))
 	elif chosen.is_empty():
 		for region: Dictionary in _game.campaign:
@@ -753,6 +763,9 @@ func _guided_table() -> void:
 # The tables of a balance pass (run_pass.sh, RULES 12.6).
 
 func _pass_tables() -> void:
+	if _only == "scores":
+		_pass_scores()
+		return
 	_pass_scoreboard()
 	_pass_waves()
 	_pass_plain_normal()
@@ -770,6 +783,7 @@ func _pass_tables() -> void:
 	_pass_coverage()
 	_pass_det()
 	_pass_builds()
+	_pass_scores()
 
 
 func _stars_of(bits: int) -> int:
@@ -782,7 +796,10 @@ func _cell_of(res: Dictionary, waves: int) -> String:
 		return "-"
 	if bool(res["won"]):
 		var stars: int = _stars_of(int(res["stars"]))
-		return "won, %d lives, %d star%s" % [int(res["lives"]), stars, "" if stars == 1 else "s"]
+		var text: String = "won, %d lives, %d star%s" % [int(res["lives"]), stars, "" if stars == 1 else "s"]
+		if int(res.get("score", 0)) > 0:
+			text += ", score %s" % _commas(int(res["score"]))          # B8: files made before the score have none, and read as before
+		return text
 	return "lost in wave %d of %d" % [int(res["cleared"]) + 1, waves]
 
 
@@ -1542,3 +1559,54 @@ func _pass_scoreboard() -> void:
 		_row([_label(id), "%s (%d of %d)" % [_cell_of(n["best"], waves), int(n["wins"]), int(n["placements"])], "%s / %s" % [_cell_of(r["none"], waves), _cell_of(r["best"], waves)],
 			found_text, "**FAIL** (%d three-star builds)" % threes if threes > 0 else "pass", "%.1f%%" % (100.0 * three_n / maxi(n_all, 1)), length,
 			"%d / %d / %d" % [int(p["largest_wave"]), peak, p99], twist_text])
+
+
+## B8: a whole number with commas, as the game writes a score (4,500).
+func _commas(n: int) -> String:
+	var text: String = str(absi(n))
+	var out: String = ""
+	for i: int in text.length():
+		if i > 0 and (text.length() - i) % 3 == 0:
+			out += ","
+		out += text[i]
+	return ("-" if n < 0 else "") + out
+
+
+## B8 (PROGRESSION 6.2, ARCHITECTURE 15.6): the score of every level and Twist, from the plain recipe (best placement: the win with the most lives) on
+## Normal and on Relaxed and from the searches. "Lives part at 20" is 20 lives times a life's value over the score the same game would have had with no
+## life lost (the bar: 35% to 65%). Relaxed must score below Normal wherever the plain recipe keeps 15 lives or more.
+func _pass_scores() -> void:
+	print("
+### The level score (plain recipe, best placement, and the searches)
+")
+	print("Score = lives * life + gold + what selling every tower would pay, halved on Relaxed (a life is a fifth of the level's Normal starting gold). The search columns are the highest score of any win in the search, and of any three-star win. Lives part at 20 lives: the share of the score if no life had been lost (bar 35% to 65%). Relaxed below Normal: required where the plain recipe wins Normal with 15 lives or more.
+")
+	_head(["Level", "Life value", "Plain, Normal", "Lives part at 20", "Plain, Relaxed", "Relaxed below Normal", "Plain, Twist (Normal)", "Search: best win", "Search: best three-star win", "Twist search: best win"])
+	for id: String in _pass_levels:
+		var plain: Dictionary = _read(id + "_plain.json")
+		if plain.is_empty():
+			continue
+		var normal: Dictionary = plain["summary"]["normal"]["best"]
+		var relaxed: Dictionary = plain["summary"]["relaxed"]["best"]
+		var twisted: Dictionary = _read(id + "_plain_twist.json")
+		var search: Dictionary = _read(id + "_search_any.json")
+		var twist_search: Dictionary = _read(id + "_search_twist.json")
+		if not normal.has("score"):
+			continue                                            # raw files made before B8 hold no score
+		var life: int = int(normal["score_life"])
+		var share: String = "-"
+		var below: String = "-"
+		if bool(normal["won"]):
+			var at_20: int = int(normal["score"]) + (20 - int(normal["lives"])) * life
+			share = "%.0f%%" % (100.0 * 20.0 * life / maxf(at_20, 1.0))
+			if int(normal["lives"]) >= 15 and bool(relaxed["won"]):
+				below = "yes" if int(relaxed["score"]) < int(normal["score"]) else "**NO**"
+		var twist_plain: String = "-"
+		if not twisted.is_empty() and twisted["summary"]["normal"]["best"].has("score"):
+			var tb: Dictionary = twisted["summary"]["normal"]["best"]
+			twist_plain = _commas(int(tb["score"])) if bool(tb["won"]) else "lost"
+		_row([_label(id), _commas(life), _commas(int(normal["score"])) if bool(normal["won"]) else "lost", share,
+			_commas(int(relaxed["score"])) if bool(relaxed["won"]) else "lost", below, twist_plain,
+			_commas(int(search.get("score_best", 0))) if search.has("score_best") else "-",
+			_commas(int(search.get("score_best_three", 0))) if int(search.get("score_best_three", 0)) > 0 else "-",
+			_commas(int(twist_search.get("score_best", 0))) if twist_search.has("score_best") else "-"])

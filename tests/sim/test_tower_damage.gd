@@ -53,7 +53,7 @@ func test_the_fixture_catalog_loads_and_reads_the_attack() -> void:
 	assert_eq(cat.tower(&"bakery").stats(2, -1).health, 450)
 	assert_eq(cat.tower(StringName(Dx.NO_HEALTH)).stats(1, -1).health, 0, "no health is 0")
 	assert_eq(cat.tower(&"sling_post").stats(1, -1).numbers()["max_health"], 100, "numbers() hold max_health")
-	assert_eq(Fx.catalog().tower(&"sling_post").stats(1, -1).numbers()["max_health"], 0)
+	assert_eq(cat.tower(StringName(Dx.NO_HEALTH)).stats(1, -1).numbers()["max_health"], 0, "no health: max_health 0")
 
 
 func test_hostile_tower_attacks_are_refused() -> void:
@@ -227,7 +227,7 @@ func test_the_first_attack_comes_a_full_every_after_the_creature_appears() -> vo
 	var hits: Array = Fx.of_kind(log, &"tower_hit")
 	assert_eq(Fx.ticks(hits), [39, 79, 119] as Array[int], "every_ms 2000 is 40 ticks, the spawn tick included")
 	var event: Dictionary = hits[0][1]
-	assert_eq(event, {"kind": &"tower_hit", "cell": NEAR_W, "id": b.enemies[0].id, "enemy": &"test_biter", "damage": 5, "health": 295})
+	assert_eq(event, {"kind": &"tower_hit", "cell": NEAR_W, "tower": &"bakery", "id": b.enemies[0].id, "enemy": &"test_biter", "damage": 5, "health": 295})
 	assert_eq(b.tower_at(NEAR_W).health, 285)
 	var biter: EnemyState = b.enemies[0]
 	assert_true(biter.attack_left >= 1 and biter.attack_left <= 200000, "between ticks: 1 to every_ms * 100")
@@ -388,7 +388,7 @@ func test_a_knock_out_stops_the_tower_and_keeps_it_on_its_spot() -> void:
 	var reload_before: int = west.reload
 	var biter_id: int = b.enemies[0].id
 	log = Fx.log_ticks(b, 1)                             # tick 39
-	assert_eq(log[0][1], {"kind": &"tower_hit", "cell": NEAR_W, "id": biter_id, "enemy": &"test_biter", "damage": 100, "health": 0},
+	assert_eq(log[0][1], {"kind": &"tower_hit", "cell": NEAR_W, "tower": &"pumpkin_catapult", "id": biter_id, "enemy": &"test_biter", "damage": 100, "health": 0},
 		"the health lost, never below 0")
 	assert_eq(log[1][1], {"kind": &"knocked_out", "cell": NEAR_W, "tower": &"pumpkin_catapult"})
 	assert_true(west.knocked_out)

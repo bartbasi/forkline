@@ -12,6 +12,7 @@ const REFUSALS: Array[StringName] = [
 	&"tier_cap", &"pick_spec", &"bad_spec", &"no_selling", &"no_aim", &"gates_locked",
 	&"not_a_socket", &"has_gate", &"no_gate", &"no_gates_left", &"fixed_gate", &"would_seal",
 	&"no_more_waves", &"still_spawning", &"too_many_waves", &"risk_waiting", &"bad_effect",
+	&"not_damaged", &"knocked_out", &"repairs_locked",
 ]
 
 var spare: Array[Node] = []

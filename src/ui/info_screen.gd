@@ -26,6 +26,13 @@ const FEATURE_TEXT: Dictionary[StringName, String] = {
 	&"stumps": "Hollow stumps: twins with the same carved symbol. A walker can step from one to the other, and is out of reach on the way.",
 }
 
+## The Repairs page (EXPANSION2 5.9). It shows only when some level has tower damage, so the guide
+## stays as it was until the player reaches those levels.
+const REPAIRS: Dictionary = {"title": "Repairs", "text": [
+	"Some creatures hurt towers. A tower at 0 health is knocked out until repaired.",
+	"Repair between waves. It costs more for towers with more gold in them.",
+	"A damaged tower sells for less: what it would pay after a repair."]}
+
 var _arts: Array[InfoArt] = []
 var _content: InfoContent
 
@@ -147,8 +154,12 @@ func _sections(rules: Dictionary) -> Array[Dictionary]:
 	var features: Dictionary = _features_section()
 	if not features.is_empty():
 		sections.insert(_index_of(sections, "Before each wave"), features)
+	if _content.tower_damage:
+		# After Upgrades: damage and repairs belong with what towers cost to keep (EXPANSION2 5.9).
+		sections.insert(_index_of(sections, "Targeting"), REPAIRS)
 	if runs_built:
 		sections.append_array(_run_sections())
+		sections.append(_maker_section(run_stars))
 	return sections
 
 
@@ -187,6 +198,14 @@ func _run_sections() -> Array[Dictionary]:
 			"You can try as often as you like. Each finished try is compared with the day's best. A win beats a loss. Between wins, more lives left is better. Between losses, more waves cleared is better. A tie keeps the earlier result.",
 			"Your streak counts days in a row on which you finished a daily. It shows while the last day counted is today or yesterday. A daily belongs to the date it started, even if it ends after midnight. The best result and the streak stay on your phone."]},
 	]
+
+
+## The Map maker section (CUSTOM_MAPS 8): what the maker is, what it can use, and what a win gives.
+func _maker_section(run_stars: String) -> Dictionary:
+	return {"title": "Map maker", "text": [
+		"Once you have %s stars, the map maker lets you make your own maps. Lay roads, build spots, sockets, entrances and the village, then set the waves, the towers and the starting gold." % run_stars,
+		"You can use every tower, creature and map feature from the campaign levels you have cleared. The editor's status line says what a map still needs before you can play it.",
+		"Custom maps have no stars and are always Normal. A win gives a score, and each map keeps its best. Changing a map clears its best. Your maps stay on this phone."]}
 
 
 ## While the run mode is not built, Info says so. Once it is, it names the stars it needs.

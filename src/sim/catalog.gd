@@ -6,7 +6,9 @@ extends RefCounted
 ## (docs/ARCHITECTURE.md 2.6). src/save/ reads the files and passes the parsed values in.
 
 const FORMAT: int = 1
-const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright"]
+## The tower kinds (2.6, 14.4). A13c's support kinds join with their regions (15.21):
+## `mend`, the Tinker's Shed, with region 9.
+const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright", "mend"]
 const HITS: PackedStringArray = ["ground", "air", "both"]
 const MAX_TOWERS: int = 32
 const MAX_ENEMIES: int = 128                           # creatures and bosses (docs/ARCHITECTURE.md 15.11)
@@ -109,7 +111,7 @@ func _read_towers(data: Variant, chk: DataCheck) -> void:
 		type.info = chk.text(item, "info", path, 80)
 		var kind_value: Variant = item.get("kind", "")
 		if not DataCheck.is_string(kind_value) or not TOWER_KINDS.has(String(kind_value)):
-			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost or fright")
+			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright or mend")
 			continue
 		type.kind = StringName(String(kind_value))
 		var tiers: Array = chk.array(item, "tiers", path, 2, 2)
@@ -160,7 +162,8 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 	match kind:
 		&"attack":
 			required.append_array(["hits", "damage", "reload_ms"])
-			optional.append_array(["splash", "targets", "pierce", "slow_pct", "slow_ms", "pulse", "line", "lure_ms"])
+			optional.append_array(["splash", "targets", "pierce", "slow_pct", "slow_ms", "pulse", "line", "lure_ms",
+				"jumps", "jump_reach"])
 		&"slow":
 			required.append_array(["hits", "slow_pct", "slow_ms"])
 		&"boost":
@@ -168,6 +171,10 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 			optional.append("boost_damage")
 		&"fright":
 			required.append_array(["hits", "fright_pct", "fright_ms"])
+		&"mend":
+			# 15.21: a support kind with a beat. No hits, no targeting.
+			required.append_array(["reload_ms", "mend"])
+			optional.append("mend_all")
 	# docs/ARCHITECTURE.md 15.5: a tower's health, for levels with tower damage.
 	optional.append("health")
 	if is_spec:
@@ -202,6 +209,13 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 	stats.line = chk.integer(item, "line", path, 1, 500)
 	stats.lure_ms = chk.integer(item, "lure_ms", path, 50, 60000, 50)
 	stats.health = chk.integer(item, "health", path, 1, 100000)
+	# 15.21: the Firefly Jar's jumps and the Tinker's Shed's mend.
+	stats.jumps = chk.integer(item, "jumps", path, 1, 10)
+	stats.jump_reach = chk.integer(item, "jump_reach", path, 1, 1000)
+	if item.has("jumps") != item.has("jump_reach"):
+		chk.fail(path, "jumps and jump_reach come together")
+	stats.mend = chk.integer(item, "mend", path, 1, 100000)
+	stats.mend_all = chk.boolean(item, "mend_all", path)
 	# 14.4: one way of attacking at most, with no splash, and one target for pulses and lines.
 	var ways: int = (1 if stats.pulse else 0) + (1 if stats.line > 0 else 0) + (1 if stats.lure_ms > 0 else 0)
 	if ways > 1:
@@ -212,12 +226,15 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 		chk.fail(path, "pulse and line come with one target")
 	if stats.lure_ms > 0 and not (stats.hits_air and not stats.hits_ground):
 		chk.fail(path, "lure_ms needs hits air")
+	# 15.21: jumps come with one target and none of splash, pulse, line and lure_ms.
+	if item.has("jumps") and (ways > 0 or stats.splash > 0 or stats.targets != 1):
+		chk.fail(path, "jumps come with one target and no splash, pulse, line or lure_ms")
 	return stats
 
 
 ## 14.4: pulse, line and lure_ms are on every stat block of a tower or on none, so its
 ## way of attacking never changes with its tier, tiers 4 to 6 included (15.2). The same
-## for health (15.5).
+## for health (15.5) and jumps (15.21).
 static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> void:
 	var blocks: Array[TowerStats] = []
 	blocks.append_array(type._tiers)
@@ -232,6 +249,11 @@ static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> 
 				or (block.lure_ms > 0) != (blocks[0].lure_ms > 0):
 			chk.fail(path, "pulse, line and lure_ms are on every stat block or on none")
 			return
+	# 15.21: jumps are on every stat block of a tower or on none.
+	for block: TowerStats in blocks:
+		if (block.jumps > 0) != (blocks[0].jumps > 0):
+			chk.fail(path, "jumps are on every stat block or on none")
+			break
 	# 15.5: health is on every stat block of a tower or on none.
 	for block: TowerStats in blocks:
 		if (block.health > 0) != (blocks[0].health > 0):

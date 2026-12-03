@@ -737,6 +737,7 @@ func _way_catalog() -> Catalog:
 			for i: int in 2:
 				copy["specs"][i]["id"] = "%s_path_%d" % [way[0], i]
 				blocks.append(copy["specs"][i])
+				blocks.append_array((copy["specs"][i] as Dictionary).get("high_tiers", []) as Array)
 			for block: Dictionary in blocks:
 				block[way[1]] = way[2]
 				block["hits"] = way[3]

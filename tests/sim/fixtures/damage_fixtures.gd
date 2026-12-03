@@ -84,11 +84,24 @@ static func _add_health(tower: Dictionary) -> void:
 				spec["high_tiers"][h]["health"] = BAKERY_HIGH_HEALTH[h] if bakery else 100
 
 
+## No health on any block of a tower, whether or not the real file gives it some.
+static func _drop_health(tower: Dictionary) -> void:
+	for block: Dictionary in tower["tiers"]:
+		block.erase("health")
+	for spec: Dictionary in tower["specs"]:
+		spec.erase("health")
+		if spec.has("high_tiers"):
+			for block: Dictionary in spec["high_tiers"]:
+				block.erase("health")
+
+
 ## [towers, enemies, rules] parsed: the tier fixture with health and the test creatures.
 static func stats_files() -> Array:
 	var files: Array = Tf.stats_files()
 	for tower: Dictionary in files[0]["towers"]:
-		if tower["id"] != NO_HEALTH:
+		if tower["id"] == NO_HEALTH:
+			_drop_health(tower)
+		else:
 			_add_health(tower)
 	(files[1]["enemies"] as Array).append_array(creatures())
 	return files

@@ -276,10 +276,10 @@ static func tower_stats(base: TowerStats, tower: StringName, effects: Array[Dict
 	# docs/ARCHITECTURE.md 15.21: at least 1 on a block with health, and 0 on one without.
 	out.health = maxi(out.health, 1) if base.health > 0 else 0
 	# 14.4: pulses, lines and lures have no splash, and pulses and lines one target, so no
-	# card gives them a number the sim never uses.
-	if base.pulse or base.line > 0 or base.lure_ms > 0:
+	# card gives them a number the sim never uses. The same for jumps (15.21).
+	if base.pulse or base.line > 0 or base.lure_ms > 0 or base.jumps > 0:
 		out.splash = 0
-	if base.pulse or base.line > 0:
+	if base.pulse or base.line > 0 or base.jumps > 0:
 		out.targets = 1
 	return out
 

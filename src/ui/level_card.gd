@@ -35,9 +35,13 @@ var star_icons: Array[StarIcon] = []
 var hint_label: Label
 var waves_label: Label
 var gates_label: Label
-## The place for the best score line, under the stars. A later task fills it and shows it. It is
-## hidden and empty now, so it takes no room.
+## The best score lines under the stars: "Best score: 4,500" and, once the Twist has one, "Twist best:
+## 3,960" (PROGRESSION 2.6). Hidden and empty until the level or its Twist has a score.
 var score_row: HBoxContainer
+var best_label: Label
+var twist_best_label: Label
+## "Creatures here can damage towers." on a level with tower damage (EXPANSION2 5.9). Null on others.
+var damage_label: Label
 
 ## The Twist block. All null when the level has no Twist or it is not open yet.
 var twist_relaxed: bool = false
@@ -58,7 +62,8 @@ var _twist_relaxed_text: String = ""
 
 ## `saved` is true when this level has a saved game, `saved_relaxed` is that game's difficulty and
 ## `saved_twist` says the saved game is the Twist's (a level and its Twist are different games).
-func _init(game: GameData, progress: Progress, id: StringName, has_saved: bool, saved_relaxed: bool = false, saved_twist: bool = false) -> void:
+## `scores` holds the best scores; without it no score line shows.
+func _init(game: GameData, progress: Progress, id: StringName, has_saved: bool, saved_relaxed: bool = false, saved_twist: bool = false, scores: Scores = null) -> void:
 	var level: LevelData = game.levels[id]
 	super("Level %s" % CampaignText.number(game, id))
 	level_id = id
@@ -66,10 +71,14 @@ func _init(game: GameData, progress: Progress, id: StringName, has_saved: bool, 
 	var name_label: Label = UiKit.label(level.name, &"TitleLabel")
 	column.add_child(name_label)
 	column.add_child(_facts(level))
+	if level.tower_damage:
+		damage_label = UiKit.label("Creatures here can damage towers.", &"Label")
+		column.add_child(damage_label)
 	column.add_child(_stars(game, progress, level))
 	score_row = HBoxContainer.new()
 	score_row.visible = false
 	column.add_child(score_row)
+	_fill_scores(scores, id)
 	if not level.hint_text.is_empty():
 		column.add_child(_hint(level))
 	column.add_child(_difficulty(game, level, saved))
@@ -103,6 +112,28 @@ func choose_twist(is_relaxed: bool) -> void:
 	BattlePanel.mark_chosen(twist_normal_button, not twist_relaxed)
 	BattlePanel.mark_chosen(twist_relaxed_button, twist_relaxed)
 	twist_difficulty_label.text = _twist_relaxed_text if twist_relaxed else _twist_normal_text
+
+
+## Fills the score row from the level's best and its Twist's best, and shows it when there is one.
+func _fill_scores(scores: Scores, id: StringName) -> void:
+	if scores == null:
+		return
+	var best: int = scores.best(id, false)
+	var twist_best: int = scores.best(id, true)
+	if best < 0 and twist_best < 0:
+		return
+	var lines: VBoxContainer = VBoxContainer.new()
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lines.add_theme_constant_override(&"separation", 0)
+	if best >= 0:
+		best_label = UiKit.label(ScoreText.level_best(best), &"Label")
+		best_label.add_theme_font_override(&"font", UiTheme.font(UiTheme.WEIGHT_BOLD))
+		lines.add_child(best_label)
+	if twist_best >= 0:
+		twist_best_label = UiKit.label(ScoreText.twist_best(twist_best), &"Label")
+		lines.add_child(twist_best_label)
+	score_row.add_child(lines)
+	score_row.visible = true
 
 
 func _facts(level: LevelData) -> Control:

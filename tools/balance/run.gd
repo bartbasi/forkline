@@ -47,15 +47,25 @@ extends SceneTree
 ## Any mode takes fixture=1 (B6): the game is the test catalog with the four expansion towers and the creatures the sim engineer has,
 ##   plus the fixture levels r5_fx1, r6_fx1, r7_fx1, r8_fx1 and r8_fx2 (tools/balance/fixtures.gd), one for each map feature and one with
 ##   all four. The result then says "fixture": true. Without it nothing changes.
+## B8 (docs/balance/b8-trial-2026-12-03.md): fixture=b8 plays tools/balance/fixtures_b8.gd, the sim engineer's tier and damage test catalog (six tiers
+##   on every tower but the Longbow Loft, health on every tower but the Firework Tower, test creatures that attack towers) with fixture levels
+##   r9_fx1 (top tier 4), r9_fx2 (top tier 5, tower damage), r9_fx3 (a 20 row map, 32 spots, top tier 6, tower damage) and r9_fx4 (top tier 6,
+##   tower damage, 13 rows). Without it nothing changes. Every play carries the level score. On a level whose top tier is above 3 the plain recipe
+##   goes on to tiers 4 to 6, and on a level with tower damage every bot repairs in build phases (repairs=0 turns that off).
+## mode=search also takes max_spots=half|N (a build on at most half the level's spots, rounded down, or N: the "tall" search of PROGRESSION 6.1),
+##   max_tier=N (no tower above tier N: the "wide" search, N 4) and budget_s=N (stop after N seconds of wall time: the result says `stopped_budget`;
+##   a search under a budget is not repeatable play for play, so reports give the builds tried).
 ## The result is one JSON object, written to `out` when given and always printed after "RESULT ".
 ## Every random draw comes from a generator seeded with `seed` plus a fixed offset, so the same
 ## command line always gives the same output.
 
 const Bot: GDScript = preload("res://tools/balance/bot.gd")
 const Fixtures: GDScript = preload("res://tools/balance/fixtures.gd")
+const FixturesB8: GDScript = preload("res://tools/balance/fixtures_b8.gd")
 
 var _args: Dictionary = {}
 var _waves: int = 0
+var _started_ms: int = 0
 
 
 func _initialize() -> void:
@@ -63,8 +73,10 @@ func _initialize() -> void:
 		var parts: PackedStringArray = argument.split("=", true, 1)
 		if parts.size() == 2:
 			_args[parts[0]] = parts[1]
-	var fixture: bool = String(_args.get("fixture", "0")) == "1"
-	var game: GameData = Fixtures.game() if fixture else GameData.load_from("res://data")
+	var fixture_name: String = String(_args.get("fixture", "0"))
+	var fixture: bool = fixture_name == "1"
+	var game: GameData = Fixtures.game() if fixture else (FixturesB8.game() if fixture_name == "b8" else GameData.load_from("res://data"))
+	Bot.set_repairs(int(_args.get("repairs", "1")))
 	if game == null:
 		quit(2)
 		return
@@ -94,6 +106,7 @@ func _initialize() -> void:
 	var seed_value: int = int(_args.get("seed", "1"))
 	var mode: String = String(_args.get("mode", "spread"))
 	var started: int = Time.get_ticks_msec()
+	_started_ms = started
 	var result: Dictionary = {}
 	if mode == "spread":
 		result = _spread(ctx, seed_value, int(_args.get("n", "200")))
@@ -125,6 +138,8 @@ func _initialize() -> void:
 		result["twist"] = true
 	if fixture:
 		result["fixture"] = true
+	elif fixture_name == "b8":
+		result["fixture"] = "b8"
 	result["seconds"] = (Time.get_ticks_msec() - started) / 1000.0
 	var text: String = JSON.stringify(result)
 	print("RESULT " + text)
@@ -380,9 +395,24 @@ func _search(ctx: Dictionary, seed_value: int, evals: int, allowed: Array[String
 	var level: LevelData = ctx["level"]
 	var stop_dry: int = int(_args.get("stop_dry", "0"))
 	var stopped_dry: bool = false
+	# B8: the tall and wide searches (max_spots=, max_tier=) and a wall time budget (budget_s=). All three are off by default.
+	var spot_cap: int = 0
+	var cap_text: String = String(_args.get("max_spots", ""))
+	if cap_text == "half":
+		spot_cap = level.spots.size() / 2
+	elif cap_text != "":
+		spot_cap = int(cap_text)
+	var tier_cap: int = int(_args.get("max_tier", "0"))
+	var budget_ms: int = int(_args.get("budget_s", "0")) * 1000
+	var stopped_budget: bool = false
+	var best_score: int = 0                                 # B8: the highest score of any win, and of any three-star win
+	var best_three_score: int = 0
 	while played < evals and attempts < evals * 20:
 		if stop_dry > 0 and played >= stop_dry and wins == 0:
 			stopped_dry = true
+			break
+		if budget_ms > 0 and Time.get_ticks_msec() - _started_ms >= budget_ms:
+			stopped_budget = true
 			break
 		attempts += 1
 		var strat: Dictionary
@@ -394,6 +424,8 @@ func _search(ctx: Dictionary, seed_value: int, evals: int, allowed: Array[String
 			strat = Bot.mutate(ctx, parent["strat"], rng, allowed)
 		if _args.get("early", "on") == "off":
 			strat["early"]["on"] = false
+		if spot_cap > 0 or tier_cap > 0:
+			strat = Bot.constrain(strat, spot_cap, tier_cap)
 		var sig: String = Bot.signature(strat)
 		if seen.has(sig):
 			continue
@@ -405,6 +437,9 @@ func _search(ctx: Dictionary, seed_value: int, evals: int, allowed: Array[String
 		if bool(res["won"]):
 			wins += 1
 			var stars: int = int(res["stars"])
+			best_score = maxi(best_score, int(res["score"]))
+			if stars == 7:
+				best_three_score = maxi(best_three_score, int(res["score"]))
 			var key: String = "3" if stars == 7 else ("2" if (stars & 2) != 0 else "1")
 			star_counts[key] = int(star_counts[key]) + 1
 			if (stars & 4) != 0:
@@ -431,7 +466,14 @@ func _search(ctx: Dictionary, seed_value: int, evals: int, allowed: Array[String
 		return Bot.signature(a["strat"]) < Bot.signature(b["strat"]))
 	var out: Dictionary = {"evals": played, "wins": wins, "outcomes": star_counts, "first_three_star_eval": first_three,
 		"three_star_found": threes.size(), "peak_max": peak_max, "allowed": _names(allowed),
-		"rule3_wins": rule3_wins, "rule3_best_lives": rule3_best_lives, "stopped_dry": stopped_dry}
+		"rule3_wins": rule3_wins, "rule3_best_lives": rule3_best_lives, "stopped_dry": stopped_dry,
+		"score_best": best_score, "score_best_three": best_three_score}
+	if budget_ms > 0:
+		out["stopped_budget"] = stopped_budget
+	if spot_cap > 0:
+		out["max_spots"] = spot_cap
+	if tier_cap > 0:
+		out["max_tier"] = tier_cap
 	# Tower use across every three star win found: what stood at the end, not what was planned.
 	var use: Dictionary = {}
 	var mix: Dictionary = {}
@@ -505,7 +547,8 @@ func _slim(res: Dictionary) -> Dictionary:
 	return {"waves": _waves, "won": res["won"], "stars": res["stars"], "lives": res["lives"], "cleared": res["cleared"], "ticks": res["ticks"],
 		"peak": res["peak"], "early": res["early"], "towers": res["towers"], "max_tier": res["max_tier"], "kinds": _names(res["kinds"]),
 		"gold_at": res["gold_at"], "lives_at": res["lives_at"], "spent_at": res["spent_at"], "wave_ticks": res["wave_ticks"],
-		"end_gold": res["end_gold"], "boss_hp": res["boss_hp"], "boss_steps": res["boss_steps"], "digest": res["digest"], "built": res["built"]}
+		"end_gold": res["end_gold"], "boss_hp": res["boss_hp"], "boss_steps": res["boss_steps"], "digest": res["digest"], "built": res["built"],
+		"score": res["score"]}
 
 
 # Recipes.
@@ -615,7 +658,9 @@ func _plain(ctx: Dictionary) -> Dictionary:
 			var rank: int = _plain_rank(res)
 			var row: Dictionary = {"mode": mode, "gate": Bot.gates_label(gates), "won": res["won"], "stars": res["stars"],
 				"lives": res["lives"], "cleared": res["cleared"], "ticks": res["ticks"], "peak": res["peak"],
-				"wave_ticks": res["wave_ticks"], "lives_at": res["lives_at"], "boss_hp": res["boss_hp"], "built": res["built"], "digest": res["digest"]}
+				"wave_ticks": res["wave_ticks"], "lives_at": res["lives_at"], "boss_hp": res["boss_hp"], "built": res["built"], "digest": res["digest"],
+				"score": res["score"], "score_life": res["score_life"], "score_worth": res["score_worth"]}
+			_add_b8(row, res)
 			rows.append(row)
 			if bool(res["won"]):
 				wins += 1
@@ -643,6 +688,14 @@ func _plain(ctx: Dictionary) -> Dictionary:
 
 
 ## A win ranks by lives left (stars break a tie); a loss by waves cleared, then lives.
+## B8: the gold put into tiers 4 to 6, the gold spent on repairs and the gold that came in, where the play has them (a level with tiers above 3 or
+## tower damage). Other levels' rows get no new key.
+func _add_b8(row: Dictionary, res: Dictionary) -> void:
+	for key: String in ["high_gold", "tier_use", "repair_gold", "gold_in", "start_gold"]:
+		if res.has(key):
+			row[key] = res[key]
+
+
 func _plain_rank(res: Dictionary) -> int:
 	if bool(res["won"]):
 		return 1000000 + int(res["lives"]) * 8 + int(res["stars"])
@@ -767,7 +820,8 @@ func _replay(ctx: Dictionary) -> Dictionary:
 		var row: Dictionary = {"label": item["label"], "won": res["won"], "stars": res["stars"], "lives": res["lives"], "cleared": res["cleared"],
 			"ticks": res["ticks"], "peak": res["peak"], "built": res["built"], "lives_at": res["lives_at"],
 			"leaks": watch.get("leaks", {}), "leaks_wave": watch.get("leaks_wave", {}), "kills": watch.get("kills", {}),
-			"bosses": watch.get("bosses", {}).values(), "relaxed": relaxed}
+			"bosses": watch.get("bosses", {}).values(), "relaxed": relaxed, "score": res["score"]}
+		_add_b8(row, res)
 		if not saved.is_empty():
 			row["saved"] = {"won": saved["won"], "stars": saved["stars"], "lives": saved["lives"], "cleared": saved["cleared"]}
 		# B6: what the expansion's towers and creature rules did. Only where it is new: a level that offers an expansion tower, and
@@ -907,6 +961,8 @@ func _det(ctx: Dictionary, seed_value: int) -> Dictionary:
 	var checked: int = 0
 	var restores: int = 0
 	var restores_same: int = 0
+	var scores_same: int = 0                                # B8 (PROGRESSION 6.2): the same game gives the same score, saved and loaded included
+	var scores_checked: int = 0
 	var chain: String = ""
 	for i: int in 24:
 		var style: StringName = Bot.STYLES[i % 3]
@@ -916,11 +972,17 @@ func _det(ctx: Dictionary, seed_value: int) -> Dictionary:
 		var b: Dictionary = Bot.play(ctx, strat, relaxed)
 		var c: Dictionary = Bot.play(ctx, Bot.from_data(Bot.to_data(strat)), relaxed, true)
 		checked += 1
+		scores_checked += 1
+		if int(a["score"]) == int(b["score"]) and int(a["score"]) == int(c["score"]):
+			scores_same += 1
 		for at: int in [300, 900, 1700]:
 			var d: Dictionary = Bot.play(ctx, strat, relaxed, false, at)
 			restores += 1
 			if d["digest"] == a["digest"] and d["stars"] == a["stars"] and d["ticks"] == a["ticks"] and d["lives"] == a["lives"]:
 				restores_same += 1
+			scores_checked += 1
+			if int(d.get("score", -1)) == int(a["score"]):
+				scores_same += 1
 		if a["digest"] == b["digest"] and a["digest"] == c["digest"] and a["ticks"] == b["ticks"] and a["stars"] == b["stars"] \
 				and a["lives"] == b["lives"] and a["stars"] == c["stars"] and a["ticks"] == c["ticks"]:
 			same += 1
@@ -930,4 +992,5 @@ func _det(ctx: Dictionary, seed_value: int) -> Dictionary:
 	var search_same: bool = JSON.stringify(s1) == JSON.stringify(s2)
 	return {"plays_checked": checked, "plays_identical": same, "restores_checked": restores, "restores_identical": restores_same,
 		"search_repeat_identical": search_same,
-		"chain_hash": chain.hash(), "search_hash": JSON.stringify(s1).hash()}
+		"chain_hash": chain.hash(), "search_hash": JSON.stringify(s1).hash(),
+		"scores_checked": scores_checked, "scores_identical": scores_same}

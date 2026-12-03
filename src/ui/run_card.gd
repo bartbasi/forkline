@@ -7,11 +7,15 @@ extends PageFrame
 ## day, its best result so far and the streak, then Start (always Normal, so no choice). A run
 ## with a saved game offers Resume first, and Start becomes "Start over". The card never
 ## remembers Relaxed. A daily with no usable day says "Check the phone's date." and has no Start.
-## The App passes in everything it knows (the day, the best, the shown streak); this card reads
-## no clock and no file.
+## The App passes in everything it knows (the day, the best, the shown streak, the Advanced offer);
+## this card reads no clock and no file. The Advanced run (PROGRESSION 3.5) is a second start button
+## on the roguelite card, below the first, while the offer is open: the minutes it has left come in
+## from the App, counted once when the card opens, so the offer holds until the player leaves.
 
 ## Start a fresh run. `relaxed` is the choice on the card (always false for the daily).
 signal start_requested(relaxed: bool)
+## Start a fresh Advanced run. `relaxed` is the choice on the card.
+signal advanced_requested(relaxed: bool)
 ## Go back to the saved game.
 signal resume_requested()
 
@@ -21,6 +25,12 @@ const WAVES: int = RunData.BANDS * 3
 var daily: bool = false
 var relaxed: bool = false
 var start_button: TapButton
+## The Advanced start button, its offer line and its numbers line. All null unless the offer is open.
+var advanced_button: TapButton
+var offer_label: Label
+var advanced_numbers_label: Label
+## The one quiet line while the offer is closed. Null unless Advanced runs exist and the offer is closed.
+var offer_closed_label: Label
 var resume_button: TapButton
 var normal_button: TapButton
 var relaxed_button: TapButton
@@ -36,13 +46,17 @@ var difficulty_heading: Label
 
 var _normal_text: String = ""
 var _relaxed_text: String = ""
+var _advanced_normal_text: String = ""
+var _advanced_relaxed_text: String = ""
 
 
 ## `data` is the run files (for the lives and gold the run starts with). `day` is the day key of a
 ## daily ("" when the phone's date is no good), `best` that day's best ({} for none) and `streak` the
 ## shown streak. `saved_line` is a sentence about the saved game, or "" when there is none, and
 ## `saved_relaxed` is that game's difficulty. `regions` is the daily's regions sentence ("Regions 1 to 6").
-func _init(game: GameData, data: RunData, daily_run: bool = false, day: String = "", best: Dictionary = {}, streak: int = 0, saved_line: String = "", saved_relaxed: bool = false, regions: String = "") -> void:
+## `advanced_minutes` is the Advanced offer: -1 when Advanced runs do not show (not cleared, or no
+## data), 0 when the offer is closed, and from 1 the minutes it stays open. The daily has no offer.
+func _init(game: GameData, data: RunData, daily_run: bool = false, day: String = "", best: Dictionary = {}, streak: int = 0, saved_line: String = "", saved_relaxed: bool = false, regions: String = "", advanced_minutes: int = -1) -> void:
 	super("Daily" if daily_run else "Roguelite")
 	daily = daily_run
 	if daily:
@@ -71,10 +85,19 @@ func _init(game: GameData, data: RunData, daily_run: bool = false, day: String =
 		return
 	var text: String = "Start over" if not saved_line.is_empty() else ("Start the daily" if daily else "Start the run")
 	var primary: bool = saved_line.is_empty()
+	var offered: bool = not daily and advanced_minutes > 0
+	if offered:
+		offer_label = UiKit.label(ScoreText.offer_line(advanced_minutes), &"Label")
+		column.add_child(offer_label)
 	start_button = UiKit.button(text, &"PrimaryButton" if primary else &"Button")
 	start_button.custom_minimum_size.y = 200.0
 	start_button.tapped.connect(func() -> void: start_requested.emit(relaxed))
 	column.add_child(start_button)
+	if offered:
+		_add_advanced(game, data, not saved_line.is_empty())
+	elif not daily and advanced_minutes == 0 and data != null and not data.advanced.is_empty():
+		offer_closed_label = UiKit.label(ScoreText.offer_closed_line(int(data.advanced["min_waves"])), &"SoftLabel")
+		column.add_child(offer_closed_label)
 
 
 ## Chooses Normal or Relaxed, as a tap on its button does. The daily has no choice.
@@ -85,14 +108,16 @@ func choose(is_relaxed: bool) -> void:
 	BattlePanel.mark_chosen(normal_button, not relaxed)
 	BattlePanel.mark_chosen(relaxed_button, relaxed)
 	difficulty_label.text = _relaxed_text if relaxed else _normal_text
+	if advanced_numbers_label != null:
+		advanced_numbers_label.text = _advanced_relaxed_text if relaxed else _advanced_normal_text
 
 
 ## The lives and gold a run starts with: {"lives", "gold"}, or {} when the run files cannot make
 ## a map. They come from the sim itself, so Relaxed's numbers are never worked out here.
-static func start_numbers(game: GameData, data: RunData, is_relaxed: bool) -> Dictionary:
-	if data == null:
+static func start_numbers(game: GameData, data: RunData, is_relaxed: bool, is_advanced: bool = false) -> Dictionary:
+	if data == null or (is_advanced and data.advanced.is_empty()):
 		return {}
-	var level: LevelData = MapAssembler.assemble(0, data, game.catalog)
+	var level: LevelData = MapAssembler.assemble(0, data, game.catalog, 0, is_advanced)
 	if level == null:
 		return {}
 	var battle: Battle = Battle.create(level, game.catalog, is_relaxed, [] as Array[Dictionary])
@@ -150,6 +175,22 @@ static func _region_number(game: GameData, id: StringName) -> int:
 		if (game.campaign[r]["levels"] as Array).has(id):
 			return r + 1
 	return 0
+
+
+## The Advanced start button and its numbers, under the first start button.
+func _add_advanced(game: GameData, data: RunData, saved: bool) -> void:
+	advanced_button = UiKit.button("Start over as Advanced" if saved else "Start an Advanced run")
+	advanced_button.tapped.connect(func() -> void: advanced_requested.emit(relaxed))
+	column.add_child(advanced_button)
+	var normal: Dictionary = start_numbers(game, data, false, true)
+	var easy: Dictionary = start_numbers(game, data, true, true)
+	if normal.is_empty() or easy.is_empty():
+		return
+	_advanced_normal_text = "Advanced, Normal: %d lives and %d gold." % [int(normal["lives"]), int(normal["gold"])]
+	_advanced_relaxed_text = "Advanced, Relaxed: %d lives and %d gold." % [int(easy["lives"]), int(easy["gold"])]
+	advanced_numbers_label = UiKit.label(_advanced_normal_text, &"SoftLabel")
+	column.add_child(advanced_numbers_label)
+	choose(relaxed)
 
 
 func _add_daily(day: String, best: Dictionary, streak: int, regions: String) -> void:

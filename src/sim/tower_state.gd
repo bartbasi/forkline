@@ -11,7 +11,8 @@ var type: StringName = &""
 var tier: int = 1                                      # 1 to 6 (docs/ARCHITECTURE.md 15.2)
 var spec: int = -1                                     # -1 below tier 3; 0 or 1 from tier 3 on, kept by every later upgrade
 var aim: Aim = Aim.FIRST
-var reload: int = 0                                    # 1/100 ms until it may fire, 0 to its reload between ticks; 0 is ready
+var reload: int = 0                                    # 1/100 ms until it may fire, or until a beat tower acts (15.22),
+                                                       # 0 to its reload between ticks; 0 is ready
 var spent_now: int = 0                                 # bought in the current build phase: refunded in full
 var spent_before: int = 0                              # every other purchase: refunded at the refund percent
 var doze_ticks: int = 0                                # ticks of doze left, above 0 while dozing (RULES 6.2, Yawn)
@@ -24,7 +25,7 @@ var knocked_out: bool = false                          # worked out: tower damag
 ## effects, the best Bakery rate boost and damage bonus it gets (RULES 8.6), and for a
 ## Bakery, how many attacking towers it reaches.
 var near_cells: PackedInt32Array = PackedInt32Array()
-var kind: StringName = &"attack"                       # the tower type's kind: attack, slow, boost or fright
+var kind: StringName = &"attack"                       # the tower type's kind: attack, slow, boost, fright or mend
 var stats: TowerStats = null
 var got_pct: int = 0
 var got_damage: int = 0

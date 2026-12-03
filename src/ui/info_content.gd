@@ -3,8 +3,8 @@
 class_name InfoContent
 extends RefCounted
 ## What the Info guide shows of the game's content: the ids of the towers, creatures and
-## bosses in the catalog, in the data's order, and the map features that some level or
-## run tier uses. Nothing here is a fixed list of ids (docs/ARCHITECTURE.md 2.1, 14.9), so
+## bosses in the catalog, in the data's order, the map features that some level or
+## run tier uses, and whether any level has tower damage. Nothing here is a fixed list of ids (docs/ARCHITECTURE.md 2.1, 14.9), so
 ## content joins the guide when its data does. Ids the art code cannot draw are left out.
 
 ## Feature id to the grid characters that make it.
@@ -16,6 +16,8 @@ var towers: Array[StringName] = []
 var creatures: Array[StringName] = []    # not bosses
 var bosses: Array[StringName] = []
 var features: Array[StringName] = []     # InfoArt.FEATURE_IDS order
+## True when some level lets creatures damage towers, so the guide has its Repairs page.
+var tower_damage: bool = false
 
 
 ## The content of a game. A null game, or one with no catalog, shows nothing.
@@ -37,6 +39,7 @@ static func from_game(game: GameData) -> InfoContent:
 	for level: LevelData in game.levels.values():
 		for row: String in level.grid:
 			used += row
+		content.tower_damage = content.tower_damage or level.tower_damage
 	if game.run != null:
 		for tier: Dictionary in game.run.tiers:
 			used += String(tier.get("grid", ""))

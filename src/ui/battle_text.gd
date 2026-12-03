@@ -161,7 +161,60 @@ static func refusal(reason: StringName, need: int = 0) -> String:
 			return "Pick a card first."
 		&"bad_effect":
 			return "That card cannot be used."
+		&"not_damaged":
+			return "That tower is not damaged."
+		&"knocked_out":
+			return "Repair it first."
+		&"repairs_locked":
+			return "Repairs wait until the wave is over."
 	return "That did not work."
+
+
+## The line under a tower's picture: "Tier 5 of 6" and a path name. The "of N" shows only where towers
+## can go above tier 3 (`top` is the most this level lets this tower reach), so levels of regions
+## 1 to 8 read as ever. From tier 3 on, the path's name follows.
+static func tier_line(tier: int, top: int, path_name: String = "") -> String:
+	var text: String = "Tier %d of %d" % [tier, top] if top > 3 else "Tier %d" % tier
+	if tier >= 3 and not path_name.is_empty():
+		text += ": %s" % path_name
+	return text
+
+
+## The tower panel's "Health" value (EXPANSION2 5.9): "60 of 100", or "Knocked out" at 0.
+static func health_text(health: int, max_health: int, knocked_out: bool) -> String:
+	if knocked_out:
+		return "Knocked out"
+	return "%d of %d" % [health, max_health]
+
+
+## The line under the health row of a knocked out tower. In a build phase the repair is at hand.
+static func knocked_out_text(build_phase: bool) -> String:
+	if build_phase:
+		return "Knocked out. It does nothing until repaired."
+	return "Knocked out. Repair it in the next build phase."
+
+
+static func repair_text(price: int) -> String:
+	return "Repair for %d" % price
+
+
+static func repair_all_text(price: int) -> String:
+	return "Repair all for %d" % price
+
+
+## The reason a repair button is off, or "" when it is on: "locked" (a wave is on) or "poor"
+## (`need` gold short). Both are the design's sentences (EXPANSION2 5.9).
+static func repair_note(state: StringName, need: int = 0) -> String:
+	if state == &"locked":
+		return refusal(&"repairs_locked")
+	if state == &"poor":
+		return refusal(&"too_poor", maxi(need, 1))
+	return ""
+
+
+## What a damaged tower's sale loses: the usual refund and the part the damage takes off.
+static func damage_sell_text(usual: int, less: int) -> String:
+	return "Usual refund %d, less %d for the damage." % [usual, less]
 
 
 ## The sentence for a call that waits for a card (RULES 14.4): during a wave, or in a build phase.

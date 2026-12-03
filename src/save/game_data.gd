@@ -96,6 +96,7 @@ func _load_run(root: String) -> void:
 		problems.append_array(RunData.check(files, catalog))
 		return
 	var tier_problems: PackedStringArray = _check_tiers(data)
+	tier_problems.append_array(_check_advanced(data))
 	if not tier_problems.is_empty():
 		problems.append_array(tier_problems)
 		return
@@ -120,6 +121,21 @@ func _check_tiers(data: RunData) -> PackedStringArray:
 		elif region <= last_region:
 			found.append("run.json: tiers[%d].level: must come after the level of the tier before it in campaign order" % t)
 		last_region = maxi(last_region, region)
+	return found
+
+
+## Contract 15.7: run.json's `advanced.level` is a campaign level, since Advanced runs
+## open once it is cleared. Without the `advanced` key there is nothing to check.
+func _check_advanced(data: RunData) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	if data.advanced.is_empty():
+		return found
+	var level: StringName = data.advanced.get("level", &"")
+	for region: Dictionary in campaign:
+		var ids: Array[StringName] = region["levels"]
+		if ids.has(level):
+			return found
+	found.append("run.json: advanced.level: %s is not a campaign level" % level)
 	return found
 
 

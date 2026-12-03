@@ -6,7 +6,9 @@ extends Modal
 ## ("New star", "Earned", "Earned before" or "Not earned"), so color is never the only
 ## signal, and offers the next level, a replay and the level list. A loss offers
 ## another try. The back button goes to the level list. A Twist (`result["twist"]`) has no
-## stars: a win says the Twist is cleared, and a loss does not point to Relaxed.
+## stars: a win says the Twist is cleared, and a loss does not point to Relaxed. A win also shows
+## the score, how it was made, and how it compares with the best from before this win
+## (PROGRESSION 2.6). A loss shows no score.
 
 signal next_requested()
 signal retry_requested()
@@ -21,13 +23,18 @@ var levels_button: TapButton
 var star_states: Array[Label] = []
 var star_icons: Array[StarIcon] = []
 var summary_label: Label
+## The win's score, its parts and the line about the best. Null on a loss.
+var score_label: Label
+var score_detail_label: Label
+var best_label: Label
 ## The line that points a stuck player to Relaxed. Null unless this is a Normal loss.
 var relaxed_label: Label
 
 
 ## `result` is Battle.result() plus "relaxed" and "twist". `previous_bits` are the stars the level
-## already had before this try. `next_id` is the next level of the region, or &"".
-func _init(game: GameData, level_id: StringName, result: Dictionary, previous_bits: int, next_id: StringName) -> void:
+## already had before this try. `next_id` is the next level of the region, or &"". `previous_score` is the
+## level's best score (its Twist's best, for a Twist) from before this win, -1 for none.
+func _init(game: GameData, level_id: StringName, result: Dictionary, previous_bits: int, next_id: StringName, previous_score: int = -1) -> void:
 	won = bool(result.get("won", false))
 	twist = bool(result.get("twist", false))
 	var title_text: String = "Level won" if won else "Level lost"
@@ -52,6 +59,8 @@ func _init(game: GameData, level_id: StringName, result: Dictionary, previous_bi
 	else:
 		summary_label = UiKit.label("%d of %d waves cleared." % [int(result.get("waves_cleared", 0)), level.waves.size()])
 	body.add_child(summary_label)
+	if won and result.has("score"):
+		_add_score(result, previous_score)
 	if not won and not bool(result.get("relaxed", false)) and not bool(result.get("twist", false)):
 		# After a Normal loss, a stuck player is told Relaxed exists (RULES 11, FUN_REVIEW_R1 item 9).
 		relaxed_label = UiKit.label(relaxed_hint(game), &"SoftLabel")
@@ -78,6 +87,20 @@ static func relaxed_hint(game: GameData) -> String:
 
 func request_close() -> void:
 	_answer(levels_requested)
+
+
+## "Score: 4,500", how it was made, and the line about the best.
+func _add_score(result: Dictionary, previous_score: int) -> void:
+	var score: int = int(result["score"])
+	score_label = UiKit.label(ScoreText.score_line(score), &"Label")
+	score_label.add_theme_font_override(&"font", UiTheme.font(UiTheme.WEIGHT_BOLD))
+	body.add_child(score_label)
+	if result.has("score_life") and result.has("score_worth"):
+		score_detail_label = UiKit.label(ScoreText.detail_line(int(result.get("lives_left", 0)), int(result["score_life"]),
+			int(result["score_worth"]), bool(result.get("relaxed", false))), &"SoftLabel")
+		body.add_child(score_detail_label)
+	best_label = UiKit.label(ScoreText.best_line(score, previous_score), &"Label")
+	body.add_child(best_label)
 
 
 ## The panel closes first, so the screens the answer opens are not hidden by it.

@@ -32,6 +32,13 @@ extends RefCounted
 ## a forced map. The four expansion towers have bot weights of their own (NEW_WEIGHT); their tastes are drawn from a second generator,
 ## so a tier 0 run draws exactly what it did before. The Scarecrow is support, like the Bell. Road seen leaves out tunnel tiles.
 ##
+## B8 changes (docs/ARCHITECTURE.md 15.2, 15.5, 15.7). `play` takes opts "advanced" (an Advanced run: RunSession.start's last argument, with
+## `tier` 5 to 12, top tier 6 and tower damage). On a level whose top tier is above 3 a bot upgrades up to each tower's top tier: a `tall`
+## strategy takes its best placed tower to the top first (PROGRESSION 6.3), a `wide` one builds on every spot before going past tier 3. On a level
+## with tower damage a bot repairs at the start of every build phase (Bot.repair_phase) and does not try to upgrade a knocked out tower. A tower
+## the bot has no taste for (the real towers of regions 9 to 16) weighs 1.0 if it attacks and 0.8 if it supports, with at most 2 of a support,
+## and takes its tier 3 path from a hash of the seed, the strategy and the tower. A level with top tier 3 and no tower damage plays as before.
+##
 ## Run state ("st") is plain data and holds no Battle, so a restored battle can carry on with the same bot.
 
 const Bot: GDScript = preload("res://tools/balance/bot.gd")
@@ -192,6 +199,18 @@ static func new_state(session: RunSession, strat: Dictionary, run_seed: int) -> 
 	for id: StringName in NEW_WEIGHT.keys():
 		weight[id] = float(NEW_WEIGHT[id]) * rng2.randf_range(0.7, 1.3)
 		spec_of[id] = rng2.randi_range(0, 1)
+	# B8: every other tower of the catalog (regions 9 to 16). No generator is drawn from, so the draws above are what they were.
+	var caps: Dictionary = CAPS.duplicate()
+	var support_ids: Array[StringName] = []
+	for id: StringName in b.catalog.tower_ids():
+		if weight.has(id):
+			continue
+		var is_support: bool = b.catalog.tower(id).kind != &"attack"
+		weight[id] = 0.8 if is_support else 1.0
+		spec_of[id] = ("%d:%s:%s:spec" % [run_seed, String(strat["id"]), String(id)]).hash() & 1
+		if is_support:
+			caps[id] = 2
+			support_ids.append(id)
 	# Spots ranked by the road they see, most first, ties in cell order (as RULES 12.6 step 1). Tunnel tiles do not count.
 	var road: Array[Vector2i] = Bot.seen_road_cells(level)
 	var keyed: Array = []
@@ -231,7 +250,8 @@ static func new_state(session: RunSession, strat: Dictionary, run_seed: int) -> 
 					n_near += 1
 			near_pulse[spot] = n_near
 	return {"strat": strat, "rng": rng, "weight": weight, "spec_of": spec_of, "ranked": ranked, "cover": cover,
-		"dead": {}, "gate_dead": {}, "swapped": {}, "near_pulse": near_pulse}
+		"dead": {}, "gate_dead": {}, "swapped": {}, "near_pulse": near_pulse, "caps": caps, "support_ids": support_ids,
+		"high_gold": 0, "repair_gold": 0}
 
 
 # Cards.
@@ -361,7 +381,11 @@ static func buy(st: Dictionary, session: RunSession) -> StringName:
 			"build":
 				refusal = b.place_tower(step["cell"], step["type"])
 			"upgrade":
+				var gold_before: int = b.gold
+				var tier_before: int = b.tower_at(step["cell"]).tier
 				refusal = b.upgrade_tower(step["cell"], int(step["spec"]))
+				if refusal == Battle.DONE and tier_before >= 3:
+					st["high_gold"] = int(st["high_gold"]) + gold_before - b.gold
 			_:
 				refusal = b.sell_tower(step["cell"])
 				if refusal == Battle.DONE:
@@ -425,38 +449,49 @@ static func _next_step(st: Dictionary, session: RunSession) -> Dictionary:
 			var victim: TowerState = _weakest(b, count)
 			if victim != null:
 				return {"do": "sell", "cell": victim.cell, "type": id, "spec": -1, "key": "s:%d,%d" % [victim.cell.x, victim.cell.y]}
-	var upgrade: Dictionary = _upgrade_step(st, session)
+	var upgrade: Dictionary = _upgrade_step(st, session, true)
 	var pickable: Array[StringName] = available.duplicate()
 	if bakery_wait:
 		pickable.erase(&"bakery")
 	if scarecrow_wait:
 		pickable.erase(&"scarecrow")
-	var type: StringName = _deficit(pickable, count, weight, dead)
+	var type: StringName = _deficit(pickable, count, weight, dead, st["caps"])
 	if air_floor > 0 and type != &"" and not ANTI_AIR.has(type) and b.catalog.tower(type).kind == &"attack":
-		type = _keep_air(type, pickable, count, weight, dead)
+		type = _keep_air(type, pickable, count, weight, dead, st["caps"])
 	if not free.is_empty() and type != &"" and (b.towers.size() < want or upgrade.is_empty()):
 		var cell2: Vector2i = _spot_for(type, free, ranked, st)
 		if cell2 != Vector2i(-1, -1):
 			var key: String = "b:%d,%d:%s" % [cell2.x, cell2.y, type]
 			if not dead.has(key):
 				return {"do": "build", "cell": cell2, "type": type, "spec": -1, "key": key}
+	if upgrade.is_empty() and level.top_tier > 3:
+		return _upgrade_step(st, session, false)             # a wide strategy with no building left climbs past tier 3 at last
 	return upgrade
 
 
-## The tower to upgrade: lowest tier first, attackers before Bells and Bakeries, best spot first.
-static func _upgrade_step(st: Dictionary, session: RunSession) -> Dictionary:
+## The tower to upgrade: lowest tier first, attackers before Bells and Bakeries, best spot first. B8: up to each tower's top tier on this level
+## (tier_top); on a level whose top tier is above 3 a `tall` strategy takes its best placed tower to the top first, and a `wide` one climbs past tier 3
+## only when `gated` is false (the caller says so once nothing is left to build). A knocked out tower is skipped (the sim refuses it; it is repaired
+## at the next build phase).
+static func _upgrade_step(st: Dictionary, session: RunSession, gated: bool) -> Dictionary:
 	var b: Battle = session.battle
 	var ranked: Array[Vector2i] = st["ranked"]
 	var best: TowerState = null
 	var best_key: int = 0
+	var climbing: bool = b.level.top_tier > 3
+	var tall: bool = climbing and st["strat"]["build"] == &"tall"
 	for tower: TowerState in b.towers:
-		if tower.tier >= 3:
+		if tower.tier >= tier_top(b, tower.type) or tower.knocked_out:
+			continue
+		if climbing and gated and not tall and tower.tier >= 3:
 			continue
 		var key: String = "u:%d,%d:%d" % [tower.cell.x, tower.cell.y, tower.tier]
 		if st["dead"].has(key):
 			continue
 		var support: int = 0 if tower.kind == &"attack" else 1
 		var rank_key: int = tower.tier * 1000 + support * 100 + ranked.find(tower.cell)
+		if tall:
+			rank_key = support * 100000 + ranked.find(tower.cell)
 		if best == null or rank_key < best_key:
 			best = tower
 			best_key = rank_key
@@ -468,12 +503,19 @@ static func _upgrade_step(st: Dictionary, session: RunSession) -> Dictionary:
 	return {"do": "upgrade", "cell": best.cell, "type": best.type, "spec": spec, "key": "u:%d,%d:%d" % [best.cell.x, best.cell.y, best.tier]}
 
 
+## The tier a tower of this type can reach on this battle's level (docs/ARCHITECTURE.md 15.2): 3 on a level whose top tier is 3.
+static func tier_top(b: Battle, type: StringName) -> int:
+	if b.level.top_tier == LevelData.TOP_TIER_MIN:
+		return LevelData.TOP_TIER_MIN
+	return mini(b.level.top_tier, b.catalog.tower(type).top_tier())
+
+
 ## The type to build next: the one with the lowest count over weight, skipping capped types. &"" for none.
-static func _deficit(available: Array[StringName], count: Dictionary, weight: Dictionary, dead: Dictionary) -> StringName:
+static func _deficit(available: Array[StringName], count: Dictionary, weight: Dictionary, dead: Dictionary, caps: Dictionary) -> StringName:
 	var best: StringName = &""
 	var best_score: float = 0.0
 	for id: StringName in available:
-		if (CAPS.has(id) and int(count[id]) >= int(CAPS[id])) or dead.has("t:" + String(id)):
+		if (caps.has(id) and int(count[id]) >= int(caps[id])) or dead.has("t:" + String(id)):
 			continue
 		if bramble_cap > 0 and id == &"bramble_cottage" and int(count[id]) >= bramble_cap:
 			continue
@@ -486,7 +528,7 @@ static func _deficit(available: Array[StringName], count: Dictionary, weight: Di
 
 ## E6.2. The anti-air floor: `type` (an attacker that cannot hit flyers) stands unless anti-air towers would fall under the floor, then the
 ## anti-air tower with the lowest count over weight is built instead. `type` itself when no anti-air tower can be built.
-static func _keep_air(type: StringName, available: Array[StringName], count: Dictionary, weight: Dictionary, dead: Dictionary) -> StringName:
+static func _keep_air(type: StringName, available: Array[StringName], count: Dictionary, weight: Dictionary, dead: Dictionary, caps: Dictionary) -> StringName:
 	var attackers: int = 0
 	var air: int = 0
 	for id: StringName in count.keys():
@@ -494,7 +536,7 @@ static func _keep_air(type: StringName, available: Array[StringName], count: Dic
 		if ANTI_AIR.has(id):
 			air += n
 			attackers += n
-		elif id != &"lullaby_bell" and id != &"bakery" and id != &"scarecrow":
+		elif not caps.has(id):                                 # the Bell, Bakery, Scarecrow and (B8) any other support tower do not attack
 			attackers += n
 	if (air * 100) >= air_floor * (attackers + 1):
 		return type
@@ -502,7 +544,7 @@ static func _keep_air(type: StringName, available: Array[StringName], count: Dic
 	for id: StringName in available:
 		if ANTI_AIR.has(id):
 			pool.append(id)
-	var pick: StringName = _deficit(pool, count, weight, dead)
+	var pick: StringName = _deficit(pool, count, weight, dead, caps)
 	return pick if pick != &"" else type
 
 
@@ -532,7 +574,7 @@ static func _spot_for(type: StringName, free: Array[Vector2i], ranked: Array[Vec
 				most = near
 				best = spot
 		return best
-	if type == &"lullaby_bell" or type == &"scarecrow":
+	if type == &"lullaby_bell" or type == &"scarecrow" or (st["support_ids"] as Array).has(type):
 		for spot: Vector2i in free:
 			if ranked.find(spot) >= 2:
 				return spot
@@ -553,8 +595,15 @@ static func _weakest(b: Battle, count: Dictionary) -> TowerState:
 	for tower: TowerState in b.towers:
 		if tower.type != common:
 			continue
-		if victim == null or tower.tier < victim.tier or (tower.tier == victim.tier and Sim.cell_before(victim.cell, tower.cell)):
+		if victim == null or tower.tier < victim.tier:
 			victim = tower
+		elif tower.tier == victim.tier:
+			# B8: with tower damage the one that sells for least goes first (a damaged tower sells for its refund less its repair price).
+			if b.level.tower_damage and b.sell_value(tower.cell) != b.sell_value(victim.cell):
+				if b.sell_value(tower.cell) < b.sell_value(victim.cell):
+					victim = tower
+			elif Sim.cell_before(victim.cell, tower.cell):
+				victim = tower
 	return victim
 
 
@@ -573,6 +622,7 @@ static func _weakest(b: Battle, count: Dictionary) -> TowerState:
 ##                            most crowded wave). The run is rebuilt through Battle.add_effects and RunSession.from_data, so it saves and loads.
 ##   "stop_before": n         stop in the build phase just before wave n starts (after the draft and the buying)
 ##   "return_state": true     the result also holds `end_battle` and `end_run`, the saved data of the battle and the run at the end
+##   "advanced": true         an Advanced run (B8, docs/ARCHITECTURE.md 15.7): `tier` is then 5 to 12 and RunSession.start gets its last argument
 ## Returns a plain Dictionary (see the keys at the end).
 static func play(game: GameData, run_seed: int, day: String, relaxed: bool, pool: Array[StringName], strat: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var session: RunSession = null
@@ -592,9 +642,9 @@ static func play(game: GameData, run_seed: int, day: String, relaxed: bool, pool
 		var forced_stack: Array = opts.get("stack", [])
 		var forced_pack: String = String(opts.get("pack", ""))
 		if forced_stack.is_empty() and forced_pack == "":
-			session = RunSession.start(run_seed, day, relaxed, pool, game.run, game.catalog, int(opts.get("tier", 0)))
+			session = RunSession.start(run_seed, day, relaxed, pool, game.run, game.catalog, int(opts.get("tier", 0)), bool(opts.get("advanced", false)))
 		else:
-			session = forced_session(game, run_seed, relaxed, pool, forced_stack, forced_pack, int(opts.get("tier", 0)))
+			session = forced_session(game, run_seed, relaxed, pool, forced_stack, forced_pack, int(opts.get("tier", 0)), bool(opts.get("advanced", false)))
 		if session == null:
 			return {"bad": "RunSession.start gave null for seed %d" % run_seed}
 		st = new_state(session, strat, run_seed)
@@ -676,6 +726,10 @@ static func play(game: GameData, run_seed: int, day: String, relaxed: bool, pool
 				if session.pick(choice) != Battle.DONE:
 					return {"bad": "pick refused at seed %d" % run_seed}
 		place_gates(st, session)
+		if b.level.tower_damage and Bot.repairs == 1:
+			var repair_spent: Array[int] = [0, 0, 0]
+			Bot.repair_phase(b, repair_spent)
+			st["repair_gold"] = int(st["repair_gold"]) + repair_spent[2]
 		var gold_before: int = b.gold
 		idle = buy(st, session)
 		spent_total += gold_before - b.gold
@@ -747,12 +801,16 @@ static func play(game: GameData, run_seed: int, day: String, relaxed: bool, pool
 		wave_ticks[index] = b.tick - first_tick
 	var res: Dictionary = session.result()
 	var mix: Dictionary = {}
+	var tier_use: Dictionary = {}                           # B8: "path@tier" to the towers standing at that tier, tiers 4 to 6 only
 	for tower: TowerState in b.towers:
 		var key: String = String(tower.type)
 		mix[key] = int(mix.get(key, 0)) + 1
-		if tower.tier == 3:
+		if tower.tier >= 3:
 			var path: String = String(game.catalog.tower(tower.type).specs[tower.spec])
 			mix[path] = int(mix.get(path, 0)) + 1
+			if tower.tier >= 4:
+				var at_tier: String = "%s@%d" % [path, tower.tier]
+				tier_use[at_tier] = int(tier_use.get(at_tier, 0)) + 1
 	var picks: Array[String] = []
 	for id: StringName in session.picks:
 		picks.append(String(id))
@@ -770,6 +828,13 @@ static func play(game: GameData, run_seed: int, day: String, relaxed: bool, pool
 	}
 	if leak_watch:
 		out["leaks"] = leaks
+	if session.advanced:
+		out["advanced"] = true
+		out["high_gold"] = int(st["high_gold"])
+		out["tier_use"] = tier_use
+		out["start_gold"] = b.level.start_gold
+	if b.level.tower_damage:
+		out["repair_gold"] = int(st["repair_gold"])
 	if bool(opts.get("return_state", false)):
 		out["end_battle"] = b.to_data()
 		out["end_run"] = session.to_data()
@@ -818,8 +883,8 @@ static func _roundtrip(game: GameData, session: RunSession) -> Dictionary:
 
 ## A run on a forced stack and/or pack. The seed's own plan fills what is not forced. The session is made the public way:
 ## the level from MapAssembler.build, a Battle around it, and RunSession.from_data with no picks (a new run's save).
-static func forced_session(game: GameData, run_seed: int, relaxed: bool, pool: Array[StringName], stack: Array, pack: String, tier: int = 0) -> RunSession:
-	var plan: Dictionary = MapAssembler.plan(run_seed, game.run, tier)
+static func forced_session(game: GameData, run_seed: int, relaxed: bool, pool: Array[StringName], stack: Array, pack: String, tier: int = 0, advanced: bool = false) -> RunSession:
+	var plan: Dictionary = MapAssembler.plan(run_seed, game.run, tier, advanced)
 	if plan.is_empty():
 		return null
 	var top: StringName = plan["top"]
@@ -835,7 +900,7 @@ static func forced_session(game: GameData, run_seed: int, relaxed: bool, pool: A
 		for item: Dictionary in game.run.packs:
 			if String(item["id"]) == pack:
 				packs[int(item["band"]) - 1] = item["id"]
-	var level: LevelData = MapAssembler.build(game.run, game.catalog, top, middle, bottom, packs)
+	var level: LevelData = MapAssembler.build(game.run, game.catalog, top, middle, bottom, packs, advanced, tier)
 	if level == null:
 		return null
 	var no_twist: Array[Dictionary] = []
@@ -848,6 +913,8 @@ static func forced_session(game: GameData, run_seed: int, relaxed: bool, pool: A
 	var saved: Dictionary = {"format": RunSession.FORMAT, "seed": run_seed, "day": "", "pool": ids, "picks": []}
 	if tier > 0:
 		saved["tier"] = tier
+	if advanced:
+		saved["advanced"] = true
 	return RunSession.from_data(saved, made, game.run)
 
 

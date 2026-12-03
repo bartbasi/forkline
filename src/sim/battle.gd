@@ -12,7 +12,8 @@ extends RefCounted
 ## digging (regions 5 and 6), and growth, yawns and dozes, blinks and wake (regions 7 and
 ## 8). Twist, card and risk effects (contract 2.8) come in through create() and add_effects().
 ## Since A13: tiers 4 to 6, tower damage with knock-outs and repairs, and the level score
-## (docs/ARCHITECTURE.md 15.2, 15.5, 15.6).
+## (docs/ARCHITECTURE.md 15.2, 15.5, 15.6); and from region 9 on (A13c, 15.22), the Firefly
+## Jar's jumps and the Tinker's Shed, the first support kind and beat tower.
 
 enum Phase { BUILD, WAVE, WON, LOST }
 const FORMAT: int = 1
@@ -148,6 +149,7 @@ var _tunnel: PackedByteArray = PackedByteArray()       # per cell: 1 for a tunne
 var _has_stumps: bool = false                          # the map has twin steps
 var _reach_features: bool = false                      # tunnels or stumps: walkers can be out of reach
 var _has_rings: bool = false                          # a working Bell or Scarecrow stands
+var _has_beats: bool = false                          # a working beat tower stands: a Tinker's Shed (15.22)
 # Tower damage (docs/ARCHITECTURE.md 15.5): the level's switch, and the creatures with a
 # tower attack, in id order. Without the switch the list stays empty and nothing of 15.5 runs.
 var _damage: bool = false
@@ -298,6 +300,8 @@ func step() -> void:
 	_spawn_step()
 	_timer_step()
 	_ring_step(true)
+	if _has_beats:
+		_beat_step()
 	_move_step()
 	if phase == Phase.LOST:
 		tick += 1
@@ -1114,7 +1118,8 @@ func _attack(enemy: EnemyState, attack: Dictionary) -> void:
 func _hurt(tower: TowerState, enemy: EnemyState, damage: int) -> void:
 	var lost: int = mini(damage, tower.health)
 	tower.health -= lost
-	_emit({"kind": &"tower_hit", "cell": tower.cell, "id": enemy.id, "enemy": enemy.type, "damage": lost, "health": tower.health})
+	_emit({"kind": &"tower_hit", "cell": tower.cell, "tower": tower.type, "id": enemy.id, "enemy": enemy.type, "damage": lost,
+		"health": tower.health})
 	if tower.health > 0:
 		return
 	tower.knocked_out = true
@@ -1359,6 +1364,59 @@ func _ring_step(reuse: bool = false) -> void:
 				enemy.slow_ticks = ticks
 
 
+## Step 3, after Bells and Scarecrows: the beat towers, each kind in spot order
+## (docs/ARCHITECTURE.md 15.22). Region 9 brings the Tinker's Shed. A beat runs down 5,000
+## a tick, 50 ms at rate 100, and no boost ever speeds it. At 0 or less a tower with
+## something to act on acts and adds its reload; one with nothing waits at 0, as a pulse
+## does. A knocked out tower does nothing and its timer waits (15.5).
+func _beat_step() -> void:
+	for tower: TowerState in towers:
+		if tower.kind != &"mend" or tower.knocked_out:
+			continue
+		tower.reload -= Sim.MS_PER_TICK * 100
+		if tower.reload > 0:
+			continue
+		var cells: Array[Vector2i] = _mend_from(tower)
+		if cells.is_empty():
+			tower.reload = 0
+			continue
+		_reloaded(tower, tower.stats)
+		_emit({"kind": &"mended", "cell": tower.cell, "cells": cells})
+
+
+## 15.22, Mend: the working towers other than the shed whose centers are within its reach
+## and that are damaged. With mend_all every one; otherwise the one with the lowest health
+## as a share of its max (health * other max compared, below 10^12), a tie to spot order.
+## Each gains `mend`, up to its max. Returns their cells in spot order; [] for none. Without
+## tower damage no tower is ever damaged.
+func _mend_from(shed: TowerState) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if not _damage:
+		return cells
+	var stats: TowerStats = shed.stats
+	var reach: int = stats.reach * 200
+	var reach_sq: int = reach * reach
+	var center: Vector2i = Sim.center(shed.cell)
+	var picked: Array[TowerState] = []
+	var best: TowerState = null
+	for other: TowerState in towers:
+		if other == shed or other.knocked_out or not _damaged(other):
+			continue
+		var d: Vector2i = Sim.center(other.cell) - center
+		if d.x * d.x + d.y * d.y > reach_sq:
+			continue
+		if stats.mend_all:
+			picked.append(other)
+		elif best == null or other.health * best.stats.health < best.health * other.stats.health:
+			best = other
+	if best != null:
+		picked.append(best)
+	for other: TowerState in picked:
+		other.health = mini(other.health + stats.mend, other.stats.health)
+		cells.append(other.cell)
+	return cells
+
+
 ## Step 4: movement, in id order. A creature at the base center is removed and costs its
 ## lives. A napping creature stays where it is (6.2). A blink that is due comes first,
 ## then the usual move (6.2, Blink).
@@ -1512,6 +1570,9 @@ func _tower_step(reuse: bool = false) -> void:
 		if stats.line > 0:
 			_line_shot(tower, stats, picks[0])
 			continue
+		if stats.jumps > 0:
+			_chain_shot(tower, stats, picks[0])
+			continue
 		_fired(tower, picks)
 		for index: int in picks:
 			var target: EnemyState = enemies[index]
@@ -1584,6 +1645,61 @@ func _line_shot(tower: TowerState, stats: TowerStats, target: int) -> void:
 	_fired(tower, victims, end)
 	for index: int in victims:
 		_hit(index, stats, tower.got_damage)
+
+
+## docs/ARCHITECTURE.md 15.22, Jumps (the Firefly Jar): after the hit on its target, the
+## hit jumps up to `jumps` times. Each jump goes to the creature nearest the center of the
+## one just hit, within jump_reach, that the tower can hit, that can be hit (not out of
+## reach, not napping), is above 0 health and was not hit by this shot; a tie goes to the
+## lower id. Each jump is a full hit, hidden creatures too, and a bubble that blocks one
+## still lets the spark jump on. One `fired` lists the target and the jumps in hit order,
+## ahead of what the hits send. Only the bucket cells within a jump's reach are read.
+func _chain_shot(tower: TowerState, stats: TowerStats, target: int) -> void:
+	var at: int = _events.size()
+	var hit: Array[int] = [target]
+	_hit(target, stats, tower.got_damage)
+	var reach: int = stats.jump_reach * 200
+	var reach_sq: int = reach * reach
+	var last: int = target
+	for j: int in stats.jumps:
+		var next: int = _jump_to(enemies[last].pos, reach, reach_sq, stats, hit)
+		if next < 0:
+			break
+		hit.append(next)
+		_hit(next, stats, tower.got_damage)
+		last = next
+	if record_events:
+		_fired(tower, hit)
+		_events.insert(at, _events.pop_back())
+
+
+## The index of the creature a jump from `from` goes to, or -1: the nearest within
+## reach_sq that the tower can hit, is in the bucket (so can be hit), is above 0 health
+## and is not in `hit`; a tie to the lower id. Bucket cells are read only within reach.
+func _jump_to(from: Vector2i, reach: int, reach_sq: int, stats: TowerStats, hit: Array[int]) -> int:
+	var found: PackedInt32Array = PackedInt32Array()
+	if stats.hits_ground:
+		for cell: int in _cells_around(from, reach):
+			var i: int = _head[cell]
+			while i >= 0:
+				found.append(i)
+				i = _link[i]
+	var next: int = -1
+	var next_sq: int = 0
+	for list: PackedInt32Array in [found, _flyer_list if stats.hits_air else _low_list]:
+		for i: int in list:
+			var enemy: EnemyState = enemies[i]
+			if enemy.health <= 0:
+				continue
+			var d: Vector2i = enemy.pos - from
+			var dist_sq: int = d.x * d.x + d.y * d.y
+			if dist_sq > reach_sq or (next >= 0 and (dist_sq > next_sq or (dist_sq == next_sq and enemy.id > enemies[next].id))):
+				continue
+			if hit.has(i):
+				continue
+			next = i
+			next_sq = dist_sq
+	return next
 
 
 ## The end B of a line from a along d (not (0, 0)), `length` sub-units long, pulled back
@@ -1968,16 +2084,21 @@ func _in_reach(cells: PackedInt32Array, at: Vector2i, reach_sq: int, stats: Towe
 func _splash_victims(at: Vector2i, stats: TowerStats) -> Array[int]:
 	var radius: int = stats.splash * 200
 	var radius_sq: int = radius * radius
-	var cells: PackedInt32Array = PackedInt32Array()
-	if stats.hits_ground:
-		var low: Vector2i = Sim.cell_of(at - Vector2i(radius, radius))
-		var high: Vector2i = Sim.cell_of(at + Vector2i(radius, radius))
-		for row: int in range(maxi(low.y, 0), mini(high.y, map.rows - 1) + 1):
-			for column: int in range(maxi(low.x, 0), mini(high.x, Sim.MAP_COLUMNS - 1) + 1):
-				cells.append(row * Sim.MAP_COLUMNS + column)
+	var cells: PackedInt32Array = _cells_around(at, radius) if stats.hits_ground else PackedInt32Array()
 	var victims: Array[int] = _in_reach(cells, at, radius_sq, stats)
 	victims.sort()
 	return victims
+
+
+## The indexes of the map cells inside the square of `radius` sub-units around `at`.
+func _cells_around(at: Vector2i, radius: int) -> PackedInt32Array:
+	var cells: PackedInt32Array = PackedInt32Array()
+	var low: Vector2i = Sim.cell_of(at - Vector2i(radius, radius))
+	var high: Vector2i = Sim.cell_of(at + Vector2i(radius, radius))
+	for row: int in range(maxi(low.y, 0), mini(high.y, map.rows - 1) + 1):
+		for column: int in range(maxi(low.x, 0), mini(high.x, Sim.MAP_COLUMNS - 1) + 1):
+			cells.append(row * Sim.MAP_COLUMNS + column)
+	return cells
 
 
 ## One hit on the creature at `index` (8.3): a bubble pops and blocks it; else armor,
@@ -2080,7 +2201,7 @@ func _effects_changed() -> void:
 		var old_max: int = tower.stats.health
 		_refresh_tower(tower)
 		_keep_damage(tower, old_max)
-		if tower.kind == &"attack":
+		if tower.kind == &"attack" or tower.kind == &"mend":
 			tower.reload = mini(tower.reload, tower.stats.reload_ms * 100)
 	_refresh_boosts()
 	for enemy: EnemyState in enemies:
@@ -2326,12 +2447,15 @@ func _refresh_tower(tower: TowerState) -> void:
 ## repair.
 func _refresh_boosts() -> void:
 	_has_rings = false
+	_has_beats = false
 	for tower: TowerState in towers:
 		tower.got_pct = 0
 		tower.got_damage = 0
 		tower.boosting = 0
 		if (tower.kind == &"slow" or tower.kind == &"fright") and not tower.knocked_out:
 			_has_rings = true
+		if tower.kind == &"mend" and not tower.knocked_out:
+			_has_beats = true
 	for bakery: TowerState in towers:
 		if bakery.kind != &"boost" or bakery.knocked_out:
 			continue

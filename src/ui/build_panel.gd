@@ -7,6 +7,11 @@ extends BattlePanel
 ## the cover screen, so the chosen tower's name, line and numbers show below the
 ## cards. Choosing a card shows its range (`range_changed`, for the map's ring),
 ## and a separate Build button confirms.
+##
+## A level that offers more towers than the old limit of 10 (regions 9 to 16, docs/ARCHITECTURE.md
+## 15.11) puts the cards in a grid of their own that scrolls with a finger drag. It shows two rows and
+## half of the next, so a half card says there is more, and the name, numbers and Build button
+## below it stay on screen. The scroll keeps its place when the chosen card changes.
 
 ## The map should draw a range ring: a cell, the range in hundredths of a tile,
 ## and whether it is a boost reach. Cell (-1, -1) hides it.
@@ -27,6 +32,12 @@ const MAX_COLUMNS: int = 5
 ## A fixed cap, not read from the panel's width: a panel that starts with no width must not
 ## ask for five columns, grow to fit them and then think it has the room.
 const SIDE_COLUMNS: int = 4
+## Cards are this tall (and at least MIN_TOUCH wide).
+const CARD_HEIGHT: float = 270.0
+## The most towers a level offered before regions 9 to 16. Above it the card grid scrolls.
+const SCROLL_ABOVE: int = 10
+## The width the scroll bar of the card grid takes, left out of the room the cards have.
+const SCROLL_ROOM: float = 40.0
 
 var cell: Vector2i = NO_CELL
 var selected: StringName = &""
@@ -39,9 +50,13 @@ var info_label: Label = null
 var build_button: TapButton = null
 ## The warning label above the Build button, or null when the chosen tower is safe.
 var star_warning_label: Label = null
+## The scrolling card grid, or null when the cards are not in one (10 towers or fewer).
+var grid_scroll: ScrollContainer = null
 
 var _signature: Array = []
 var _open: bool = false
+## The one scroll container, kept between rebuilds so the scroll position survives them.
+var _scroller: ScrollContainer = null
 
 
 func _init() -> void:
@@ -55,6 +70,8 @@ func show_spot(new_cell: Vector2i) -> void:
 	selected = &""
 	_signature = []
 	_open = true
+	if _scroller != null:
+		_scroller.scroll_vertical = 0
 	clear_feedback()
 	var options: Array[Dictionary] = battle.build_options(cell) if battle != null else []
 	if not options.is_empty():
@@ -139,6 +156,7 @@ func _need_text(option: Dictionary) -> String:
 
 
 func _rebuild(options: Array[Dictionary]) -> void:
+	_release_scroller()
 	clear_column()
 	card_buttons.clear()
 	need_labels.clear()
@@ -159,7 +177,12 @@ func _rebuild(options: Array[Dictionary]) -> void:
 		var button: TapButton = _card(option)
 		card_buttons[option["tower"]] = button
 		grid.add_child(button)
-	column.add_child(grid)
+	if _scrolls(options.size()):
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		column.add_child(_scrolled(grid))
+	else:
+		grid_scroll = null
+		column.add_child(grid)
 	var type: TowerType = battle.catalog.tower(selected)
 	var chosen: Dictionary = {}
 	for option: Dictionary in options:
@@ -189,11 +212,46 @@ func _rebuild(options: Array[Dictionary]) -> void:
 	column.add_child(feedback_box)
 
 
+## True when `count` towers go in the scrolling grid.
+func _scrolls(count: int) -> bool:
+	return count > SCROLL_ABOVE
+
+
+## Puts the grid in the scroll container, which is made once and kept. It shows two rows of cards and
+## half of the third. A drag on a card scrolls it (TapButton).
+func _scrolled(grid: GridContainer) -> ScrollContainer:
+	if _scroller == null:
+		_scroller = ScrollContainer.new()
+		_scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_scroller.scroll_deadzone = int(TapButton.DEADZONE)
+		_scroller.mouse_filter = Control.MOUSE_FILTER_PASS
+	for old: Node in _scroller.get_children():
+		_scroller.remove_child(old)
+		discard(old)
+	_scroller.custom_minimum_size.y = 2.0 * (CARD_HEIGHT + float(_gap())) + CARD_HEIGHT * 0.5
+	_scroller.add_child(grid)
+	grid_scroll = _scroller
+	return _scroller
+
+
+## Takes the kept scroll container out of the column before the column is cleared, so clearing does
+## not free it.
+func _release_scroller() -> void:
+	if _scroller != null and _scroller.get_parent() == column:
+		column.remove_child(_scroller)
+
+
+func _notification(what: int) -> void:
+	# A scroll container that is not in the column is nobody else's to free.
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_scroller) and _scroller.get_parent() == null:
+		_scroller.free()
+
+
 func _card(option: Dictionary) -> TapButton:
 	var type: StringName = option["tower"]
 	var affordable: bool = option["affordable"]
 	var button: TapButton = UiKit.button("", &"CardButton")
-	button.custom_minimum_size = Vector2(Layout.MIN_TOUCH, 270.0)
+	button.custom_minimum_size = Vector2(Layout.MIN_TOUCH, CARD_HEIGHT)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var fill: Color = Palette.CARD if affordable else Palette.CARD_DIM
 	var edge: Color = Palette.HONEY if type == selected else Palette.INK_LINE
@@ -249,7 +307,10 @@ static func columns_for(count: int, room: float, gap: int = CARD_GAP, most: int 
 
 
 func _columns(count: int) -> int:
-	return columns_for(count, _room(), _gap(), MAX_COLUMNS if wide else SIDE_COLUMNS)
+	var room: float = _room()
+	if room > 0.0 and _scrolls(count):
+		room -= SCROLL_ROOM
+	return columns_for(count, room, _gap(), MAX_COLUMNS if wide else SIDE_COLUMNS)
 
 
 ## Portrait keeps the roomy gap; the side column has no width to spare.

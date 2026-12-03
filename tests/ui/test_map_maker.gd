@@ -406,6 +406,7 @@ func test_deleting_another_map_leaves_the_saved_game_alone() -> void:
 
 func test_copy_a_level_lists_cleared_levels_by_region_and_makes_a_map() -> void:
 	var made: App = _app()
+	made.editor_ready = false
 	made.open_mode()
 	made.open_maps()
 	(made.current_screen() as MapsScreen).copy_level_requested.emit()
@@ -452,6 +453,7 @@ func test_a_level_that_is_not_cleared_cannot_be_copied() -> void:
 
 func test_copy_on_the_card_makes_a_numbered_copy_with_no_best() -> void:
 	var made: App = _app()
+	made.editor_ready = false
 	var map: CustomMap = _make(made, &"r1_l1", "Twin Forks")
 	map.best = 900
 	made.store.save_map(map)
@@ -502,6 +504,7 @@ func test_the_sentence_leaves_out_a_second_period() -> void:
 
 func test_new_map_and_edit_only_say_the_editor_is_coming() -> void:
 	var made: App = _app()
+	made.editor_ready = false
 	var map: CustomMap = _make(made, &"r1_l1", "Twin Forks")
 	var screen: MapsScreen = _maps_screen(made)
 	screen.new_button.tapped.emit()

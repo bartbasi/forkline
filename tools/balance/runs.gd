@@ -35,14 +35,22 @@ extends SceneTree
 ##   are those of the tier and below. With tier 0 (the default) nothing changes, and the result has no "tier" key.
 ## Any mode takes fixture=1: the test catalog with the expansion towers and the creatures the sim engineer has, and run data with four content
 ##   tiers (tools/balance/fixtures.gd), because the real run data holds no tiers yet. The result then says "fixture": true.
+## B8: advanced=1 (with tier=5 to 12) plays Advanced runs (docs/ARCHITECTURE.md 15.7, PROGRESSION 3): RunSession.start's last argument, top tier 6,
+##   strength and starting gold from run.json's `advanced` block, tower damage when the content has a creature that hurts towers. Normal or Relaxed
+##   (relaxed=1); the daily is never Advanced. The result says `"advanced": true`, and every row holds `high_gold` (gold put into tiers 4 to 6),
+##   `tier_use` (path@tier counts at the end) and `repair_gold`. fixture=adv plays tools/balance/fixtures_b8.gd's run data (tiers 1 to 12 of
+##   stand-in towers, creatures and bosses, and an `advanced` block) because the real run data has none yet. repairs=0 turns repairs off.
 ## The result is one JSON object, written to `out` and printed after "RESULT ".
 
 const RunBot: GDScript = preload("res://tools/balance/run_bot.gd")
+const Bot: GDScript = preload("res://tools/balance/bot.gd")
 const Fixtures: GDScript = preload("res://tools/balance/fixtures.gd")
+const FixturesB8: GDScript = preload("res://tools/balance/fixtures_b8.gd")
 const DAILY_FIRST: Dictionary = {"year": 2026, "month": 10, "day": 25, "hour": 0, "minute": 0, "second": 0}
 
 var _args: Dictionary = {}
 var _tier: int = 0                                # tier=N: the content tier of every run and daily (ARCHITECTURE 14.8)
+var _advanced: bool = false                       # advanced=1 (B8): every run is an Advanced run (ARCHITECTURE 15.7)
 
 
 func _initialize() -> void:
@@ -50,9 +58,12 @@ func _initialize() -> void:
 		var parts: PackedStringArray = argument.split("=", true, 1)
 		if parts.size() == 2:
 			_args[parts[0]] = parts[1]
-	var fixture: bool = String(_args.get("fixture", "0")) == "1"
-	var game: GameData = Fixtures.game() if fixture else GameData.load_from(String(_args.get("data", "res://data")))
+	var fixture_name: String = String(_args.get("fixture", "0"))
+	var fixture: bool = fixture_name == "1"
+	var game: GameData = Fixtures.game() if fixture else (FixturesB8.adv_game() if fixture_name == "adv" else GameData.load_from(String(_args.get("data", "res://data"))))
 	_tier = int(_args.get("tier", "0"))
+	_advanced = String(_args.get("advanced", "0")) == "1"
+	Bot.set_repairs(int(_args.get("repairs", "1")))
 	if game == null:
 		quit(2)
 		return
@@ -62,6 +73,10 @@ func _initialize() -> void:
 		return
 	if not game.problems.is_empty() or game.run == null:
 		printerr("data problems: %s" % ", ".join(game.problems))
+		quit(2)
+		return
+	if _advanced and (game.run.advanced.is_empty() or _tier < 1):
+		printerr("advanced=1 needs run data with an `advanced` block and tier=N")
 		quit(2)
 		return
 	if not _apply_files(game):
@@ -108,6 +123,10 @@ func _initialize() -> void:
 		result["tier"] = _tier
 	if fixture:
 		result["fixture"] = true
+	elif fixture_name == "adv":
+		result["fixture"] = "adv"
+	if _advanced:
+		result["advanced"] = true
 	result["seconds"] = (Time.get_ticks_msec() - started) / 1000.0
 	if tweak != "":
 		result["tweak"] = tweak
@@ -170,6 +189,22 @@ func _read_json(path: String) -> Variant:
 		printerr("%s is not a JSON object" % path)
 		return null
 	return parsed
+
+
+## The options of a play: the tier, and `advanced` when advanced=1 (B8). `extra` is merged in.
+func _plain_opts(extra: Dictionary = {}) -> Dictionary:
+	var opts: Dictionary = {"tier": _tier}
+	if _advanced:
+		opts["advanced"] = true
+	opts.merge(extra, true)
+	return opts
+
+
+## The options of a daily play: the daily is never Advanced (ARCHITECTURE 15.7).
+func _daily_opts(extra: Dictionary = {}) -> Dictionary:
+	var opts: Dictionary = {"tier": _tier}
+	opts.merge(extra, true)
+	return opts
 
 
 ## The i-th run seed: i times 2654435761, modulo 2^32. A spread of seeds like the ones a phone draws.
@@ -278,6 +313,8 @@ func _rates(game: GameData, first: int, count: int) -> Dictionary:
 	var cards: Array = _card_ids(game)
 	var only_boss: String = String(_args.get("boss", ""))
 	var opts: Dictionary = {"tier": _tier}
+	if _advanced:
+		opts["advanced"] = true
 	if String(_args.get("leaks", "0")) == "1":
 		opts["leaks"] = true
 	var forced_stack: PackedStringArray = String(_args.get("stack", "")).split(",", false)
@@ -366,12 +403,12 @@ func _det(game: GameData, first: int, count: int) -> Dictionary:
 		row["map_equal"] = JSON.stringify(plan_a) == JSON.stringify(plan_b) and text_a == JSON.stringify(level_b.to_data())
 		row["map_hash"] = text_a.hash()
 		# The same play twice, then with a save and load in the middle of a wave, then with a draft open.
-		var a: Dictionary = RunBot.play(game, run_seed, "", relaxed, pool, strat, {"tier": _tier})
-		var b: Dictionary = RunBot.play(game, run_seed, "", relaxed, pool, strat, {"tier": _tier})
+		var a: Dictionary = RunBot.play(game, run_seed, "", relaxed, pool, strat, _plain_opts())
+		var b: Dictionary = RunBot.play(game, run_seed, "", relaxed, pool, strat, _plain_opts())
 		var wave_at: int = clampi(2 + k % 12, 0, int(a["reached"]) - 1)
-		var c: Dictionary = RunBot.play(game, run_seed, "", relaxed, pool, strat, {"tier": _tier, "restore_wave": [wave_at, 60 + 40 * (k % 5)]})
+		var c: Dictionary = RunBot.play(game, run_seed, "", relaxed, pool, strat, _plain_opts({"restore_wave": [wave_at, 60 + 40 * (k % 5)]}))
 		var draft_at: int = clampi(1 + k % 12, 0, maxi(a["picks"].size() - 1, 0))
-		var d: Dictionary = RunBot.play(game, run_seed, "", relaxed, pool, strat, {"tier": _tier, "restore_draft": draft_at})
+		var d: Dictionary = RunBot.play(game, run_seed, "", relaxed, pool, strat, _plain_opts({"restore_draft": draft_at}))
 		row["again_equal"] = _same(a, b)
 		row["wave_restore_equal"] = _same(a, c)
 		row["wave_restored"] = int(c.get("restores", 0)) == 1
@@ -396,10 +433,10 @@ func _det(game: GameData, first: int, count: int) -> Dictionary:
 		var day: String = day_of(n)
 		var daily_seed: int = RunSeeds.daily_seed(day)
 		var strat: Dictionary = strats[n % strats.size()]
-		var a: Dictionary = RunBot.play(game, daily_seed, day, false, all_cards, strat, {"tier": _tier})
-		var b: Dictionary = RunBot.play(game, daily_seed, day, false, all_cards, strat, {"tier": _tier})
-		var c: Dictionary = RunBot.play(game, daily_seed, day, false, all_cards, strat, {"tier": _tier, "restore_wave": [clampi(3 + n % 10, 0, int(a["reached"]) - 1), 100]})
-		var d: Dictionary = RunBot.play(game, daily_seed, day, false, all_cards, strat, {"tier": _tier, "restore_draft": clampi(2 + n % 10, 0, maxi(a["picks"].size() - 1, 0))})
+		var a: Dictionary = RunBot.play(game, daily_seed, day, false, all_cards, strat, _daily_opts())
+		var b: Dictionary = RunBot.play(game, daily_seed, day, false, all_cards, strat, _daily_opts())
+		var c: Dictionary = RunBot.play(game, daily_seed, day, false, all_cards, strat, _daily_opts({"restore_wave": [clampi(3 + n % 10, 0, int(a["reached"]) - 1), 100]}))
+		var d: Dictionary = RunBot.play(game, daily_seed, day, false, all_cards, strat, _daily_opts({"restore_draft": clampi(2 + n % 10, 0, maxi(a["picks"].size() - 1, 0))}))
 		var drow: Dictionary = {"day": day, "seed": daily_seed, "strategy": String(strat["id"]),
 			"again_equal": _same(a, b), "wave_restore_equal": _same(a, c), "wave_restored": int(c.get("restores", 0)) == 1,
 			"draft_restore_equal": _same(a, d) and bool(d.get("offers_equal", false)), "draft_restored": int(d.get("restores", 0)) == 1,
@@ -441,7 +478,7 @@ func _daily(game: GameData, from: int, count: int) -> Dictionary:
 			continue
 		var plays: Array = []
 		for strat: Dictionary in chosen:
-			var row: Dictionary = RunBot.play(game, daily_seed, day, false, pool, strat, {"tier": _tier})
+			var row: Dictionary = RunBot.play(game, daily_seed, day, false, pool, strat, _daily_opts())
 			if row.has("bad"):
 				return row
 			_pack_cards(row, cards)
@@ -468,7 +505,7 @@ func _extra(game: GameData, run_seed: int, day: String, relaxed: bool, pool: Arr
 	var tried: int = 0
 	for k: int in n:
 		var strat: Dictionary = RunBot.random_strategy(rng, "x%d" % k)
-		var row: Dictionary = RunBot.play(game, run_seed, day, relaxed, pool, strat, {"tier": _tier})
+		var row: Dictionary = RunBot.play(game, run_seed, day, relaxed, pool, strat, (_plain_opts() if day == "" else _daily_opts()))
 		tried += 1
 		if best.is_empty() or _better(row, best):
 			best = row
@@ -512,7 +549,7 @@ func _search(game: GameData, first: int, count: int) -> Dictionary:
 		var lives_sum: int = 0
 		for k: int in n:
 			var strat: Dictionary = RunBot.random_strategy(rng, "x%d" % k)
-			var row: Dictionary = RunBot.play(game, run_seed, "", relaxed, pool, strat, {"tier": _tier})
+			var row: Dictionary = RunBot.play(game, run_seed, "", relaxed, pool, strat, _plain_opts())
 			if row.has("bad"):
 				return row
 			if bool(row["won"]):

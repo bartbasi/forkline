@@ -19,9 +19,11 @@ extends Control
 ## or resumes from the Continue card. One game is saved per mode: a campaign level, a
 ## run, a daily and a custom map. A win records its stars; a level that is left or abandoned records
 ## nothing. A run or daily records its counters when it ends, and an abandoned one
-## counts as lost at its current wave (RULES 14.7).
+## counts as lost at its current wave (RULES 14.7). Scores (scores.json, 15.8) are written at
+## every end that earns one: a won level or Twist, a run, a daily. A scores file that cannot be
+## written is logged once and play goes on.
 
-## The map editor is asked to open on this map (U14b connects it). Nothing opens it until EDITOR_BUILT.
+## The map editor is asked to open on this map. The App builds it and pushes it.
 signal editor_requested(map: CustomMap)
 ## The player turned sound effects on or off in Settings.
 signal sound_changed(on: bool)
@@ -37,8 +39,8 @@ signal daily_requested()
 const RUN_STARS_DEFAULT: int = 12
 ## The run mode exists. Roguelite and Daily open with the stars rules.json asks for (RULES 16).
 const RUNS_BUILT: bool = true
-## The map editor exists (U14b flips this). Until then New map and Edit say it comes in the next build.
-const EDITOR_BUILT: bool = false
+## The map editor exists (U14b). A test may set `editor_ready` to false to try the doors without it.
+const EDITOR_BUILT: bool = true
 ## Two back presses closer than this are one press.
 const BACK_GUARD_MS: int = 150
 
@@ -56,6 +58,9 @@ var date_source: Callable = Callable()
 ## Where a new run's seed comes from: a Callable that returns a whole number from 0 to
 ## 2^32 - 1. Empty means a fresh random draw, the one unseeded draw in the game.
 var seed_source: Callable = Callable()
+## Where the time of day comes from, for the Advanced run offer (15.7): a Callable that returns
+## whole seconds since 1970. Empty means the phone's clock. Tests put a stand-in here.
+var clock_source: Callable = Callable()
 ## True when the map editor can open. Tests set it to try the editor's doors before it exists.
 var editor_ready: bool = EDITOR_BUILT
 
@@ -139,6 +144,7 @@ func build() -> void:
 	campaign_requested.connect(_on_campaign)
 	roguelite_requested.connect(_on_roguelite)
 	daily_requested.connect(_on_daily)
+	editor_requested.connect(_open_editor)
 	_boot()
 	apply_layout(_window, _safe)
 
@@ -157,6 +163,7 @@ func _boot() -> void:
 	progress = store.load_progress()
 	daily_record = store.load_daily()
 	scores = store.load_scores()
+	_merge_daily_record()
 	saved_games = store.load_games(game)
 	sound_on = settings.sound_on
 	music_on = settings.music_on
@@ -171,7 +178,42 @@ func _boot() -> void:
 	_refresh_progress()
 
 
-## The damaged message. Nothing else starts after it.
+## Puts the daily that daily.json holds on the board of days, so a day played before the board
+## existed shows there (15.8). Safe to repeat: the same day keeps its better result. The file is
+## written only when something changed.
+func _merge_daily_record() -> void:
+	if daily_record == null or daily_record.best.is_empty():
+		return
+	var before: Dictionary = scores.to_data()
+	scores.record_day(daily_record.day, daily_record.best)
+	if scores.to_data() != before:
+		_save_scores()
+
+
+## Writes scores.json. A failed write is logged once and never stops play.
+func _save_scores() -> void:
+	if store != null and scores != null and not store.save_scores(scores):
+		_log_save_failure()
+
+
+## The phone's clock in whole seconds since 1970, or the stand-in tests put in `clock_source`.
+func clock_now() -> int:
+	return int(clock_source.call()) if clock_source.is_valid() else int(Time.get_unix_time_from_system())
+
+
+## The Advanced offer, for the run card (15.7, PROGRESSION 3.1 and 3.2): -1 when Advanced runs do not
+## show (run.json has no `advanced` block, or its level is not cleared), 0 when the offer is closed,
+## and from 1 the minutes it has left. Open means the last counted run ended from `slack_s` before
+## now to `window_s` ago.
+func advanced_minutes() -> int:
+	if game == null or scores == null or not ScoreScreen.advanced_cleared(game, progress):
+		return -1
+	var data: Dictionary = game.run.advanced
+	var now: int = clock_now()
+	if not scores.advanced_open(now, int(data["window_s"]), int(data["slack_s"])):
+		return 0
+	return RunOffer.minutes_left(data, true, now, scores.last_run_end)
+
 func _show_damaged() -> void:
 	damaged = true
 	var screen: DamagedScreen = DamagedScreen.new()
@@ -360,7 +402,7 @@ func daily_tier() -> int:
 		tier = saved.run.tier
 	elif daily_record != null and daily_record.day == day and not day.is_empty():
 		tier = daily_record.tier
-	return clampi(tier, 0, game.run.tiers.size())
+	return clampi(tier, 0, mini(game.run.tiers.size(), RunData.NORMAL_TIERS))
 
 
 ## "Regions 1 to 6": what the daily covers (RULES 15). "" without run data.
@@ -393,14 +435,14 @@ func _shown_streak(day: String) -> int:
 
 
 ## "Level 1-2, The Fork. Wave 3 of 8." for the Continue card. A Twist says so: "Level 1-2 Twist".
-## A run says "Roguelite run. Wave 3 of 18." and a daily "Daily 2026-10-24. Wave 3 of 18.". A custom
+## A run says "Roguelite run. Wave 3 of 18." (an Advanced one "Advanced run. Wave 3 of 18.") and a daily "Daily 2026-10-24. Wave 3 of 18.". A custom
 ## map says "Map: Twin Forks. Wave 3 of 10.".
 func _saved_text(saved: SavedGame) -> String:
 	if saved.mode == SavedGame.CUSTOM:
 		# The battle holds its level, so the name is the map's as it was when the game began.
 		return MapText.continue_text(saved.battle.level.name, saved.battle)
 	if saved.mode != SavedGame.LEVEL:
-		var head: String = "Daily %s" % saved.run.day if saved.mode == SavedGame.DAILY else "Roguelite run"
+		var head: String = "Daily %s" % saved.run.day if saved.mode == SavedGame.DAILY else ("Advanced run" if saved.run.advanced else "Roguelite run")
 		return head + _progress_text(saved.battle)
 	var level: LevelData = saved.battle.level
 	var text: String = "Level %s, %s" % [CampaignText.number(game, saved.level_id), level.name]
@@ -525,6 +567,11 @@ func handle_back() -> StringName:
 		if not _battle_screen.close_panel_for_back():
 			_battle_screen.pause()
 		return &"modal"
+	var editor: MapEditor = current_editor()
+	if editor != null:
+		# Done: the editor writes its map, and asks first when it could not.
+		editor.back_pressed()
+		return &"page"
 	if _stack.size() > 1:
 		pop_screen()
 		return &"page"
@@ -588,6 +635,9 @@ func _discard(node: Node) -> void:
 ## The app is being left: home, another app, a call, a close. A wave that is running
 ## is paused first, then the game is saved at that exact moment.
 func leave_app() -> void:
+	var editor: MapEditor = current_editor()
+	if editor != null:
+		editor.flush()
 	if _active == null:
 		return
 	if _battle_screen != null and _battle_screen.pause_for_leave():
@@ -674,7 +724,7 @@ func open_level_card(id: StringName) -> void:
 		return
 	var saved: SavedGame = saved_game(SavedGame.LEVEL)
 	var is_saved: bool = saved != null and saved.level_id == id
-	var card: LevelCard = LevelCard.new(game, progress, id, is_saved, is_saved and saved.battle.relaxed, is_saved and saved.twist)
+	var card: LevelCard = LevelCard.new(game, progress, id, is_saved, is_saved and saved.battle.relaxed, is_saved and saved.twist, scores)
 	card.play_requested.connect(request_start.bind(id))
 	card.twist_requested.connect(request_start.bind(id, true))
 	card.resume_requested.connect(func() -> void: resume_game(saved_game(SavedGame.LEVEL)))
@@ -802,7 +852,7 @@ func _on_battle_restart() -> void:
 		if not damaged and _battle_screen == null and RUNS_BUILT and runs_open:
 			_begin_daily(saved.run.day, saved.run.tier)
 	else:
-		start_run(saved.battle.relaxed)
+		start_run(saved.battle.relaxed, saved.run.advanced)
 
 
 ## "Back to menu" in Pause: the game stays saved.
@@ -842,6 +892,7 @@ func _on_battle_ended(result: Dictionary) -> void:
 		return
 	var id: StringName = saved.level_id
 	var previous: int = progress.levels.get(id, 0)
+	var previous_score: int = -1
 	if bool(result.get("won", false)):
 		if saved.twist:
 			# A won Twist is cleared on either difficulty and earns no stars (RULES 13).
@@ -849,7 +900,13 @@ func _on_battle_ended(result: Dictionary) -> void:
 		else:
 			progress.record_level(id, int(result.get("stars", 0)))
 		save_progress()
-	_end = {"result": result, "level": id, "previous": previous, "twist": saved.twist}
+		# The score is read against the best from before this win, then kept if it is higher (15.6, 15.8).
+		# A level or Twist keeps its own best, and a loss records nothing.
+		if scores != null and result.has("score"):
+			previous_score = scores.best(id, saved.twist)
+			scores.record_level(id, saved.twist, int(result["score"]))
+			_save_scores()
+	_end = {"result": result, "level": id, "previous": previous, "twist": saved.twist, "previous_score": previous_score}
 	_end_wait = end_delay
 	if end_delay <= 0.0 or not is_inside_tree():
 		_show_end()
@@ -880,7 +937,7 @@ func _show_end() -> void:
 	result["twist"] = twist
 	# A Twist leads nowhere new: no next level, only a replay or the list.
 	var next_id: StringName = &"" if twist else CampaignText.next_level(game, id)
-	var panel: EndPanel = EndPanel.new(game, id, result, int(pending["previous"]), next_id)
+	var panel: EndPanel = EndPanel.new(game, id, result, int(pending["previous"]), next_id, int(pending.get("previous_score", -1)))
 	panel.next_requested.connect(_end_next.bind(id))
 	panel.retry_requested.connect(_end_retry.bind(id, bool(result.get("relaxed", false)), twist))
 	panel.levels_requested.connect(_end_levels)
@@ -924,8 +981,10 @@ func open_run_card(daily: bool) -> void:
 	var day: String = today() if daily else ""
 	var saved: SavedGame = saved_game(mode)
 	var card: RunCard = RunCard.new(game, game.run, daily, day, _best_for(day) if daily else {}, _shown_streak(day) if daily else 0,
-		_saved_run_line(saved), saved != null and saved.battle.relaxed, daily_regions() if daily else "")
+		_saved_run_line(saved), saved != null and saved.battle.relaxed, daily_regions() if daily else "",
+		-1 if daily else advanced_minutes())
 	card.start_requested.connect(request_start_run.bind(daily))
+	card.advanced_requested.connect(func(relaxed: bool) -> void: request_start_run(relaxed, false, true))
 	card.resume_requested.connect(func() -> void: resume_game(saved_game(mode)))
 	push_screen(card)
 
@@ -934,7 +993,7 @@ func open_run_card(daily: bool) -> void:
 func _saved_run_line(saved: SavedGame) -> String:
 	if saved == null:
 		return ""
-	var what: String = "run"
+	var what: String = "Advanced run" if saved.run.advanced else "run"
 	if saved.mode == SavedGame.DAILY:
 		what = "daily" if saved.run.day == today() else "daily from %s" % saved.run.day
 	if saved.battle.waves_started == 0:
@@ -942,41 +1001,48 @@ func _saved_run_line(saved: SavedGame) -> String:
 	return "Your saved %s is on wave %d of %d." % [what, BattleText.wave_number(saved.battle), saved.battle.wave_count()]
 
 
-## Starts a run or the daily. A saved game of that mode ends first, after a question, and it
-## counts as lost at its current wave (RULES 14.7), so starting over never dodges a loss.
-func request_start_run(relaxed: bool, daily: bool) -> void:
+## Starts a run, an Advanced run or the daily. A saved game of that mode ends first, after a question,
+## and it counts as lost at its current wave (RULES 14.7), so starting over never dodges a loss. The
+## run card only offers `advanced` while the offer is open (15.7), so the clock is not asked here.
+func request_start_run(relaxed: bool, daily: bool, advanced: bool = false) -> void:
 	var saved: SavedGame = saved_game(SavedGame.DAILY if daily else SavedGame.RUN)
 	if saved == null:
-		_start_mode(daily, relaxed)
+		_start_mode(daily, relaxed, advanced)
 		return
-	var what: String = "daily" if daily else "run"
+	var what: String = "daily" if daily else ("Advanced run" if advanced else "run")
+	var ends: String = "daily" if daily else ("Advanced run" if saved.run.advanced else "run")
 	var dialog: ConfirmDialog = ConfirmDialog.new("Start a new %s?" % what,
-		"Your saved %s ends now and counts as lost on its current wave." % what,
+		"Your saved %s ends now and counts as lost on its current wave." % ends,
 		"Start new %s" % what, "Keep saved game")
 	dialog.confirmed.connect(func() -> void:
 		if _battle_screen != null or saved_game(saved.mode) != saved:
 			return
 		_record_run(saved.run)
 		_end_saved(saved.mode)
-		_start_mode(daily, relaxed))
+		_start_mode(daily, relaxed, advanced))
 	open_modal(dialog)
 
 
-func _start_mode(daily: bool, relaxed: bool) -> void:
+func _start_mode(daily: bool, relaxed: bool, advanced: bool = false) -> void:
 	if daily:
 		start_daily()
 	else:
-		start_run(relaxed)
+		start_run(relaxed, advanced)
 
 
-## Starts a normal run: a fresh seed and the pool the progress unlocked. Any saved run is
-## ended by the caller first.
-func start_run(relaxed: bool = false) -> void:
+## Starts a run: a fresh seed and the pool the progress unlocked. Any saved run is ended by the
+## caller first. An Advanced run (15.7) takes the player's whole tier, so tiers 5 to 12 as their
+## regions are cleared, and needs run.json's `advanced` block with its level cleared; a normal run
+## takes at most the tier of RunData.NORMAL_TIERS.
+func start_run(relaxed: bool = false, advanced: bool = false) -> void:
 	if damaged or _battle_screen != null or not RUNS_BUILT or not runs_open:
 		return
-	var tier: int = clampi(progress.tier(game), 0, game.run.tiers.size())
+	if advanced and not ScoreScreen.advanced_cleared(game, progress):
+		return
+	var most: int = game.run.tiers.size() if advanced else mini(game.run.tiers.size(), RunData.NORMAL_TIERS)
+	var tier: int = clampi(progress.tier(game), 0, most)
 	var pool: Array[StringName] = game.run.pool(progress.unlock_counters(), tier)
-	_begin_run(RunSession.start(_new_seed(), "", relaxed, pool, game.run, game.catalog, tier), SavedGame.RUN)
+	_begin_run(RunSession.start(_new_seed(), "", relaxed, pool, game.run, game.catalog, tier, advanced), SavedGame.RUN)
 
 
 ## Starts today's daily: the seed is the phone's date, always Normal, with every card in the pool.
@@ -1024,7 +1090,8 @@ func _run_ended(saved: SavedGame, abandoned: bool) -> void:
 	if abandoned:
 		_leave_to_front_door()
 		return
-	_end = {"run": outcome, "relaxed": saved.battle.relaxed, "daily": run.daily, "day": run.day}
+	_end = {"run": outcome, "relaxed": saved.battle.relaxed, "daily": run.daily, "day": run.day,
+		"advanced": run.advanced, "rank": int(outcome.get("rank", 0))}
 	_end_wait = end_delay
 	if end_delay <= 0.0 or not is_inside_tree():
 		_show_end()
@@ -1034,7 +1101,10 @@ func _run_ended(saved: SavedGame, abandoned: bool) -> void:
 
 ## Records a finished run (flow step 5, RULES 14.6, 15): the highest wave reached, the wins,
 ## and for a daily the count, the day's best and the streak. An abandoned run counts as lost
-## at its current wave, which is what `result()` says of it. Returns that result.
+## at its current wave, which is what `result()` says of it. Then the scores (15.8): a daily goes on
+## the board of days; a normal or Advanced run goes on its board of runs, and a run that counts for
+## the Advanced offer (15.7) writes the time it ended. Returns the run's result with "rank", the
+## place it took on its board (1 to 10, 0 for none and for a daily).
 func _record_run(run: RunSession) -> Dictionary:
 	var outcome: Dictionary = run.result()
 	progress.raise(&"best_run_wave", int(outcome["reached"]))
@@ -1050,7 +1120,23 @@ func _record_run(run: RunSession) -> Dictionary:
 		if store != null and not store.save_daily(daily_record):
 			_log_save_failure()
 	save_progress()
+	outcome["rank"] = _record_scores(run, outcome)
 	return outcome
+
+
+## The scores of a finished run, then scores.json. Returns the rank (0 for a daily or none).
+func _record_scores(run: RunSession, outcome: Dictionary) -> int:
+	if scores == null:
+		return 0
+	var rank: int = 0
+	if run.daily:
+		scores.record_day(run.day, outcome)
+	else:
+		rank = scores.record_run(outcome, run.battle.relaxed, run.advanced, today())
+		if run.counts_for_offer():
+			scores.end_run(clock_now())
+	_save_scores()
+	return rank
 
 
 func _show_run_end(pending: Dictionary) -> void:
@@ -1065,18 +1151,21 @@ func _show_run_end(pending: Dictionary) -> void:
 		best = _best_for(day)
 		now = today()
 		streak = _shown_streak(now if not now.is_empty() else day)
-	var panel: RunEndPanel = RunEndPanel.new(game, outcome, relaxed, day, best, streak, now)
-	panel.retry_requested.connect(_run_retry.bind(daily, relaxed))
+	var advanced: bool = bool(pending.get("advanced", false))
+	var panel: RunEndPanel = RunEndPanel.new(game, outcome, relaxed, day, best, streak, now, advanced, int(pending.get("rank", 0)))
+	panel.retry_requested.connect(_run_retry.bind(daily, relaxed, advanced))
 	panel.menu_requested.connect(_run_menu)
 	open_modal(panel)
 	if audio != null and bool(outcome.get("won", false)):
 		audio.play_ui(&"star")
 
 
-func _run_retry(daily: bool, relaxed: bool) -> void:
+## Play again and Try again: a new game of the kind that just ended, so an Advanced run repeats as
+## Advanced, whether or not the offer is still open (as Restart in Pause does, 15.7).
+func _run_retry(daily: bool, relaxed: bool, advanced: bool) -> void:
 	if _battle_screen != null and current_screen() == _battle_screen:
 		pop_screen()
-	_start_mode(daily, relaxed)
+	_start_mode(daily, relaxed, advanced)
 
 
 ## Back to the mode screen, where the Daily button shows the new best and streak.
@@ -1235,9 +1324,57 @@ func _close_map_pages() -> void:
 		pop_screen()
 
 
-## Opens the editor on a map. U14b builds the editor and connects this signal.
+## Opens the editor on a map: the signal builds it and pushes it.
 func open_editor(map: CustomMap) -> void:
 	editor_requested.emit(map)
+
+
+## The map editor on screen, or null.
+func current_editor() -> MapEditor:
+	return _stack.back() as MapEditor
+
+
+func _open_editor(map: CustomMap) -> void:
+	if damaged or not runs_open or store == null or game == null or _battle_screen != null or map == null:
+		return
+	if current_editor() != null:
+		return
+	var editor: MapEditor = MapEditor.new(map, game, progress, store)
+	editor.done_requested.connect(_editor_done)
+	editor.play_requested.connect(_editor_play.bind(editor))
+	editor.sheet_requested.connect(open_modal)
+	editor.refused.connect(_editor_refused)
+	push_screen(editor)
+
+
+## Done in the editor: the map is written, and the editor closes. When the write failed, it asks first.
+func _editor_done() -> void:
+	var editor: MapEditor = current_editor()
+	if editor == null:
+		return
+	if editor.flush():
+		pop_screen()
+		return
+	var dialog: ConfirmDialog = ConfirmDialog.new(MapEditText.UNSAVED_TITLE, MapEditText.UNSAVED_LINE, "Leave", "Keep editing")
+	dialog.confirmed.connect(func() -> void:
+		if current_editor() == editor:
+			pop_screen())
+	open_modal(dialog)
+
+
+## Play in the editor: it has written the map. The editor closes and the map starts, with the question
+## about a saved custom game on another map first.
+func _editor_play(editor: MapEditor) -> void:
+	if current_editor() != editor:
+		return
+	var id: StringName = editor.map.id
+	pop_screen()
+	request_start_map(id)
+
+
+func _editor_refused() -> void:
+	if audio != null:
+		audio.play_ui(&"refuse")
 
 
 # Edit and Delete.
@@ -1265,6 +1402,7 @@ func _edit_map(map: CustomMap) -> void:
 		return
 	if _saved_on(map.id) != null:
 		_end_saved(SavedGame.CUSTOM)
+	_close_map_pages()
 	open_editor(map)
 
 

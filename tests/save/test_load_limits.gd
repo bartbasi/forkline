@@ -771,13 +771,13 @@ func test_no_real_card_stack_comes_near_a_ceiling() -> void:
 	var most_stat: int = 0
 	for id: StringName in game.catalog.tower_ids():
 		var type: TowerType = game.catalog.tower(id)
-		for step: Array in [[1, -1], [2, -1], [3, 0], [3, 1]]:
+		for step: Array in [[1, -1], [2, -1], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0], [6, 1]]:
 			var base: TowerStats = type.stats(step[0], step[1])
 			if base == null:
 				continue
 			for first_step: bool in [true, false]:
 				var t: TowerStats = Modifiers.tower_stats(base, id, stack, first_step)
-				for value: int in [t.cost, t.reach, t.damage, t.reload_ms, t.splash, t.targets, t.boost_pct, t.boost_damage]:
+				for value: int in [t.cost, t.reach, t.damage, t.reload_ms, t.splash, t.targets, t.boost_pct, t.boost_damage, t.health]:
 					most_stat = maxi(most_stat, value)
 	var most_bounty: int = 1
 	for id: StringName in game.catalog.enemy_ids():

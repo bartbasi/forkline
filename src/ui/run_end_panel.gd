@@ -5,7 +5,9 @@ extends Modal
 ## The end of a run or a daily, won or lost (RULES 14.7, 15): the result in words, waves cleared
 ## and lives left. A daily also shows the day's best and the streak. A Normal run that was lost
 ## points to Relaxed, as a lost level does. A run has no stars. The back button goes to the menu.
-## An abandoned run shows no panel; the App does not build this one for it.
+## An abandoned run shows no panel; the App does not build this one for it. An Advanced run says
+## "Advanced run won" or "Advanced run lost". A normal or Advanced run adds the line about its place
+## on the board when it made the list (PROGRESSION 5.3): "New best run." or "Your 3rd best run.".
 
 signal retry_requested()
 signal menu_requested()
@@ -13,9 +15,12 @@ signal menu_requested()
 var won: bool = false
 var daily: bool = false
 var relaxed: bool = false
+var advanced: bool = false
 var summary_label: Label
 var lives_label: Label
 var best_label: Label
+## The place on the board ("Your 3rd best run."). Null when the result did not make the list.
+var rank_label: Label
 var streak_label: Label
 var relaxed_label: Label
 var retry_button: TapButton
@@ -25,12 +30,14 @@ var menu_button: TapButton
 ## `result` is RunSession.result(). `relaxed` is the run's difficulty. A daily passes its `day`
 ## key with the day's `best` ({} for none) and the shown `streak`, both as they stand after this
 ## run was recorded. `today` is the phone's day key: when it is not the run's day (a daily that
-## ended after midnight), the best is called "Best that day". Empty means the same day.
-func _init(game: GameData, result: Dictionary, is_relaxed: bool = false, day: String = "", best: Dictionary = {}, streak: int = 0, today: String = "") -> void:
+## ended after midnight), the best is called "Best that day". Empty means the same day. `is_advanced`
+## is an Advanced run, and `rank` the place the result took on its board, 1 to 10, or 0 for none.
+func _init(game: GameData, result: Dictionary, is_relaxed: bool = false, day: String = "", best: Dictionary = {}, streak: int = 0, today: String = "", is_advanced: bool = false, rank: int = 0) -> void:
 	won = bool(result.get("won", false))
 	daily = not day.is_empty()
 	relaxed = is_relaxed
-	super(("Daily " if daily else "Run ") + ("won" if won else "lost"))
+	advanced = is_advanced and not daily
+	super(("Daily " if daily else ("Advanced run " if advanced else "Run ")) + ("won" if won else "lost"))
 	if daily:
 		var day_label: Label = UiKit.label(day, &"Label")
 		day_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -39,6 +46,10 @@ func _init(game: GameData, result: Dictionary, is_relaxed: bool = false, day: St
 	body.add_child(summary_label)
 	lives_label = UiKit.label("Lives left: %d" % int(result.get("lives", 0)))
 	body.add_child(lives_label)
+	var place: String = "" if daily else ScoreText.rank_line(rank, advanced)
+	if not place.is_empty():
+		rank_label = UiKit.label(place, &"Label")
+		body.add_child(rank_label)
 	if daily:
 		var when: String = "today" if today.is_empty() or today == day else "that day"
 		best_label = UiKit.label("Best %s: %s" % [when, RunCard.best_text(best)], &"Label")

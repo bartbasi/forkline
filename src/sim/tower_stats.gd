@@ -24,6 +24,10 @@ var lure_ms: int = 0                                   # a flyer it hits is low 
 var fright_pct: int = 0                                # a fright tower's fright, with fright_ms left (RULES 5.13)
 var fright_ms: int = 0
 var health: int = 0                                    # its max health with tower damage; 0 when it has none (15.5)
+var jumps: int = 0                                     # Firefly Jar: its hit jumps on this many times, 0 for none (15.21)
+var jump_reach: int = 0                                # how far each jump goes, in the units of reach
+var mend: int = 0                                      # Tinker's Shed: health each beat gives, 0 for none (15.21)
+var mend_all: bool = false                             # it mends every damaged tower in reach, not only the most hurt
 
 
 ## The tower numbers the UI shows (docs/ARCHITECTURE.md 3.1, 14.6).
@@ -34,7 +38,7 @@ func numbers() -> Dictionary:
 		"hits_ground": hits_ground, "hits_air": hits_air,
 		"boost_pct": boost_pct, "boost_damage": boost_damage,
 		"pulse": pulse, "line": line, "lure_ms": lure_ms, "fright_pct": fright_pct, "fright_ms": fright_ms,
-		"max_health": health,
+		"max_health": health, "jumps": jumps, "jump_reach": jump_reach, "mend": mend, "mend_all": mend_all,
 	}
 
 
@@ -60,4 +64,8 @@ func copy() -> TowerStats:
 	out.fright_pct = fright_pct
 	out.fright_ms = fright_ms
 	out.health = health
+	out.jumps = jumps
+	out.jump_reach = jump_reach
+	out.mend = mend
+	out.mend_all = mend_all
 	return out

@@ -77,6 +77,9 @@ const FIT_FRAMES: int = 3
 ## strip (206 px on the cover) and its 12 px gap. The last row can rise above it. A test checks
 ## the strip is never taller (tests/ui/test_map_scroll_screen.gd).
 const STRIP_ROOM: float = 218.0
+## The room under a scrolling map for the Repair all bar, on a level with tower damage: a touch
+## target, the panel's margins and the gap.
+const REPAIR_ROOM: float = 212.0
 ## Frames the screen keeps bringing the hint's cell into view after a level's first start, while
 ## the layout settles.
 const REVEAL_FRAMES: int = 8
@@ -100,6 +103,9 @@ var gate_tray: GateTray
 var pause_strip: PauseStrip
 var hint_banner: HintBanner
 var preview: WavePreview
+## "Repair all for N": in the dock in portrait, under the HUD in landscape. Shown only in a build
+## phase of a level with tower damage while a tower is damaged (RepairBar).
+var repair_bar: RepairBar
 var build_panel: BuildPanel
 var tower_panel: TowerPanel
 var enemy_panel: EnemyPanel
@@ -231,6 +237,7 @@ func _build_panels() -> void:
 	pause_strip = PauseStrip.new()
 	hint_banner = HintBanner.new()
 	preview = WavePreview.new()
+	repair_bar = RepairBar.new()
 	build_panel = BuildPanel.new()
 	tower_panel = TowerPanel.new()
 	enemy_panel = EnemyPanel.new()
@@ -284,7 +291,7 @@ func _connect_panels() -> void:
 	pause_strip.menu_requested.connect(_on_strip_menu)
 	hint_banner.closed.connect(_on_hint_closed)
 	preview.build_began.connect(_start_fit)
-	for panel: BattlePanel in [hud, gate_tray, build_panel, tower_panel, draft_panel]:
+	for panel: BattlePanel in [hud, gate_tray, repair_bar, build_panel, tower_panel, draft_panel]:
 		panel.refused.connect(_on_refused)
 	build_panel.range_changed.connect(_on_range_changed)
 	tower_panel.range_changed.connect(_on_range_changed)
@@ -310,7 +317,7 @@ func setup(new_battle: Battle, new_audio: AudioService, new_progress: Progress, 
 	hud.refresh(battle)
 	hud.set_speed(clock.speed)
 	_sync_warnings()
-	for panel: BattlePanel in [gate_tray, preview, build_panel, tower_panel, enemy_panel, draft_panel]:
+	for panel: BattlePanel in [gate_tray, preview, repair_bar, build_panel, tower_panel, enemy_panel, draft_panel]:
 		panel.setup(battle)
 	_refresh_new_tags()
 	if probe != null:
@@ -527,10 +534,10 @@ func apply_layout(new_window_size: Vector2, new_safe: Rect2) -> void:
 func _relayout() -> void:
 	_arrange()
 	var wide: bool = not landscape
-	for panel: BattlePanel in [hud, gate_tray, pause_strip, hint_banner, preview, build_panel, tower_panel, enemy_panel, draft_panel]:
+	for panel: BattlePanel in [hud, gate_tray, pause_strip, hint_banner, preview, repair_bar, build_panel, tower_panel, enemy_panel, draft_panel]:
 		panel.set_wide(wide)
 	if not landscape:
-		for panel: BattlePanel in [pause_strip, hint_banner, preview]:
+		for panel: BattlePanel in [pause_strip, hint_banner, preview, repair_bar]:
 			panel.set_tight(true, DOCK_MARGIN)
 	gate_tray.set_chip(not landscape)
 	_place_context()
@@ -553,7 +560,7 @@ func _arrange() -> void:
 	if mode == _arranged:
 		return
 	_arranged = mode
-	for node: Control in [hud, hud.feedback_box, gate_tray, gate_tray.feedback_box, pause_strip, hint_banner, preview, build_panel, tower_panel, enemy_panel, draft_panel, map_area, _top_wrap, _side_slot]:
+	for node: Control in [hud, hud.feedback_box, gate_tray, gate_tray.feedback_box, pause_strip, hint_banner, preview, repair_bar, build_panel, tower_panel, enemy_panel, draft_panel, map_area, _top_wrap, _side_slot]:
 		var parent: Node = node.get_parent()
 		if parent != null:
 			parent.remove_child(node)
@@ -562,7 +569,7 @@ func _arrange() -> void:
 		hud.set_gate_slot(null)
 		_flow.add_child(map_area)
 		_flow.add_child(_side_slot)
-		for node: Control in [hud, gate_tray, pause_strip, hint_banner, preview]:
+		for node: Control in [hud, repair_bar, gate_tray, pause_strip, hint_banner, preview]:
 			_side_box.add_child(node)
 		hud.column.add_child(hud.feedback_box)
 		gate_tray.column.add_child(gate_tray.feedback_box)
@@ -574,7 +581,7 @@ func _arrange() -> void:
 		# messages (so a refusal never makes the HUD taller), the Paused strip and the
 		# preview. The hint floats over a free row of the map (_place_hint).
 		hud.set_gate_slot(gate_tray)
-		for node: Control in [hud.feedback_box, gate_tray.feedback_box, pause_strip, preview]:
+		for node: Control in [hud.feedback_box, gate_tray.feedback_box, repair_bar, pause_strip, preview]:
 			_dock.add_child(node)
 		_hint_layer.add_child(hint_banner)
 	_context_parent_changed()
@@ -591,7 +598,7 @@ func _place_context() -> void:
 			parent.remove_child(_context)
 		target.add_child(_context)
 		if landscape:
-			_side_box.move_child(_context, mini(3, _side_box.get_child_count() - 1))
+			_side_box.move_child(_context, mini(4, _side_box.get_child_count() - 1))
 	_context.visible = true
 	_context.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -618,7 +625,7 @@ func _fit_map() -> void:
 	var cell: float = Layout.map_cell(area, rows)
 	if cell <= 0.0:
 		return
-	_scroll.configure(rows, cell, area.y, 0.0 if landscape else STRIP_ROOM)
+	_scroll.configure(rows, cell, area.y, 0.0 if landscape else _bottom_room())
 	var fitted: Vector2 = Vector2(float(Sim.MAP_COLUMNS), float(rows)) * cell
 	var top: float = (area.y - fitted.y) * 0.5 if landscape and not _scroll.is_tall() else 0.0
 	map_area.clip_contents = _scroll.is_tall()
@@ -627,6 +634,15 @@ func _fit_map() -> void:
 	if _reveal_cell.y >= 0:
 		_scroll.reveal_row(_reveal_cell.y)
 	_apply_pan()
+
+
+## The room the dock keeps at the bottom of a map that scrolls, in portrait: the folded strip, and
+## on a level with tower damage the Repair all bar too. Fixed for the level, so the range never
+## changes when the bar comes and goes.
+func _bottom_room() -> float:
+	if battle != null and battle.level.tower_damage:
+		return STRIP_ROOM + REPAIR_ROOM
+	return STRIP_ROOM
 
 
 ## True for a map that scrolls: taller than Layout.FIT_ROWS rows (docs/ARCHITECTURE.md 15.4).
@@ -712,7 +728,7 @@ func _put_hint_in_dock() -> void:
 ## come and go, so they are left out and the hint does not jump about.
 func _dock_steady_height() -> float:
 	var total: float = 0.0
-	for part: Control in [pause_strip, preview]:
+	for part: Control in [pause_strip, repair_bar, preview]:
 		if part.visible:
 			total += part.get_combined_minimum_size().y + GAP
 	return total
@@ -854,6 +870,8 @@ func _hint_has_room(steady: float) -> bool:
 ## map's lowest row. Measured on the preview as it is now.
 func preview_fits() -> bool:
 	var room: float = _dock.get_global_rect().end.y - _map_bottom()
+	if repair_bar.visible:
+		room -= repair_bar.get_combined_minimum_size().y + GAP
 	return preview.get_combined_minimum_size().y <= room + 0.5
 
 
@@ -905,6 +923,7 @@ func frame(delta: float) -> void:
 	else:
 		hud.advance_pulse(delta)
 	gate_tray.refresh()
+	repair_bar.refresh()
 	preview.refresh()
 	if _context != null:
 		_context.refresh()
@@ -1564,7 +1583,7 @@ func _notification(what: int) -> void:
 		# Parts that are not in the tree when the screen goes (the other layout's, the
 		# closed panels) are freed here so nothing leaks.
 		# One may hold another (the HUD holds its message box), so each is checked as it comes.
-		for part: Variant in [hud, hud.feedback_box, gate_tray, gate_tray.feedback_box, pause_strip, hint_banner, preview, build_panel, tower_panel, enemy_panel, draft_panel, map_area, _top_wrap, _side_slot, ghost, _sheet]:
+		for part: Variant in [hud, hud.feedback_box, gate_tray, gate_tray.feedback_box, pause_strip, hint_banner, preview, repair_bar, build_panel, tower_panel, enemy_panel, draft_panel, map_area, _top_wrap, _side_slot, ghost, _sheet]:
 			if is_instance_valid(part) and (part as Control).get_parent() == null:
 				(part as Control).free()
 		for modal: Modal in _modals + _modals_gone:

@@ -17,6 +17,13 @@ extends RefCounted
 ##             many creatures are on the map, "max": most calls}
 ##   "wave_buy": bool, buy in the order of "seq" during waves as gold comes in
 ## The player buys strictly in the order of "seq", waiting when the next item costs too much.
+##
+## B8 (docs/ARCHITECTURE.md 15.2, 15.5, 15.6). The k-th purchase of a tower is: 1 build, 2 tier 2, 3 tier 3 (its spec), 4 to 6 the next
+## tier on the same path (spec -1), so "depth" goes up to the tower's top tier less 1, which is 2 on every level whose `top_tier` is 3.
+## A level whose `top_tier` is 3 draws, plays and describes exactly as before B8. In a build phase of a level with tower damage a bot
+## repairs first, as EXPANSION2 12.2 plays it (`repair_phase`); `repairs=0` turns that off. Every play also carries the level score
+## (`score`, `score_life`, `score_worth`, from `Battle.result()`), and on a level with tiers above 3 or tower damage the gold put into
+## tiers 4 to 6 (`high_gold`), the gold spent on repairs (`repair_gold`) and the gold the battle took in (`gold_in`).
 
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 ## 60 minutes of wave time at 1x: far past any level. A run that reaches it is reported as stuck.
@@ -24,6 +31,30 @@ const TICK_CAP: int = 72000
 const BUILD_SECONDS: int = 15
 const STYLES: Array[StringName] = [&"casual", &"typical", &"skilled"]
 const LIVE_CHOICES: Array[int] = [0, 3, 8, 15, 40, 999]
+## The depth weights of a typical strategy by tier: tiers 1 to 3 as always, then a thin tail (only a level with top_tier above 3 uses it).
+const TYPICAL_DEPTH: Array[float] = [0.3, 0.5, 0.2, 0.1, 0.1, 0.1]
+
+## B8: 1 = a bot repairs in every build phase of a level with tower damage (EXPANSION2 12.2: Repair all when it can pay, else tower by
+## tower in spot order while gold lasts). 0 = it never repairs (a what-if: what tower damage costs a bot that ignores it).
+static var repairs: int = 1
+
+
+static func set_repairs(n: int) -> void:
+	repairs = n
+
+
+## The tier a tower of this type can reach on this level, ignoring a Twist's tier cap (the sim refuses those steps): 3 on a level whose
+## top tier is 3, else the level's top tier or the tower's own, whichever is lower (docs/ARCHITECTURE.md 15.2).
+static func tier_top(ctx: Dictionary, type: StringName) -> int:
+	var level: LevelData = ctx["level"]
+	if level.top_tier == LevelData.TOP_TIER_MIN:
+		return LevelData.TOP_TIER_MIN
+	return mini(level.top_tier, (ctx["catalog"] as Catalog).tower(type).top_tier())
+
+
+## The deepest "depth" of a strategy tower of this type: its top tier less 1.
+static func depth_cap(ctx: Dictionary, type: StringName) -> int:
+	return tier_top(ctx, type) - 1
 
 
 ## The road tiles that count as "road seen" (RULES 12.6 step 1): every road tile except tunnel tiles.
@@ -117,14 +148,20 @@ static func context(game: GameData, level_id: StringName, twist: bool = false) -
 			for extra: Dictionary in [type.summon, type.release]:
 				if not extra.is_empty() and game.catalog.enemy(StringName(extra["enemy"])).flying:
 					flyers = true
-	var region: int = 1
-	var id_text: String = String(level_id)
-	if id_text.length() > 3 and id_text[0] == "r" and id_text[1].is_valid_int() and id_text[2] == "_":
-		region = int(id_text[1])
+	var region: int = region_of(String(level_id))
 	return {"game": game, "level": level, "catalog": game.catalog, "id": level_id,
 		"weights": weights, "gate_options": gate_options, "boss": boss,
 		"twist": effects, "twist_on": twist, "offered": offered, "gate_count": probe.gates_in_hand,
-		"fixed": fixed, "map": map, "road_seen": seen_road, "flyers": flyers, "region": region}
+		"fixed": fixed, "map": map, "road_seen": seen_road, "flyers": flyers, "region": region,
+		"top_tier": level.top_tier, "damage": level.tower_damage}
+
+
+## The region number of a level id: `r2_l3` is 2, `r12_l1` is 12 (B8: it was one digit before), 1 for any other id.
+static func region_of(id_text: String) -> int:
+	if not id_text.begins_with("r"):
+		return 1
+	var digits: String = id_text.get_slice("_", 0).substr(1)
+	return int(digits) if digits.is_valid_int() and id_text.contains("_") else 1
 
 
 # Generating strategies.
@@ -151,11 +188,16 @@ static func random_strategy(ctx: Dictionary, rng: RandomNumberGenerator, style: 
 		var only: int = rng.randi_range(0, allowed.size() - 1)
 		for i: int in allowed.size():
 			type_weight[i] = 1.0 if i == only else 0.0
+	var tiers_up: int = int(ctx["top_tier"])                # 3 draws exactly as before B8; above 3, one weight for each tier
 	var depth_weight: Array[float] = [0.3, 0.5, 0.2]
+	if tiers_up > 3:
+		depth_weight = TYPICAL_DEPTH.slice(0, tiers_up)
 	if style == &"casual":
 		depth_weight = [1.0, 0.0, 0.0]
 	elif style == &"skilled":
 		depth_weight = [rng.randf(), rng.randf(), rng.randf()]
+		for extra: int in range(3, tiers_up):
+			depth_weight.append(rng.randf())
 	var spec_bias: Dictionary = {}
 	for type: StringName in allowed:
 		spec_bias[type] = rng.randf()
@@ -163,7 +205,7 @@ static func random_strategy(ctx: Dictionary, rng: RandomNumberGenerator, style: 
 	var depths: Array[int] = []
 	for i: int in count:
 		var type: StringName = allowed[_pick(rng, type_weight)]
-		var depth: int = _pick(rng, depth_weight)
+		var depth: int = mini(_pick(rng, depth_weight), depth_cap(ctx, type))
 		var spec: int = 0 if rng.randf() < float(spec_bias[type]) else 1
 		var aim: int = TowerState.Aim.FIRST
 		if style != &"casual" and rng.randf() < (0.15 if style == &"typical" else 0.4):
@@ -328,7 +370,7 @@ static func _edit(ctx: Dictionary, s: Dictionary, rng: RandomNumberGenerator, al
 			if not towers.is_empty():
 				var i: int = rng.randi_range(0, towers.size() - 1)
 				var t: Dictionary = towers[i]
-				if int(t["depth"]) < 2:
+				if int(t["depth"]) < depth_cap(ctx, t["type"]):
 					t["depth"] = int(t["depth"]) + 1
 					seq.insert(rng.randi_range(_last_index(seq, i) + 1, seq.size()), i)
 		5:                                                  # one upgrade fewer
@@ -457,13 +499,17 @@ static func play(ctx: Dictionary, strat: Dictionary, relaxed: bool, timing: bool
 	var wave_ticks: Array[int] = []
 	var step_us: PackedInt32Array = PackedInt32Array()
 	var step_live: PackedInt32Array = PackedInt32Array()
-	var spent: Array[int] = [0]
+	var spent: Array[int] = [0, 0, 0]
+	var start_gold: int = b.gold
+	var damage: bool = level.tower_damage
 	var boss_hp: int = 0
 	var boss_steps: int = -1
 	var boss_level: bool = ctx.get("boss", false)
 	var boss_dist: PackedInt32Array = b.map.distances(b.closed_cells())
 	var wave_count: int = b.wave_count()
 	while b.phase == Battle.Phase.BUILD and b.tick < TICK_CAP:
+		if damage and repairs == 1:
+			repair_phase(b, spent)
 		_buy(b, seq, towers, steps, cursor, spent)
 		gold_at.append(b.gold)
 		lives_at.append(b.lives)
@@ -519,6 +565,7 @@ static func play(ctx: Dictionary, strat: Dictionary, relaxed: bool, timing: bool
 	out["cleared"] = out["waves_cleared"]
 	var kinds: Array[StringName] = []
 	var max_tier: int = 0
+	var tier_use: Dictionary = {}                           # "path@tier" to the towers standing at that tier, tiers 4 to 6 only
 	# What stands at the end: towers by id, and tier 3 paths by id (not what the strategy planned).
 	var built: Dictionary = {}
 	for tower: TowerState in b.towers:
@@ -527,9 +574,12 @@ static func play(ctx: Dictionary, strat: Dictionary, relaxed: bool, timing: bool
 		max_tier = maxi(max_tier, tower.tier)
 		var key: String = String(tower.type)
 		built[key] = int(built.get(key, 0)) + 1
-		if tower.tier == 3:
+		if tower.tier >= 3:
 			var path: String = String(ctx["catalog"].tower(tower.type).specs[tower.spec])
 			built[path] = int(built.get(path, 0)) + 1
+			if tower.tier >= 4:
+				var at_tier: String = "%s@%d" % [path, tower.tier]
+				tier_use[at_tier] = int(tier_use.get(at_tier, 0)) + 1
 	out["built"] = built
 	out["ticks"] = b.tick
 	out["peak"] = peak
@@ -547,6 +597,15 @@ static func play(ctx: Dictionary, strat: Dictionary, relaxed: bool, timing: bool
 	out["boss_steps"] = boss_steps
 	out["digest"] = JSON.stringify(b.to_data()).hash()
 	out["twist"] = bool(ctx["twist_on"])
+	if level.top_tier > LevelData.TOP_TIER_MIN:
+		out["high_gold"] = spent[1]
+		out["tier_use"] = tier_use
+	if damage:
+		out["repair_gold"] = spent[2]
+		# Everything that came in: the starting gold, bounties and bonuses (no bot here sells), so a share of it is a share of
+		# "all gold the level gives" (EXPANSION2 12.2).
+		out["gold_in"] = b.gold + spent[0] + spent[2]
+		out["start_gold"] = start_gold
 	if timing:
 		out["step_us"] = step_us
 		out["step_live"] = step_live
@@ -554,7 +613,8 @@ static func play(ctx: Dictionary, strat: Dictionary, relaxed: bool, timing: bool
 
 
 ## The events of the creature rules of regions 5 to 8 (ARCHITECTURE 14.6). A watched play counts them under `rule_events`.
-const RULE_EVENTS: Array[StringName] = [&"napped", &"woke", &"burrowed", &"surfaced", &"blinked", &"yawned"]
+## B8 adds the tower damage events (`tower_hit`, `knocked_out`; `repaired` comes in build phases, which a watch does not step).
+const RULE_EVENTS: Array[StringName] = [&"napped", &"woke", &"burrowed", &"surfaced", &"blinked", &"yawned", &"tower_hit", &"knocked_out"]
 
 
 ## What a watched play records each tick. `watch["leaks"]`: lives lost, by creature type, and
@@ -621,6 +681,7 @@ static func _watch_tick(b: Battle, ctx: Dictionary, watch: Dictionary) -> void:
 
 
 ## Buys in the order of the strategy while gold lasts. A refusal other than too_poor skips the item.
+## `spent` is [gold put into towers, the part of it that went into tiers 4 to 6, gold spent on repairs] (B8).
 static func _buy(b: Battle, seq: Array, towers: Array, steps: Array[int], cursor: Array[int], spent: Array[int]) -> void:
 	while cursor[0] < seq.size():
 		var index: int = seq[cursor[0]]
@@ -631,18 +692,41 @@ static func _buy(b: Battle, seq: Array, towers: Array, steps: Array[int], cursor
 		var refusal: StringName
 		if step == 0:
 			refusal = b.place_tower(cell, t["type"])
-		elif step == 1:
-			refusal = b.upgrade_tower(cell, -1)
+		elif step == 2:
+			refusal = b.upgrade_tower(cell, int(t["spec"]))     # the step to tier 3 picks the path
 		else:
-			refusal = b.upgrade_tower(cell, int(t["spec"]))
+			refusal = b.upgrade_tower(cell, -1)                 # tier 2, and tiers 4 to 6 on the same path
 		if refusal == &"too_poor":
 			return
 		steps[index] = step + 1
 		cursor[0] += 1
 		if refusal == Battle.DONE:
 			spent[0] += before - b.gold
+			if step >= 3:
+				spent[1] += before - b.gold
 			if step == 0 and int(t["aim"]) != TowerState.Aim.FIRST:
 				b.set_aim(cell, int(t["aim"]) as TowerState.Aim)
+
+
+## EXPANSION2 12.2, the repair rule of every bot: at the start of a build phase, Repair all when it can pay; else repair tower by tower in spot
+## order while gold lasts, stopping at the first one it cannot pay (the bot buys strictly in order, as `_buy` does). The gold it spends goes
+## into spent[2]. A level with no damaged tower is untouched.
+static func repair_phase(b: Battle, spent: Array[int]) -> void:
+	if b.repair_all_cost() <= 0:
+		return
+	var before: int = b.gold
+	if b.repair_all() == Battle.DONE:
+		spent[2] += before - b.gold
+		return
+	for spot: Vector2i in b.level.spots:
+		if b.repair_cost(spot) <= 0:
+			continue
+		before = b.gold
+		var refusal: StringName = b.repair_tower(spot)
+		if refusal == &"too_poor":
+			return
+		if refusal == Battle.DONE:
+			spent[2] += before - b.gold
 
 
 # The plain mixed recipe (RULES 12.6).
@@ -720,8 +804,11 @@ static func plain_recipe(ctx: Dictionary) -> Dictionary:
 		else:
 			type = attackers[turn % attackers.size()]
 			turn += 1
-			# 5. From region 2 on, attackers go on to tier 3, on their first path.
+			# 5. From region 2 on, attackers go on to tier 3, on their first path. B8: and on a level with a higher top tier, on to
+			# tier 4, then 5, then 6, up to that top (PROGRESSION 6.1), each tower to the lower of the level's top and its own.
 			depth = 2 if int(ctx["region"]) >= 2 else 1
+			if int(ctx["top_tier"]) > 3:
+				depth = depth_cap(ctx, type)
 			grown.append(r)
 		towers.append({"cell": ranked[r], "type": type, "depth": depth, "spec": 0, "aim": TowerState.Aim.FIRST})
 	# 5. Buying: every build, then every tier 2, then the tier 3 steps. The Bakery is last in the first two.
@@ -735,6 +822,11 @@ static func plain_recipe(ctx: Dictionary) -> Dictionary:
 	if int(ctx["region"]) >= 2:
 		for r: int in grown:
 			seq.append(r)
+	# Tiers 4 to 6, a whole pass of the attackers in spot order for each tier, only on a level that lets towers climb.
+	for tier: int in range(4, int(ctx["top_tier"]) + 1):
+		for r: int in grown:
+			if tier <= tier_top(ctx, towers[r]["type"]):
+				seq.append(r)
 	var none: Array[Vector2i] = []
 	return {"towers": towers, "seq": seq, "gates": none, "early": {"on": false, "from": 1, "live": 0, "max": 99}, "wave_buy": false}
 
@@ -754,6 +846,23 @@ static func cap_tier(strat: Dictionary, top: int) -> Dictionary:
 	out["seq"] = seq
 	for t: Dictionary in out["towers"]:
 		t["depth"] = mini(int(t["depth"]), top - 1)
+	return out
+
+
+## B8 (PROGRESSION 6.1, tall and wide): the strategy with at most `max_spots` towers (the first of its list; the rest and their purchases are
+## dropped) and no tower above `max_tier`. A limit of 0 is off, and with both off the strategy is returned as it is.
+static func constrain(strat: Dictionary, max_spots: int, max_tier: int) -> Dictionary:
+	var out: Dictionary = strat
+	if max_spots > 0 and (out["towers"] as Array).size() > max_spots:
+		out = strat.duplicate(true)
+		(out["towers"] as Array).resize(max_spots)
+		var kept: Array = []
+		for index: int in out["seq"]:
+			if index < max_spots:
+				kept.append(index)
+		out["seq"] = kept
+	if max_tier > 0:
+		out = cap_tier(out, max_tier)
 	return out
 
 
@@ -876,7 +985,7 @@ static func inventory(ctx: Dictionary, strat: Dictionary) -> Dictionary:
 	for t: Dictionary in strat["towers"]:
 		var key: String = String(t["type"])
 		out[key] = int(out.get(key, 0)) + 1
-		if int(t["depth"]) == 2:
+		if int(t["depth"]) >= 2:
 			var path: String = String(catalog.tower(t["type"]).specs[int(t["spec"])])
 			out[path] = int(out.get(path, 0)) + 1
 	return out
@@ -885,7 +994,7 @@ static func inventory(ctx: Dictionary, strat: Dictionary) -> Dictionary:
 ## True when the level's grid holds a map feature character (T, X, P, Q or a slide arrow).
 static func has_features(level: LevelData) -> bool:
 	for line: String in level.grid:
-		for ch: String in "TX^v<>PQ":
+		for ch: String in "TX^v<>PQHS":
 			if line.contains(ch):
 				return true
 	return false
@@ -893,9 +1002,27 @@ static func has_features(level: LevelData) -> bool:
 
 ## The letters that mark the spots in a description, and the mark for a gate. On a map with no feature they are the old ones, A to X
 ## and X. A map with features uses letters that are no grid character (A, C to F, H to O, R, S, U to W, Y, Z, then a to d), and
-## `*` for a gate, because X is a bridge there.
+## `*` for a gate, because X is a bridge there. B8: both alphabets go on (Y, Z and the lowercase letters, or the rest of the lowercase
+## ones), so a map of 32 spots can be described; a grid with the hilltop H or the stone S leaves that letter out. The first 24 letters
+## of every map the bots played before B8 are the same.
 static func spot_letters(level: LevelData) -> String:
-	return "ACDEFHIJKLMNORSUVWYZabcd" if has_features(level) else "ABCDEFGHIJKLMNOPQRSTUVWX"
+	var out: String = ""
+	var skip: String = ""
+	if has_features(level):
+		skip = "BGPQTX"
+		for ch: String in "HS":
+			for line: String in level.grid:
+				if line.contains(ch):
+					skip += ch
+					break
+	for ch: String in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+		if skip.find(ch) < 0:
+			out += ch
+	for ch: String in "abcdefghijklmnopqrstuvwxyz":
+		if "ov".contains(ch):
+			continue
+		out += ch
+	return out
 
 
 static func gate_mark(level: LevelData) -> String:
@@ -947,6 +1074,8 @@ static func describe(ctx: Dictionary, strat: Dictionary) -> String:
 			what = "upgrade %s to tier 2" % type.name
 		elif step == 2:
 			what = "upgrade %s to %s" % [type.name, type.spec_name(int(t["spec"]))]
+		elif step >= 3:
+			what = "upgrade %s to tier %d" % [type.name, step + 1]
 		var aim: String = ""
 		if step == 0 and int(t["aim"]) != TowerState.Aim.FIRST and type.kind == &"attack":
 			aim = ", aim %s" % ["first", "last", "strong"][int(t["aim"])]

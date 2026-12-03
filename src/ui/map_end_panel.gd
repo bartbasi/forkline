@@ -63,24 +63,17 @@ static func lives_text(lives: int) -> String:
 
 ## "Score: 4,500"
 static func score_text(score: int) -> String:
-	return "Score: %s" % ScoreScreen.commas(score)
+	return ScoreText.score_line(score)
 
 
 ## "14 lives at 130 each, plus 2,680 in gold and towers." (PROGRESSION 2.6, without Relaxed)
 static func detail_text(lives: int, life_value: int, worth: int) -> String:
-	var word: String = "life" if lives == 1 else "lives"
-	return "%d %s at %s each, plus %s in gold and towers." % [lives, word, ScoreScreen.commas(life_value), ScoreScreen.commas(worth)]
+	return ScoreText.detail_line(lives, life_value, worth)
 
 
 ## The line about the best (PROGRESSION 2.6). `previous` is the best before this win, -1 for none.
 static func best_text(score: int, previous: int) -> String:
-	if previous < 0:
-		return "New best."
-	if score > previous:
-		return "New best: %s more than before." % ScoreScreen.commas(score - previous)
-	if score == previous:
-		return "Same as your best."
-	return "%s below your best of %s." % [ScoreScreen.commas(previous - score), ScoreScreen.commas(previous)]
+	return ScoreText.best_line(score, previous)
 
 
 func request_close() -> void:

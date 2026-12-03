@@ -24,6 +24,7 @@ const Tx: GDScript = preload("res://tests/sim/fixtures/tower_fixtures.gd")
 const Cx: GDScript = preload("res://tests/sim/fixtures/creature_fixtures.gd")
 const Tf: GDScript = preload("res://tests/sim/fixtures/tier_fixtures.gd")
 const Dx: GDScript = preload("res://tests/sim/fixtures/damage_fixtures.gd")
+const Rx: GDScript = preload("res://tests/sim/fixtures/region9_fixtures.gd")
 
 const COPIES: int = 3
 ## How far above its base a case's ratio may go before the test fails.
@@ -471,6 +472,51 @@ func test_time_per_tick_on_a_tall_map_with_tower_attacks() -> void:
 	assert_true(kinds.has(&"tower_hit") and kinds.has(&"knocked_out"), "towers were hit and knocked out: %s" % str(kinds.keys()))
 	assert_true(m["peak"] >= 220, "about 240 at the peak: %d" % m["peak"])
 	_report("tall map with tower attacks", m, 150, 100, 4.20)
+
+
+## Region 9 (docs/ARCHITECTURE.md 15.25, S16): the tall map of 15.15 with all 32 spots
+## built at tiers 4 to 6, Firefly Jars of both paths whose sparks jump through the crowd,
+## Tinker's Sheds of both paths mending what Gnawlers bite and two Rumblefoots stomp, and
+## the Gnawlers Rumblefoot lets out (region9_fixtures.gd). About 240 live over two waves.
+## Its base ratio was measured on the dev PC on 2026-12-03 (4.96 to 5.31, peak 226). The
+## same case with Sling Posts for the jars measured 5.07: the cost is the crowd's bites, not
+## the jumps.
+func _build_region_9() -> Battle:
+	var files: Array = Rx.stats_files()
+	var paces: Dictionary = {"gnawler": {"health": 150}, "rumblefoot": {"speed": 40, "health": 300, "lives": 1}}
+	for item: Dictionary in files[1]["enemies"]:
+		if paces.has(item["id"]):
+			item.merge(paces[item["id"]], true)
+	var stats: Catalog = Catalog.from_data(files[0], files[1], files[2])
+	var waves: Array = [
+		{"strength": 1000, "groups": [Fx.group("rumblefoot", 1), Fx.group("gnawler", 115, 0, 50)]},
+		{"strength": 1000, "groups": [Fx.group("rumblefoot", 1), Fx.group("gnawler", 115, 0, 50)]},
+	]
+	var b: Battle = Rx.battle(Tf.TALL_GRID, waves, true, {}, stats)
+	if b == null:
+		return null
+	var kinds: Array[StringName] = [&"firefly_jar", &"tinkers_shed", &"sling_post", &"firefly_jar", &"bakery",
+		&"pumpkin_catapult", &"tinkers_shed", &"lullaby_bell"]
+	var k: int = 0
+	for cell: Vector2i in b.level.spots:
+		var type: StringName = kinds[k % kinds.size()]
+		k += 1
+		assert_eq(b.place_tower(cell, type), Battle.DONE, "%s at %s" % [type, cell])
+		var top: int = 4 + k % 3
+		for tier: int in range(2, top + 1):
+			assert_eq(b.upgrade_tower(cell, k % 2 if tier == 3 else -1), Battle.DONE, "%s to tier %d" % [type, tier])
+	return b
+
+
+func test_time_per_tick_with_region_9() -> void:
+	var m: Dictionary = _measure(_build_region_9, 150, 4000)
+	if m.is_empty():
+		return
+	var kinds: Dictionary = m["kinds"]
+	for kind: StringName in [&"tower_hit", &"mended", &"released", &"knocked_out"]:
+		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
+	assert_true(m["peak"] >= 200, "about 240 at the peak: %d" % m["peak"])
+	_report("region 9", m, 150, 100, 5.10)
 
 
 func test_time_per_tick_in_the_crowded_expansion_case() -> void:
