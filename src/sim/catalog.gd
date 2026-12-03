@@ -9,8 +9,8 @@ const FORMAT: int = 1
 ## The tower kinds (2.6, 14.4). A13c's support kinds join with their regions (15.21):
 ## `mend`, the Tinker's Shed, with region 9; `decoy`, the Gingerbread House, with region 10;
 ## `well`, the Wishing Well, and `hold`, the Cuckoo Clock, with region 12; `guard`, the
-## Gatehouse, with region 13.
-const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright", "mend", "decoy", "well", "hold", "guard"]
+## Gatehouse, with region 13; `vane`, the Weather Vane, with region 14.
+const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright", "mend", "decoy", "well", "hold", "guard", "vane"]
 const HITS: PackedStringArray = ["ground", "air", "both"]
 const MAX_TOWERS: int = 32
 const MAX_ENEMIES: int = 128                           # creatures and bosses (docs/ARCHITECTURE.md 15.11)
@@ -116,7 +116,7 @@ func _read_towers(data: Variant, chk: DataCheck) -> void:
 		type.info = chk.text(item, "info", path, 80)
 		var kind_value: Variant = item.get("kind", "")
 		if not DataCheck.is_string(kind_value) or not TOWER_KINDS.has(String(kind_value)):
-			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright, mend, decoy, well, hold or guard")
+			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard or vane")
 			continue
 		type.kind = StringName(String(kind_value))
 		var tiers: Array = chk.array(item, "tiers", path, 2, 2)
@@ -197,6 +197,10 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 		&"guard":
 			# 15.21: the Gatehouse. No hits, no beat, no targeting.
 			required.append("sturdy_pct")
+		&"vane":
+			# 15.21: the Weather Vane. It bends every flyer's line, so no hits, no beat, no
+			# targeting; a Whirling Vane also makes the flyers it bends hover.
+			optional.append("hover_ms")
 	# docs/ARCHITECTURE.md 15.5: a tower's health, for levels with tower damage.
 	if kind != &"decoy":
 		optional.append("health")
@@ -262,6 +266,8 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 	# 15.21: the Gatehouse's sturdy gates and the Dovecote's whole map.
 	stats.sturdy_pct = chk.integer(item, "sturdy_pct", path, 101, 1000)
 	stats.whole_map = chk.boolean(item, "whole_map", path)
+	# 15.21: the Whirling Vane's hover, whole ticks as every other time a tower block holds.
+	stats.hover_ms = chk.integer(item, "hover_ms", path, 50, 60000, 50)
 	# 14.4: one way of attacking at most, with no splash, and one target for pulses and lines.
 	var ways: int = (1 if stats.pulse else 0) + (1 if stats.line > 0 else 0) + (1 if stats.lure_ms > 0 else 0)
 	if ways > 1:

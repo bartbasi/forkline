@@ -19,7 +19,8 @@ extends RefCounted
 ## Nettle Hut's stings, lends and the hit cap (15.22); from region 12, the Wishing Well, the
 ## Cuckoo Clock's holds and rests, bursts, drums and steals (15.5, 15.22); from region 13,
 ## stepping stones, the Gatehouse (kind guard) with its sturdy gates, the Dovecote's whole
-## map, and climbers (15.20, 15.22).
+## map, and climbers (15.20, 15.22); from region 14, the Weather Vane (kind vane), which bends
+## flight lines and makes flyers hover (15.22).
 
 enum Phase { BUILD, WAVE, WON, LOST }
 const FORMAT: int = 1
@@ -197,6 +198,7 @@ var _drummers: Array[EnemyState] = []                  # creatures that drum, in
 var _drummed_on: bool = false                          # some creature may be drummed
 var _holds_on: bool = false                            # some creature may be held or resting (15.22)
 var _has_wells: bool = false                           # a working Wishing Well stands (15.22)
+var _hovers_on: bool = false                           # some flyer may be hovering at a vane (15.22)
 # The aura passes, as the wake pass: per cell, a chain of the lenders (then the drummers)
 # whose reach touches it.
 var _aura_head: PackedInt32Array = PackedInt32Array()
@@ -795,6 +797,8 @@ func enemy_numbers(id: int) -> Dictionary:
 		# at its wave's strength, 0 for none (S19).
 		"held_ms": enemy.hold_ticks * Sim.MS_PER_TICK, "drum_pct": enemy.drum_pct,
 		"steal": _scaled(type.steal, enemy.wave) if type.steal > 0 else 0,
+		# 15.23: the hover's time left while it hovers at a vane, 0 when not hovering.
+		"hover_ms": enemy.hover_ticks * Sim.MS_PER_TICK if enemy.hovering else 0,
 	}
 
 
@@ -817,7 +821,8 @@ func closed_cells() -> Array[Vector2i]:
 ## `break` climber would break, and the sturdy ones an `over` climber must break; `steps`
 ## holds the other closed gates an `over` climber would climb. So no gate is in both, and a
 ## gate that a climber and a breaker both reach is a crack. Sturdy is read for each socket
-## from the towers now.
+## from the towers now. From region 14 (15.23) `fly_via` is the cell of the vane that would
+## bend a flyer from that entrance now, (-1, -1) for none.
 func routes(closed: Array[Vector2i]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var next: WaveMods = _mods_for(waves_started) if waves_started < level.waves.size() else null
@@ -854,7 +859,10 @@ func routes(closed: Array[Vector2i]) -> Array[Dictionary]:
 					cracks.append(cell)
 				else:
 					steps.append(cell)
-		out.append({"entrance": i + 1, "walk": walk_line, "break": break_line, "cracks": cracks, "steps": steps, "fly": fly})
+		var vane: TowerState = _bend_vane(Sim.center(level.entrances[i]), Sim.center(level.base))
+		var via: Vector2i = vane.cell if vane != null else NO_CELL
+		out.append({"entrance": i + 1, "walk": walk_line, "break": break_line, "cracks": cracks, "steps": steps, "fly": fly,
+			"fly_via": via})
 	return out
 
 
@@ -996,7 +1004,7 @@ func _spawn_step() -> void:
 			var enemy: EnemyState = _new_enemy(group.enemy, w)
 			var cell: Vector2i = level.entrances[group.entrance]
 			if enemy.flying:
-				_launch(enemy, Sim.center(cell))
+				_fly(enemy, Sim.center(cell))
 			else:
 				enemy.from_cell = cell
 				enemy.to_cell = cell
@@ -1033,7 +1041,7 @@ func _spawn_step() -> void:
 		if _next_id < ID_CEILING:
 			var enemy: EnemyState = _new_enemy(release.enemy, release.wave)
 			if enemy.flying:
-				_launch(enemy, release.pos)
+				_fly(enemy, release.pos)
 			else:
 				enemy.from_cell = release.from_cell
 				enemy.to_cell = release.to_cell
@@ -1074,7 +1082,8 @@ func _begin_release(source: EnemyState, type: StringName, count: int, gap: int, 
 ## heals, break timers. (b) Per creature in id order: regrow, nap and dig, then the fright
 ## and low timers. (c) Per tower in spot order: doze timers, then a keep lamp's build_idle
 ## (15.22). (d) Per creature in id order: yawns. (e) Wake. (f) Lends and drums (15.22).
-## (g) Per creature in id order: hold and rest timers. (i) Tower attacks (15.5). Bubble, slow, fright and low timers change only their own creature and
+## (g) Per creature in id order: hold, rest and hover timers. (i) Tower attacks (15.5). Bubble,
+## slow, fright and low timers change only their own creature and
 ## send nothing, and heals and breaks read none of them but a breaker's own slow, so each
 ## runs as its own pass with the same results and events. A pass over a list holds only
 ## the creatures it can change, and a pass with nothing to do is skipped. A napping
@@ -1126,7 +1135,7 @@ func _timer_step() -> void:
 	if _awake_set or not _wakers.is_empty():
 		_work_out_wake(true)
 	_work_out_auras()
-	if _holds_on:
+	if _holds_on or _hovers_on:
 		_hold_timers()
 	if not _attackers.is_empty():
 		_attack_step()
@@ -1136,11 +1145,12 @@ func _timer_step() -> void:
 ## attack, in id order, runs its timer down by 50 * (100 - slow) a tick, as a breaker's
 ## timer runs (RULES 7.7), unless it naps. At 0 or less the timer adds every_ms * 100, so it
 ## attacks at most once a tick, and between ticks the timer is 1 to every_ms * 100. Then it
-## attacks, unless it is out of reach: then that attack is lost. A held creature's timer
-## stops, as a napping one's (15.22). Only a battle with tower damage lists attackers.
+## attacks, unless it is out of reach: then that attack is lost. A held or hovering
+## creature's timer stops, as a napping one's (15.22). Only a battle with tower damage lists
+## attackers.
 func _attack_step() -> void:
 	for enemy: EnemyState in _attackers:
-		if enemy.nap_ticks > 0 or enemy.hold_ticks > 0:
+		if enemy.nap_ticks > 0 or enemy.hold_ticks > 0 or enemy.hovering:
 			continue
 		enemy.attack_left -= Sim.MS_PER_TICK * (100 - enemy.slow_pct)
 		if enemy.attack_left > 0:
@@ -1443,12 +1453,13 @@ static func _set_armor(enemy: EnemyState) -> void:
 	enemy.armor = maxi(0, enemy.own_armor + enemy.lent - enemy.pecks)
 
 
-## Step 2(g), holds (docs/ARCHITECTURE.md 15.22): each creature in id order runs its hold down
-## a tick, and when the hold ends its rest of REST_TICKS begins; otherwise a rest runs down.
-## So a hold and a rest are never both above 0. The hold runs down whether or not the
-## creature naps.
+## Step 2(g), holds and hovers (docs/ARCHITECTURE.md 15.22): each creature in id order runs its
+## hold down a tick, and when the hold ends its rest of REST_TICKS begins; otherwise a rest runs
+## down. So a hold and a rest are never both above 0. The hold runs down whether or not the
+## creature naps. Then a hovering flyer's hover runs down, and at 0 it flies on.
 func _hold_timers() -> void:
 	var on: bool = false
+	var hovers: bool = false
 	for enemy: EnemyState in enemies:
 		if enemy.hold_ticks > 0:
 			enemy.hold_ticks -= 1
@@ -1458,7 +1469,14 @@ func _hold_timers() -> void:
 		elif enemy.rest_ticks > 0:
 			enemy.rest_ticks -= 1
 			on = on or enemy.rest_ticks > 0
+		if enemy.hovering:
+			enemy.hover_ticks -= 1
+			if enemy.hover_ticks == 0:
+				enemy.hovering = false
+			else:
+				hovers = true
 	_holds_on = on
+	_hovers_on = hovers
 
 
 ## RULES 6.2, Regrow: unless it naps, it gains its regrow at its wave's strength (rounded
@@ -1649,8 +1667,8 @@ func _beat_step() -> void:
 
 
 ## 15.22, Holds: every creature of the clock's hits kind in its ring that can be hit (the
-## bucket, as a ring reads it: a low flyer counts as a walker, 5.15) and is not held or
-## resting gets hold_ms / 50 ticks of hold, a boss hold_ms / 100 (EXPANSION2 6.8: half,
+## bucket, as a ring reads it: a low flyer counts as a walker, 5.15) and is not held, hovering
+## or resting gets hold_ms / 50 ticks of hold, a boss hold_ms / 100 (EXPANSION2 6.8: half,
 ## rounded down to a multiple of 50 ms). A boss whose half rounds to 0 is not held. Hidden,
 ## cloaked and awake creatures are held too: a hold is not a hit and not a slow. Returns
 ## the ids of the first HEAL_EVENT_IDS held, in id order; [] when it held none.
@@ -1672,7 +1690,7 @@ func _hold_from(clock: TowerState) -> Array[int]:
 	var held: PackedInt32Array = PackedInt32Array()
 	for i: int in ring:
 		var enemy: EnemyState = enemies[i]
-		if enemy.health <= 0 or enemy.hold_ticks > 0 or enemy.rest_ticks > 0:
+		if enemy.health <= 0 or enemy.hold_ticks > 0 or enemy.rest_ticks > 0 or enemy.hovering:
 			continue
 		var d: Vector2i = enemy.pos - center
 		if d.x * d.x + d.y * d.y > reach_sq:
@@ -1729,7 +1747,9 @@ func _mend_from(shed: TowerState) -> Array[Vector2i]:
 ## lives, or takes its steal (15.22). A napping or held creature stays where it is (6.2,
 ## 15.22). A blink that is due comes first, then the usual move (6.2, Blink), with any drum,
 ## and at STONE_PCT for a walker whose center is on stepping stones when that move starts
-## (15.20, 15.22). Climbers climb in _walk().
+## (15.20, 15.22). Climbers climb in _walk(). A flyer flies its line, both legs of a bent one,
+## and one whose hover is still to come stops at the vane for the rest of its move and hovers
+## there; a hovering flyer stays (15.22).
 func _move_step() -> void:
 	_bucket_ok = false
 	var naps: bool = _nappers > 0
@@ -1749,6 +1769,8 @@ func _move_step() -> void:
 			continue
 		if holds and enemy.hold_ticks > 0:
 			continue                                   # a held creature stays (15.22)
+		if enemy.hovering:
+			continue                                   # so does a hovering one
 		# rate is speed * 10 * speed_pct, so this is the move of speed * 10 * speed_pct * (100 - slow) / 10000,
 		# and with a drum times (100 + drum) / 100 (15.22, Speed): the same number when the drum is 0.
 		var amount: int = enemy.rate * (100 - enemy.slow_pct) / 10000 if enemy.drum_pct == 0 \
@@ -1759,7 +1781,11 @@ func _move_step() -> void:
 		var through: bool = false
 		if enemy.flying:
 			enemy.flown += amount
-			if enemy.flown >= enemy.fly_length:
+			if enemy.hover_ticks > 0 and enemy.flown >= enemy.fly_leg:
+				enemy.flown = enemy.fly_leg                # a hover is only ever ahead on the first leg
+				enemy.hovering = true
+				_hovers_on = true
+			elif enemy.flown >= enemy.fly_length:
 				enemy.flown = enemy.fly_length
 				through = true
 			_place(enemy)
@@ -3265,13 +3291,87 @@ func _derive(enemy: EnemyState) -> void:
 	enemy.cloak_sq = cloak * cloak
 
 
-## A flyer flies straight from `start` to the base center (6.5).
+## A flyer flies straight from `start` to the base center (6.5), with no bend.
 func _launch(enemy: EnemyState, start: Vector2i) -> void:
 	enemy.fly_from = start
 	enemy.fly_to = Sim.center(level.base)
 	var d: Vector2i = enemy.fly_to - start
 	enemy.fly_length = Sim.isqrt(d.x * d.x + d.y * d.y)
 	enemy.flown = 0
+	enemy.fly_via = NO_CELL
+	enemy.fly_leg = 0
+	enemy.hover_ticks = 0
+	enemy.hovering = false
+
+
+## A flyer that appears (from an entrance, a release or a summon): its line from `start` to
+## the base, bent by the first working vane along it, with that vane's hover (15.22). The
+## line, the bend and the hover stay for its life, whatever happens to the vane.
+func _fly(enemy: EnemyState, start: Vector2i) -> void:
+	_launch(enemy, start)
+	var vane: TowerState = _bend_vane(start, enemy.fly_to)
+	if vane == null:
+		return
+	_bend(enemy, vane.cell)
+	var hover_ms: int = vane.stats.hover_ms
+	if hover_ms > 0:
+		# A boss hovers half as long, rounded down to whole ticks (EXPANSION2 6.11).
+		enemy.hover_ticks = hover_ms / (2 * Sim.MS_PER_TICK) if catalog.enemy(enemy.type).boss else hover_ms / Sim.MS_PER_TICK
+
+
+## docs/ARCHITECTURE.md 15.22, Vanes: the working vane that bends a flight line from a to b, or
+## null. A vane bends it when its center V is within its reach (a hilltop's included) of the
+## segment, by the line test of 14.5 step 4 with E = D = b - a; the first is the one with the
+## smallest (V - a) . D clamped to 0 to D . D, a tie to spot order. A vane at a or at b would
+## make a leg of 0, so it bends nothing and the next one may (the sim engineer's call, S21):
+## so flyers released at a vane fly on, and a vane further along can still bend them. One
+## isqrt, and every product below 10^17: positions below 5 * 10^5, reach below 2.1 * 10^8.
+func _bend_vane(a: Vector2i, b: Vector2i) -> TowerState:
+	var d: Vector2i = b - a
+	var dd: int = d.x * d.x + d.y * d.y
+	var best: TowerState = null
+	var best_t: int = 0
+	var n: int = -1
+	for tower: TowerState in towers:
+		if tower.kind != &"vane" or tower.knocked_out:
+			continue
+		var v: Vector2i = Sim.center(tower.cell)
+		if v == a or v == b:
+			continue
+		if n < 0:
+			n = Sim.isqrt(dd)
+		var r: int = tower.stats.reach * 200
+		var vx: int = v.x - a.x
+		var vy: int = v.y - a.y
+		var t: int = vx * d.x + vy * d.y
+		var near: bool = false
+		if t <= 0:
+			near = vx * vx + vy * vy <= r * r
+		elif t >= dd:
+			var wx: int = v.x - b.x
+			var wy: int = v.y - b.y
+			near = wx * wx + wy * wy <= r * r
+		else:
+			near = absi(vx * d.y - vy * d.x) <= r * n
+		if not near:
+			continue
+		var along: int = clampi(t, 0, dd)
+		if best == null or along < best_t:
+			best = tower
+			best_t = along
+	return best
+
+
+## Bends a flyer's line at the vane on `cell`: two legs, the start to the vane's center and
+## the vane's center to the base, each measured with isqrt (15.22). Both are above 0, as
+## _bend_vane() and the load check make sure.
+func _bend(enemy: EnemyState, cell: Vector2i) -> void:
+	var v: Vector2i = Sim.center(cell)
+	var first: Vector2i = v - enemy.fly_from
+	var second: Vector2i = enemy.fly_to - v
+	enemy.fly_via = cell
+	enemy.fly_leg = Sim.isqrt(first.x * first.x + first.y * first.y)
+	enemy.fly_length = enemy.fly_leg + Sim.isqrt(second.x * second.x + second.y * second.y)
 
 
 func _add_enemy(enemy: EnemyState) -> void:
@@ -3326,6 +3426,18 @@ func _place(enemy: EnemyState) -> void:
 	if enemy.flying:
 		if enemy.fly_length <= 0:
 			enemy.pos = enemy.fly_to
+			return
+		if enemy.fly_via != NO_CELL:
+			# 15.22: on the first leg while flown is at most its length, then on the second.
+			var v: Vector2i = Sim.center(enemy.fly_via)
+			if enemy.flown <= enemy.fly_leg:
+				var e: Vector2i = v - enemy.fly_from
+				enemy.pos = enemy.fly_from + Vector2i(e.x * enemy.flown / enemy.fly_leg, e.y * enemy.flown / enemy.fly_leg)
+				return
+			var f: Vector2i = enemy.fly_to - v
+			var gone: int = enemy.flown - enemy.fly_leg
+			var rest: int = enemy.fly_length - enemy.fly_leg
+			enemy.pos = v + Vector2i(f.x * gone / rest, f.y * gone / rest)
 			return
 		var d: Vector2i = enemy.fly_to - enemy.fly_from
 		enemy.pos = enemy.fly_from + Vector2i(d.x * enemy.flown / enemy.fly_length, d.y * enemy.flown / enemy.fly_length)
@@ -3510,6 +3622,11 @@ func to_data() -> Dictionary:
 			item["fly_from"] = DataCheck.cell_data(enemy.fly_from)
 			item["flown"] = enemy.flown
 			item["low_ticks"] = enemy.low_ticks
+			# 15.23: a bent line's vane and a hover, each only when there is one.
+			if enemy.fly_via != NO_CELL:
+				item["fly_via"] = DataCheck.cell_data(enemy.fly_via)
+			if enemy.hover_ticks != 0:
+				item["hover_ticks"] = enemy.hover_ticks
 		else:
 			item["from"] = DataCheck.cell_data(enemy.from_cell)
 			item["to"] = DataCheck.cell_data(enemy.to_cell)
@@ -3862,7 +3979,7 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 		var optional: PackedStringArray = ENEMY_OPTIONAL.duplicate()
 		optional.append_array(ENEMY_IF_SET)
 		if type.flying:
-			optional.append("low_ticks")
+			optional.append_array(["low_ticks", "fly_via", "hover_ticks"])     # 15.23: flyers only
 		if not chk.object(item, path, keys, optional) or not chk.ok():
 			return
 		enemy.id = chk.integer(item, "id", path, 0, ID_CEILING - 1)
@@ -3918,9 +4035,11 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 			if start.x > high.x or start.y > high.y:
 				chk.fail(path + ".fly_from", "must be inside the map")
 			_launch(enemy, start)
-			enemy.flown = chk.integer(item, "flown", path, 0, maxi(enemy.fly_length - 1, 0))
 			if enemy.fly_length <= 0:
 				chk.fail(path + ".fly_from", "must not be the base center")
+			_load_bend(enemy, item, path, chk)
+			enemy.flown = chk.integer(item, "flown", path, 0, maxi(enemy.fly_length - 1, 0))
+			_load_hover(enemy, item, path, chk)
 		else:
 			_load_step(item, path, enemy.breaker, chk, enemy.climb)
 			enemy.from_cell = _loaded_from
@@ -3941,6 +4060,7 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 		_lows_on = _lows_on or enemy.low_ticks > 0
 		_stings_on = _stings_on or enemy.sting_ticks > 0
 		_holds_on = _holds_on or enemy.hold_ticks > 0 or enemy.rest_ticks > 0
+		_hovers_on = _hovers_on or enemy.hovering
 
 
 ## 14.7: regrow, nap, dig, yawn and blink, each between ticks as play leaves it; and the
@@ -3981,6 +4101,43 @@ func _load_marks(enemy: EnemyState, item: Dictionary, path: String, chk: DataChe
 	if enemy.hold_ticks > 0 and enemy.rest_ticks > 0:
 		chk.fail(path + ".rest_ticks", "a creature rests only after its hold")
 	_set_armor(enemy)
+
+
+## 15.23: a bent line's vane, on a flyer only, as play leaves it: a build spot of the map (a
+## vane only stands on one; the sim engineer's call, S21, tighter than "a cell inside the map")
+## whose bend gives two legs above 0, so not at the line's start. The line is then bent there.
+func _load_bend(enemy: EnemyState, item: Dictionary, path: String, chk: DataCheck) -> void:
+	if not item.has("fly_via") or not chk.ok():
+		return
+	var cell: Vector2i = chk.cell(item["fly_via"], path + ".fly_via", level.rows)
+	if not chk.ok():
+		return
+	if level.kind_at(cell) != LevelData.Kind.SPOT:
+		chk.fail(path + ".fly_via", "must be a build spot")
+		return
+	if Sim.center(cell) == enemy.fly_from or Sim.center(cell) == enemy.fly_to:
+		chk.fail(path + ".fly_via", "must bend the line into two legs")
+		return
+	_bend(enemy, cell)
+
+
+## 15.23: hover ticks, 0 to 1,200, only on a bent line, and above 0 only while flown is at
+## most the first leg, as play leaves them. Hovering is worked out: at the bend with ticks
+## left. A hovering flyer is never held: a clock holds no hovering creature, and a held one
+## does not move to its vane.
+func _load_hover(enemy: EnemyState, item: Dictionary, path: String, chk: DataCheck) -> void:
+	enemy.hover_ticks = chk.integer(item, "hover_ticks", path, 0, 60000 / Sim.MS_PER_TICK)
+	if enemy.hover_ticks == 0:
+		return
+	if enemy.fly_via == NO_CELL:
+		chk.fail(path + ".hover_ticks", "a flyer hovers only on a bent line")
+		return
+	if enemy.flown > enemy.fly_leg:
+		chk.fail(path + ".hover_ticks", "a hover is only ever ahead on the first leg")
+		return
+	enemy.hovering = enemy.flown == enemy.fly_leg
+	if enemy.hovering and enemy.hold_ticks > 0:
+		chk.fail(path + ".hold_ticks", "a hovering flyer is never held")
 
 
 var _loaded_from: Vector2i = Vector2i.ZERO

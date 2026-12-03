@@ -16,13 +16,13 @@ const AIM_NAMES: PackedStringArray = ["First", "Last", "Strong"]
 ## The change rows of regions 9 to 12 that may stack (see `stacks`).
 const STACKABLE_LABELS: PackedStringArray = [
 	"Mends", "Jump reach", "Keeps build up", "Armor taken", "Sting length", "Hold time", "Chimes every", "Most build up",
-	"Extra gold", "Towers mended", "Top hit",
+	"Extra gold", "Towers mended", "Top hit", "Break time",
 ]
 ## A change row stacks above this many characters of its name and both values.
 const STACK_ABOVE: int = 22
-## The support kinds of regions 9 to 12 (docs/ARCHITECTURE.md 15.21). They have no damage, rate or
+## The support kinds of regions 9 to 13 (docs/ARCHITECTURE.md 15.21). They have no damage, rate or
 ## targeting, so their panels show their own numbers (EXPANSION2 6). Later regions add theirs.
-const SUPPORT_KINDS: Array[StringName] = [&"mend", &"decoy", &"well", &"hold"]
+const SUPPORT_KINDS: Array[StringName] = [&"mend", &"decoy", &"well", &"hold", &"guard"]
 
 
 ## Hundredths of a tile as tiles with no needless zeros: 250 is "2.5", 75 is "0.75".
@@ -57,6 +57,18 @@ static func time_text(ms: int) -> String:
 ## The line for a spot on a hilltop (EXPANSION2 4.4).
 static func hilltop_line() -> String:
 	return "On a hilltop: reaches %s tiles further." % tiles(Battle.HILLTOP_REACH)
+
+
+## A Gatehouse's number as the design words it: 200 is "2 times", 250 is "2.5 times".
+static func times_text(pct: int) -> String:
+	return "%s times" % tiles(pct)
+
+
+## What a tower's range row says: "Whole map" for a Dovecote, whose range has no number, else the tiles.
+static func reach_text(numbers: Dictionary) -> String:
+	if bool(numbers.get("whole_map", false)):
+		return "Whole map"
+	return tiles_text(int(numbers.get("reach", 0)))
 
 
 ## What a mend gives, long ("5 health a second") or short for a before and after row ("5 a second").
@@ -336,7 +348,7 @@ static func tower_rows(numbers: Dictionary, kind: StringName, with_health: bool 
 	# A Lighthouse's own damage is its first hit; the build up comes on top (EXPANSION2 6.3).
 	rows.append(PackedStringArray(["First hit" if builds else "Damage", damage]))
 	rows.append(PackedStringArray(["Rate", "%s/s" % rate(int(numbers.get("reload_ms", 0)), got_pct)]))
-	rows.append(PackedStringArray([range_label(pulse), tiles_text(reach)]))
+	rows.append(PackedStringArray([range_label(pulse), reach_text(numbers)]))
 	rows.append(PackedStringArray(["Hits", hits_text(numbers)]))
 	rows.append_array(_attack_extra_rows(numbers))
 	if pulse:
@@ -400,6 +412,10 @@ static func _support_rows(numbers: Dictionary, kind: StringName, with_health: bo
 			rows.append(PackedStringArray(["Chimes every", time_text(int(numbers.get("reload_ms", 0)))]))
 			rows.append(PackedStringArray(["Ring", tiles_text(reach)]))
 			rows.append(PackedStringArray(["Affects", hits_text(numbers)]))
+		&"guard":
+			rows.append(PackedStringArray(["Break time", times_text(int(numbers.get("sturdy_pct", 0)))]))
+			rows.append(PackedStringArray(["Reach", tiles_text(reach)]))
+			rows.append(PackedStringArray(["Climbers", "Cannot climb"]))
 	return rows
 
 
@@ -434,7 +450,7 @@ static func change_rows(before: Dictionary, after: Dictionary, kind: StringName,
 	if kind == &"fright":
 		_change(out, "Fright", _percent_or_none(int(before.get("fright_pct", 0))), _percent_or_none(int(after.get("fright_pct", 0))))
 	var reach_label: String = "Reach" if kind == &"boost" else range_label(bool(after.get("pulse", false)))
-	_change(out, reach_label, tiles_text(int(before.get("reach", 0))), tiles_text(int(after.get("reach", 0))))
+	_change(out, reach_label, reach_text(before), reach_text(after))
 	_change(out, "Splash", _tiles_or_none(int(before.get("splash", 0))), _tiles_or_none(int(after.get("splash", 0))))
 	_change(out, "Slow", _percent_or_none(int(before.get("slow_pct", 0))), _percent_or_none(int(after.get("slow_pct", 0))))
 	if kind == &"fright":
@@ -497,6 +513,9 @@ static func _support_changes(out: Array[Dictionary], before: Dictionary, after: 
 			_change(out, "Chimes every", time_text(int(before.get("reload_ms", 0))), time_text(int(after.get("reload_ms", 0))))
 			_change(out, "Ring", tiles_text(int(before.get("reach", 0))), tiles_text(int(after.get("reach", 0))))
 			_change(out, "Affects", hits_text(before), hits_text(after))
+		&"guard":
+			_change(out, "Break time", times_text(int(before.get("sturdy_pct", 0))), times_text(int(after.get("sturdy_pct", 0))))
+			_change(out, "Reach", tiles_text(int(before.get("reach", 0))), tiles_text(int(after.get("reach", 0))))
 
 
 static func _keep_or_no(ms: int) -> String:
@@ -560,6 +579,12 @@ static func creature_rows(type: EnemyType, max_health: int, steal: int, tower_da
 		rows.append(PackedStringArray(["Hit cap", "%d%% of its health, %d a hit" % [type.cap_pct, hit_cap(max_health, type.cap_pct)]]))
 	if type.steal > 0:
 		rows.append(PackedStringArray(["Steals", "%d gold if it gets through" % steal]))
+	if type.climb == &"over":
+		rows.append(PackedStringArray(["Climbs", "Over closed gates"]))
+	elif type.climb == &"break":
+		rows.append(PackedStringArray(["Climbs", "Over closed gates, then breaks each one"]))
+	if type.climb != &"":
+		rows.append(PackedStringArray(["Sturdy gates", "Breaks them in %s times the Gatehouse's number" % time_text(type.break_ms)]))
 	return rows
 
 
@@ -572,7 +597,8 @@ static func hit_cap(max_health: int, cap_pct: int) -> int:
 
 ## The status lines of a tapped creature (RULES 8.8, 9.4). Empty when there are none.
 ## `more` holds what the numbers do not: `dig_ms`, the time left dug under (a dug creature is
-## out of reach, and says why), and `grown_from`, the max health a grower started with.
+## out of reach, and says why), `grown_from`, the max health a grower started with, and `on_stones`,
+## true for a walker on stepping stones (its speed above already counts the half).
 static func status_lines(numbers: Dictionary, more: Dictionary = {}) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	if int(numbers.get("slow_pct", 0)) > 0 and int(numbers.get("slow_ms", 0)) > 0:
@@ -605,6 +631,8 @@ static func status_lines(numbers: Dictionary, more: Dictionary = {}) -> PackedSt
 		out.append("Out of reach: no tower can hit it")
 	if bool(numbers.get("hidden", false)):
 		out.append("Hidden: no tower can aim at it")
+	if bool(more.get("on_stones", false)):
+		out.append("On stepping stones: moves at %s speed" % ("half" if Battle.STONE_PCT == 50 else "%d%%" % Battle.STONE_PCT))
 	if bool(numbers.get("awake", false)):
 		out.append("Awake: it cannot be slowed")
 	var grown_from: int = int(more.get("grown_from", 0))

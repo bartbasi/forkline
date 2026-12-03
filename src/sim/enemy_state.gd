@@ -19,8 +19,15 @@ var to_cell: Vector2i = Vector2i.ZERO
 var progress: int = 0                                  # sub-units along the step, 0 to UNIT
 var fly_from: Vector2i = Vector2i.ZERO                 # flyers: a straight line in sub-units
 var fly_to: Vector2i = Vector2i.ZERO
-var fly_length: int = 0
+var fly_length: int = 0                               # the whole line, both legs of a bent one
 var flown: int = 0
+## Region 14 (docs/ARCHITECTURE.md 15.22): the cell of the Weather Vane that bent the line when
+## the flyer appeared, (-1, -1) for a straight line, saved when bent; and the ticks it will hover
+## or still hovers at that vane, saved when not 0. Hovering is worked out from them: at the bend
+## with hover ticks left. Never saved.
+var fly_via: Vector2i = Vector2i(-1, -1)
+var hover_ticks: int = 0
+var hovering: bool = false
 var breaking: int = 0                                  # 1/100 ms of breaking left; 0 when not breaking
 var pos: Vector2i = Vector2i.ZERO                      # sub-units, after this tick
 var prev_pos: Vector2i = Vector2i.ZERO                 # sub-units, after the last tick, or where it last landed
@@ -70,6 +77,7 @@ var drum_give: int = 0                                 # the type's drum, 0 for 
 var drum_reach: int = 0
 var climb: StringName = &""                            # the type's climb (15.22): &"over", &"break" or &"" for none
 var thorns: int = 0                                    # thorns owed this tick, landing in the towers step; 0 between ticks
+var fly_leg: int = 0                                   # flyers: the first leg of a bent line, A to the vane; 0 when straight
 ## Internal and saved: ticks until a popped bubble is back (0 when up), the tick of
 ## the next summon batch (0 for none), the tick of the next heal (0 for none), the
 ## speed ups taken so far, whether its health release has begun, and the tick of its

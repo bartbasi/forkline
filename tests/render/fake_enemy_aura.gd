@@ -5,4 +5,3 @@ extends EnemyState
 ## the clock's hold, the drum's speed and a hover. When the sim has a field, delete its line here and the
 ## fixture reads the sim's own.
 
-var hovering: bool = false

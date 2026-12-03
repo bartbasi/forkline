@@ -9,7 +9,7 @@ extends RefCounted
 
 ## Feature id to the grid characters that make it.
 const FEATURE_CHARS: Dictionary[StringName, String] = {
-	&"tunnel": "T", &"bridge": "X", &"slide": "^v<>", &"stumps": "PQ", &"hilltop": "H",
+	&"tunnel": "T", &"bridge": "X", &"slide": "^v<>", &"stumps": "PQ", &"hilltop": "H", &"stones": "S",
 }
 
 var towers: Array[StringName] = []
@@ -18,6 +18,8 @@ var bosses: Array[StringName] = []
 var features: Array[StringName] = []     # InfoArt.FEATURE_IDS order
 ## True when some level lets creatures damage towers, so the guide has its Repairs page.
 var tower_damage: bool = false
+## True when the catalog holds a creature that climbs closed gates, so the guide says how climbers go.
+var climbers: bool = false
 
 
 ## The content of a game. A null game, or one with no catalog, shows nothing.
@@ -31,6 +33,7 @@ static func from_game(game: GameData) -> InfoContent:
 	for id: StringName in game.catalog.enemy_ids():
 		if not Silhouettes.has_enemy(id):
 			continue
+		content.climbers = content.climbers or game.catalog.enemy(id).climb != &""
 		if game.catalog.enemy(id).boss:
 			content.bosses.append(id)
 		else:

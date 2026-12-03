@@ -25,7 +25,11 @@ const FEATURE_TEXT: Dictionary[StringName, String] = {
 	&"slide": "Ice slide: a one-way road. A walker leaves it only the way its chevrons point.",
 	&"stumps": "Hollow stumps: twins with the same carved symbol. A walker can step from one to the other, and is out of reach on the way.",
 	&"hilltop": "Hilltop: a build spot on a knoll. A tower there reaches 0.5 tiles further.",
+	&"stones": "Stepping stones: round flat stones across a stream. A walker on them moves at half speed. Flyers fly over. They never change which way walkers go.",
 }
+
+## The paragraph on climbers, added to "Flyers and gate breakers" once the catalog holds a climber.
+const CLIMBERS_TEXT: String = "Climbers step over a closed gate instead of breaking it. The dashed line shows an arched arrow on each gate they will climb. A sturdy gate, with stone pillars at its posts, cannot be climbed, so they break it, and it takes longer."
 
 ## The Repairs page (EXPANSION2 5.9). It shows only when some level has tower damage, so the guide
 ## stays as it was until the player reaches those levels.
@@ -156,6 +160,8 @@ func _sections(rules: Dictionary) -> Array[Dictionary]:
 	var features: Dictionary = _features_section()
 	if not features.is_empty():
 		sections.insert(_index_of(sections, "Before each wave"), features)
+	if _content.climbers:
+		(sections[_index_of(sections, "Flyers and gate breakers")]["text"] as Array).append(CLIMBERS_TEXT)
 	if _content.tower_damage:
 		# After Upgrades: damage and repairs belong with what towers cost to keep (EXPANSION2 5.9).
 		sections.insert(_index_of(sections, "Targeting"), REPAIRS)

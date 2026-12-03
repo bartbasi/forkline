@@ -216,7 +216,7 @@ func test_info_content_lists_only_the_features_the_levels_use() -> void:
 	var grids: Array[Array] = [_with(2, "...T..."), _with(4, "...v...")]
 	var content: InfoContent = InfoContent.from_game(_fixture_game(grids))
 	assert_eq(content.features, [&"tunnel", &"slide"] as Array[StringName], "in the order of the regions")
-	var all: Array[Array] = [_with(2, "...T..."), _with(3, "...X..."), _with(4, "...v..."), _with(2, "...P...", 5, "...P..."), _with(1, "..H#o..")]
+	var all: Array[Array] = [_with(2, "...T..."), _with(3, "...X..."), _with(4, "...v..."), _with(2, "...P...", 5, "...P..."), _with(1, "..H#o..", 3, "...S...")]
 	var every: InfoContent = InfoContent.from_game(_fixture_game(all))
 	assert_eq(every.features, InfoArt.FEATURE_IDS)
 
@@ -242,7 +242,7 @@ func _arts(info: InfoScreen) -> Dictionary:
 
 
 func test_info_draws_the_new_towers_creatures_bosses_and_features() -> void:
-	var grids: Array[Array] = [_with(2, "...T..."), _with(3, "...X..."), _with(4, "...v..."), _with(2, "...P...", 5, "...P..."), _with(1, "..H#o..")]
+	var grids: Array[Array] = [_with(2, "...T..."), _with(3, "...X..."), _with(4, "...v..."), _with(2, "...P...", 5, "...P..."), _with(1, "..H#o..", 3, "...S...")]
 	var game: GameData = _fixture_game(grids)
 	var names: Dictionary = {}
 	for id: StringName in game.catalog.tower_ids():
@@ -262,7 +262,7 @@ func test_info_draws_the_new_towers_creatures_bosses_and_features() -> void:
 	assert_eq(creatures.captions.size(), creatures.ids.size())
 	var features: InfoArt = arts[&"features"]
 	assert_eq(features.ids, InfoArt.FEATURE_IDS)
-	assert_eq(features.captions, PackedStringArray(["Tunnel", "Bridge", "Ice slide", "Hollow stumps", "Hilltop"]))
+	assert_eq(features.captions, PackedStringArray(["Tunnel", "Bridge", "Ice slide", "Hollow stumps", "Hilltop", "Stepping stones"]))
 	var text: String = _text_of(info)
 	assert_true(text.contains("Map features"))
 	for feature: StringName in InfoArt.FEATURE_IDS:
@@ -286,7 +286,7 @@ func test_info_leaves_out_features_no_level_uses_and_pictures_with_no_content() 
 
 
 func test_info_pictures_and_names_fit_at_both_widths() -> void:
-	var grids: Array[Array] = [_with(2, "...T..."), _with(3, "...X..."), _with(4, "...v..."), _with(2, "...P...", 5, "...P..."), _with(1, "..H#o..")]
+	var grids: Array[Array] = [_with(2, "...T..."), _with(3, "...X..."), _with(4, "...v..."), _with(2, "...P...", 5, "...P..."), _with(1, "..H#o..", 3, "...S...")]
 	var game: GameData = _fixture_game(grids)
 	var names: Dictionary = {}
 	for id: StringName in game.catalog.tower_ids():

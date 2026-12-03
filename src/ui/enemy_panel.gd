@@ -142,7 +142,8 @@ func _fill_special(enemy: EnemyState, type: EnemyType) -> void:
 		special_box.add_child(StatRow.pair(row[0], row[1]))
 
 
-## What the numbers leave out: the time left dug under, and the max health a grower began with.
+## What the numbers leave out: the time left dug under, the max health a grower began with, and whether a
+## walker is on stepping stones.
 func _more() -> Dictionary:
 	var enemy: EnemyState = battle.enemy_with_id(enemy_id)
 	if enemy == null:
@@ -151,6 +152,7 @@ func _more() -> Dictionary:
 	return {
 		"dig_ms": enemy.dig_ticks * Sim.MS_PER_TICK,
 		"grown_from": enemy.start_health if type.grow_pct > 0 else 0,
+		"on_stones": not enemy.flying and battle.level.feature_at(Sim.cell_of(enemy.pos)) == LevelData.Feature.STONES,
 	}
 
 

@@ -29,6 +29,7 @@ const Hx: GDScript = preload("res://tests/sim/fixtures/region10_fixtures.gd")
 const Lx: GDScript = preload("res://tests/sim/fixtures/region11_fixtures.gd")
 const Wx: GDScript = preload("res://tests/sim/fixtures/region12_fixtures.gd")
 const Mx: GDScript = preload("res://tests/sim/fixtures/region13_fixtures.gd")
+const Kx: GDScript = preload("res://tests/sim/fixtures/region14_fixtures.gd")
 
 const COPIES: int = 3
 ## How far above its base a case's ratio may go before the test fails.
@@ -756,6 +757,80 @@ func test_time_per_tick_with_region_13() -> void:
 		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
 	assert_true(m["peak"] >= 200, "about 220 at the peak: %d" % m["peak"])
 	_report("region 13", m, 150, 100, 5.40)
+
+
+## Region 14 (docs/ARCHITECTURE.md 15.25, S21): a tall map of 20 rows and 32 spots with three
+## entrances, all 32 spots built at tiers 4 to 6 with tower damage: Weather Vanes of both paths
+## bending every flight line, so flyers hover at the Whirling Vanes, Kite Posts of both paths
+## sweeping the flock, Sling Posts, Firefly Jars and Tinker's Sheds mending what the drops
+## break. Each wave brings Squallwing, whose Droppers come out at half health, among Droppers
+## and Dartlings from all three entrances. Lives are raised so leaks never end the case. About
+## 230 live over two waves. Its base ratio was measured on the dev PC on 2026-12-03 (5.70,
+## peak 231).
+const SKY_TALL_GRID: Array = [
+	"1..2..3",
+	"#o.#.o#",
+	"#.o#o.#",
+	"#o.#.o#",
+	"#.o#o.#",
+	"#o.#.o#",
+	"#.o#o.#",
+	"#o.#.o#",
+	"#.o#o.#",
+	"#o.#.o#",
+	"#.o#o.#",
+	"#o.#.o#",
+	"#.o#o.#",
+	"#o.#.o#",
+	"#.o#o.#",
+	"#o.#.o#",
+	"#.o#o.#",
+	"#######",
+	"...#...",
+	"...B...",
+]
+
+
+func _build_region_14() -> Battle:
+	var files: Array = Kx.stats_files()
+	var paces: Dictionary = {"dropper": {"health": 150}, "dartling": {"health": 150, "speed": 100},
+		"squallwing": {"health": 300}}
+	for item: Dictionary in files[1]["enemies"]:
+		if paces.has(item["id"]):
+			item.merge(paces[item["id"]], true)
+	var stats: Catalog = Catalog.from_data(files[0], files[1], files[2])
+	var groups: Array = [Fx.group("squallwing", 1, 0, 1000, 2)]
+	for entrance: int in [1, 2, 3]:
+		groups.append(Fx.group("dropper", 24, 50 * entrance, 200, entrance))
+		groups.append(Fx.group("dartling", 15, 100 + 50 * entrance, 300, entrance))
+	var waves: Array = [{"strength": 1000, "groups": groups}, {"strength": 1000, "groups": groups}]
+	var b: Battle = Kx.battle(SKY_TALL_GRID, waves, true, {}, stats)
+	if b == null:
+		return null
+	b.start_lives = 100000
+	b.lives = 100000
+	var kinds: Array[StringName] = [&"weather_vane", &"kite_post", &"sling_post", &"weather_vane", &"tinkers_shed",
+		&"kite_post", &"firefly_jar", &"kite_post"]
+	var k: int = 0
+	for cell: Vector2i in b.level.spots:
+		var type: StringName = kinds[k % kinds.size()]
+		k += 1
+		assert_eq(b.place_tower(cell, type), Battle.DONE, "%s at %s" % [type, cell])
+		var top: int = 4 + k % 3
+		for tier: int in range(2, top + 1):
+			assert_eq(b.upgrade_tower(cell, k % 2 if tier == 3 else -1), Battle.DONE, "%s to tier %d" % [type, tier])
+	return b
+
+
+func test_time_per_tick_with_region_14() -> void:
+	var m: Dictionary = _measure(_build_region_14, 150, 4000)
+	if m.is_empty():
+		return
+	var kinds: Dictionary = m["kinds"]
+	for kind: StringName in [&"fired", &"defeated", &"tower_hit", &"released"]:
+		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
+	assert_true(m["peak"] >= 200, "about 230 at the peak: %d" % m["peak"])
+	_report("region 14", m, 150, 100, 5.70)
 
 
 func test_time_per_tick_in_the_crowded_expansion_case() -> void:
