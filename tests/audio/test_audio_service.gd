@@ -17,6 +17,7 @@ const SHOOTERS: Array[StringName] = [
 	&"sling_post", &"pumpkin_catapult", &"longbow_loft", &"firework_tower",
 	&"bramble_cottage", &"snow_fort", &"moth_lantern", &"firefly_jar",
 	&"lighthouse", &"woodpecker_post", &"nettle_hut", &"dovecote",
+	&"kite_post", &"fox_den",
 ]
 ## The three attacking towers of the expansion: plain, spec 0 and spec 1 shot sounds.
 const EXPANSION_SHOTS: Dictionary[StringName, Array] = {
@@ -280,9 +281,9 @@ func test_every_tower_and_path_has_a_shot_stream() -> void:
 			assert_not_null(service._bank.stream(sound), "%s %d has no stream" % [tower, spec])
 			assert_true(AudioService.SHOT_IDS.has(sound), "%s %d: %s is not a shot" % [tower, spec, sound])
 			seen[sound] = true
-	# Twelve attacking towers with three sounds each.
-	assert_eq(seen.size(), 36)
-	assert_eq(AudioService.SHOT_IDS.size(), 36)
+	# Fourteen attacking towers with three sounds each.
+	assert_eq(seen.size(), 42)
+	assert_eq(AudioService.SHOT_IDS.size(), 42)
 
 
 func test_bells_bakeries_and_scarecrows_have_no_shot_sound() -> void:

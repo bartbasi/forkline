@@ -160,6 +160,26 @@ static func tower_name(catalog: Catalog, id: StringName) -> String:
 	return type.name if type != null else String(id)
 
 
+## Setup's line under the Towers heading while the top tier is above 3.
+static func tower_cap_line() -> String:
+	return "Above tier 3, a map allows at most %d towers." % CustomMap.MAX_HIGH_TIER_TOWERS
+
+
+## The short reason on a tower row that cannot be ticked.
+static func tower_cap_row() -> String:
+	return "Limit of %d towers reached" % CustomMap.MAX_HIGH_TIER_TOWERS
+
+
+## The refusal when a tick would make a 13th tower above tier 3.
+static func tower_cap_refused() -> String:
+	return "That would be tower %d. Untick one first." % (CustomMap.MAX_HIGH_TIER_TOWERS + 1)
+
+
+## The refusal when raising the tier above 3 with `count` towers ticked.
+static func tier_refused(count: int) -> String:
+	return "%d towers are ticked. Above tier 3, a map allows at most %d. Untick some first." % [count, CustomMap.MAX_HIGH_TIER_TOWERS]
+
+
 ## The status line for a list of problems: the first message, and "+2 more" when there are more.
 static func status(problems: Array[Dictionary], map: CustomMap, catalog: Catalog) -> String:
 	if problems.is_empty():
@@ -237,6 +257,8 @@ static func problem_text(problem: Dictionary, map: CustomMap, catalog: Catalog) 
 		&"towers":
 			if kind == &"locked":
 				return "This map allows a tower you have not unlocked%s" % _named(catalog.tower(id) != null, tower_name(catalog, id))
+			if kind == &"many":
+				return "Above tier 3, a map allows at most %d towers. This one allows %d. Turn some off in Setup." % [CustomMap.MAX_HIGH_TIER_TOWERS, count]
 			return "Allow at least one tower in Setup."
 		&"tiers":
 			return "This map lets towers reach tier %d, which you have not unlocked." % count

@@ -45,6 +45,12 @@ const EFFECTS: Array[StringName] = [
 	&"tower_pebbled", &"tower_boulder", &"tower_crumbled",
 	&"thorns", &"burst", &"burst_big", &"held", &"climbed", &"stolen",
 	&"defeated_coins", &"spawned_drum", &"spawned_boom",
+	# Regions 14 and 15: the Kite Post's and Fox Den's shots by path (the Weather Vane and
+	# the Library never fire, so they have none), the hits of a Dropper, Squallwing,
+	# Goldnose and Grabblepaws, and the quiet shh of a hushed creature.
+	&"shot_kite_post", &"shot_box_kite", &"shot_kite_train",
+	&"shot_fox_den", &"shot_silver_fox", &"shot_leaping_fox",
+	&"tower_dropped", &"tower_squalled", &"tower_nipped", &"tower_grabbed", &"hushed",
 ]
 const TRACKS: Array[StringName] = [&"menu", &"battle"]
 
@@ -218,6 +224,15 @@ static func render_effect(id: StringName) -> AudioStreamWAV:
 		&"defeated_coins": return _defeated_coins()
 		&"spawned_drum": return _spawned_drum(false)
 		&"spawned_boom": return _spawned_drum(true)
+		&"shot_kite_post", &"shot_box_kite", &"shot_kite_train":
+			return _kite(id)
+		&"shot_fox_den", &"shot_silver_fox", &"shot_leaping_fox":
+			return _pounce(id)
+		&"tower_dropped": return _tower_dropped()
+		&"tower_squalled": return _tower_squalled()
+		&"tower_nipped": return _tower_nipped()
+		&"tower_grabbed": return _tower_grabbed()
+		&"hushed": return _hushed()
 	return null
 
 
@@ -1054,4 +1069,128 @@ static func _spawned_drum(boss: bool) -> AudioStreamWAV:
 	AudioSynth.noise(buf, r, 0.0, 0.02, 0.2, 0.1, 128)
 	AudioSynth.sweep(buf, r, 0.0, 0.1, 160.0, 90.0, 0.5, 25.0)
 	AudioSynth.sweep(buf, r, 0.12, 0.1, 190.0, 110.0, 0.4, 25.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+# Regions 14 and 15 (Breezy Downs, Blossomvale). Same gentle voice as the rest. A drop,
+# a nip and a grab are low and dull, a kite is airy, a fox lands on soft paws.
+
+## Kite Post: a breath of wind, a thin line lifting and one faint high note, like a kite
+## catching a gust. Box Kite is wider and lower, a big soft flap of cloth. Kite Train
+## flutters three small paper ticks in a row.
+static func _kite(id: StringName) -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	if id == &"shot_box_kite":
+		var box: PackedFloat32Array = AudioSynth.buffer(0.38, r)
+		AudioSynth.breath(box, r, 0.0, 0.3, 0.3, 0.14, 130, 0.3)
+		AudioSynth.sweep(box, r, 0.0, 0.2, 260.0, 480.0, 0.3, 9.0)
+		AudioSynth.sweep(box, r, 0.06, 0.2, 520.0, 380.0, 0.12, 10.0)
+		AudioSynth.bell(box, r, 0.1, 988.0, 0.07, 12.0)
+		return AudioSynth.to_stream(box, r, false)
+	if id == &"shot_kite_train":
+		var train: PackedFloat32Array = AudioSynth.buffer(0.22, r)
+		var tones: Array[float] = [760.0, 900.0, 1040.0]
+		for i: int in tones.size():
+			var at: float = 0.05 * float(i)
+			AudioSynth.noise(train, r, at, 0.03, 0.2, 0.3, 131 + i)
+			AudioSynth.sweep(train, r, at, 0.045, tones[i], tones[i] * 1.3, 0.25, 40.0)
+		return AudioSynth.to_stream(train, r, false)
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.26, r)
+	AudioSynth.breath(buf, r, 0.0, 0.2, 0.25, 0.14, 134, 0.3)
+	AudioSynth.sweep(buf, r, 0.0, 0.14, 420.0, 760.0, 0.3, 14.0)
+	AudioSynth.bell(buf, r, 0.07, 1319.0, 0.06, 18.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Fox Den pounce: a quick soft rise as the fox springs and a padded landing, a dull
+## pat, no claws. Silver Fox lands deeper with a faint silver shimmer. Leaping Fox
+## springs higher, so its rise is longer, and it lands with a small chime for the leap.
+static func _pounce(id: StringName) -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	if id == &"shot_leaping_fox":
+		var leap: PackedFloat32Array = AudioSynth.buffer(0.34, r)
+		AudioSynth.breath(leap, r, 0.0, 0.14, 0.18, 0.12, 135, 0.6)
+		AudioSynth.sweep(leap, r, 0.0, 0.15, 280.0, 700.0, 0.22, 10.0)
+		AudioSynth.sweep(leap, r, 0.15, 0.1, 230.0, 120.0, 0.5, 26.0)
+		AudioSynth.noise(leap, r, 0.15, 0.04, 0.2, 0.2, 136)
+		AudioSynth.bell(leap, r, 0.14, 1568.0, 0.07, 16.0)
+		return AudioSynth.to_stream(leap, r, false)
+	if id == &"shot_silver_fox":
+		var silver: PackedFloat32Array = AudioSynth.buffer(0.3, r)
+		AudioSynth.sweep(silver, r, 0.0, 0.07, 240.0, 420.0, 0.2, 12.0)
+		AudioSynth.sweep(silver, r, 0.07, 0.12, 190.0, 90.0, 0.6, 22.0)
+		AudioSynth.noise(silver, r, 0.07, 0.05, 0.2, 0.2, 137)
+		AudioSynth.bell(silver, r, 0.08, 1319.0, 0.07, 14.0)
+		AudioSynth.bell(silver, r, 0.12, 1976.0, 0.05, 16.0)
+		return AudioSynth.to_stream(silver, r, false)
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.2, r)
+	AudioSynth.sweep(buf, r, 0.0, 0.06, 300.0, 520.0, 0.2, 14.0)
+	AudioSynth.sweep(buf, r, 0.06, 0.1, 210.0, 110.0, 0.5, 26.0)
+	AudioSynth.noise(buf, r, 0.06, 0.04, 0.18, 0.2, 138)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A Dropper lets go of a stone: a soft falling whistle and a dull plop with a tiny
+## bounce. Small and round, like a pebble into a pillow.
+static func _tower_dropped() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.3, r)
+	AudioSynth.sweep(buf, r, 0.0, 0.1, 720.0, 320.0, 0.1, 9.0)
+	AudioSynth.sweep(buf, r, 0.09, 0.1, 190.0, 100.0, 0.5, 24.0)
+	AudioSynth.noise(buf, r, 0.09, 0.04, 0.2, 0.2, 139)
+	AudioSynth.sweep(buf, r, 0.2, 0.05, 420.0, 330.0, 0.1, 40.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Squallwing's sack empties over every tower in reach: a gust of wind, a falling
+## rustle and one big, dull, round thump with a low music box note under it. One
+## sound for the whole drop, every five seconds at most.
+static func _tower_squalled() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.55, r)
+	AudioSynth.breath(buf, r, 0.0, 0.25, 0.3, 0.15, 140, 0.4)
+	AudioSynth.sweep(buf, r, 0.0, 0.2, 600.0, 260.0, 0.12, 6.0)
+	AudioSynth.sweep(buf, r, 0.17, 0.3, 135.0, 55.0, 0.8, 8.0)
+	AudioSynth.sweep(buf, r, 0.17, 0.2, 270.0, 120.0, 0.2, 12.0)
+	AudioSynth.noise(buf, r, 0.17, 0.2, 0.3, 0.1, 141)
+	AudioSynth.noise(buf, r, 0.3, 0.1, 0.12, 0.2, 142)
+	AudioSynth.music_box(buf, r, 0.22, AudioSynth.hz(46), 0.12, false)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A Goldnose bites the costliest tower: a sniff, one soft round chomp and a tiny
+## gold tink. Lower and rounder than a Gnawler's nibble.
+static func _tower_nipped() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.22, r)
+	AudioSynth.breath(buf, r, 0.0, 0.07, 0.1, 0.3, 143, 0.7)
+	AudioSynth.noise(buf, r, 0.06, 0.03, 0.22, 0.25, 144)
+	AudioSynth.sweep(buf, r, 0.06, 0.07, 250.0, 140.0, 0.5, 30.0)
+	AudioSynth.bell(buf, r, 0.08, 1976.0, 0.07, 26.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## Grabblepaws grabs a tower: a soft rising "hup", two big padded pats and a low
+## rubbery squeeze. Heavy, but all pillow and no edge. A boss move, every three seconds.
+static func _tower_grabbed() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.5, r)
+	AudioSynth.sweep(buf, r, 0.0, 0.12, 180.0, 330.0, 0.25, 12.0)
+	AudioSynth.sweep(buf, r, 0.1, 0.2, 110.0, 55.0, 0.75, 11.0)
+	AudioSynth.noise(buf, r, 0.1, 0.12, 0.25, 0.1, 145)
+	AudioSynth.sweep(buf, r, 0.22, 0.2, 95.0, 50.0, 0.5, 11.0)
+	AudioSynth.noise(buf, r, 0.22, 0.08, 0.15, 0.1, 146)
+	AudioSynth.sweep(buf, r, 0.3, 0.18, 150.0, 210.0, 0.14, 8.0)
+	AudioSynth.music_box(buf, r, 0.12, AudioSynth.hz(45), 0.1, false)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A hushed creature loses an attack: a quiet, breathy "shh" that swells and fades.
+## No pitch, no bell, so it reads as a whisper and not as a tone. It repeats while
+## hushed creatures stand in a Library's ring, so it is faint and spaced.
+static func _hushed() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.36, r)
+	AudioSynth.breath(buf, r, 0.0, 0.32, 0.4, 0.42, 147, 0.35)
+	AudioSynth.breath(buf, r, 0.02, 0.3, 0.15, 0.18, 148, 0.35)
 	return AudioSynth.to_stream(buf, r, false)

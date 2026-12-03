@@ -17,11 +17,18 @@ const MAX_GROUPS: int = 8
 const GROUP_MAX: int = 120
 const BOSS_GROUP_MAX: int = 2
 const MAX_BOSSES: int = 2
+## The most tower types a map may offer when its top tier is above 3, as on a campaign
+## level, so the atlas stays sharp (15.11, 15.13; Bart, 2026-12-03). problems() checks it,
+## not from_data, so an older map with more still loads and can be fixed.
+const MAX_HIGH_TIER_TOWERS: int = 12
 const WAVE_LIMITS: Dictionary[StringName, int] = {&"mender": 20, &"hootling": 6, &"mistwisp": 6}
                                                        # A13c: S18 adds &"potlid": 6 and S19 &"drumkin": 6, in that order
 const CHARS: String = ".#Go1234BTX^v<>PQ"              # the grid characters a format 1 map may hold; never follows GRID_CHARS
 const PLAIN: String = ".#Go1234B"                      # always unlocked
 const FEATURES: Array[String] = ["T", "X", "^v<>", "PQ"]   # the features the map maker offers, each unlocked whole
+## MapShape's codes the play check reads, in its order. A custom map holds no `H`, so the
+## hilltop code never applies to one, and the play check reads it not at all (15.20).
+const SHAPE_CODES: Array[StringName] = [&"tunnels", &"bridges", &"slides"]
 ## The kind of each group in FEATURES, as problems() names it.
 const FEATURE_KINDS: Array[StringName] = [&"tunnel", &"bridge", &"slide", &"stump"]
 ## The characters a name may hold besides letters and digits (CUSTOM_MAPS 1.5): the space
@@ -53,8 +60,9 @@ var best: int = -1                                     # the best score; -1 for 
 
 
 ## CUSTOM_MAPS 1.4's defaults: 11 rows of scenery; one wave at strength 100 of 6 Scamps from
-## entrance 1, at 0 ms, 1,500 ms apart; every unlocked tower; the unlocked top tier; 300 gold;
-## no gates; no best; id &"". The name goes through clean_name.
+## entrance 1, at 0 ms, 1,500 ms apart; every unlocked tower; the unlocked top tier, or 3
+## when more than MAX_HIGH_TIER_TOWERS towers are unlocked (DM, 2026-12-03); 300 gold; no
+## gates; no best; id &"". The name goes through clean_name.
 static func new_map(map_name: String, unlocked_now: Dictionary) -> CustomMap:
 	var map: CustomMap = new()
 	map.name = clean_name(map_name)
@@ -63,6 +71,8 @@ static func new_map(map_name: String, unlocked_now: Dictionary) -> CustomMap:
 	map.start_gold = 300
 	map.towers = _ids(unlocked_now.get("towers", null))
 	map.top_tier = clampi(_whole(unlocked_now.get("top_tier", null)), LevelData.TOP_TIER_MIN, LevelData.TOP_TIER_MAX)
+	if map.towers.size() > MAX_HIGH_TIER_TOWERS:
+		map.top_tier = LevelData.TOP_TIER_MIN           # every tower stays allowed, and the map starts inside the cap
 	map.waves = [{"strength": 100, "groups": [_group(&"scamp", 6, 1, 0, 1500)] as Array[Dictionary]}]
 	return map
 
@@ -179,7 +189,7 @@ func problems(catalog: Catalog, unlocked_now: Dictionary) -> Array[Dictionary]:
 	_count_problems(level, out)
 	_stump_problem(out)
 	var shapes: Array[Dictionary] = MapShape.problems(level)
-	for code: StringName in MapShape.CODES:
+	for code: StringName in SHAPE_CODES:
 		for entry: Dictionary in shapes:
 			if entry["code"] == code:
 				var item: Dictionary = _problem(code, entry["case"])
@@ -420,18 +430,23 @@ func _stump_problem(out: Array[Dictionary]) -> void:
 		out.append(item)
 
 
-## Codes 12 and 13. An id the catalog does not know is locked too.
+## Codes 12 and 13. An id the catalog does not know is locked too. Code 12's cases in
+## order: none, locked, then many (more than MAX_HIGH_TIER_TOWERS above tier 3).
 func _tower_problems(catalog: Catalog, unlocked_now: Dictionary, out: Array[Dictionary]) -> void:
 	var open_towers: Array[StringName] = _ids(unlocked_now.get("towers", null))
 	if towers.is_empty():
 		out.append(_problem(&"towers", &"none"))
 	else:
+		var locked: Dictionary = {}
 		for tower_id: StringName in towers:
 			if not catalog.has_tower(tower_id) or not open_towers.has(tower_id):
-				var item: Dictionary = _problem(&"towers", &"locked")
-				item["id"] = tower_id
-				out.append(item)
+				locked = _problem(&"towers", &"locked")
+				locked["id"] = tower_id
 				break
+		if not locked.is_empty():
+			out.append(locked)
+		elif top_tier > LevelData.TOP_TIER_MIN and towers.size() > MAX_HIGH_TIER_TOWERS:
+			out.append(_counted(&"towers", &"many", towers.size(), MAX_HIGH_TIER_TOWERS))
 	var open_tier: int = maxi(_whole(unlocked_now.get("top_tier", null)), LevelData.TOP_TIER_MIN)
 	if top_tier > open_tier:
 		out.append(_counted(&"tiers", &"locked", top_tier, open_tier))

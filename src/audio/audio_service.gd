@@ -68,7 +68,10 @@ const FRONT_FRAMES: int = 2
 ## (architecture 15.5): tower_hit is a quiet thud and frequent too, knocked_out
 ## is a gentle falling sigh and repaired a tap and a chime, both messages that
 ## always play. no_lives_lost has no entry on purpose: the won sound already
-## says it.
+## says it. Regions 14 and 15: a Dropper's stone, Squallwing's sack, a Goldnose's
+## bite and Grabblepaws' grab have their own hit sounds, and hushed (an attack lost
+## to a hush) is a faint breathy shh, spaced and giving way. The Weather Vane and the
+## Library never fire, and a Library's ring makes no sound of its own.
 const EVENT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"wave_started": &"wave_started",
 	&"spawned": &"spawned",
@@ -105,6 +108,7 @@ const EVENT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"held": &"held",
 	&"burst": &"burst",
 	&"climbed": &"climbed",
+	&"hushed": &"hushed",
 }
 ## UI sound names (architecture 3.8). Each is also a sound id.
 const UI_SOUNDS: Array[StringName] = [&"tap", &"refuse", &"star"]
@@ -144,6 +148,13 @@ const GAIN_DB: Dictionary[StringName, float] = {
 	&"thorns": -17.0, &"burst": -14.0, &"burst_big": -9.0, &"held": -13.0,
 	&"climbed": -14.0, &"stolen": -8.0, &"defeated_coins": -12.0,
 	&"spawned_drum": -14.0, &"spawned_boom": -9.0,
+	# Regions 14 and 15. The Fox Den and Kite Post shots that repeat every second are the
+	# softest. The Dropper's and Goldnose's attacks come every two seconds from every one
+	# of them, so they are as quiet as the thud. The two bosses' blows can be heard.
+	&"shot_kite_post": -14.0, &"shot_box_kite": -13.0, &"shot_kite_train": -15.0,
+	&"shot_fox_den": -15.0, &"shot_silver_fox": -14.0, &"shot_leaping_fox": -14.0,
+	&"tower_dropped": -16.0, &"tower_squalled": -10.0, &"tower_nipped": -16.0,
+	&"tower_grabbed": -10.0, &"hushed": -19.0,
 }
 ## The least time between two starts of the same sound, in ms. Events in the
 ## same frame therefore make one sound, not a stack.
@@ -183,6 +194,12 @@ const GAP_MS: Dictionary[StringName, int] = {
 	&"thorns": 150, &"burst": 150, &"burst_big": 600, &"held": 300,
 	&"climbed": 200, &"stolen": 250, &"defeated_coins": 60,
 	&"spawned_drum": 200, &"spawned_boom": 600,
+	# One drop sound for all of Squallwing's towers, and one grab however many bosses.
+	# A hush repeats while creatures stand in a ring, so it is the most spaced.
+	&"shot_kite_post": 90, &"shot_box_kite": 100, &"shot_kite_train": 80,
+	&"shot_fox_den": 85, &"shot_silver_fox": 85, &"shot_leaping_fox": 85,
+	&"tower_dropped": 130, &"tower_squalled": 600, &"tower_nipped": 150,
+	&"tower_grabbed": 500, &"hushed": 600,
 }
 ## Shot sounds by tower id: the tower's plain shot, then its tier 3 path 0 and
 ## path 1 (the order of architecture 2.2). The Lullaby Bell and the Bakery never
@@ -205,6 +222,9 @@ const SHOT_SOUNDS: Dictionary[StringName, Array] = {
 	&"woodpecker_post": [&"shot_woodpecker_post", &"shot_ironbeak", &"shot_twin_beaks"],
 	&"nettle_hut": [&"shot_nettle_hut", &"shot_great_nettle", &"shot_nettle_patch"],
 	&"dovecote": [&"shot_dovecote", &"shot_royal_dovecote", &"shot_dove_flock"],
+	# The Weather Vane and the Library never fire, so they have no row.
+	&"kite_post": [&"shot_kite_post", &"shot_box_kite", &"shot_kite_train"],
+	&"fox_den": [&"shot_fox_den", &"shot_silver_fox", &"shot_leaping_fox"],
 }
 ## The sound of a tower_hit by the attacker's `enemy` id. Any other attacker, and
 ## a hit with no `enemy`, makes the plain &"tower_hit" thud.
@@ -213,7 +233,14 @@ const HIT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"rumblefoot": &"tower_stomped",
 	&"lobber": &"tower_pebbled",
 	&"cragback": &"tower_boulder",
+	&"dropper": &"tower_dropped",
+	&"squallwing": &"tower_squalled",
+	&"goldnose": &"tower_nipped",
+	&"grabblepaws": &"tower_grabbed",
 }
+## Hit sounds that cover every tower the blow reaches (a stomp, Squallwing's drop), so
+## a decoy among them adds no crunch of its own.
+const AREA_HITS: Array[StringName] = [&"tower_stomped", &"tower_squalled"]
 ## Attackers whose tower hits are silent, because their burst event makes the sound
 ## for the whole burst (EXPANSION2 5.2: a burst hits every tower in reach).
 const SILENT_HITS: Array[StringName] = [&"popthorn", &"boomtum"]
@@ -245,6 +272,8 @@ const SHOT_IDS: Dictionary[StringName, bool] = {
 	&"shot_woodpecker_post": true, &"shot_ironbeak": true, &"shot_twin_beaks": true,
 	&"shot_nettle_hut": true, &"shot_great_nettle": true, &"shot_nettle_patch": true,
 	&"shot_dovecote": true, &"shot_royal_dovecote": true, &"shot_dove_flock": true,
+	&"shot_kite_post": true, &"shot_box_kite": true, &"shot_kite_train": true,
+	&"shot_fox_den": true, &"shot_silver_fox": true, &"shot_leaping_fox": true,
 }
 ## Most shot sounds of any kind at once, so a big wave never turns into a rattle.
 const MAX_SHOTS: int = 4
@@ -256,7 +285,7 @@ const OTHER_COMMON: Array[StringName] = [
 	&"spawned", &"popped", &"defeated", &"healed", &"released",
 	&"burrowed", &"surfaced", &"blinked", &"tower_hit", &"tower_bitten", &"mended",
 	&"tower_pebbled", &"tower_crumbled", &"thorns", &"burst", &"held", &"climbed",
-	&"defeated_coins", &"spawned_drum",
+	&"defeated_coins", &"spawned_drum", &"tower_dropped", &"tower_nipped", &"hushed",
 ]
 
 ## Shots take one of five pitches by tower cell, and puffs and blinks one of three by
@@ -268,9 +297,10 @@ const PUFF_PITCHES: PackedFloat32Array = [0.9, 1.0, 1.12]
 ## and by the id of the creature they belong to.
 const CELL_PITCHED: Array[StringName] = [
 	&"tower_hit", &"tower_bitten", &"mended", &"tower_pebbled", &"tower_crumbled", &"held",
+	&"tower_dropped", &"tower_nipped",
 ]
 const ID_PITCHED: Array[StringName] = [
-	&"defeated", &"blinked", &"defeated_coins", &"climbed", &"thorns",
+	&"defeated", &"blinked", &"defeated_coins", &"climbed", &"thorns", &"hushed",
 ]
 
 var _bank: SoundBank = null
@@ -566,14 +596,15 @@ static func sound_for(event: Dictionary) -> StringName:
 	return row[index]
 
 
-## The sound of one tower hit. A burst's hits are silent. A stomp covers every
-## tower it reaches, a decoy houses the crunch, and the rest go by the attacker.
+## The sound of one tower hit. A burst's hits are silent. A stomp or a drop from
+## Squallwing covers every tower it reaches, a decoy houses the crunch, and the rest
+## go by the attacker.
 static func _hit_sound(event: Dictionary) -> StringName:
 	var enemy: StringName = _name_of(event.get("enemy"))
 	if SILENT_HITS.has(enemy):
 		return &""
 	var picked: StringName = HIT_SOUNDS.get(enemy, &"tower_hit")
-	if picked != &"tower_stomped" and DECOY_TOWERS.has(_name_of(event.get("tower"))):
+	if not AREA_HITS.has(picked) and DECOY_TOWERS.has(_name_of(event.get("tower"))):
 		return &"tower_crumbled"
 	return picked
 

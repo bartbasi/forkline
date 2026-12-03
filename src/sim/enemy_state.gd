@@ -61,6 +61,8 @@ var blinks: bool = false
 var wakes: bool = false
 var grow_cap: int = 0                                  # growers: start_health * grow_cap_pct / 100, truncated
 var grow_step: int = 0                                 # growers: grow_pct of start_health, rounded half up
+var cloak_sq: int = 0                                  # a cloak's reach in sub-units, squared; 0 for none (15.22)
+var thorns: int = 0                                    # thorns owed this tick, landing in the towers step; 0 between ticks
 ## Internal and saved: ticks until a popped bubble is back (0 when up), the tick of
 ## the next summon batch (0 for none), the tick of the next heal (0 for none), the
 ## speed ups taken so far, whether its health release has begun, and the tick of its

@@ -2,24 +2,29 @@
 # Free software under the GNU GPL v3 with additional terms: see LICENSE and NOTICE.
 class_name MapShape
 extends RefCounted
-## The hard map rules of tunnels, bridges and slides (RULES 3.6 to 3.8) that LevelData.check
-## leaves out (docs/ARCHITECTURE.md 14.2, 15.9). Pure: it reads the grid and never routes.
-## It is not a load check. The map maker's play check and tests/levels/ share it.
+## The hard map rules of tunnels, bridges and slides (RULES 3.6 to 3.8), and of hilltops
+## (RULES 3.10), that LevelData.check leaves out (docs/ARCHITECTURE.md 14.2, 15.9, 15.20).
+## Pure: it reads the grid and never routes. It is not a load check. The map maker's play
+## check and tests/levels/ share it; the play check reads no hilltop code, since a custom
+## map holds no `H` (15.20).
 
 const MAX_TUNNEL_TILES: int = 6
 const MAX_TUNNEL_RUN: int = 4
 const MAX_BRIDGES: int = 3
 const MIN_SLIDE_RUN: int = 2
+const MAX_HILLTOPS: int = 4
 const TUNNELS: StringName = &"tunnels"
 const BRIDGES: StringName = &"bridges"
 const SLIDES: StringName = &"slides"
+const HILLTOPS: StringName = &"hilltops"
 ## Each code's cases, in the order of the table in 15.9.
 const CASES: Dictionary[StringName, Array] = {
 	&"tunnels": [&"shape", &"socket", &"many"],
 	&"bridges": [&"sides", &"touch", &"many"],
 	&"slides": [&"target", &"run"],
+	&"hilltops": [&"many", &"share"],
 }
-const CODES: Array[StringName] = [&"tunnels", &"bridges", &"slides"]
+const CODES: Array[StringName] = [&"tunnels", &"bridges", &"slides", &"hilltops"]
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 
@@ -33,6 +38,7 @@ static func problems(level: LevelData) -> Array[Dictionary]:
 	_tunnels(level, found)
 	_bridges(level, found)
 	_slides(level, found)
+	_hilltops(level, found)
 	# One whole number per entry: code, case, first cell, then the order found, which keeps
 	# entries with the same first cell in the order they were found.
 	var keys: Array[int] = []
@@ -181,3 +187,13 @@ static func _good_run(level: LevelData, cells: Array[Vector2i]) -> bool:
 		if along.x * way.y - along.y * way.x != 0:
 			return false
 	return true
+
+
+## RULES 3.10: at most MAX_HILLTOPS hilltops, and at most a quarter of the map's spots,
+## hilltops included, are hilltops.
+static func _hilltops(level: LevelData, found: Array[Dictionary]) -> void:
+	var count: int = level.hilltops.size()
+	if count > MAX_HILLTOPS:
+		found.append(_entry(HILLTOPS, &"many", [] as Array[Vector2i]))
+	if count * 4 > level.spots.size():
+		found.append(_entry(HILLTOPS, &"share", [] as Array[Vector2i]))

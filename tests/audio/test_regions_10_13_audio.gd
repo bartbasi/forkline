@@ -159,10 +159,10 @@ func test_a_busy_round_of_every_new_shot_stays_under_the_shot_cap() -> void:
 func test_a_hit_picks_its_sound_by_the_attacker() -> void:
 	assert_eq(AudioService.sound_for(_hit(&"lobber")), &"tower_pebbled")
 	assert_eq(AudioService.sound_for(_hit(&"cragback")), &"tower_boulder")
-	# Regions 9 and 15 are unchanged.
+	# Regions 9 and 15: the Goldnose has its own sound now (test_regions_14_15_audio.gd).
 	assert_eq(AudioService.sound_for(_hit(&"gnawler")), &"tower_bitten")
 	assert_eq(AudioService.sound_for(_hit(&"rumblefoot")), &"tower_stomped")
-	assert_eq(AudioService.sound_for(_hit(&"goldnose")), &"tower_hit")
+	assert_eq(AudioService.sound_for(_hit(&"scamp")), &"tower_hit")
 	assert_eq(AudioService.sound_for({"kind": &"tower_hit", "enemy": "lobber"}), &"tower_pebbled")
 	for enemy: StringName in AudioService.HIT_SOUNDS:
 		assert_true(SoundBank.EFFECTS.has(AudioService.HIT_SOUNDS[enemy]))

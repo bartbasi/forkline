@@ -38,6 +38,8 @@ const GAP_PX: int = 6
 const PANEL_MARGIN: float = 8.0
 const SIDE_WIDTH: float = 760.0
 const EDGE: float = 16.0
+## The gap between the top bar (Done, the name, Undo) and the edges of the safe area.
+const TOP_INSET: float = 12.0
 ## The smallest tile the editor draws. A map that would need less keeps this and goes under the dock.
 ## The smallest tile ever drawn. A window short enough to need it still shows every paintable tile above the
 ## dock, only smaller (a 13 row map on a short phone), never under it.
@@ -346,7 +348,7 @@ func map_rect() -> Rect2:
 		var cell: float = floorf(minf(main_width / float(Sim.MAP_COLUMNS), room.y / float(rows)))
 		var size_px: Vector2 = Vector2(float(Sim.MAP_COLUMNS), float(rows)) * cell
 		return Rect2(Vector2((main_width - size_px.x) * 0.5, (room.y - size_px.y) * 0.5), size_px)
-	var top: float = ROW + GAP
+	var top: float = TOP_INSET + ROW + GAP
 	var free: float = room.y - dock_height() - top - GAP
 	var painted: int = rows - 1 if rows == CustomMap.ROWS_MAX else rows
 	var side: float = floorf(minf(room.x / float(Sim.MAP_COLUMNS), free / float(painted)))
@@ -367,20 +369,21 @@ func _place() -> void:
 	var content: Rect2
 	if landscape:
 		# The minimums first: a scroller cannot be made narrower than what it still holds.
-		_top.custom_minimum_size = Vector2(SIDE_WIDTH - 24.0, ROW)
-		_dock_panel.custom_minimum_size = Vector2(SIDE_WIDTH - 24.0, 0.0)
-		_side.position = Vector2(room.x - SIDE_WIDTH, 0.0)
-		_side.size = Vector2(SIDE_WIDTH, room.y)
+		# The column stops EDGE short of the screen edge, so Undo and the dock never touch it.
+		_top.custom_minimum_size = Vector2(SIDE_WIDTH - 24.0 - EDGE, ROW)
+		_dock_panel.custom_minimum_size = Vector2(SIDE_WIDTH - 24.0 - EDGE, 0.0)
+		_side.position = Vector2(room.x - SIDE_WIDTH, TOP_INSET)
+		_side.size = Vector2(SIDE_WIDTH - EDGE, maxf(ROW, room.y - TOP_INSET))
 		content = Rect2(0.0, 0.0, room.x - SIDE_WIDTH - GAP * 2.0, room.y)
 	else:
 		_top.custom_minimum_size = Vector2(0.0, ROW)
-		_top.position = Vector2.ZERO
-		_top.size = Vector2(room.x, ROW)
+		_top.position = Vector2(EDGE, TOP_INSET)
+		_top.size = Vector2(maxf(ROW, room.x - 2.0 * EDGE), ROW)
 		var dock_h: float = dock_height()
 		_dock_panel.position = Vector2(0.0, room.y - dock_h)
 		_dock_panel.size = Vector2(room.x, dock_h)
 		_dock_panel.custom_minimum_size = Vector2(room.x, dock_h)
-		var top: float = ROW + GAP
+		var top: float = TOP_INSET + ROW + GAP
 		content = Rect2(0.0, top, room.x, room.y - dock_h - top - GAP)
 	canvas.visible = on_map
 	scroll.visible = not on_map
@@ -744,6 +747,9 @@ func add_wave() -> bool:
 
 
 func step_setup(field: StringName, dir: int, repeat: bool = false) -> void:
+	if field == &"tier" and dir > 0 and map.top_tier <= LevelData.TOP_TIER_MIN and map.towers.size() > CustomMap.MAX_HIGH_TIER_TOWERS:
+		_refuse_setup(MapEditText.tier_refused(map.towers.size()), repeat)
+		return
 	change(_apply_setup.bind(field, dir), repeat, "setup.%s" % field)
 
 
@@ -762,6 +768,9 @@ func _apply_setup(field: StringName, dir: int) -> void:
 
 ## Ticks or unticks a tower the map allows. The list keeps the campaign's order.
 func toggle_tower(id: StringName) -> void:
+	if tower_tick_refused(id):
+		_refuse_setup(MapEditText.tower_cap_refused(), false)
+		return
 	change(func() -> void:
 		if map.towers.has(id):
 			map.towers.erase(id)
@@ -769,6 +778,18 @@ func toggle_tower(id: StringName) -> void:
 		map.towers.append(id)
 		var order: Array[StringName] = setup_tab.listed()
 		map.towers.sort_custom(func(a: StringName, b: StringName) -> bool: return order.find(a) < order.find(b)))
+
+
+## True when ticking `id` would make more than CustomMap.MAX_HIGH_TIER_TOWERS towers above tier 3.
+func tower_tick_refused(id: StringName) -> bool:
+	return not map.towers.has(id) and map.top_tier > LevelData.TOP_TIER_MIN and map.towers.size() >= CustomMap.MAX_HIGH_TIER_TOWERS
+
+
+## A refusal in Setup: the reason under the Towers list, and the refusal sound (not on a held step).
+func _refuse_setup(text: String, repeat: bool) -> void:
+	setup_tab.say(text)
+	if not repeat:
+		refused.emit()
 
 
 ## The entrance numbers, 1 to 4, that the grid has.

@@ -155,7 +155,7 @@ func test_a_mend_gives_way_when_every_voice_is_busy() -> void:
 func test_a_hit_picks_its_sound_by_the_attacker() -> void:
 	assert_eq(AudioService.sound_for(_hit(&"gnawler")), &"tower_bitten")
 	assert_eq(AudioService.sound_for(_hit(&"rumblefoot")), &"tower_stomped")
-	assert_eq(AudioService.sound_for(_hit(&"goldnose")), &"tower_hit")
+	assert_eq(AudioService.sound_for(_hit(&"scamp")), &"tower_hit")
 	assert_eq(AudioService.sound_for({"kind": &"tower_hit"}), &"tower_hit")
 	for bad: Variant in [null, 5, Vector2i(1, 1), [1]]:
 		assert_eq(AudioService.sound_for({"kind": &"tower_hit", "enemy": bad}), &"tower_hit")

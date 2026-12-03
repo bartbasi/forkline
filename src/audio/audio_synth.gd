@@ -133,6 +133,23 @@ static func noise(buf: PackedFloat32Array, rate: int, start: float, length: floa
 		buf[s0 + i] += last * amp * (1.0 - t) * minf(1.0, float(i) / 40.0)
 
 
+## A breath of noise that swells and fades: silent at both ends, loudest `peak_at`
+## of the way through (0 to 1). For whispers and gusts, where `noise` would start
+## at full and sound like a click or a puff. Seeded, so it repeats exactly.
+static func breath(buf: PackedFloat32Array, rate: int, start: float, length: float, amp: float, smooth: float, seed_value: int, peak_at: float) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var s0: int = int(start * float(rate))
+	var n: int = mini(int(length * float(rate)), buf.size() - s0)
+	var peak: float = clampf(peak_at, 0.05, 0.95)
+	var last: float = 0.0
+	for i: int in n:
+		var t: float = float(i) / float(n)
+		last = lerpf(last, rng.randf_range(-1.0, 1.0), smooth)
+		var env: float = sin(0.5 * PI * t / peak) if t < peak else cos(0.5 * PI * (t - peak) / (1.0 - peak))
+		buf[s0 + i] += last * amp * env
+
+
 ## Largest absolute sample value.
 static func peak_of(samples: PackedFloat32Array) -> float:
 	var peak: float = 0.0

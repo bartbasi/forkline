@@ -242,6 +242,18 @@ const BLOSSOM_GROUND_DARK: Color = Color("413940")
 const BLOSSOM_ROAD: Color = Color("e8c99a")
 const BLOSSOM_ROAD_EDGE: Color = Color("85603e")
 const BLOSSOM_ROAD_DOT: Color = Color("cfa878")
+# Its scenery (EXPANSION2_LOOK.md 11, step E15.0): round blossom trees on
+# short upright trunks, primroses and drifts of fallen petals. Round crowns,
+# against Heatherfold's thin birches, Tenfords' broom willows and Breezy
+# Downs' flat wind blown hawthorns. The light blossom and petals are small
+# dots only, so nothing pale reads as a build spot.
+const BLOSSOM_TREE: Color = Color("eaa6bb")
+const BLOSSOM_TREE_SHADE: Color = Color("cf8aa1")
+const BLOSSOM_TREE_LIGHT: Color = Color("f6cdd8")
+const BLOSSOM_TRUNK: Color = Color("a07a66")
+const BLOSSOM_LEAF: Color = Color("8fa65c")
+const BLOSSOM_PRIMROSE: Color = Color("f4e6a0")
+const BLOSSOM_GRASS: Color = Color("aab58a")
 # 16 Dawnreach: deep blue night fields.
 const DAWN_GROUND: Color = Color("2a4556")
 const DAWN_GROUND_LIGHT: Color = Color("516f84")
@@ -249,6 +261,17 @@ const DAWN_GROUND_DARK: Color = Color("203a49")
 const DAWN_ROAD: Color = Color("e8c99a")
 const DAWN_ROAD_EDGE: Color = Color("85603e")
 const DAWN_ROAD_DOT: Color = Color("cfa878")
+# Its scenery (EXPANSION2_LOOK.md 11, step E16.0): the dawn gold of the
+# longest night is in the fields, not the sky. Pairs of gold hay stooks,
+# tied at the waist, standing upright; low poppy patches; grass with gold
+# tips. No tree at all, so nothing reads as the Treehouse's oak.
+const DAWN_STOOK: Color = Color("d8b264")
+const DAWN_STOOK_SHADE: Color = Color("b8914c")
+const DAWN_STOOK_BAND: Color = Color("7d6040")
+const DAWN_POPPY: Color = Color("f0705a")
+const DAWN_POPPY_LEAF: Color = Color("7f9a55")
+const DAWN_GRASS: Color = Color("8aa77f")
+const DAWN_GRASS_TIP: Color = Color("f2c14e")
 
 # Map features (EXPANSION_LOOK.md 4), the same on every ground.
 const MOUND: Color = Color("6c9150")
@@ -329,6 +352,19 @@ const BRASS: Color = Color("d6a43e")
 # 14: no new token. The Weather Vane is a stone plinth, a wooden cupola, an
 # iron mast and a brass arrow or pinwheel; the Kite Post a plaster hut with a
 # clay roof, a timber winch and honey and clay kites.
+# 15: the Library's book cover (raised from the plan's first #8c4a5e, which
+# was 2.60 on the ink), and the Fox Den's foxes. The Library is stone with
+# cream pages and lit windows; the den a moss mound with a clay door.
+const BOOK: Color = Color("b0607a")
+const FOX: Color = Color("d97a3a")
+const FOX_SILVER: Color = Color("cfc6bd")
+# 16: the Treehouse's oak crown, its lighter top and the acorns of its
+# growth and its baskets. The Rooster Coop is wood with a clay roof; its
+# rooster cream with a red comb and a golden brass tail.
+const OAK: Color = Color("6f8a3f")
+const OAK_LIGHT: Color = Color("8fa653")
+const ACORN: Color = Color("d9a65e")
+const ACORN_CAP: Color = Color("8f6a3e")
 
 # Night creatures and their sparkles.
 const CREATURE_BASIC: Color = Color("8a93d8")
@@ -414,6 +450,24 @@ const CREATURE_DART: Color = Color("69b8c8")
 const BOSS_SQUALL: Color = Color("7f94c8")
 const BOSS_SQUALL_WING: Color = Color("b9c7ea")
 const BOSS_SQUALL_SACK: Color = Color("98a2c6")
+# 15: the Goldnose, whose snout tip is BONE (gold is ours), the Slippet and
+# Grabblepaws, and the glossy highlight streaks that show a slippery creature.
+const CREATURE_SNOUT: Color = Color("8c84c4")
+const CREATURE_SLIP: Color = Color("5fb0c4")
+const CREATURE_GLOSS: Color = Color("e6fbff")
+const BOSS_GRAB: Color = Color("5f9fbf")
+# 16: the Fluffle and its dandelion clock head, Old Midnight, its twig
+# antlers, and the night cloud it wraps itself in while cloaked (the
+# `night` mark). Its tail tuft is the Fluffle's head color: its Fluffles
+# come from there.
+const CREATURE_FLUFF: Color = Color("8ea0d8")
+const CREATURE_FLUFF_HEAD: Color = Color("e4eaff")
+const CREATURE_FLUFF_SEED: Color = Color("9fa9d6")
+const BOSS_MIDNIGHT: Color = Color("5a68ab")
+const BOSS_MIDNIGHT_TWIG: Color = Color("aaa6d4")
+## Too dark for its own ink outline (1.33), so the cloud has a pale MOON rim
+## inside the outline. It is drawn on the road and the ground.
+const NIGHT_CLOUD: Color = Color("2c2f5a")
 ## The dirt mound a digging Burrowbelly shows instead of itself.
 const DIRT: Color = Color("856143")
 const BONE: Color = Color("efe6d2")
@@ -573,6 +627,23 @@ static func graphic_pairs() -> Array[PackedStringArray]:
 		PackedStringArray(["INK_LINE", "BOSS_SQUALL", "Squallwing"]),
 		PackedStringArray(["INK_LINE", "BOSS_SQUALL_WING", "Squallwing's cloud wings"]),
 		PackedStringArray(["INK_LINE", "BOSS_SQUALL_SACK", "Squallwing's stone sack"]),
+		PackedStringArray(["INK_LINE", "BOOK", "the Library's book cover"]),
+		PackedStringArray(["INK_LINE", "FOX", "the Fox Den's fox"]),
+		PackedStringArray(["INK_LINE", "FOX_SILVER", "the Silver Fox"]),
+		PackedStringArray(["INK_LINE", "ROOF_MOSS", "the Fox Den's moss mound"]),
+		PackedStringArray(["INK_LINE", "CREATURE_SNOUT", "the Goldnose"]),
+		PackedStringArray(["INK_LINE", "CREATURE_SLIP", "the Slippet"]),
+		PackedStringArray(["INK_LINE", "BOSS_GRAB", "Grabblepaws"]),
+		PackedStringArray(["INK_LINE", "OAK", "the Treehouse's crown"]),
+		PackedStringArray(["INK_LINE", "ACORN", "the Treehouse's acorns"]),
+		PackedStringArray(["INK_LINE", "ACORN_CAP", "an acorn's cap"]),
+		PackedStringArray(["INK_LINE", "CREATURE_FLUFF", "the Fluffle"]),
+		PackedStringArray(["INK_LINE", "CREATURE_FLUFF_HEAD", "the Fluffle's head and Old Midnight's tuft"]),
+		PackedStringArray(["INK_LINE", "BOSS_MIDNIGHT", "Old Midnight"]),
+		PackedStringArray(["INK_LINE", "BOSS_MIDNIGHT_TWIG", "Old Midnight's twig antlers"]),
+		PackedStringArray(["NIGHT_CLOUD", "ROAD", "the night cloud on the road"]),
+		PackedStringArray(["MOON", "NIGHT_CLOUD", "the night cloud's pale rim"]),
+		PackedStringArray(["EYE", "NIGHT_CLOUD", "the night cloud's eyes"]),
 		# The climb icon (EXPANSION2_LOOK.md 10.4) is FLOUR in ink, as the marks.
 		# The hilltop (EXPANSION2_LOOK.md 10.1).
 		PackedStringArray(["INK_LINE", "KNOLL", "a hilltop knoll's outline"]),
@@ -606,8 +677,9 @@ const FEATURE_GROUNDS: Array[StringName] = [&"hollow_lanes", &"russet_orchards",
 	&"copper_gorge", &"saltwind_heights", &"heatherfold", &"fairmeadow", &"tenfords", &"breezy_downs", &"blossomvale", &"dawnreach"]
 ## The grounds of regions 9 to 16 that have no scenery of their own yet. They
 ## draw plain trees, bushes and tufts in their own colors until step E{r}.0
-## gives each its region's scenery and takes it off this list.
-const PLAIN_GROUNDS: Array[StringName] = [&"blossomvale", &"dawnreach"]
+## gives each its region's scenery and takes it off this list. Since E16.0
+## every one has its own, so the list is empty.
+const PLAIN_GROUNDS: Array[StringName] = []
 
 
 ## The token name of a ground's color. `role` is GROUND, GROUND_LIGHT,

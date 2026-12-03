@@ -140,6 +140,11 @@ func _at(size: Vector2, safe: Rect2, label: String, rows: int) -> void:
 	var side: Rect2 = (editor.get("_side") as Control).get_global_rect()
 	check(_inside(dock, safe) or editor.landscape, "%s: the dock is inside the safe area (%s)" % [label, dock])
 	check(_inside(top, safe) or editor.landscape, "%s: the top bar is inside the safe area (%s)" % [label, top])
+	for bar_button: TapButton in [editor.done_button, editor.undo_button]:
+		var rect: Rect2 = bar_button.get_global_rect()
+		var gap: float = 8.0 if editor.landscape else MapEditor.EDGE
+		check(rect.position.x - safe.position.x >= gap - 0.5 and safe.end.x - rect.end.x >= gap - 0.5, "%s: '%s' keeps %d px from the side edges (%s)" % [label, bar_button.text, int(gap), rect])
+		check(rect.position.y - safe.position.y >= MapEditor.TOP_INSET - 0.5, "%s: '%s' keeps clear of the top edge (%s)" % [label, bar_button.text, rect])
 	var painted: int = rows - 1 if rows == CustomMap.ROWS_MAX else rows
 	# A 13 row map on a 1080 x 2400 phone, with the ten tools, gets 117 px tiles.
 	var wanted: float = 112.0 if rows == CustomMap.ROWS_MAX and size.y < 2500.0 else 128.0

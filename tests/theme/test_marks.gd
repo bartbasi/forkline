@@ -19,7 +19,7 @@ const GRAPHIC_MIN: float = 3.0
 
 func test_marks_follow_the_contract() -> void:
 	assert_eq(Silhouettes.MARKS, [&"hidden", &"napping", &"fright", &"awake", &"doze", &"low", &"dug", &"damaged", &"knocked_out",
-		&"stung", &"pecked", &"lent", &"held", &"drummed"] as Array[StringName])
+		&"stung", &"pecked", &"lent", &"held", &"drummed", &"hushed", &"night"] as Array[StringName])
 	assert_eq(Silhouettes.TOWER_MARKS, [&"doze", &"damaged", &"knocked_out"] as Array[StringName])
 
 
@@ -71,7 +71,9 @@ func test_doze_differs_from_drowsy() -> void:
 
 
 ## Every light color in a mark reaches 3:1 against the ink that cases it. The
-## dug mound sits on the road, so its fill is checked against the road.
+## dug mound sits on the road, so its fill is checked against the road. The
+## night cloud is too dark for its ink outline: it reaches 3:1 on every
+## region's road, and its pale rim carries it on the ground.
 func test_mark_colors_reach_contrast() -> void:
 	for mark: StringName in Silhouettes.MARKS:
 		for s: InkPen.Shape in _mark(mark, 0).shapes:
@@ -81,6 +83,12 @@ func test_mark_colors_reach_contrast() -> void:
 				var on_road: float = Palette.contrast(s.color, Palette.ROAD)
 				if s.color == Palette.DIRT:
 					assert_true(on_road >= GRAPHIC_MIN, "the dug mound on the road: %.2f:1" % on_road)
+				continue
+			if mark == &"night" and s.color == Palette.NIGHT_CLOUD:
+				for g: StringName in MapArt.GROUNDS:
+					var road: float = Palette.contrast(s.color, Palette.ground_color(g, "ROAD"))
+					assert_true(road >= GRAPHIC_MIN, "the night cloud on %s's road: %.2f:1" % [g, road])
+				assert_true(Palette.contrast(Palette.MOON, s.color) >= GRAPHIC_MIN, "its pale rim")
 				continue
 			var r: float = Palette.contrast(s.color, Palette.INK_LINE)
 			assert_true(r >= GRAPHIC_MIN, "%s: #%s in its ink casing %.2f:1" % [mark, s.color.to_html(false), r])

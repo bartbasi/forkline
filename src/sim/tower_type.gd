@@ -9,7 +9,8 @@ var id: StringName = &""
 var name: String = ""
 var plural: String = ""
 var info: String = ""
-var kind: StringName = &"attack"                       # &"attack", &"slow", &"boost", &"fright" or, from region 9, &"mend" (15.21)
+var kind: StringName = &"attack"                       # &"attack", &"slow", &"boost", &"fright", or from region 9 on
+                                                       # a support kind: &"mend" (9), &"decoy" (10) (15.21)
 var specs: Array[StringName] = []                      # the 2 path ids, spec 0 first
 
 var _tiers: Array[TowerStats] = []                     # tier 1, tier 2

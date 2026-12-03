@@ -160,6 +160,26 @@ static func draw(pen: InkPen, center: Vector2, cell: float, h: int, near_road: b
 				_cowslips(pen, Vector2(16, 30), h >> 3, 0.6)
 			else:
 				_downs_bits(pen, h, near_road)
+		&"blossomvale":
+			if big and kind < 2:
+				_blossom_trees(pen, h)
+			elif big and kind < 4:
+				_primroses(pen, Vector2(float(h % 9) - 4.0, 26), h, 1.0)
+				_petal_drift(pen, Vector2(float(h % 5) - 2.0, 34), h >> 4, 5)
+			elif big:
+				_primroses(pen, Vector2(-16, 22), h, 0.75)
+				_primroses(pen, Vector2(16, 30), h >> 3, 0.6)
+			else:
+				_vale_bits(pen, h, near_road)
+		&"dawnreach":
+			if big and kind < 3:
+				_stooks(pen, h)
+			elif big:
+				_poppies(pen, Vector2(float(h % 9) - 4.0, 28), h, 1.0)
+				if kind == 4:
+					_dawn_bits(pen, h >> 6, true)
+			else:
+				_dawn_bits(pen, h, near_road)
 		_:
 			if Palette.PLAIN_GROUNDS.has(ground):
 				_plain(pen, h, near_road, kind, ground)
@@ -847,6 +867,194 @@ static func _downs_bits(pen: InkPen, h: int, near_road: bool) -> void:
 		if k == 1:
 			for bell: Vector2 in [Vector2(-3, -6), Vector2(-1, -4)]:
 				pen.detail_circle(p + bell, 1.6, Palette.DOWNS_COWSLIP)
+
+
+# 15 Blossomvale. Round blossom crowns on short upright trunks, which no
+# other region of 9 to 16 has: Heatherfold's birches are thin lines,
+# Tenfords' pollards are brooms of switches and Breezy Downs' hawthorns lean
+# with flat crowns. The light blossom and fallen petals are small dots only,
+# so nothing pale and flat reads as a build spot, and no dot has a dark
+# center, so nothing reads as an eye.
+
+## One blossom tree, or two smaller ones side by side: a short upright trunk
+## forking into the crown, a round scalloped crown with a darker lower edge
+## and light blossom dots, and a few petals falling beside the trunk.
+static func _blossom_trees(pen: InkPen, h: int) -> void:
+	var trees: Array[Vector3] = [Vector3(float(h % 9) - 4.0, 32, 1.0)]
+	if h % 3 == 0:
+		trees = [Vector3(-20, 32, 0.68), Vector3(19, 28, 0.6)]
+	pen.shadow(Vector2(0, 32), 30.0)
+	for t: Vector3 in trees:
+		var foot: Vector2 = Vector2(t.x, t.y)
+		var k: float = t.z
+		var fork: Vector2 = foot + Vector2(0, -24) * k
+		pen.poly(PackedVector2Array([foot + Vector2(-5, 0) * k, foot + Vector2(5, 0) * k, fork + Vector2(3.5, 0) * k, fork + Vector2(-3.5, 0) * k]), Palette.BLOSSOM_TRUNK)
+		pen.stroke(fork, fork + Vector2(-9, -12) * k, 2.6 * k, Palette.BLOSSOM_TRUNK)
+		pen.stroke(fork, fork + Vector2(8, -14) * k, 2.6 * k, Palette.BLOSSOM_TRUNK)
+		var c: Vector2 = foot + Vector2(0, -48) * k
+		pen.poly(_round_crown(c, 25.0 * k, 23.0 * k, 9), Palette.BLOSSOM_TREE)
+		pen.detail_poly(InkPen.arc_pts(c + Vector2(0, 5) * k, 21.0 * k, 15.0 * k, PI * 0.12, PI * 0.88, 10), Palette.BLOSSOM_TREE_SHADE)
+		for j: int in 7:
+			var hj: int = (h >> j) & 7
+			var a: float = TAU * float(j) / 7.0 + float(hj) * 0.2
+			var d: float = (6.0 + float(hj) * 1.8) * k
+			pen.detail_circle(c + Vector2(cos(a) * d, sin(a) * d * 0.8 - 4.0 * k), 1.9 * k + 0.4, Palette.BLOSSOM_TREE_LIGHT)
+		for j: int in 3:
+			var p: Vector2 = foot + Vector2(-16.0 + 15.0 * float(j) + float((h >> (j + 4)) & 3), -10.0 - float((h >> (j + 1)) & 7) * 1.5) * k
+			_petal(pen, p, 0.4 + 0.9 * float(j), Palette.BLOSSOM_TREE_LIGHT if j % 2 == 0 else Palette.BLOSSOM_TREE)
+
+
+## A round crown with `bumps` soft scallops round its edge, `rx` and `ry`
+## units across at the scallops' tips.
+static func _round_crown(c: Vector2, rx: float, ry: float, bumps: int) -> PackedVector2Array:
+	var pts: PackedVector2Array = PackedVector2Array()
+	var n: int = bumps * 6
+	for i: int in n:
+		var a: float = TAU * float(i) / float(n)
+		var k: float = 0.9 + 0.1 * absf(sin(a * float(bumps) * 0.5))
+		pts.append(c + Vector2(cos(a) * rx * k, sin(a) * ry * k))
+	return pts
+
+
+## A low cushion of primrose leaves, much wider than tall, with leaf veins
+## and a loose cluster of pale yellow flowers of different sizes on top,
+## each a round dot with no center, never two alike side by side, so no
+## pair reads as eyes.
+static func _primroses(pen: InkPen, foot: Vector2, h: int, k: float) -> void:
+	pen.shadow(foot + Vector2(0, 2), 20.0 * k)
+	var cushion: PackedVector2Array = PackedVector2Array()
+	for i: int in 31:
+		var a: float = PI + PI * float(i) / 30.0
+		var lobe: float = 1.0 + 0.12 * absf(sin(a * 5.0))
+		cushion.append(foot + Vector2(cos(a) * 19.0, sin(a) * 10.0 * lobe) * k)
+	pen.poly(cushion, Palette.BLOSSOM_LEAF)
+	for x: float in [-9.0, 0.0, 9.0]:
+		pen.detail(foot + Vector2(x * 0.4, -1) * k, foot + Vector2(x, -7.5 + absf(x) * 0.2) * k, 1.2, Palette.BLOSSOM_LEAF.darkened(0.25))
+	var flowers: Array[Vector3] = [Vector3(-9, -7, 2.6), Vector3(-3, -11, 2.0), Vector3(2, -8, 2.8), Vector3(8, -10, 2.2), Vector3(11, -6, 1.8), Vector3(-5, -5, 1.7)]
+	for j: int in 4 + h % 3:
+		var f: Vector3 = flowers[j]
+		pen.detail_circle(foot + Vector2(f.x, f.y) * k, f.z * maxf(k, 0.8), Palette.BLOSSOM_PRIMROSE)
+
+
+## A low drift of `n` fallen petals lying close together on the grass.
+static func _petal_drift(pen: InkPen, c: Vector2, h: int, n: int) -> void:
+	for j: int in n:
+		var hj: int = (h >> (j * 2)) & 15
+		var p: Vector2 = c + Vector2(-16.0 + 8.0 * float(j) + float(hj % 4), float(hj / 4) - 1.5)
+		_petal(pen, p, float(hj) * 0.4, Palette.BLOSSOM_TREE_LIGHT if j % 2 == 0 else Palette.BLOSSOM_TREE)
+
+
+## One small petal at `c`, turned by `turn`: a little teardrop, no outline.
+static func _petal(pen: InkPen, c: Vector2, turn: float, col: Color) -> void:
+	var d: Vector2 = Vector2(cos(turn), sin(turn))
+	var n: Vector2 = Vector2(-d.y, d.x)
+	pen.detail_poly(PackedVector2Array([c - d * 2.2, c + n * 1.3, c + d * 2.0, c - n * 1.3]), col)
+
+
+## Grass tufts and fallen petals: small, flat, no outline, so they may lie
+## beside a road.
+static func _vale_bits(pen: InkPen, h: int, near_road: bool) -> void:
+	var n: int = 2 if near_road else 4
+	for k: int in n:
+		var hk: int = (h >> (k * 3)) & 63
+		var p: Vector2 = Vector2(float(hk % 8) - 3.5, float(hk / 8) - 3.5) * 9.0
+		if k % 2 == 0:
+			for d: Vector2 in [Vector2(-3, -8), Vector2(0, -10), Vector2(3, -8)]:
+				pen.detail(p, p + d, 1.8, Palette.BLOSSOM_GRASS)
+		else:
+			_petal(pen, p, float(hk) * 0.3, Palette.BLOSSOM_TREE_LIGHT)
+			_petal(pen, p + Vector2(5, 2), float(hk) * 0.5 + 1.0, Palette.BLOSSOM_TREE)
+
+
+# 16 Dawnreach. The dawn gold of the longest night is in the fields: pairs
+# of hay stooks, poppies and gold tipped grass. No tree of any kind, so
+# nothing reads as the Treehouse's oak (EXPANSION2_LOOK.md 11.2). A stook is
+# a tall sheaf tied at the waist, never a cone or a tent, so it is not a
+# triangle and not Russet Orchards' round bale.
+
+## A pair of hay stooks standing side by side, of different heights, each
+## leaning a little.
+static func _stooks(pen: InkPen, h: int) -> void:
+	var x0: float = float(h % 9) - 4.0
+	pen.shadow(Vector2(x0, 32), 28.0)
+	for k: int in 2:
+		var foot: Vector2 = Vector2(x0 - 12.0 + 24.0 * float(k), 32.0 - 3.0 * float(k))
+		var tall: float = 46.0 - 6.0 * float(k) + float((h >> (k * 2)) & 3) * 2.0
+		var lean: float = (-2.0 if k == 0 else 2.5) + float((h >> 5) & 1)
+		_stook(pen, foot, tall, lean)
+
+
+## One stook with its foot center at `foot`, `tall` units tall, its top
+## leaning `lean` units: a flared foot, a waist tied with a band, and a bushy
+## head of ears with gold tips.
+static func _stook(pen: InkPen, foot: Vector2, tall: float, lean: float) -> void:
+	var shape: Array[Vector2] = [Vector2(-10, 0), Vector2(-5, -0.42), Vector2(-8.5, -0.72), Vector2(-9.5, -0.82), Vector2(-6.5, -0.94),
+		Vector2(-3, -0.9), Vector2(0, -1.0), Vector2(3, -0.9), Vector2(6.5, -0.94), Vector2(9.5, -0.82), Vector2(8.5, -0.72),
+		Vector2(5, -0.42), Vector2(10, 0)]
+	var pts: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in shape:
+		pts.append(foot + Vector2(p.x - lean * p.y, p.y * tall))
+	pen.poly(pts, Palette.DAWN_STOOK)
+	for x: float in [-6.0, -2.0, 2.0, 6.0]:
+		var a: Vector2 = foot + Vector2(x, -2)
+		var b: Vector2 = foot + Vector2(x * 0.45 + lean * 0.4, -0.4 * tall)
+		pen.detail(a, b, 1.0, Palette.DAWN_STOOK_SHADE)
+		pen.detail(b + Vector2(0, -0.08 * tall), foot + Vector2(x * 0.9 + lean * 0.75, -0.76 * tall), 1.0, Palette.DAWN_STOOK_SHADE)
+	var waist: Vector2 = foot + Vector2(lean * 0.42, -0.42 * tall)
+	pen.detail(waist + Vector2(-5.5, 0), waist + Vector2(5.5, 0), 2.6, Palette.DAWN_STOOK_BAND)
+	for x: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
+		var tip: Vector2 = foot + Vector2(x + lean, -0.93 * tall + absf(x) * 0.6)
+		pen.detail(tip + Vector2(0, 3), tip, 1.4, Palette.DAWN_GRASS_TIP)
+
+
+## A low patch of poppies: a feathery clump of leaves much wider than tall,
+## and red cups on thin stems rising over it, a bud or two nodding. No dark
+## centers, so no head reads as an eye.
+static func _poppies(pen: InkPen, foot: Vector2, h: int, k: float) -> void:
+	pen.shadow(foot + Vector2(0, 2), 24.0 * k)
+	var clump: PackedVector2Array = PackedVector2Array()
+	for i: int in 25:
+		var a: float = PI + PI * float(i) / 24.0
+		var frill: float = 1.0 + (0.22 if i % 2 == 1 else 0.0)
+		clump.append(foot + Vector2(cos(a) * 22.0, sin(a) * 7.0 * frill) * k)
+	pen.poly(clump, Palette.DAWN_POPPY_LEAF)
+	var heads: Array[Vector3] = [Vector3(-14, -15, 0.2), Vector3(-5, -20, -0.1), Vector3(5, -17, 0.15), Vector3(14, -13, -0.2), Vector3(-1, -12, 0.0)]
+	for j: int in 3 + h % 3:
+		var head: Vector3 = heads[j]
+		var top: Vector2 = foot + Vector2(head.x, head.y) * k
+		pen.detail(foot + Vector2(head.x * 0.7, -4) * k, top + Vector2(0, 2), 1.2, Palette.DAWN_POPPY_LEAF.darkened(0.2))
+		pen.detail_poly(_poppy_cup(top, 3.6 * maxf(k, 0.8), head.z), Palette.DAWN_POPPY)
+	var bud: Vector2 = foot + Vector2(19, -9) * k
+	pen.detail(foot + Vector2(15, -4) * k, bud, 1.2, Palette.DAWN_POPPY_LEAF.darkened(0.2))
+	pen.detail_circle(bud + Vector2(1.2, 1.2), 1.7, Palette.DAWN_POPPY)
+
+
+## One poppy cup centered on `c`, `r` units across each way, tilted by
+## `turn`: a round bowl with a rim of two petal tips.
+static func _poppy_cup(c: Vector2, r: float, turn: float) -> PackedVector2Array:
+	var pts: PackedVector2Array = InkPen.arc_pts(Vector2.ZERO, r, r * 0.85, 0.0, PI, 8)
+	pts.append(Vector2(-r * 0.5, -r * 0.55))
+	pts.append(Vector2(0, -r * 0.1))
+	pts.append(Vector2(r * 0.5, -r * 0.55))
+	var out: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in pts:
+		out.append(c + p.rotated(turn))
+	return out
+
+
+## Grass tufts whose blade tips catch the first light, gold, and now and
+## then a fallen poppy petal. Small and flat, no outline, so they may stand
+## beside a road.
+static func _dawn_bits(pen: InkPen, h: int, near_road: bool) -> void:
+	var n: int = 2 if near_road else 4
+	for k: int in n:
+		var hk: int = (h >> (k * 3)) & 63
+		var p: Vector2 = Vector2(float(hk % 8) - 3.5, float(hk / 8) - 3.5) * 9.0
+		for d: Vector2 in [Vector2(-3, -8), Vector2(0, -10), Vector2(3, -8)]:
+			pen.detail(p, p + d, 1.6, Palette.DAWN_GRASS)
+			pen.detail(p + d * 0.75, p + d, 1.8, Palette.DAWN_GRASS_TIP)
+		if k == 1 and not near_road:
+			pen.detail_poly(_poppy_cup(p + Vector2(7, 2), 2.0, 1.2), Palette.DAWN_POPPY)
 
 
 static func _closed(pts: PackedVector2Array) -> PackedVector2Array:

@@ -40,7 +40,9 @@ extends RefCounted
 const TOWERS: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"lullaby_bell", &"longbow_loft", &"firework_tower", &"bakery", &"bramble_cottage", &"scarecrow", &"snow_fort", &"moth_lantern",
 	&"firefly_jar", &"tinkers_shed", &"lighthouse", &"gingerbread_house", &"woodpecker_post", &"nettle_hut",
 	&"wishing_well", &"cuckoo_clock", &"gatehouse", &"dovecote",
-	&"weather_vane", &"kite_post"]
+	&"weather_vane", &"kite_post",
+	&"library", &"fox_den",
+	&"rooster_coop", &"treehouse"]
 ## Spec ids per tower: index 0 and 1 are the `spec` argument at tier 3.
 const SPECS: Dictionary[StringName, Array] = {
 	&"sling_post": [&"quickshot", &"stone_sling"],
@@ -65,6 +67,10 @@ const SPECS: Dictionary[StringName, Array] = {
 	&"dovecote": [&"royal_dovecote", &"dove_flock"],
 	&"weather_vane": [&"tall_vane", &"whirling_vane"],
 	&"kite_post": [&"box_kite", &"kite_train"],
+	&"library": [&"archive", &"rooftop_library"],
+	&"fox_den": [&"silver_fox", &"leaping_fox"],
+	&"rooster_coop": [&"loud_rooster", &"dawn_chorus"],
+	&"treehouse": [&"mighty_oak", &"acorn_storm"],
 }
 const CREATURES: Array[StringName] = [
 	&"scamp", &"pip", &"skitter", &"flitter", &"shellback", &"bubbler", &"puffball", &"puff", &"mender", &"gatecrasher", &"dusk_moth",
@@ -73,10 +79,14 @@ const CREATURES: Array[StringName] = [
 	&"popthorn", &"drumkin", &"pickpocket",
 	&"stiltwalker",
 	&"dropper", &"dartling",
+	&"goldnose", &"slippet",
+	&"fluffle",
 ]
 const BOSSES: Array[StringName] = [&"grumblesack", &"ironshell", &"moon_moth", &"old_tusk", &"burrowbelly", &"old_hayrick", &"snowsnore", &"glimmertoad",
 	&"rumblefoot", &"cragback", &"kettlehump", &"boomtum", &"highstep",
-	&"squallwing"]
+	&"squallwing",
+	&"grabblepaws",
+	&"old_midnight"]
 const FLYERS: Array[StringName] = [&"flitter", &"dusk_moth", &"moon_moth",
 	&"dropper", &"dartling", &"squallwing"]
 ## Drawing box per creature, as a fraction of the map cell. On the Fold5 cover
@@ -95,14 +105,17 @@ const ENEMY_SIZE: Dictionary[StringName, float] = {
 	&"popthorn": 0.6, &"drumkin": 0.64, &"pickpocket": 0.6, &"boomtum": 1.2,
 	&"stiltwalker": 0.7, &"highstep": 1.16,
 	&"dropper": 0.6, &"dartling": 0.5, &"squallwing": 1.2,
+	&"goldnose": 0.64, &"slippet": 0.6, &"grabblepaws": 1.2,
+	&"fluffle": 0.62, &"old_midnight": 1.24,
 }
 ## The status marks of the expansion (contract 14.9, docs/art/EXPANSION_LOOK.md 5),
 ## then the tower damage marks (contract 15.12, docs/art/EXPANSION2_LOOK.md),
 ## then the second expansion's, region by region at the end, so older marks
 ## keep their numbers (contract 15.25, EXPANSION2_LOOK.md 9): region 11's
-## stung, pecked and lent, then region 12's held and drummed.
+## stung, pecked and lent, then region 12's held and drummed, then region
+## 15's hushed, then region 16's night.
 const MARKS: Array[StringName] = [&"hidden", &"napping", &"fright", &"awake", &"doze", &"low", &"dug", &"damaged", &"knocked_out",
-	&"stung", &"pecked", &"lent", &"held", &"drummed"]
+	&"stung", &"pecked", &"lent", &"held", &"drummed", &"hushed", &"night"]
 ## The marks drawn over a tower, sized to the cell like draw_tower(). Every
 ## other mark goes over a creature.
 const TOWER_MARKS: Array[StringName] = [&"doze", &"damaged", &"knocked_out"]
@@ -113,6 +126,10 @@ const TOWER_GROUND: float = 0.30
 ## Creature feet below the creature center, as a fraction of its box.
 const FEET: float = 0.36
 const STEP_HEIGHT: float = 8.0
+## Where draw_growth() puts a Treehouse's acorns, in tower units with the
+## ground line at y 0: inside the crown of every look, tiers 1 to 6 on both
+## paths, left of the house and clear of the damage crack.
+const GROWTH_ACORNS: Array[Vector2] = [Vector2(-36, -74), Vector2(-28, -77), Vector2(-31, -67)]
 
 const NO_FLAT: Color = Color(0.0, 0.0, 0.0, 0.0)
 
@@ -201,9 +218,15 @@ static func draw_boost(canvas: CanvasItem, center: Vector2, size: float) -> void
 ##   crown's left (held by a Cuckoo Clock, or hovering at a Whirling Vane).
 ## - &"drummed": two beat arcs opening backward, behind and low (drummed by
 ##   a Drumkin or Boomtum).
-## Each creature mark has its own place, so any of them can show at once.
-## The place kept free for the later mark of EXPANSION2_LOOK.md 9: the right
-## shoulder (hushed).
+## - &"hushed": a small speech bubble with a tail, crossed out by an ink
+##   slash that runs past its edges, at the right shoulder (in a Library's
+##   ring). No letters, so nothing to translate.
+## - &"night": a dark night cloud with a pale rim, two sleepy pale eyes and a
+##   few plain dots, drawn in place of Old Midnight while it is cloaked, as
+##   &"dug" is drawn in place of a digger. Its foot rests on the feet line.
+##   `frame` (4 frames) swells its bumps a little.
+## Each creature mark but &"dug" and &"night" (drawn in place of the
+## creature) has its own place, so any of them can show at once.
 ## The marks in TOWER_MARKS go over a tower: `center` and `size` are the cell
 ## center and side, as for draw_tower(). Each stays inside the tower's box.
 ## - &"doze": one big "z" at the top right.
@@ -216,6 +239,15 @@ static func draw_boost(canvas: CanvasItem, center: Vector2, size: float) -> void
 ##   out tower.
 static func draw_mark(canvas: CanvasItem, mark: StringName, center: Vector2, size: float, frame: int = 0) -> void:
 	mark_into(InkPen.new(canvas), mark, center, size, frame)
+
+
+## A Treehouse's growth (contract 15.25): acorns in its crown, drawn over
+## draw_tower() with the same `center` and `size`. `steps` is growth /
+## growth_step: one acorn per step, at most 3; 0 or less draws nothing. The
+## acorns sit where the crown is in every look, tiers 1 to 6 on both paths,
+## so the render needs no tier. They count by shape, never by color.
+static func draw_growth(canvas: CanvasItem, center: Vector2, size: float, steps: int) -> void:
+	growth_into(InkPen.new(canvas), center, size, steps)
 
 
 ## Small icons for the HUD and cards: &"heart", &"coin", &"moon", &"star",
@@ -322,6 +354,14 @@ static func tower_into(pen: InkPen, type: StringName, tier: int, spec: int, cent
 			_weather_vane(pen, s)
 		&"kite_post":
 			_kite_post(pen, s)
+		&"library":
+			_library(pen, s)
+		&"fox_den":
+			_fox_den(pen, s)
+		&"rooster_coop":
+			_rooster_coop(pen, s)
+		&"treehouse":
+			_treehouse(pen, s)
 		_:
 			pen.box(-30, -60, 30, 0, Palette.STONE)
 	if top > 3:
@@ -451,8 +491,29 @@ static func enemy_into(pen: InkPen, type: StringName, center: Vector2, size: flo
 			_dartling(pen, f)
 		&"squallwing":
 			_squallwing(pen, f)
+		&"goldnose":
+			_goldnose(pen, f)
+		&"slippet":
+			_slippet(pen, f)
+		&"grabblepaws":
+			_grabblepaws(pen, f)
+		&"fluffle":
+			_fluffle(pen, f)
+		&"old_midnight":
+			_old_midnight(pen, f)
 		_:
 			pen.circle(Vector2(0, 6), 28.0, Palette.CREATURE_BASIC)
+
+
+## A Treehouse's growth acorns into a pen. See draw_growth().
+static func growth_into(pen: InkPen, center: Vector2, size: float, steps: int) -> void:
+	var n: int = clampi(steps, 0, GROWTH_ACORNS.size())
+	if n == 0:
+		return
+	pen.line_px = clampf(size * 0.03, 1.2, 5.0)
+	pen.begin(center + Vector2(0.0, TOWER_GROUND * size), size / 100.0)
+	for k: int in n:
+		_acorn(pen, GROWTH_ACORNS[k], 1.15)
 
 
 ## A status mark into a pen. See draw_mark().
@@ -506,6 +567,10 @@ static func mark_into(pen: InkPen, mark: StringName, center: Vector2, size: floa
 			_held(pen)
 		&"drummed":
 			_drummed(pen)
+		&"hushed":
+			_hushed(pen)
+		&"night":
+			_night(pen, f)
 		&"dug":
 			# A dirt mound with claw tips, in place of the creature. The clods
 			# and claws shift as it moves.
@@ -596,6 +661,22 @@ static func _held(pen: InkPen) -> void:
 static func _drummed(pen: InkPen) -> void:
 	for a: Vector2 in [Vector2(6.0, 6.0), Vector2(19.0, 13.0)]:
 		pen.path(InkPen.arc_pts(Vector2(-35, 24), a.x, a.y, PI * 0.62, PI * 1.38, 8), 2.0, Palette.FLOUR)
+
+
+## The hushed mark: a small speech bubble at the right shoulder, rounded,
+## with a tail toward the creature, crossed out by an ink slash that runs
+## past its corners, so it reads as "no talking" and never as an eye. Pale in
+## an ink outline. No letters.
+static func _hushed(pen: InkPen) -> void:
+	var bubble: PackedVector2Array = PackedVector2Array()
+	bubble.append_array(InkPen.arc_pts(Vector2(38, -40), 4.0, 4.0, PI, PI * 1.5, 4))
+	bubble.append_array(InkPen.arc_pts(Vector2(49, -40), 4.0, 4.0, PI * 1.5, TAU, 4))
+	bubble.append_array(InkPen.arc_pts(Vector2(49, -35), 4.0, 4.0, 0.0, PI * 0.5, 4))
+	bubble.append(Vector2(42, -31))
+	bubble.append(Vector2(36, -25))
+	bubble.append_array(InkPen.arc_pts(Vector2(38, -35), 4.0, 4.0, PI * 0.5, PI, 4))
+	pen.poly(bubble, Palette.FLOUR)
+	pen.stroke(Vector2(34, -42), Vector2(53, -28), 1.6, Palette.INK_LINE)
 
 
 # Towers. Local units: 100 is one cell, ground at y 0, up is negative.
@@ -3076,6 +3157,645 @@ static func _bezier(a: Vector2, b: Vector2, c: Vector2, n: int) -> PackedVector2
 		var t: float = float(i) / float(n)
 		pts.append(a.lerp(b, t).lerp(b.lerp(c, t), t))
 	return pts
+
+
+# Region 15, Blossomvale (docs/art/EXPANSION2_LOOK.md 7 and 8).
+
+## A stone hall with two tall arched lit windows and a door under a small
+## book sign, on a dark stone cornice. Its roof is a giant open book: a book
+## red cover under two cream pages rising from the spine to the outer
+## corners, so the roof dips in the middle and lifts at both ends, unlike any
+## peak or dome. Tier 3 puts a smaller open book between two uneven stacks of
+## colored books on a wide shelf (Archive), or a small reading pavilion with
+## a clay cap on the book's spine (Rooftop Library). The hall never changes.
+static func _library(pen: InkPen, spec: int) -> void:
+	pen.box(-28, -42, 28, 0, Palette.STONE)
+	for y: float in [-14.0, -28.0]:
+		pen.detail(Vector2(-25, y), Vector2(-22, y), 1.2, Palette.STONE_DARK)
+		pen.detail(Vector2(22, y), Vector2(25, y), 1.2, Palette.STONE_DARK)
+	_arched_window(pen, -16.0, -8.0, 5.0, 26.0)
+	_arched_window(pen, 16.0, -8.0, 5.0, 26.0)
+	pen.door(Vector2(0, 0), 6.0, 17.0, Palette.WOOD)
+	# The sign over the door: a small open book.
+	pen.poly(PackedVector2Array([Vector2(-7, -27), Vector2(0, -25), Vector2(7, -27), Vector2(7, -33), Vector2(0, -31), Vector2(-7, -33)]), Palette.BOOK)
+	pen.detail(Vector2(0, -25.5), Vector2(0, -30.5), 1.2, Palette.PLASTER)
+	if spec == 0:
+		pen.box(-50, -47, 50, -42, Palette.WOOD)
+		_book_stack(pen, -38.0, [22.0, 18.0, 21.0, 16.0, 19.0], [8.0, 7.0, 8.0, 6.0, 7.0], [0.0, 1.5, -1.0, 2.0, -0.5], 0)
+		_book_stack(pen, 38.0, [20.0, 22.0, 17.0, 19.0], [7.0, 8.0, 7.0, 6.0], [0.5, -1.0, 1.5, 0.0], 2)
+		_open_book(pen, 22.0, -47.0, 12.0)
+		return
+	pen.box(-32, -47, 32, -42, Palette.STONE_DARK)
+	_open_book(pen, 44.0, -47.0, 24.0)
+	if spec == 1:
+		# The reading pavilion: a floor on the spine, two posts, a lantern
+		# hanging between them and a round clay cap with a brass finial.
+		pen.box(-12, -59, 12, -55, Palette.WOOD)
+		pen.stroke(Vector2(-8, -59), Vector2(-8, -80), 2.6, Palette.TIMBER)
+		pen.stroke(Vector2(8, -59), Vector2(8, -80), 2.6, Palette.TIMBER)
+		pen.lantern(Vector2(0, -68), 3.4)
+		var cap: PackedVector2Array = PackedVector2Array([Vector2(-13, -79), Vector2(13, -79)])
+		cap.append_array(InkPen.arc_pts(Vector2(0, -79), 13.0, 10.0, 0.0, -PI, 12))
+		pen.poly(cap, Palette.ROOF_CLAY)
+		pen.circle(Vector2(0, -92), 2.4, Palette.BRASS)
+
+
+## A tall lit window with a round arched top, its foot center at (`x`,
+## `bottom`), `half` units each side and `height` tall.
+static func _arched_window(pen: InkPen, x: float, bottom: float, half: float, height: float) -> void:
+	var top: float = bottom - height
+	pen.glow(Vector2(x, bottom - height * 0.5), half * 3.0, Palette.GLOW, 0.8)
+	var pts: PackedVector2Array = InkPen.arc_pts(Vector2(x, top + half), half, half, PI, TAU, 8)
+	pts.append(Vector2(x + half, bottom))
+	pts.append(Vector2(x - half, bottom))
+	pen.poly(pts, Palette.LANTERN)
+	pen.detail(Vector2(x, top + 1.5), Vector2(x, bottom - 1.5), 1.4, Palette.TIMBER)
+	pen.detail(Vector2(x - half + 1.0, bottom - height * 0.45), Vector2(x + half - 1.0, bottom - height * 0.45), 1.4, Palette.TIMBER)
+
+
+## An open book lying with its spine's foot at (0, `base`), its pages
+## `half` units each side: a BOOK cover a little wider than the pages, and
+## two cream pages whose top edges rise `rise` units from the spine to the
+## outer corners, with page lines.
+static func _open_book(pen: InkPen, half: float, base: float, rise: float) -> void:
+	var n: int = 8
+	var cover: PackedVector2Array = PackedVector2Array()
+	for i: int in 2 * n + 1:
+		var x: float = lerpf(-half - 3.0, half + 3.0, float(i) / float(2 * n))
+		cover.append(Vector2(x, _page_foot(x, half, base) + 4.0))
+	for i: int in 2 * n + 1:
+		var x: float = lerpf(half + 3.0, -half - 3.0, float(i) / float(2 * n))
+		cover.append(Vector2(x, _page_top(x, half, base, rise) + 1.0))
+	pen.poly(cover, Palette.BOOK)
+	for side: float in [-1.0, 1.0]:
+		var page: PackedVector2Array = PackedVector2Array()
+		for i: int in n + 1:
+			var x: float = side * half * float(i) / float(n)
+			page.append(Vector2(x, _page_top(x, half, base, rise)))
+		for i: int in n + 1:
+			var x: float = side * half * float(n - i) / float(n)
+			page.append(Vector2(x, _page_foot(x, half, base)))
+		if side > 0.0:
+			page.reverse()
+		pen.poly(page, Palette.PLASTER)
+		for k: int in 2:
+			var line: PackedVector2Array = PackedVector2Array()
+			for i: int in range(1, n):
+				var x: float = side * half * float(i) / float(n)
+				var t: float = 0.35 + 0.3 * float(k)
+				line.append(Vector2(x, lerpf(_page_top(x, half, base, rise), _page_foot(x, half, base), t)))
+			pen.detail_path(line, 1.0, Palette.PLASTER_SHADE)
+	pen.detail(Vector2(0, base - 0.5), Vector2(0, _page_top(0.0, half, base, rise) + 0.5), 1.4, Palette.STONE_DARK)
+
+
+## The foot of an open book's pages at `x`: it lifts a little toward the
+## outer corners.
+static func _page_foot(x: float, half: float, base: float) -> float:
+	return base - 0.25 * half * absf(x) / half
+
+
+## The top edge of an open book's pages at `x`: it rises from the spine to
+## the outer corners.
+static func _page_top(x: float, half: float, base: float, rise: float) -> float:
+	var t: float = absf(x) / half
+	return base - 8.0 - rise * pow(t, 1.5)
+
+
+## A stack of closed books standing on a shelf at y -47, centered on `x`,
+## from the bottom up: each book's width, height and sideways shift, in
+## colors that turn through the stack from `turn`. A band at each end of a
+## book's spine, so they read as books, never as battlements.
+static func _book_stack(pen: InkPen, x: float, widths: Array[float], heights: Array[float], shifts: Array[float], turn: int) -> void:
+	var colors: Array[Color] = [Palette.BOOK, Palette.ROOF_MOSS, Palette.HONEY, Palette.ROOF_CLAY, Palette.NETTLE]
+	var y: float = -47.0
+	for i: int in widths.size():
+		var x0: float = x + shifts[i] - widths[i] * 0.5
+		var x1: float = x + shifts[i] + widths[i] * 0.5
+		pen.box(x0, y - heights[i], x1, y, colors[(i + turn) % colors.size()])
+		pen.detail(Vector2(x0 + 3.0, y - heights[i] + 1.5), Vector2(x0 + 3.0, y - 1.5), 1.2, Palette.PLASTER)
+		pen.detail(Vector2(x1 - 3.0, y - heights[i] + 1.5), Vector2(x1 - 3.0, y - 1.5), 1.2, Palette.PLASTER)
+		y -= heights[i]
+
+
+## A low, wide, mossy mound with an arched clay door and a lantern hung
+## beside it, and an orange fox sitting on top with a cream chest, its tail
+## draped down the mound behind it. No clothes. Tier 3 brings a bigger silver
+## fox with its tail raised high in a curve (Silver Fox), or a fox leaping
+## up and right off a rock on the mound (Leaping Fox). The mound never
+## changes.
+static func _fox_den(pen: InkPen, spec: int) -> void:
+	pen.poly(InkPen.arc_pts(Vector2(0, 0), 48.0, 30.0, PI, TAU, 24), Palette.ROOF_MOSS)
+	for p: Vector3 in [Vector3(-30, -12, 6.0), Vector3(26, -14, 7.0), Vector3(-6, -24, 5.0), Vector3(34, -4, 5.0)]:
+		pen.detail_path(InkPen.arc_pts(Vector2(p.x, p.y), p.z, p.z * 0.5, PI * 1.1, PI * 1.9, 6), 1.4, Palette.NETTLE)
+	pen.door(Vector2(-16, 0), 8.5, 19.0, Palette.ROOF_CLAY)
+	for x: float in [-19.0, -13.0]:
+		pen.detail(Vector2(x, -2), Vector2(x, -14), 1.2, Palette.TIMBER)
+	pen.detail_circle(Vector2(-10, -8), 1.4, Palette.BRASS)
+	pen.stroke(Vector2(-4, -21), Vector2(4, -21), 2.0, Palette.TIMBER, false)
+	pen.lantern(Vector2(4, -13), 3.8)
+	if spec == 0:
+		_fox_sitting(pen, Vector2(8, -29), 1.12, Palette.FOX_SILVER, true)
+	elif spec == 1:
+		var rock: PackedVector2Array = PackedVector2Array([Vector2(-26, -26), Vector2(-24, -38), Vector2(-15, -45), Vector2(-5, -42),
+			Vector2(-1, -32), Vector2(-3, -26)])
+		pen.poly(rock, Palette.STONE)
+		pen.detail_poly(PackedVector2Array([Vector2(-5, -41), Vector2(-1, -32), Vector2(-3, -27), Vector2(-9, -30)]), Palette.STONE_DARK)
+		_fox_leaping(pen, Vector2(2, -64), -0.6)
+	else:
+		_fox_sitting(pen, Vector2(6, -29), 1.0, Palette.FOX, false)
+
+
+## A fox sitting up, facing right, its feet at `foot`, `k` times its usual
+## size: a haunch, an upright body with a cream chest, a round head with a
+## pointed snout and two tall pointed ears. Its tail drapes down behind it,
+## or with `tail_up` rises high behind its back in a curve, a cream tip on
+## either.
+static func _fox_sitting(pen: InkPen, foot: Vector2, k: float, col: Color, tail_up: bool) -> void:
+	var dark: Color = col.darkened(0.2)
+	if tail_up:
+		_fox_tail(pen, _bezier(Vector2(-8, -10), Vector2(-40, -16), Vector2(-26, -54), 12), foot, k, col)
+	else:
+		_fox_tail(pen, _bezier(Vector2(-6, -8), Vector2(-24, -12), Vector2(-36, 2), 12), foot, k, col)
+	pen.circle(foot + Vector2(-4, -9) * k, 10.0 * k, col)
+	pen.ellipse(foot + Vector2(-1, -18) * k, 10.0 * k, 15.0 * k, col)
+	pen.detail_poly(InkPen.ellipse_pts(foot + Vector2(5, -19) * k, 4.5 * k, 9.0 * k, 12), Palette.PLASTER)
+	for x: float in [3.0, 8.0]:
+		pen.stroke(foot + Vector2(x, -10) * k, foot + Vector2(x + 1.0, 0) * k, 3.2 * k, dark)
+	pen.poly(PackedVector2Array([foot + Vector2(-2, -40) * k, foot + Vector2(-1, -53) * k, foot + Vector2(5, -43) * k]), col)
+	pen.poly(PackedVector2Array([foot + Vector2(4, -43) * k, foot + Vector2(9, -54) * k, foot + Vector2(12, -40) * k]), col)
+	pen.circle(foot + Vector2(5, -36) * k, 9.0 * k, col)
+	pen.poly(PackedVector2Array([foot + Vector2(10, -40) * k, foot + Vector2(23, -34) * k, foot + Vector2(11, -30) * k]), col)
+	pen.detail_poly(PackedVector2Array([foot + Vector2(8, -33) * k, foot + Vector2(20, -33) * k, foot + Vector2(11, -30) * k]), Palette.PLASTER)
+	pen.detail_circle(foot + Vector2(22.5, -34) * k, 1.6 * k, Palette.INK_LINE)
+	pen.detail_path(InkPen.arc_pts(foot + Vector2(7, -38) * k, 2.4 * k, 1.6 * k, 0.2, PI - 0.2, 5), 1.3, Palette.INK_LINE)
+
+
+## A fox leaping, its body stretched along a line turned by `turn` around
+## `c`: forelegs reaching ahead, hind legs pushing off behind, the tail
+## streaming back, head and ears up front.
+static func _fox_leaping(pen: InkPen, c: Vector2, turn: float) -> void:
+	var dark: Color = Palette.FOX.darkened(0.2)
+	pen.rotate_about(c, turn)
+	_fox_tail(pen, _bezier(Vector2(-12, -1), Vector2(-28, -8), Vector2(-44, -3), 12), c, 1.0, Palette.FOX)
+	pen.stroke(c + Vector2(-10, 3), c + Vector2(-25, 10), 3.4, dark)
+	pen.stroke(c + Vector2(-6, 4), c + Vector2(-20, 13), 3.4, dark)
+	pen.stroke(c + Vector2(12, 3), c + Vector2(27, 9), 3.4, dark)
+	pen.stroke(c + Vector2(9, 4), c + Vector2(22, 12), 3.4, dark)
+	pen.ellipse(c, 17.0, 8.5, Palette.FOX)
+	pen.detail_poly(InkPen.ellipse_pts(c + Vector2(6, 4), 8.0, 3.5, 12), Palette.PLASTER)
+	pen.poly(PackedVector2Array([c + Vector2(13, -9), c + Vector2(15, -21), c + Vector2(19, -10)]), Palette.FOX)
+	pen.poly(PackedVector2Array([c + Vector2(18, -10), c + Vector2(23, -21), c + Vector2(25, -8)]), Palette.FOX)
+	pen.circle(c + Vector2(19, -4), 8.0, Palette.FOX)
+	pen.poly(PackedVector2Array([c + Vector2(23, -8), c + Vector2(34, -2), c + Vector2(24, 2)]), Palette.FOX)
+	pen.detail_circle(c + Vector2(33.5, -2), 1.5, Palette.INK_LINE)
+	pen.detail_circle(c + Vector2(21, -6), 1.5, Palette.INK_LINE)
+	pen.unrotate()
+
+
+## A bushy fox tail along the points `pts` (local to `at`, scaled by `k`):
+## narrow at the root, full in the middle and coming to a point, with a
+## cream tip.
+static func _fox_tail(pen: InkPen, pts: PackedVector2Array, at: Vector2, k: float, col: Color) -> void:
+	var left: PackedVector2Array = PackedVector2Array()
+	var right: PackedVector2Array = PackedVector2Array()
+	var n: int = pts.size() - 1
+	for i: int in pts.size():
+		var a: Vector2 = pts[maxi(i - 1, 0)]
+		var b: Vector2 = pts[mini(i + 1, n)]
+		var d: Vector2 = (b - a).normalized()
+		var normal: Vector2 = Vector2(-d.y, d.x)
+		var t: float = float(i) / float(n)
+		var w: float = (5.0 * (1.0 - t) + 11.0 * pow(sin(PI * t), 0.7)) * 0.5
+		left.append(at + (pts[i] + normal * w) * k)
+		right.append(at + (pts[i] - normal * w) * k)
+	var outline: PackedVector2Array = left.duplicate()
+	var back: PackedVector2Array = right.duplicate()
+	back.reverse()
+	outline.append_array(back.slice(1))
+	pen.poly(outline, col)
+	var from: int = int(float(n) * 0.72)
+	var tip: PackedVector2Array = left.slice(from)
+	var tip_back: PackedVector2Array = right.slice(from, n)
+	tip_back.reverse()
+	tip.append_array(tip_back)
+	pen.detail_poly(tip, Palette.PLASTER)
+
+
+## A low body on short legs with a long snout curving up at the front to a
+## pale BONE tip with a glint (never gold: gold is ours), a small round ear
+## and a short tail. It sniffs: the snout lifts and dips.
+static func _goldnose(pen: InkPen, frame: int) -> void:
+	pen.shadow(Vector2(-2, 37), 30.0)
+	var b: float = _bob(frame, 2.0)
+	var lifts: Array[float] = [0.0, -4.0, 0.0, 2.5]
+	var lift: float = lifts[frame]
+	var dark: Color = Palette.CREATURE_SNOUT.darkened(0.25)
+	pen.path(PackedVector2Array([Vector2(-30, 16 + b), Vector2(-40, 12 + b), Vector2(-44, 5 + b)]), 3.5, Palette.CREATURE_SNOUT)
+	_feet(pen, [-18.0, -2.0, 12.0], dark, frame, 6.5)
+	pen.ellipse(Vector2(-6, 17 + b), 27.0, 15.0, Palette.CREATURE_SNOUT)
+	pen.detail_poly(InkPen.ellipse_pts(Vector2(-6, 24 + b), 17.0, 6.0, 12), Palette.CREATURE_SNOUT.lightened(0.25))
+	var tip: Vector2 = Vector2(48, -8 + lift + b)
+	var top: PackedVector2Array = _bezier(Vector2(22, -2 + b), Vector2(38, 0 + b + lift * 0.3), tip + Vector2(-3, -2), 6)
+	var bottom: PackedVector2Array = _bezier(tip + Vector2(3, 3), Vector2(40, 10 + b + lift * 0.3), Vector2(24, 13 + b), 6)
+	top.append_array(bottom)
+	pen.poly(top, Palette.CREATURE_SNOUT)
+	pen.circle(Vector2(8, -5 + b), 4.0, dark)
+	pen.circle(Vector2(18, 5 + b), 12.0, Palette.CREATURE_SNOUT)
+	pen.circle(tip, 5.0, Palette.BONE)
+	pen.detail(tip + Vector2(-2.5, -1.5), tip + Vector2(0.5, -3.0), 1.4, Palette.EYE)
+	for k: int in 2:
+		var x: float = 31.0 + 5.0 * float(k)
+		pen.detail(Vector2(x, 3 + b + lift * 0.3), Vector2(x + 1.5, 8 + b + lift * 0.3), 1.1, dark)
+	pen.eye(Vector2(20, 0 + b), 4.4)
+	pen.eye(Vector2(27, 1 + b), 3.8)
+
+
+## A sleek, low newt: a long body tapering to a thin tail, a flat round head
+## with its eyes on top, four small splayed legs, and glossy highlight
+## streaks along its back, which show it is slippery. It slides, wiggling:
+## the wave runs down its body frame by frame.
+static func _slippet(pen: InkPen, frame: int) -> void:
+	pen.shadow(Vector2(-6, 37), 34.0)
+	var phase: float = float(frame) * PI * 0.5
+	var spine: PackedVector2Array = PackedVector2Array()
+	for i: int in 15:
+		var t: float = float(i) / 14.0
+		var x: float = lerpf(-52.0, 24.0, t)
+		spine.append(Vector2(x, 24.0 + 4.0 * (1.0 - t) * sin(phase + t * 5.0)))
+	var widths: Array[float] = []
+	for i: int in 15:
+		var t: float = float(i) / 14.0
+		widths.append(lerpf(1.5, 17.0, smoothstep(0.0, 0.6, t)) if t < 0.85 else 15.0)
+	var dark: Color = Palette.CREATURE_SLIP.darkened(0.25)
+	# Legs, front and back pairs stepping in turn.
+	for k: int in 4:
+		var at: Vector2 = spine[10 if k < 2 else 6]
+		var side: float = 1.0 if k % 2 == 0 else -1.0
+		var step: float = 3.0 if (frame + k) % 2 == 0 else -2.0
+		var foot: Vector2 = Vector2(at.x + 6.0 * side + step, 34.0)
+		pen.stroke(at + Vector2(0, 3), foot, 3.2, dark)
+		pen.ellipse(foot, 3.6, 2.0, dark)
+	var body: PackedVector2Array = PackedVector2Array()
+	var under: PackedVector2Array = PackedVector2Array()
+	for i: int in spine.size():
+		var a: Vector2 = spine[maxi(i - 1, 0)]
+		var c: Vector2 = spine[mini(i + 1, spine.size() - 1)]
+		var d: Vector2 = (c - a).normalized()
+		var n: Vector2 = Vector2(-d.y, d.x)
+		body.append(spine[i] - n * widths[i] * 0.5)
+		under.append(spine[i] + n * widths[i] * 0.5)
+	under.reverse()
+	body.append_array(under)
+	pen.poly(body, Palette.CREATURE_SLIP)
+	var head: Vector2 = spine[spine.size() - 1] + Vector2(10, -1)
+	pen.ellipse(head, 15.0, 9.5, Palette.CREATURE_SLIP)
+	pen.detail_poly(InkPen.ellipse_pts(head + Vector2(2, 4), 9.0, 3.0, 10), Palette.CREATURE_SLIP.lightened(0.25))
+	# Glossy streaks along the back and a shine on the head.
+	for k: int in 2:
+		var streak: PackedVector2Array = PackedVector2Array()
+		for i: int in range(4 + k * 3, 11 + k * 2):
+			streak.append(spine[i] + Vector2(0, -widths[i] * (0.28 - 0.08 * float(k))))
+		pen.detail_path(streak, 1.6, Palette.CREATURE_GLOSS)
+	pen.detail_path(InkPen.arc_pts(head + Vector2(-2, -1), 9.0, 5.0, PI * 1.15, PI * 1.55, 4), 1.6, Palette.CREATURE_GLOSS)
+	pen.eye(head + Vector2(2, -7), 4.4)
+	pen.eye(head + Vector2(10, -6), 3.8)
+
+
+## A big glossy round body on short legs, with two long arms reaching
+## forward and up, each ending in a soft open hand of three round fingers:
+## no claws. Glossy highlight streaks show it is slippery. The arms reach out
+## and pull back in turn. Unlike Burrowbelly's low, wide spade paws.
+static func _grabblepaws(pen: InkPen, frame: int) -> void:
+	pen.shadow(Vector2(-4, 37), 44.0)
+	var b: float = _bob(frame, 2.0)
+	var reaches: Array[float] = [1.0, 0.6, 0.15, 0.45]
+	var r: float = reaches[frame]
+	var r2: float = reaches[(frame + 2) % 4]
+	var dark: Color = Palette.BOSS_GRAB.darkened(0.25)
+	_feet(pen, [-20.0, 8.0], dark, frame, 9.5)
+	# The far arm, drawn first, behind the body.
+	_grab_arm(pen, Vector2(10, -12 + b), Vector2(28, -32).lerp(Vector2(40, -44), r2) + Vector2(0, b), dark)
+	# A pear of a body, wider low down, so it is never a plain ball.
+	var body: PackedVector2Array = PackedVector2Array()
+	for i: int in 36:
+		var a: float = TAU * float(i) / 36.0
+		body.append(Vector2(-6.0 + cos(a) * (29.0 + 7.0 * sin(a)), 1.0 + b + sin(a) * 33.0))
+	pen.poly(body, Palette.BOSS_GRAB)
+	pen.detail_poly(InkPen.ellipse_pts(Vector2(-5, 18 + b), 22.0, 10.0, 14), Palette.BOSS_GRAB.lightened(0.22))
+	for k: int in 3:
+		var rr: float = 25.0 - 5.0 * float(k)
+		pen.detail_path(InkPen.arc_pts(Vector2(-6, 0 + b), rr * 0.9, rr, PI * 1.12, PI * (1.32 + 0.03 * float(k)), 5), 2.0 - 0.3 * float(k), Palette.CREATURE_GLOSS)
+	pen.eye(Vector2(2, -17 + b), 6.0)
+	pen.eye(Vector2(14, -16 + b), 5.2)
+	pen.detail_path(InkPen.arc_pts(Vector2(9, -4 + b), 5.0, 3.0, 0.3, PI - 0.3, 6), 2.0, Palette.INK_LINE)
+	# The near arm, in front.
+	_grab_arm(pen, Vector2(18, 4 + b), Vector2(34, -12).lerp(Vector2(45, -26), r) + Vector2(0, b), Palette.BOSS_GRAB)
+
+
+## A long arm from `shoulder` to an open hand at `hand`: a soft palm and
+## three round fingers spread forward and up. No claws.
+static func _grab_arm(pen: InkPen, shoulder: Vector2, hand: Vector2, col: Color) -> void:
+	var elbow: Vector2 = shoulder.lerp(hand, 0.5) + Vector2(2, 6)
+	pen.path(PackedVector2Array([shoulder, elbow, hand]), 7.0, col)
+	var d: Vector2 = (hand - elbow).normalized()
+	for a: float in [-0.7, 0.0, 0.7]:
+		pen.circle(hand + d.rotated(a) * 6.5, 3.2, col)
+	pen.circle(hand, 5.5, col)
+
+
+# Region 16 (docs/art/EXPANSION2_LOOK.md 7, 8, 9 and 22). Local units as
+# above.
+
+## A plank coop on short legs with a clay roof, a lit window, a small arched
+## pop door and a ramp down to the ground on the right, and a cream rooster
+## with a red comb and a golden plume tail standing on the ridge. A wide box
+## with a bird on top: no mast and no arrow, so it never looks like the
+## Weather Vane. Tier 3 brings a bigger rooster with a tall comb and its beak
+## open (Loud Rooster), or three roosters on the ridge (Dawn Chorus). The
+## coop never changes.
+static func _rooster_coop(pen: InkPen, spec: int) -> void:
+	for x: float in [-24.0, 20.0]:
+		pen.stroke(Vector2(x, 0), Vector2(x, -11), 3.4, Palette.TIMBER)
+	pen.stroke(Vector2(26, -12), Vector2(46, -1), 4.5, Palette.WOOD)
+	for k: int in 3:
+		var at: Vector2 = Vector2(26, -12).lerp(Vector2(46, -1), 0.25 + 0.25 * float(k))
+		pen.detail(at + Vector2(-1.6, -2.4), at + Vector2(1.6, 2.4), 1.4, Palette.TIMBER)
+	pen.box(-32, -36, 28, -11, Palette.WOOD)
+	for y: float in [-17.0, -24.0, -31.0]:
+		pen.detail(Vector2(-30, y), Vector2(26, y), 1.2, Palette.TIMBER)
+	pen.window(-23, -31, -13, -21)
+	pen.door(Vector2(17, -11), 5.5, 15.0, Palette.TIMBER)
+	pen.poly(PackedVector2Array([Vector2(-39, -34), Vector2(35, -34), Vector2(26, -48), Vector2(-30, -48)]), Palette.ROOF_CLAY)
+	for x: float in [-24.0, -12.0, 0.0, 12.0]:
+		pen.detail(Vector2(x - 2.0, -36), Vector2(x + 1.0, -46), 1.2, Palette.ROOF_CLAY.lightened(0.25))
+	match spec:
+		0:
+			_rooster(pen, Vector2(-2, -48), 1.3, true)
+		1:
+			_rooster(pen, Vector2(-19, -48), 0.85, false)
+			_rooster(pen, Vector2(19, -48), 0.85, false)
+			_rooster(pen, Vector2(0, -48), 1.0, false)
+		_:
+			_rooster(pen, Vector2(0, -48), 1.1, false)
+
+
+## A cream rooster standing with its feet on `foot`, facing right, `k` times
+## its usual size: a plume tail of golden sickle feathers arching up and back,
+## a round body, a neck rising to a small head with a red comb of three
+## bumps, a wattle and a beak. With `loud` the comb is taller and the beak
+## open: it crows.
+static func _rooster(pen: InkPen, foot: Vector2, k: float, loud: bool) -> void:
+	# A thinner outline, so the small comb, beak and head keep their color.
+	var ink_px: float = pen.line_px
+	pen.line_px = ink_px * 0.6
+	var outer: PackedVector2Array = _bezier(Vector2(-5, -13), Vector2(-12, -40), Vector2(-26, -17), 10)
+	var inner: PackedVector2Array = _bezier(Vector2(-25, -14), Vector2(-16, -20), Vector2(-7, -5), 8)
+	outer.append_array(inner)
+	pen.poly(_at(outer, foot, k), Palette.BRASS)
+	for t: float in [0.45, 0.7]:
+		var line: PackedVector2Array = _bezier(Vector2(-7, -10), Vector2(-12, -40 * t - 6.0), Vector2(-24, -16 + 4.0 * t), 6)
+		pen.detail_path(_at(line.slice(2, 6), foot, k), 1.2, Palette.ROOF_CLAY)
+	# The body and neck in one outline: round body, the neck rising in front.
+	var body: PackedVector2Array = InkPen.arc_pts(Vector2(0, -9), 11.0, 8.0, -0.45, PI * 1.55, 18)
+	body.append_array(PackedVector2Array([Vector2(4.5, -25), Vector2(11, -25.5), Vector2(12.5, -15)]))
+	pen.poly(_at(body, foot, k), Palette.PLASTER)
+	pen.detail_path(_at(InkPen.arc_pts(Vector2(-1, -9), 6.0, 4.0, 0.2, PI - 0.4, 6), foot, k), 1.3, Palette.PLASTER_SHADE)
+	# The comb: three round bumps side by side, taller on a crowing rooster.
+	var rise: float = 1.6 if loud else 1.0
+	var comb: PackedVector2Array = PackedVector2Array()
+	var heights: Array[float] = [3.6, 5.0, 4.0]
+	for i: int in 3:
+		var bump: PackedVector2Array = InkPen.arc_pts(Vector2(5.0 + 4.0 * float(i), -29), 2.0, heights[i] * rise, PI, TAU, 6)
+		comb.append_array(bump if i == 0 else bump.slice(1))
+	pen.poly(_at(comb, foot, k), Palette.HEART)
+	pen.circle(foot + Vector2(9, -26) * k, 5.0 * k, Palette.PLASTER)
+	if loud:
+		pen.poly(_at(PackedVector2Array([Vector2(13.5, -28.5), Vector2(19.5, -30), Vector2(13.5, -25.8)]), foot, k), Palette.HONEY)
+		pen.poly(_at(PackedVector2Array([Vector2(13.5, -25), Vector2(18.5, -21.5), Vector2(13.5, -23)]), foot, k), Palette.HONEY)
+	else:
+		pen.poly(_at(PackedVector2Array([Vector2(13.5, -27.5), Vector2(19, -25.5), Vector2(13.5, -24)]), foot, k), Palette.HONEY)
+	pen.ellipse(foot + Vector2(12.5, -20.5) * k, 1.8 * k, 2.6 * k, Palette.HEART, false)
+	pen.detail_circle(foot + Vector2(10.5, -27) * k, 1.1 * k, Palette.INK_LINE)
+	for x: float in [-3.0, 2.0]:
+		pen.detail(foot + Vector2(x, -2) * k, foot + Vector2(x, 0), 1.4, Palette.HONEY)
+	pen.line_px = ink_px
+
+
+## Points `pts`, scaled by `k` and placed at `at`.
+static func _at(pts: PackedVector2Array, at: Vector2, k: float) -> PackedVector2Array:
+	var out: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in pts:
+		out.append(at + p * k)
+	return out
+
+
+## A young oak with a lobed crown, a plank house with a clay roof and a lit
+## window poking out of the crown to the right on a platform, a brace from
+## the trunk, and a rope ladder hanging from the platform to the ground. Tier
+## 3 brings a broader, taller crown on a stouter trunk (Mighty Oak), or
+## baskets of acorns hung under the crown (Acorn Storm). The house never
+## changes. draw_growth() adds an acorn in the crown per growth step.
+static func _treehouse(pen: InkPen, spec: int) -> void:
+	var stout: float = 1.3 if spec == 0 else 1.0
+	var trunk: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in [Vector2(-17, 0), Vector2(-10, -4), Vector2(-8, -22), Vector2(-7, -48), Vector2(3, -48), Vector2(3, -22), Vector2(6, -4), Vector2(12, 0)]:
+		trunk.append(Vector2(-2.0 + (p.x + 2.0) * stout, p.y))
+	pen.poly(trunk, Palette.BARK)
+	pen.detail(Vector2(-4, -6), Vector2(-3, -30), 1.2, Palette.BARK.darkened(0.3))
+	pen.detail(Vector2(0, -14), Vector2(0, -40), 1.2, Palette.BARK.darkened(0.3))
+	pen.stroke(Vector2(3, -18), Vector2(24, -36), 2.6, Palette.TIMBER)
+	# The crown. Tier 3 stands 8 units higher on its steps than tier 2, so
+	# its crowns sit 8 lower on the tree, and every look keeps the crown
+	# where draw_growth() puts the acorns.
+	var c: Vector2 = Vector2(-15, -66)
+	var r: Vector2 = Vector2(37, 26)
+	if spec == 0:
+		c = Vector2(-10, -62)
+		r = Vector2(42, 31)
+	elif spec == 1:
+		c = Vector2(-15, -58)
+	pen.poly(_lobed(c, r.x, r.y, 9 if spec == 0 else 7), Palette.OAK)
+	pen.detail_poly(InkPen.arc_pts(c + Vector2(-2, -2), r.x * 0.72, r.y * 0.62, PI * 1.12, PI * 1.88, 10), Palette.OAK_LIGHT)
+	for a: float in [0.5, 1.9, 2.6]:
+		var at: Vector2 = c + Vector2(cos(a) * r.x * 0.55, sin(a) * r.y * 0.4)
+		pen.detail_path(InkPen.arc_pts(at, 5.0, 3.0, PI * 1.1, PI * 1.9, 5), 1.2, Palette.OAK.darkened(0.25))
+	if spec == 1:
+		for b: Vector3 in [Vector3(-42, -32, 0.0), Vector3(-30, -27, 1.0), Vector3(-18, -30, 2.0)]:
+			_acorn_basket(pen, Vector2(b.x, b.y), int(b.z))
+	# The platform, the house on it and the ladder.
+	pen.box(-4, -40, 46, -36, Palette.WOOD)
+	pen.path(PackedVector2Array([Vector2(37, -36), Vector2(37, 0)]), 1.3, Palette.THATCH)
+	pen.path(PackedVector2Array([Vector2(44, -36), Vector2(44, 0)]), 1.3, Palette.THATCH)
+	for k: int in 5:
+		var y: float = -6.0 - 6.5 * float(k)
+		pen.stroke(Vector2(37, y), Vector2(44, y), 1.3, Palette.THATCH, false)
+	pen.box(10, -55, 40, -40, Palette.WOOD)
+	for y: float in [-45.0, -50.0]:
+		pen.detail(Vector2(12, y), Vector2(38, y), 1.2, Palette.TIMBER)
+	pen.window(15, -52, 23, -44)
+	pen.door(Vector2(32, -40), 4.0, 11.0, Palette.TIMBER)
+	pen.poly(PackedVector2Array([Vector2(6, -54), Vector2(44, -54), Vector2(25, -69)]), Palette.ROOF_CLAY)
+
+
+## An oak crown: an ellipse `rx` by `ry` around `c` with `lobes` round lobes,
+## uneven in size, so it reads as leaves and never as a plain ball.
+static func _lobed(c: Vector2, rx: float, ry: float, lobes: int) -> PackedVector2Array:
+	var pts: PackedVector2Array = PackedVector2Array()
+	var n: int = lobes * 6
+	for i: int in n:
+		var a: float = TAU * float(i) / float(n)
+		var size: float = 1.0 if (i / 6) % 2 == 0 else 0.93
+		var k: float = (0.84 + 0.16 * absf(sin(a * float(lobes) * 0.5))) * size
+		pts.append(c + Vector2(cos(a) * rx * k, sin(a) * ry * k))
+	return pts
+
+
+## An acorn centered on `c`, `k` times its usual size: a round nut under a
+## darker cap, with a short stalk.
+static func _acorn(pen: InkPen, c: Vector2, k: float) -> void:
+	# A thinner outline, so small a nut keeps its color.
+	var ink_px: float = pen.line_px
+	pen.line_px = ink_px * 0.55
+	pen.ellipse(c + Vector2(0, 1.5) * k, 3.6 * k, 4.4 * k, Palette.ACORN)
+	var cap: PackedVector2Array = InkPen.arc_pts(c + Vector2(0, -0.2) * k, 4.3 * k, 3.4 * k, PI, TAU, 8)
+	pen.poly(cap, Palette.ACORN_CAP)
+	pen.detail(c + Vector2(0, -3.4) * k, c + Vector2(1.2, -5.4) * k, 1.2, Palette.ACORN_CAP)
+	pen.line_px = ink_px
+
+
+## A woven basket of acorns hanging from the crown on a short rope, its rim
+## at `top` and a heap of acorns showing over it. `turn` varies the heap.
+static func _acorn_basket(pen: InkPen, top: Vector2, turn: int) -> void:
+	pen.path(PackedVector2Array([top + Vector2(0, -16), top + Vector2(0, -4)]), 1.0, Palette.THATCH)
+	for k: int in 3:
+		_acorn(pen, top + Vector2(-3.5 + 3.5 * float(k), -3.0 - (2.0 if (k + turn) % 3 == 1 else 0.0)), 0.75)
+	pen.poly(PackedVector2Array([top + Vector2(-7, 0), top + Vector2(7, 0), top + Vector2(5, 9), top + Vector2(-5, 9)]), Palette.THATCH)
+	pen.detail(top + Vector2(-6, 3.5), top + Vector2(6, 3.5), 1.0, Palette.WOOD)
+	pen.detail(top + Vector2(-5.5, 6.5), top + Vector2(5.5, 6.5), 1.0, Palette.WOOD)
+
+
+## A small round body on two little feet with a big dandelion clock for a
+## head: a round, pale puff of seeds on a short neck, with a soft fringe and
+## its seeds drawn as fine lines from a hidden middle, no center dot. The
+## eyes are on the body, so the clock never reads as a face or an eye. It
+## floats and bobs: the clock rises and sinks a little, and two loose seeds
+## drift off behind it.
+static func _fluffle(pen: InkPen, frame: int) -> void:
+	pen.shadow(Vector2(0, 37), 22.0)
+	var b: float = _bob(frame, 2.0)
+	var floats: Array[float] = [0.0, -3.0, -5.0, -2.0]
+	var c: Vector2 = Vector2(-3, -20 + floats[frame])
+	var dark: Color = Palette.CREATURE_FLUFF.darkened(0.25)
+	_feet(pen, [-9.0, 9.0], dark, frame, 7.0)
+	pen.stroke(Vector2(0, 10 + b), c + Vector2(2, 22), 3.0, Palette.CREATURE_FLUFF)
+	pen.ellipse(Vector2(0, 21 + b), 16.0, 13.0, Palette.CREATURE_FLUFF)
+	pen.detail_poly(InkPen.ellipse_pts(Vector2(0, 27 + b), 10.0, 4.0, 12), Palette.CREATURE_FLUFF.lightened(0.25))
+	pen.poly(_scalloped(c, 25.0, 24.0, 22, 0.07), Palette.CREATURE_FLUFF_HEAD)
+	for i: int in 12:
+		var a: float = TAU * float(i) / 12.0 + 0.2
+		var d: Vector2 = Vector2(cos(a), sin(a))
+		var tip: Vector2 = c + d * 18.0
+		pen.detail(c + d * 5.0, tip, 1.0, Palette.CREATURE_FLUFF_SEED)
+		pen.detail(tip, tip + d.rotated(0.6) * 3.5, 1.0, Palette.CREATURE_FLUFF_SEED)
+		pen.detail(tip, tip + d.rotated(-0.6) * 3.5, 1.0, Palette.CREATURE_FLUFF_SEED)
+	var f: float = float(frame)
+	_seed(pen, Vector2(-37 - 2.0 * f, -40 - 3.0 * f), -0.5)
+	_seed(pen, Vector2(-42 - 2.5 * f, -22 - 3.0 * f), -0.8)
+	pen.eye(Vector2(5, 18 + b), 4.2)
+	pen.eye(Vector2(12, 19 + b), 3.6)
+	pen.detail_path(InkPen.arc_pts(Vector2(9, 26 + b), 3.0, 2.0, 0.3, PI - 0.3, 5), 1.6, Palette.INK_LINE)
+
+
+## One loose dandelion seed drifting, its stalk turned by `turn`: a short
+## stalk with a little fan of hairs at its top. Thin lines, never a sparkle.
+static func _seed(pen: InkPen, at: Vector2, turn: float) -> void:
+	var up: Vector2 = Vector2(0, -1).rotated(turn)
+	var top: Vector2 = at + up * 5.0
+	pen.detail(at, top, 1.0, Palette.CREATURE_FLUFF_HEAD)
+	for a: float in [-0.7, 0.0, 0.7]:
+		pen.detail(top, top + up.rotated(a) * 3.5, 1.0, Palette.CREATURE_FLUFF_HEAD)
+
+
+## Old Midnight, the last boss: a big four legged night beast, shaggy and
+## night blue, with plain cream dots in its coat (never sparkles), twig
+## antlers, sleepy half shut pale eyes, and a tail arching up over its back to
+## a soft round tuft in the Fluffle's own pale, where its Fluffles come from.
+## It walks slowly, and the tuft sways.
+static func _old_midnight(pen: InkPen, frame: int) -> void:
+	pen.shadow(Vector2(-4, 37), 48.0)
+	var b: float = _bob(frame, 1.5)
+	var sways: Array[float] = [0.0, 3.0, 0.0, -3.0]
+	var s: float = sways[frame]
+	var col: Color = Palette.BOSS_MIDNIGHT
+	var dark: Color = col.darkened(0.3)
+	_midnight_leg(pen, -22.0, frame, 1, dark)
+	_midnight_leg(pen, 20.0, frame, 3, dark)
+	# The tail, from the rump up over the back to its tuft.
+	var tuft: Vector2 = Vector2(-16 + s, -42 + b)
+	pen.path(_bezier(Vector2(-40, -4 + b), Vector2(-60, -46 + b), tuft + Vector2(-8, 6), 10), 5.0, col)
+	pen.poly(_scalloped(tuft, 11.0, 10.0, 9, 0.12), Palette.CREATURE_FLUFF_HEAD)
+	# A big shaggy body.
+	pen.poly(_fuzzy(Vector2(-6, 3 + b), 38.0, 24.0, 40, 3.0), col)
+	for k: int in 4:
+		var x: float = -32.0 + 13.0 * float(k)
+		pen.detail_path(PackedVector2Array([Vector2(x, 19 + b), Vector2(x + 2.0, 24 + b), Vector2(x + 4.0, 19 + b)]), 1.4, dark)
+	for d: Vector2 in [Vector2(-32, -6), Vector2(-21, -13), Vector2(-25, 5), Vector2(-11, -4), Vector2(-4, 10), Vector2(2, -12),
+			Vector2(10, 2), Vector2(-36, 12), Vector2(-14, 16)]:
+		pen.detail_circle(d + Vector2(0, b), 1.6, Palette.BONE)
+	_midnight_leg(pen, -34.0, frame, 0, col)
+	_midnight_leg(pen, 8.0, frame, 2, col)
+	# The head, low and forward, with a soft muzzle.
+	pen.ellipse(Vector2(32, -5 + b), 15.0, 13.0, col)
+	pen.ellipse(Vector2(45, 2 + b), 8.5, 7.0, col)
+	pen.detail_circle(Vector2(51, 0 + b), 1.8, Palette.INK_LINE)
+	pen.detail_path(_fuzzy(Vector2(28, -14 + b), 9.0, 4.0, 12, 1.6).slice(6, 12), 1.4, dark)
+	# Twig antlers, each a crooked twig with two side shoots.
+	for side: float in [-1.0, 1.0]:
+		var root: Vector2 = Vector2(31.0 + 5.0 * side, -16 + b)
+		var mid: Vector2 = root + Vector2(4.0 * side, -14)
+		var tip: Vector2 = mid + Vector2(-3.0 + 2.0 * side, -13)
+		pen.path(PackedVector2Array([root, mid, tip]), 2.6, Palette.BOSS_MIDNIGHT_TWIG)
+		pen.path(PackedVector2Array([mid, mid + Vector2(9.0 * side, -5)]), 2.2, Palette.BOSS_MIDNIGHT_TWIG)
+		var fork: Vector2 = mid.lerp(tip, 0.55)
+		pen.path(PackedVector2Array([fork, fork + Vector2(-5.0 * side, -6)]), 2.0, Palette.BOSS_MIDNIGHT_TWIG)
+	# Sleepy eyes: pale, the lids half down.
+	for e: Vector3 in [Vector3(30, -6, 3.8), Vector3(39, -5, 3.3)]:
+		var at: Vector2 = Vector2(e.x, e.y + b)
+		pen.eye(at, e.z)
+		pen.detail_poly(InkPen.arc_pts(at + Vector2(0, 0.6), e.z * 1.25, e.z * 1.35, PI, TAU, 8), col)
+		pen.detail_path(InkPen.arc_pts(at + Vector2(0, 0.6), e.z * 1.1, e.z * 0.5, 0.0, PI, 6), 1.2, Palette.INK_LINE)
+
+
+## One of Old Midnight's short, shaggy legs at `x`, with a soft foot at its
+## end, lifted in turn with the walk.
+static func _midnight_leg(pen: InkPen, x: float, frame: int, i: int, col: Color) -> void:
+	var lift: float = -4.0 if (i + frame) % 2 == 0 and frame % 2 == 1 else 0.0
+	pen.poly(PackedVector2Array([Vector2(x - 8, 12), Vector2(x + 7, 12), Vector2(x + 7, 30 + lift), Vector2(x + 3, 27 + lift),
+		Vector2(x, 30 + lift), Vector2(x - 3, 27 + lift), Vector2(x - 7, 30 + lift)]), col)
+	pen.ellipse(Vector2(x, 33 + lift), 7.5, 3.5, col.darkened(0.15))
+
+
+## The night cloud of Old Midnight's cloak, in place of the creature: a dark
+## cloud with soft bumps over its top and sides and a flat foot on the feet
+## line, a pale MOON rim inside its ink outline (the cloud itself is too dark
+## for the ink alone), two sleepy pale eyes and a few plain dots.
+static func _night(pen: InkPen, frame: int) -> void:
+	var swell: Array[float] = [0.0, 1.5, 3.0, 1.5]
+	var c: Vector2 = Vector2(0, 2)
+	var cloud: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in _scalloped(c, 44.0 + swell[frame], 32.0, 9, 0.14):
+		cloud.append(Vector2(p.x, minf(p.y, 30.0)))
+	pen.poly(cloud, Palette.NIGHT_CLOUD)
+	var rim: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in cloud:
+		rim.append(c + (p - c) * 0.9)
+	pen.detail_path(_closed(rim), 1.8, Palette.MOON)
+	for e: Vector3 in [Vector3(6, -4, 4.6), Vector3(20, -3, 4.0)]:
+		pen.ellipse(Vector2(e.x, e.y), e.z, e.z * 0.62, Palette.EYE)
+		pen.detail_circle(Vector2(e.x + 1.0, e.y + 0.6), e.z * 0.35, Palette.INK_LINE)
+	for k: int in 5:
+		var d: Vector2 = [Vector2(-28, -8), Vector2(-16, 10), Vector2(-32, 14), Vector2(30, 12), Vector2(-8, -16)][k]
+		pen.detail_circle(d, 1.4 + (0.6 if (k + frame) % 2 == 0 else 0.0), Palette.MOON)
 
 
 # Shape helpers.

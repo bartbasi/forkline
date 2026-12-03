@@ -13,6 +13,8 @@ Folded into RULES.md, 2026-12-03 (task G11). The DM accepted this file for the b
 - Contract block A13c (docs/ARCHITECTURE.md 15.19 to 15.25) answered every request of 14.1 and every question of 15 that touches the contract. This file now agrees with it: thorns owed in one tick land as one hit of their sum (6.4); Old Midnight's cloak runs with the digs in tick step 2(b) (7.5); the map maker does not offer hilltops or stepping stones yet (4.8); the Wishing Well's extra gold rounds down, an exception RULES 2 now lists (6.7); and the dead card question needs no rule of its own (11.2, 15 question 14).
 - My own calls while folding, each listed in the G11 report: 4.6 now says which maps may hold two feature kinds; the Gnawler, Pickpocket and Dartling first come in band 3 packs, since a band 2 pack has no room to show one as new (11.3), so the pack with tower damage that A13c 15.24 puts in band 2 must come in band 3, a contract change request (11.1); the check of 12.2 points to RULES 12.6.
 
+Changed in E9.1, when region 9's numbers went into data/stats/ (2026-12-03): the Patch Crew's tiers 4 to 6 mend 4, 4 and 5, not 4, 5 and 5, so tier 6 changes a number (6.18).
+
 Bart's request, 2026-12-02: "add another 8 Regions in addition to the 8 regions we have (doubling the size of the campaign). In the additional 8 regions each region should introduce 2 new tower types, longer maps, new enemies, and each progressive region should be more difficult requiring a more logical strategy." He also asked that in regions 9 to 16 every tower can upgrade through 6 tiers instead of 3, and that towers can be damaged there: a damaged tower needs gold to repair, and sells for less.
 
 The work is split in two files:
@@ -724,7 +726,7 @@ PROGRESSION 4.1: tier 4 costs 1.25 times the path's tier 3 price, tier 5 1.5 tim
 | Firefly Swarm | 290, 350, 460 | Damage | Damage, 12 to about 17, 23, 30. A fifth jump at tier 5 |
 | Far Flicker | 290, 350, 460 | Damage | Damage, 18 to about 26, 34, 45. Jump reach 3.0 at tier 5 |
 | Master Tinker | 240, 290, 380 | Mends | Mends, 10 to about 12, 15, 18 a second |
-| Patch Crew | 240, 290, 380 | Mends | Mends for each tower, 3 to 4, 5, 5. Reach 2.5 at tier 5 |
+| Patch Crew | 240, 290, 380 | Mends | Mends for each tower, 3 to 4, 4, 5. Reach 2.5 at tier 5. Corrected in E9.1 from 4, 5, 5, which left tier 6 changing no number for 380 gold. Tier 5 now takes the reach step alone, and tier 6 ends where it did |
 | Storm Lamp | 350, 420, 560 | Top hit | Top hit, 30 to about 43, 57, 75, through a bigger step and most |
 | Sweeping Lamp | 350, 420, 560 | Top hit | Top hit, 20 to about 29, 38, 50 |
 | Gingerbread Manor | 210, 260, 340 | Health | Health, 800 to 1000, 1200, 1400 |

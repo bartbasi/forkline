@@ -25,6 +25,7 @@ const Cx: GDScript = preload("res://tests/sim/fixtures/creature_fixtures.gd")
 const Tf: GDScript = preload("res://tests/sim/fixtures/tier_fixtures.gd")
 const Dx: GDScript = preload("res://tests/sim/fixtures/damage_fixtures.gd")
 const Rx: GDScript = preload("res://tests/sim/fixtures/region9_fixtures.gd")
+const Hx: GDScript = preload("res://tests/sim/fixtures/region10_fixtures.gd")
 
 const COPIES: int = 3
 ## How far above its base a case's ratio may go before the test fails.
@@ -517,6 +518,75 @@ func test_time_per_tick_with_region_9() -> void:
 		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
 	assert_true(m["peak"] >= 200, "about 240 at the peak: %d" % m["peak"])
 	_report("region 9", m, 150, 100, 5.10)
+
+
+## Region 10 (docs/ARCHITECTURE.md 15.25, S17): the tall map of 15.15 with four of its 32
+## spots on hilltops, all built at tiers 4 to 6: Lighthouses of both paths building up,
+## Gingerbread Manors and Candy Cane Fences drawing the throws of Lobbers and two
+## Cragbacks, so thorns land every few ticks, and Leafcloaks only near towers can aim at.
+## About 240 live over two waves.
+const HILL_TALL_GRID: Array = [
+	"1o.o.o.",
+	"#o.o.o.",
+	"#o.H.o.",
+	"#o.o.o.",
+	"#o.o.o.",
+	"#o.H.o.",
+	"#o.o.o.",
+	"#o.o.o.",
+	"#H.o.o.",
+	"#######",
+	"o.H#..#",
+	"o.o#..#",
+	"...#..#",
+	"...G..#",
+	"...#..#",
+	"...#..#",
+	"...#..#",
+	"...#..#",
+	"...#.o#",
+	"...###B",
+]
+
+
+func _build_region_10() -> Battle:
+	var files: Array = Hx.stats_files()
+	var paces: Dictionary = {"lobber": {"health": 150}, "leafcloak": {"health": 150},
+		"cragback": {"speed": 40, "health": 300, "lives": 1}}
+	for item: Dictionary in files[1]["enemies"]:
+		if paces.has(item["id"]):
+			item.merge(paces[item["id"]], true)
+	var stats: Catalog = Catalog.from_data(files[0], files[1], files[2])
+	var waves: Array = [
+		{"strength": 1000, "groups": [Fx.group("cragback", 1), Fx.group("lobber", 60, 0, 100), Fx.group("leafcloak", 55, 50, 100)]},
+		{"strength": 1000, "groups": [Fx.group("cragback", 1), Fx.group("lobber", 60, 0, 100), Fx.group("leafcloak", 55, 50, 100)]},
+	]
+	var b: Battle = Hx.battle(HILL_TALL_GRID, waves, true, {}, stats)
+	if b == null:
+		return null
+	assert_eq(b.level.hilltops.size(), 4)
+	var kinds: Array[StringName] = [&"lighthouse", &"gingerbread_house", &"sling_post", &"lighthouse", &"bakery",
+		&"pumpkin_catapult", &"gingerbread_house", &"firefly_jar"]
+	var k: int = 0
+	for cell: Vector2i in b.level.spots:
+		var type: StringName = kinds[k % kinds.size()]
+		k += 1
+		assert_eq(b.place_tower(cell, type), Battle.DONE, "%s at %s" % [type, cell])
+		var top: int = 4 + k % 3
+		for tier: int in range(2, top + 1):
+			assert_eq(b.upgrade_tower(cell, k % 2 if tier == 3 else -1), Battle.DONE, "%s to tier %d" % [type, tier])
+	return b
+
+
+func test_time_per_tick_with_region_10() -> void:
+	var m: Dictionary = _measure(_build_region_10, 150, 4000)
+	if m.is_empty():
+		return
+	var kinds: Dictionary = m["kinds"]
+	for kind: StringName in [&"tower_hit", &"thorns", &"fired"]:
+		assert_true(kinds.has(kind), "%s happened: %s" % [kind, str(kinds.keys())])
+	assert_true(m["peak"] >= 200, "about 240 at the peak: %d" % m["peak"])
+	_report("region 10", m, 150, 100, 3.50)
 
 
 func test_time_per_tick_in_the_crowded_expansion_case() -> void:

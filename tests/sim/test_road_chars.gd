@@ -32,12 +32,14 @@ func test_kind_at_gives_a_road_kind_exactly_for_the_road_characters_contract_14_
 		var ch: String = String.chr(code)
 		var kind: LevelData.Kind = _kind_of(ch)
 		assert_eq(road_kinds.has(kind), LevelData.ROAD_CHARS.contains(ch), "kind_at of '%s'" % ch)
-	# The two grid characters that are not road: scenery and a build spot.
+	# The three grid characters that are not road: scenery, a build spot, and a build spot
+	# on a hilltop (docs/ARCHITECTURE.md 15.20).
 	assert_eq(_kind_of("."), LevelData.Kind.SCENERY)
 	assert_eq(_kind_of("o"), LevelData.Kind.SPOT)
+	assert_eq(_kind_of("H"), LevelData.Kind.SPOT)
 	for i: int in LevelData.GRID_CHARS.length():
 		var ch: String = LevelData.GRID_CHARS[i]
-		assert_eq(LevelData.ROAD_CHARS.contains(ch), ch != "." and ch != "o", "%s" % ch)
+		assert_eq(LevelData.ROAD_CHARS.contains(ch), ch != "." and ch != "o" and ch != "H", "%s" % ch)
 
 
 func test_each_road_character_has_its_kind() -> void:

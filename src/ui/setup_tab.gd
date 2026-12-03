@@ -14,6 +14,13 @@ var gates_row: StepperRow
 var tier_row: StepperRow
 var lives_label: Label
 var damage_label: Label
+## The line under the Towers heading while the top tier is above 3: the most towers a map allows.
+var cap_label: Label
+## The reason for the last refusal in Setup, until the next change.
+var note_label: Label
+## A tower row's lock mark and reason line, shown while that row cannot be ticked.
+var tower_locks: Dictionary[StringName, TextureRect] = {}
+var tower_reasons: Dictionary[StringName, Label] = {}
 var tower_rows: Dictionary[StringName, TapRow] = {}
 var tower_ticks: Dictionary[StringName, TickBox] = {}
 
@@ -42,6 +49,11 @@ func _init(owner_editor: MapEditor) -> void:
 	add_child(UiKit.label("Every map starts with %d lives." % editor.catalog.rules.start_lives, &"SoftLabel"))
 	add_child(UiKit.heading("Towers"))
 	add_child(UiKit.label("Pick the towers you can build on this map.", &"SoftLabel"))
+	cap_label = UiKit.label(MapEditText.tower_cap_line(), &"SoftLabel")
+	add_child(cap_label)
+	note_label = UiKit.label("", &"Label")
+	note_label.visible = false
+	add_child(note_label)
 	_towers_box = VBoxContainer.new()
 	_towers_box.add_theme_constant_override(&"separation", 12)
 	_towers_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -72,7 +84,14 @@ func listed() -> Array[StringName]:
 	return out
 
 
+## Says why a tick or a step was refused, under the Towers list.
+func say(text: String) -> void:
+	note_label.text = text
+	note_label.visible = not text.is_empty()
+
+
 func refresh() -> void:
+	say("")
 	var map: CustomMap = editor.map
 	var rows: int = map.grid.size()
 	rows_row.show_value(str(rows), rows > CustomMap.ROWS_MIN, rows < CustomMap.ROWS_MAX)
@@ -87,7 +106,12 @@ func refresh() -> void:
 		_rebuild_towers(order)
 	for id: StringName in tower_ticks:
 		tower_ticks[id].set_on(map.towers.has(id))
+		var blocked: bool = editor.tower_tick_refused(id)
+		tower_ticks[id].visible = not blocked
+		tower_locks[id].visible = blocked
+		tower_reasons[id].visible = blocked
 		MapEditor.choose_row(tower_rows[id], map.towers.has(id))
+	cap_label.visible = map.top_tier > LevelData.TOP_TIER_MIN
 	damage_label.visible = bool(map.level_data(editor.catalog).get("tower_damage", false))
 
 
@@ -100,6 +124,8 @@ func _rebuild_towers(order: Array[StringName]) -> void:
 			row.free()
 	tower_rows.clear()
 	tower_ticks.clear()
+	tower_locks.clear()
+	tower_reasons.clear()
 	_signature = order.duplicate()
 	for id: StringName in order:
 		var open: bool = editor.unlocked["towers"].has(id)
@@ -116,12 +142,28 @@ func _rebuild_towers(order: Array[StringName]) -> void:
 		words.add_child(UiKit.heading(MapEditText.tower_name(editor.catalog, id)))
 		if not open:
 			words.add_child(UiKit.label("Not unlocked yet", &"SoftLabel"))
+		var reason: Label = UiKit.label(MapEditText.tower_cap_row(), &"SoftLabel")
+		reason.visible = false
+		words.add_child(reason)
 		line.add_child(words)
 		var tick: TickBox = TickBox.new()
 		line.add_child(tick)
+		var lock: TextureRect = TextureRect.new()
+		lock.texture = IconTex.make(&"lock", 72)
+		lock.custom_minimum_size = Vector2(72.0, 72.0)
+		lock.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		lock.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lock.accessibility_name = "Locked: %s" % MapEditText.tower_cap_row()
+		lock.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		lock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		lock.visible = false
+		line.add_child(lock)
 		row.body.add_child(line)
 		row.overlay.accessibility_name = MapEditText.tower_name(editor.catalog, id)
 		row.tapped.connect(editor.toggle_tower.bind(id))
 		tower_rows[id] = row
 		tower_ticks[id] = tick
+		tower_locks[id] = lock
+		tower_reasons[id] = reason
 		_towers_box.add_child(row)

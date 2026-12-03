@@ -75,7 +75,8 @@ func test_region_14_ids_are_registered() -> void:
 	for id: StringName in NEW_FLYERS:
 		assert_true(Silhouettes.is_flyer(id), "%s flies (contract 15.25)" % id)
 	assert_eq(Silhouettes.FLYERS.slice(0, 3), [&"flitter", &"dusk_moth", &"moon_moth"] as Array[StringName], "the older flyers keep their places")
-	assert_eq(Silhouettes.MARKS.size(), 14, "region 14 brings no status mark: a hover shows held")
+	assert_eq(Silhouettes.MARKS.find(&"drummed"), 13, "region 14 brings no status mark: a hover shows held")
+	assert_true(Silhouettes.MARKS.size() == 14 or Silhouettes.MARKS[14] == &"hushed", "the next mark is region 15's")
 	assert_false(Palette.PLAIN_GROUNDS.has(&"breezy_downs"), "Breezy Downs has its own scenery")
 
 

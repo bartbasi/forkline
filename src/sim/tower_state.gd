@@ -19,13 +19,19 @@ var doze_ticks: int = 0                                # ticks of doze left, abo
 var health: int = 0                                    # with tower damage: 0 (knocked out) to its max health; otherwise 0
                                                        # and unused (docs/ARCHITECTURE.md 15.5)
 var knocked_out: bool = false                          # worked out: tower damage is on and health is 0
+## The Lighthouse's build up (docs/ARCHITECTURE.md 15.22), on towers with build_step only:
+## what it adds to each hit, 0 to its build_max; the creature it belongs to, -1 for none
+## (without a keep); and with a keep, the ticks left before it fades, 0 for none.
+var build: int = 0
+var build_id: int = -1
+var build_idle: int = 0
 
 ## Internal to src/sim/, worked out again whenever towers or card effects change:
 ## cell indexes a walker in reach could stand on, the tower's own stats with card
 ## effects, the best Bakery rate boost and damage bonus it gets (RULES 8.6), and for a
 ## Bakery, how many attacking towers it reaches.
 var near_cells: PackedInt32Array = PackedInt32Array()
-var kind: StringName = &"attack"                       # the tower type's kind: attack, slow, boost, fright or mend
+var kind: StringName = &"attack"                       # the tower type's kind: attack, slow, boost, fright, mend or decoy
 var stats: TowerStats = null
 var got_pct: int = 0
 var got_damage: int = 0

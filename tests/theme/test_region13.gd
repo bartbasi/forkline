@@ -81,7 +81,8 @@ func test_region_13_ids_are_registered() -> void:
 	assert_near(Silhouettes.ENEMY_SIZE[&"highstep"], 1.16, 0.0001)
 	for id: StringName in [&"stiltwalker", &"highstep"]:
 		assert_false(Silhouettes.is_flyer(id), "%s walks" % id)
-	assert_eq(Silhouettes.MARKS.size(), 14, "region 13 brings no status mark")
+	assert_eq(Silhouettes.MARKS.find(&"drummed"), 13, "region 13 brings no status mark")
+	assert_true(Silhouettes.MARKS.size() == 14 or Silhouettes.MARKS[14] == &"hushed", "the next mark is region 15's")
 	assert_false(Palette.PLAIN_GROUNDS.has(&"tenfords"), "Tenfords has its own scenery")
 
 

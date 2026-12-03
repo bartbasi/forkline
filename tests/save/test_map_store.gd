@@ -190,6 +190,28 @@ func test_a_write_with_the_same_text_is_skipped() -> void:
 	assert_false(Fx.exists(_file(1) + ".bak"), "nothing was written, so no backup moved")
 
 
+## Bart, 2026-12-03: above tier 3 a map offers at most 12 tower types. The play check
+## reports it (test_custom_map.gd), so a map file made before the rule still loads and saves.
+func test_an_older_file_with_20_towers_still_loads_and_saves() -> void:
+	var towers: Array = []
+	for n: int in 20:
+		towers.append("tower_%d" % (n + 1))
+	var data: Dictionary = {
+		"format": 1, "id": "map_4", "name": "Old Wide", "grid": GRID.duplicate(), "start_gold": 300, "gates": 1,
+		"top_tier": 6, "towers": towers, "waves": [{"strength": 100, "groups": [{"enemy": "scamp", "count": 6, "entrance": 1, "at_ms": 0, "every_ms": 1500}]}],
+	}
+	DirAccess.make_dir_recursive_absolute(Fx.path("maps"))
+	Fx.write_text(_file(4), JSON.stringify(data))
+	var loaded: Array[CustomMap] = SaveStore.new(Fx.WORK).load_maps()
+	assert_eq(_ids(loaded), ["map_4"])
+	if loaded.is_empty():
+		return
+	assert_eq([loaded[0].top_tier, loaded[0].towers.size()], [6, 20])
+	loaded[0].towers = loaded[0].towers.slice(0, 12)
+	assert_true(store.save_map(loaded[0]), "the fixed map saves")
+	assert_eq(SaveStore.new(Fx.WORK).load_maps()[0].towers.size(), 12)
+
+
 func test_hostile_map_files_never_crash() -> void:
 	var cases: Array[String] = [
 		"", "null", "[]", "{}", "{\"format\": 1}", "{\"format\": 1e999, \"id\": \"map_1\"}",

@@ -823,3 +823,134 @@ The creature colors are cool (blue to teal), the tower colors warm, as the test 
 **For the render engineer** (V14), as section 13 lists: the vane-bent flight lines and the Whirling Vane's small dotted hover ring (10.5), and `held` on a hovering flyer; the kite's sweep, a quick ribbon along the line in HONEY and ROOF_CLAY, never red; the Dropper's and Squallwing's drop, a BOSS_CRAG_ROCK stone falling from the creature onto the tower it hits, with a small dust puff. The flyers come from `Silhouettes.is_flyer()`, which now holds all three, so MapAtlas and the render draw them as flyers with no other change. The Dropper's own frames swing its stone and Squallwing's its sack, so a drop can start from the stone.
 
 The sketch sheets, drawn by a throwaway script from the real code, are in `%TEMP%\forkline_e14\`: e14_towers.png (both towers at tiers 1, 2, 3 on both paths, 4, 5 and 6, in color and flat), e14_creatures.png (the three flyers in 4 frames, flat, and at 48 px a cell with `held` for a hover, beside the older flyers in flat), e14_map.png (Breezy Downs beside Tenfords and Fairmeadow on the same map, with the new towers, the Lighthouse, the Grandfather Clock and the Gatehouse, walkers, the three flyers on a bent flight line, and a hovering Dropper) and e14_true_size.png (154 px and 48 px a cell), each with gray and deuteranope copies.
+
+## 22. Region 15 as built (E15.0)
+
+Steps 1 to 5 of section 13. Region 15 has no map feature of its own: its maps pair two earlier kinds, which MapArt already draws on every ground, so MapArt and `ROAD_CHARS` do not change. Its one status mark is in Silhouettes.
+
+**Ids**, under docs/design/EXPANSION2.md, appended to Silhouettes' lists after region 14's so the older ones keep their places:
+
+- `TOWERS`: `library` (specs `archive`, `rooftop_library`), `fox_den` (specs `silver_fox`, `leaping_fox`). Every look of 15.13: tiers 1 and 2, both paths at tiers 3 to 6.
+- `CREATURES`: `goldnose`, size 0.64, and `slippet`, size 0.6. `BOSSES`: `grabblepaws`, size 1.2. None flies.
+- `MARKS`: `hushed`, at the end after `drummed` (index 14). It goes over a creature, not a tower.
+- Blossomvale has its own scenery and is off `Palette.PLAIN_GROUNDS`.
+
+**The Library.** A stone hall on a dark stone cornice, with two tall arched lit windows and a door under a small open book sign. Its roof is a giant open book: a book red cover under two cream pages whose top edge dips at the spine and rises 24 units to the outer corners, so the roof reads as a shallow V, unlike any peak or dome. The Archive sets a smaller open book on a wide wooden shelf between two uneven stacks of colored books, five on the left and four on the right, each book with a band at both ends of its spine. The Rooftop Library puts a small reading pavilion on the spine: two posts, a lantern between them and a round clay cap with a brass finial. The hall never changes.
+
+**The Fox Den.** A low, wide moss mound (96 by 30 units) with an arched clay door and a lantern hung beside it, and an orange fox with a cream chest sitting on top, its bushy tail draped down the mound behind it, a cream tip on it. No clothes. The Silver Fox is a bigger silver fox with its tail raised high behind it in a curve. The Leaping Fox leaps up and to the right off a rock on the mound, its body tilted about 34 degrees, forelegs ahead, tail streaming back. The mound and door never change.
+
+**The marks.** `hushed`, at the right shoulder, the place kept for it since E11.0: a small pale speech bubble with rounded corners and a tail toward the creature, crossed by an ink slash that runs past its sides. No letters, nothing red. It touches no other creature mark and not the drowsy "z z".
+
+**Changes from the plan above**, all mine:
+
+- **The Fox Den's door** is a tall arched door, planked, set off center with the lantern beside it, not a round door with a knob in its middle. A round door in a grassy mound is a famous fantasy home's look; an arched burrow door keeps the den a den.
+- **Fox tails.** My first tails were thin bands with a round tip and read as cats' tails. Now each is bushy, full in the middle and pointed, with a cream tip.
+- **Rooftop Library.** The pavilion is small (a cap 26 units across), and the pages rise 24 units, not 18. With a wider cap and lower corners it met the Gingerbread Manor at 0.77; now 0.75.
+- **The Goldnose's snout** runs mostly forward and turns up at its BONE tip. My first snout rose steeply from the head and read as an elephant's trunk in flat. Its small round ear sits behind the eyes; beside them it read as goggles.
+- **Grabblepaws** is a pear of a body, wider low down, on small feet. A plain round ball on wide feet was too close to a famous round game hero. Its hands are soft palms with three round fingers each, no claws, nothing BONE, so it never reads as Burrowbelly's spade paws.
+- **Primroses** are a low leafy cushion with a loose cluster of four to six pale flowers of different sizes. My first rosette of narrow outlined leaves was mostly ink at map size, and two flowers side by side on it read as a pair of eyes.
+
+**Colors** (palette.gd; contrast is the lower of normal and deuteranope vision):
+
+| Token | Value | Check |
+|---|---|---|
+| BOOK | `#b0607a` | 3.83 on INK_LINE |
+| FOX, FOX_SILVER | `#d97a3a`, `#cfc6bd` | 5.43 and 9.96 on INK_LINE |
+| ROOF_MOSS (the mound, an existing token) | `#71844a` | 4.05 on INK_LINE |
+| CREATURE_SNOUT (the Goldnose) | `#8c84c4` | 4.91 on INK_LINE; its tip is BONE |
+| CREATURE_SLIP, BOSS_GRAB | `#5fb0c4`, `#5f9fbf` | 6.42 and 5.46 on INK_LINE |
+| CREATURE_GLOSS (the slippery streaks) | `#e6fbff` | 2.31 on the Slippet and 2.72 on Grabblepaws, a detail on the body (2:1) |
+| FLOUR (the hushed bubble) | | 14.54 on INK_LINE |
+| BLOSSOM_TREE, BLOSSOM_TRUNK, BLOSSOM_LEAF | `#eaa6bb`, `#a07a66`, `#8fa65c` | 4.75, 2.43 and 3.42 on the ground (big, outlined: 2:1) |
+| BLOSSOM_TREE_LIGHT, BLOSSOM_PRIMROSE, BLOSSOM_GRASS | `#f6cdd8`, `#f4e6a0`, `#aab58a` | 6.52, 7.42 and 4.28 (small accents: 3:1) |
+| BLOSSOM_TREE_SHADE | `#cf8aa1` | the crown's lower edge, a detail inside its outline |
+
+The creature colors are cool (lilac to teal), the tower colors warm, as the test checks.
+
+**The ground, judged.** Blossomvale's dusky mauve (`#4d444c`, light patches `#736972`) stays as part one set it. Every ground pair reaches 3:1 for a deuteranope too: the road on the ground 5.90 and on a light patch 3.32, its border 3.48, an empty spot 5.52, a flyer's line 8.49, cottage walls 7.31, ink outlines on a light patch 3.19 (the lowest), and text 7.91.
+
+**Blossomvale's scenery.** One round blossom tree, or two smaller ones, on a short upright trunk that forks into the crown: a scalloped pink crown about as wide as tall with a darker lower edge, light blossom dots, and a few petals falling beside the trunk. Low primrose cushions with a drift of fallen petals. Grass tufts and fallen petals as fillers. The test holds the shape apart from Heatherfold, Tenfords and Breezy Downs (11.2, 11.3): every tree's trunk stands upright (under 5 degrees), its crown is between 0.85 and 1.25 times as wide as tall, centered over the trunk and taller than the trunk. No pale fill is more than 6 units across, so no drift reads as a spot, and no dot has a dark center. The scenery never uses lantern light, walls, timber, roofs, honey, brass, pennant red, or the book and fox colors, and no fill is blue. Trees and primroses keep off cells beside a road; grass and fallen petals may lie there.
+
+**Overlap**, 40 by 40 masks as in 7.3. tests/theme/test_region15.gd holds every look of each new tower against every look of every other tower under 0.80. The closest new pairs: Library and Gingerbread House 0.75 (the Rooftop Library against the Gingerbread Manor), Library and Scarecrow 0.74, Library and Dovecote 0.74, Fox Den and Bakery 0.73 (both at tier 2), Library and Lullaby Bell 0.73. Tier 1 against tier 1: Fox Den and Bakery 0.70, Library and Wishing Well 0.61. Risk 2 of section 15: the Archive against the Barbican is 0.62. Each tower's own looks differ at 0.80 at most (the Library) and 0.79 (the Fox Den). Against stand-ins for region 16's towers, drawn in the test from the rows of 7.2 (a plank coop on legs with a ramp, a clay roof and a bird on the ridge; a young oak with a lobed crown and a plank house to the right), the Library is 0.49 at most and the Fox Den 0.59; the test holds both under 0.75, so E16.0 starts with room. Creatures, every frame against the whole cast at its own size: the Goldnose's closest is the Gnawler at 0.54, the Slippet's the Gnawler at 0.57, Grabblepaws' Old Hayrick at 0.64. The hushed mark against every creature mark by shape alone: 0.68 at most.
+
+**Box.** Every look at tiers 1 to 6, in color and flat, stays in the tower box, and nothing but the pennants goes below the ground line; every creature frame stays in its box, and a Goldnose, a Slippet or Grabblepaws wearing every creature mark at once stays in the mark box. Measured with a display (tests/render/tower_extent.gd), the new towers reach 1.136 of a cell at most (the Leaping Fox) and the worst of all towers stays 1.159 (limit 1.17); the widest new look is 0.512 (the Archive's shelf), the widest of all still 0.539 (limit 0.55).
+
+**Fills.** Every filled shape of the new looks, the three creatures in 4 frames, the hushed mark and the scenery triangulates.
+
+**Unchanged by a pixel:** the older hashes in test_tiers.gd and test_region10 to 14, and a new hash in test_region15.gd of regions 9 to 14: their towers at tiers 1 to 6, their creatures and bosses in 4 frames, their five marks, and their six grounds with features, hilltops and stepping stones.
+
+**For the render engineer** (V15), as section 13 lists: the `hushed` mark from `MARKS` in its slot while `hush_ticks` is above 0 (MapAtlas.add_status_marks() already bakes every mark in `MARKS`, so it joins the sheet with no change; it is bit 14 of a creature's marks); the Library's ring; the fox's pounce, a quick streak from the den to its target in FOX, or FOX_SILVER for the Silver Fox, never red. The Goldnose's own frames lift and dip its snout and Grabblepaws' reach its arms out and back, so a bite can start from the BONE tip and a grab from the near hand.
+
+The sketch sheets, drawn by a throwaway script from the real code, are in `%TEMP%\forkline_e15\`: e15_towers.png (both towers at tiers 1, 2, 3 on both paths, 4, 5 and 6, in color and flat), e15_creatures.png (the three in 4 frames, flat, at 96 and 48 px a cell, the hushed mark alone and every creature mark at once on a Goldnose, a Slippet, a Scamp and Grabblepaws), e15_map.png (Blossomvale beside Tenfords and Breezy Downs on the same map, with the new towers, creatures, a hushed Goldnose and a gate), e15_scenery.png (the three regions' scenery side by side, at 120 px a cell) and e15_true_size.png (154 px and 48 px a cell), each with gray and deuteranope copies.
+
+## 23. Region 16 as built (E16.0)
+
+Steps 1 to 5 of section 13. Region 16 has no map feature of its own, so MapArt and `ROAD_CHARS` do not change. Its one status mark and the Treehouse's growth acorns are in Silhouettes.
+
+**Ids**, under docs/design/EXPANSION2.md, appended to Silhouettes' lists after region 15's so the older ones keep their places:
+
+- `TOWERS`: `rooster_coop` (specs `loud_rooster`, `dawn_chorus`), `treehouse` (specs `mighty_oak`, `acorn_storm`), the last of the 26. Every look of 15.13: tiers 1 and 2, both paths at tiers 3 to 6.
+- `CREATURES`: `fluffle`, size 0.62. `BOSSES`: `old_midnight`, size 1.24. Both walk.
+- `MARKS`: `night`, at the end after `hushed` (index 15). It is drawn in place of the creature, as `dug` is, so it has no slot around a creature and is not in `TOWER_MARKS`.
+- `Silhouettes.draw_growth(canvas, center, size, steps)` and `growth_into()` (contract 15.25).
+- Dawnreach has its own scenery and is off `Palette.PLAIN_GROUNDS`, which is now empty: every region draws its own scenery.
+
+**The Rooster Coop.** A wide plank coop (60 by 25 units) on two short legs, a small lit window, an arched door and a ramp down to the right, under a clay roof. A cream rooster stands on the ridge: one round body and neck in a single outline, a brass plume tail, a comb of three round bumps and a wattle in HEART, a honey beak. The Loud Rooster is bigger (1.3 times) and crows: its comb is 1.6 times taller and its beak open. The Dawn Chorus stands three roosters on the ridge, the middle one a little bigger. The coop never changes. Nothing in it is an arrow, a mast or a cupola, so it stays apart from the Weather Vane (0.50 at most by shape), and the vane draws no comb and no cream bird, as the test checks.
+
+**The Treehouse.** A young oak on a BARK trunk with a root flare and a brace, its crown a lobed OAK shape (seven or nine uneven lobes, a lighter top, a few leaf curls), and a plank house with a clay gable on a platform to the right, poking out of the crown, with a rope ladder down to the ground. The Mighty Oak has a stouter trunk and a broader, taller crown with nine lobes. The Acorn Storm hangs three baskets of acorns low in the crown on the left. The house never changes. Each look moves its crown so that, with the tier steps, it always covers the place where the growth acorns go.
+
+**Growth acorns.** `draw_growth` draws one acorn per step, at most 3, none at 0 or less, over `draw_tower()` with the same center and size. They sit as a small bunch in the left of the crown (tower units, ground at 0: (-36, -74), (-28, -77), (-31, -67)), inside the crown at every look, tiers 1 to 6 on both paths, clear of the house, the baskets and the damage crack, inside the tower box. Each acorn is an ACORN nut under an ACORN_CAP cap with a stem, with a thinner outline so a nut this small keeps its color. They read by count, never by color.
+
+**The Fluffle.** A small round lilac body on two feet, with a short neck up to a big round pale dandelion clock (50 units across) with a soft scalloped edge and fine radiating seed lines. Its eyes are on the body, never in the clock. The clock floats up and down over 4 frames and two loose seeds drift beside it.
+
+**Old Midnight.** A big shaggy four legged night beast: a wide fuzzy night blue body with plain round cream dots in its coat (round fills, never four point sparkles), four short thick legs, a soft head held low in front with a round muzzle, twig antlers with side shoots in BOSS_MIDNIGHT_TWIG, sleepy pale eyes under heavy lids, and a tail arching up over its back to a soft round tuft in the Fluffle's own pale. No teeth, no claws. The tuft sways and the legs lift in turn.
+
+**The mark.** `night`, in place of Old Midnight while it is cloaked: a scalloped NIGHT_CLOUD cloud about as wide as the boss, its foot on the feet line, a pale MOON rim inside its ink outline, two pale eyes and five small MOON dots. Its bumps swell a little over 4 frames. Against every other creature mark, drawn over the same box: 0.24 at most.
+
+**Changes from the plan above**, all mine:
+
+- **The rooster's tail is BRASS, not ink.** An ink tail vanished into the outline and into the dark grounds; the brass plume reads at 48 dp. Brass on the coop is only the tails on the ridge, never an arrow.
+- **The comb** is three round bumps, not points. Pointed, it read as a crown or a flame at map size.
+- **The Fluffle's eyes are on its body**, not in the clock: eyes in a pale disc read as a face on a sun or a clock. Its clock has a soft scalloped edge; a zigzag edge read as a starburst or a sparkle.
+- **Old Midnight** is low and shaggy with short legs and its head low in front. My first one, tall on column legs with its head up, read as a deer or a llama and looked stiff.
+- **Acorns are at most 3**, as the contract says, in a fixed bunch. Growth can reach 50% (5 steps of 10%); see the suggestion in my report.
+- **Stooks are tied sheaves**, an hourglass with a band at the waist and a bushy head of gold tipped ears, not tents. A tent shape read as a tower roof or a pennant.
+- **Poppies have no dark centers.** A dark center in a red cup read as an eye.
+- **Dawnreach's dawn gold** is in the stooks and the grass tips (section 11.5), not the ground.
+- **No `ROAD_CHARS` change.** Region 16 has no map feature.
+
+**Colors** (palette.gd; contrast is the lower of normal and deuteranope vision):
+
+| Token | Value | Check |
+|---|---|---|
+| OAK, OAK_LIGHT | `#6f8a3f`, `#8fa653` | 4.25 and 6.15 on INK_LINE |
+| ACORN, ACORN_CAP | `#d9a65e`, `#8f6a3e` | 7.64 and 3.43 on INK_LINE; the acorn 1.78 on the crown, an outlined fill |
+| Rooster: PLASTER, HEART, BRASS (existing tokens) | | 13.11, 5.39 and 7.38 on INK_LINE |
+| CREATURE_FLUFF, CREATURE_FLUFF_HEAD | `#8ea0d8`, `#e4eaff` | 6.35 and 13.89 on INK_LINE; the clock 2.14 on the body |
+| BOSS_MIDNIGHT, BOSS_MIDNIGHT_TWIG | `#5a68ab`, `#aaa6d4` | 3.09 and 7.22 on INK_LINE |
+| NIGHT_CLOUD (the night mark) | `#2c2f5a` | 7.98 on Dawnreach's road, 7.37 on the darkest road of any ground; its MOON rim 11.24 and eyes 12.33 on it |
+| DAWN_STOOK, DAWN_POPPY_LEAF | `#d8b264`, `#7f9a55` | 5.02 and 3.19 on the ground (big, outlined: 2:1) |
+| DAWN_POPPY, DAWN_GRASS, DAWN_GRASS_TIP, DAWN_STOOK_SHADE | `#f0705a`, `#8aa77f`, `#f2c14e`, `#b8914c` | 3.44, 3.80, 6.00 and 3.45 (small accents: 3:1) |
+| DAWN_STOOK_BAND | `#7d6040` | 2.89 on the stook, a detail inside its outline |
+
+The creature colors and the night cloud are cool (lilac to night blue), the tower and scenery colors warm, as the test checks. The stook band is not ACORN_CAP's brown, so no scenery uses a tower color.
+
+**The ground, judged.** Dawnreach's deep blue night fields (`#2a4556`, light patches `#516f84`) stay as part one set them. Every ground pair reaches 3:1 for a deuteranope too: the road on the ground 6.36 and on a light patch 3.35, its border 3.48, an empty spot 5.95, a flyer's line 9.15, cottage walls 7.88, a bridge deck on the road 3.12, ink outlines on a light patch 3.06 (the lowest), and text 8.53.
+
+**Dawnreach's scenery.** Gold hay stooks in pairs, leaning a little toward each other, each an upright sheaf at least 1.7 times as tall as wide, tied at the waist with a dark band, its head a bush of ears with gold tips. Low poppy patches, a feathery leaf clump at least twice as wide as tall with three to five red cups on thin stems and a nodding bud. Gold tipped grass tufts and, away from roads, now and then a fallen petal, as fillers. No tree at all, no round crown and no fill over 14 units both ways but the stooks, so nothing reads as the Treehouse (11.2). No pale fill over 6 units, no blue, no filled triangle. The scenery never uses lantern light, walls, timber, roofs, honey, brass, thatch, pennant red, Russet Orchards' hay, or the oak and acorn colors. Stooks and poppies keep off cells beside a road; grass may stand there.
+
+**Overlap**, 40 by 40 masks as in 7.3. tests/theme/test_region16.gd holds every look of each new tower against every look of every other tower under 0.80. The closest new pairs: Rooster Coop and Firework Tower 0.76, Rooster Coop and Lullaby Bell 0.75, Treehouse and Dovecote 0.74, Rooster Coop and Bramble Cottage 0.73, Rooster Coop and Gatehouse 0.73. Tier 1 against tier 1: Rooster Coop and Firework Tower 0.65, Lullaby Bell 0.60, Gingerbread House 0.60. Rooster Coop and Weather Vane: 0.50 at most. Each tower's own looks differ at 0.83 at most (the Rooster Coop) and 0.81 (the Treehouse). test_region15.gd now uses the real looks instead of its stand-ins: the Library meets them at 0.70 at most and the Fox Den at 0.68, both under its 0.75. Creatures, every frame against the whole cast at its own size: the Fluffle's closest is the Popthorn at 0.65, Old Midnight's the Cragback at 0.65. From the other side, the Stiltwalker's closest is now the Fluffle at 0.79 (test_region13.gd, under 0.80): see risks below.
+
+**Box.** Every look at tiers 1 to 6, in color and flat, stays in the tower box, and nothing but the pennants goes below the ground line; every creature frame stays in its box and both walkers stand on their feet line. Measured with a display (tests/render/tower_extent.gd), the new towers reach 1.128 of a cell at most (the Loud Rooster) and the worst of all towers stays 1.159 (limit 1.17); the widest new look is 0.531 (the Mighty Oak), the widest of all still 0.539 (limit 0.55).
+
+**Fills.** Every filled shape of the new looks at tiers 1 to 6, the two creatures in 4 frames, the night mark in 4 frames, the growth acorns and the scenery triangulates.
+
+**Unchanged by a pixel:** the older hashes in test_tiers.gd and test_region10 to 15, and a new hash in test_region16.gd of regions 9 to 15: their towers at tiers 1 to 6, their creatures and bosses in 4 frames, their six marks, and their seven grounds with features, hilltops and stepping stones.
+
+**Risks.** The Stiltwalker meets the Fluffle at 0.79 in its own test: a tall thin figure with a big top. It passes, and the two never look alike in color (a stilted walker against a pale dandelion clock), but a future change to either should watch that pair.
+
+**For the render engineer** (V16), as section 13 lists: draw `night` from `MARKS` in place of Old Midnight while it is cloaked, as `dug` is drawn for a digger (MapAtlas.add_status_marks() bakes every mark in `MARKS` but `dug`; `night` should be baked like `dug` or drawn live, at Old Midnight's size from `enemy_size()`, never at a creature mark's slot); `draw_growth(canvas, center, cell, steps)` over each Treehouse with `steps` = growth / growth_step, after draw_tower() and before the damage marks; acorn shots in ACORN with an ACORN_CAP cap; a creature the rooster sends home hops off with a small puff and reappears at its entrance; a soft puff of pale seeds (CREATURE_FLUFF_HEAD) when a Fluffle fluffs back to full health, and when Old Midnight's Fluffles appear at its spot. Its stomp uses the tower damage effects already in place.
+
+**For the audio engineer:** a short cozy crow for the Rooster Coop (a bigger one for the Loud Rooster, a three voice one for the Dawn Chorus), a soft acorn pop, and a feathery puff when a Fluffle fluffs back to full health or Old Midnight calls Fluffles. Never a scream.
+
+The sketch sheets, drawn by a throwaway script from the real code, are in `%TEMP%\forkline_e16\`: e16_towers.png (both towers at tiers 1, 2, 3 on both paths, 4, 5 and 6, in color and flat, beside the Weather Vane), e16_creatures.png (the Fluffle and Old Midnight in 4 frames and flat, the night mark in 4 frames, and the new creatures beside the cast at map size), e16_map.png (Dawnreach beside Blossomvale and Breezy Downs on the same map, with the new towers, creatures, the night cloud and a gate) and e16_true.png (154 px and 64 px a cell), each with gray and deuteranope copies.

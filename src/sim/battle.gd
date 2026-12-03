@@ -13,7 +13,9 @@ extends RefCounted
 ## 8). Twist, card and risk effects (contract 2.8) come in through create() and add_effects().
 ## Since A13: tiers 4 to 6, tower damage with knock-outs and repairs, and the level score
 ## (docs/ARCHITECTURE.md 15.2, 15.5, 15.6); and from region 9 on (A13c, 15.22), the Firefly
-## Jar's jumps and the Tinker's Shed, the first support kind and beat tower.
+## Jar's jumps and the Tinker's Shed, the first support kind and beat tower; from region 10,
+## hilltops, the Lighthouse's build up, the Gingerbread House (kind decoy) with decoys first
+## and thorns, and cloaks (15.20, 15.22).
 
 enum Phase { BUILD, WAVE, WON, LOST }
 const FORMAT: int = 1
@@ -63,6 +65,10 @@ const MAX_HEALERS: int = 40
 const MAX_WAKERS: int = 40
 ## The ids one heal event lists: the first in id order. The map marks at most 6.
 const HEAL_EVENT_IDS: int = 6
+## What a hilltop adds to a tower's reach, in hundredths of a tile (docs/ARCHITECTURE.md
+## 15.20, RULES 3.10): a RULES number no balance pass tunes, so not in rules.json.
+const HILLTOP_REACH: int = 50
+const NO_CELL: Vector2i = Vector2i(-1, -1)
 const MAX_LIVES: int = 1000000
 const ID_CEILING: int = 2147483648                     # 2^31
 const BIG: int = 1000000000
@@ -150,6 +156,9 @@ var _has_stumps: bool = false                          # the map has twin steps
 var _reach_features: bool = false                      # tunnels or stumps: walkers can be out of reach
 var _has_rings: bool = false                          # a working Bell or Scarecrow stands
 var _has_beats: bool = false                          # a working beat tower stands: a Tinker's Shed (15.22)
+var _keeps_on: bool = false                            # some keep lamp's build up may be fading (15.22)
+var _owing: Array[EnemyState] = []                     # creatures that owe thorns this tick, in id order (15.22)
+var _cloakers: int = 0                                 # creatures with a cloak, on the map (15.22)
 # Tower damage (docs/ARCHITECTURE.md 15.5): the level's switch, and the creatures with a
 # tower attack, in id order. Without the switch the list stays empty and nothing of 15.5 runs.
 var _damage: bool = false
@@ -304,6 +313,7 @@ func step() -> void:
 		_beat_step()
 	_move_step()
 	if phase == Phase.LOST:
+		_drop_thorns()
 		tick += 1
 		return
 	_tower_step(true)
@@ -373,9 +383,10 @@ func upgrade_tower(cell: Vector2i, spec: int = -1) -> StringName:
 	_pay(tower, price)
 	tower.tier += 1
 	tower.spec = next_spec
-	var old_max: int = tower.stats.health
+	var old_stats: TowerStats = tower.stats
 	_refresh_tower(tower)
-	_keep_damage(tower, old_max)
+	_keep_damage(tower, old_stats.health)
+	_fit_build(tower, old_stats)
 	# 5.2: the timer keeps running but never stays above the new reload.
 	tower.reload = mini(tower.reload, tower.stats.reload_ms * 100)
 	_refresh_boosts()
@@ -640,7 +651,7 @@ func build_options(cell: Vector2i) -> Array[Dictionary]:
 	if level.kind_at(cell) != LevelData.Kind.SPOT or tower_at(cell) != null:
 		return out
 	for type: StringName in _offered_list():
-		var stats: TowerStats = _tower_stats(type, 1, -1)
+		var stats: TowerStats = _tower_stats(type, 1, -1, cell)   # the reach counts a hilltop (15.20)
 		out.append({"tower": type, "cost": stats.cost, "affordable": gold >= stats.cost, "numbers": stats.numbers()})
 	return out
 
@@ -661,6 +672,7 @@ func tower_numbers(cell: Vector2i) -> Dictionary:
 	numbers["health"] = tower.health
 	numbers["repair"] = _repair_price(tower)
 	numbers["knocked_out"] = tower.knocked_out
+	numbers["build"] = tower.build                      # 15.23: the build up now, 0 without one
 	return numbers
 
 
@@ -679,7 +691,7 @@ func upgrade_options(cell: Vector2i) -> Array[Dictionary]:
 		specs.append(-1)
 	var before: Dictionary = tower.stats.numbers()
 	for spec: int in specs:
-		var after: TowerStats = _tower_stats(tower.type, tower.tier + 1, _next_spec(tower, spec))
+		var after: TowerStats = _tower_stats(tower.type, tower.tier + 1, _next_spec(tower, spec), cell)
 		var refusal: StringName = &"over" if _over() else _upgrade_refusal(tower, spec)
 		out.append({"spec": spec, "cost": after.cost, "refusal": refusal, "before": before, "after": after.numbers()})
 	return out
@@ -987,7 +999,8 @@ func _begin_release(source: EnemyState, type: StringName, count: int, gap: int, 
 
 ## Step 2 (8.1, docs/ARCHITECTURE.md 14.5). (a) Per creature in id order: bubbles, slows,
 ## heals, break timers. (b) Per creature in id order: regrow, nap and dig, then the fright
-## and low timers. (c) Per tower in spot order: doze timers. (d) Per creature in id order:
+## and low timers. (c) Per tower in spot order: doze timers, then a keep lamp's build_idle
+## (15.22). (d) Per creature in id order:
 ## yawns. (e) Wake. Bubble, slow, fright and low timers change only their own creature and
 ## send nothing, and heals and breaks read none of them but a breaker's own slow, so each
 ## runs as its own pass with the same results and events. A pass over a list holds only
@@ -1032,6 +1045,8 @@ func _timer_step() -> void:
 		_status_timers()
 	if _dozes_on:
 		_doze_timers()
+	if _keeps_on:
+		_keep_timers()
 	for enemy: EnemyState in _yawners:
 		if enemy.yawn_at <= tick:
 			_yawn(enemy)
@@ -1076,8 +1091,11 @@ func _attack_out_of_reach(enemy: EnemyState) -> bool:
 
 ## 15.5: the working towers whose cell centers are within reach of the creature's center,
 ## compared squared. `nearest`: the nearest, a tie to spot order. `costly`: the most gold
-## paid in, then the nearer, then spot order. `all`: every one, in spot order. An attack
-## with no tower in reach does nothing. Damage never scales with strength.
+## paid in, then the nearer, then spot order. `all`: every one, in spot order. A `nearest`
+## or `costly` pick takes a working decoy within reach first: the nearest one, a tie to spot
+## order. An attack with no tower in reach does nothing. Damage never scales with strength.
+## Each hit on a decoy with thorns, the one that knocks it out included, makes the
+## attacker owe them (15.22).
 func _attack(enemy: EnemyState, attack: Dictionary) -> void:
 	var reach: int = int(attack["reach"]) * 200
 	var reach_sq: int = reach * reach
@@ -1087,6 +1105,8 @@ func _attack(enemy: EnemyState, attack: Dictionary) -> void:
 	var best: TowerState = null
 	var best_sq: int = 0
 	var best_paid: int = 0
+	var decoy: TowerState = null
+	var decoy_sq: int = 0
 	for tower: TowerState in towers:
 		if tower.knocked_out:
 			continue
@@ -1096,6 +1116,11 @@ func _attack(enemy: EnemyState, attack: Dictionary) -> void:
 			continue
 		if pick == &"all":
 			picked.append(tower)
+			continue
+		if tower.kind == &"decoy":
+			if decoy == null or dist_sq < decoy_sq:
+				decoy = tower
+				decoy_sq = dist_sq
 			continue
 		var paid: int = tower.spent_now + tower.spent_before
 		var better: bool = best == null
@@ -1107,10 +1132,17 @@ func _attack(enemy: EnemyState, attack: Dictionary) -> void:
 			best = tower
 			best_sq = dist_sq
 			best_paid = paid
-	if best != null:
+	if decoy != null:
+		picked.append(decoy)
+	elif best != null:
 		picked.append(best)
 	for tower: TowerState in picked:
+		var thorns: int = tower.stats.thorns
 		_hurt(tower, enemy, damage)
+		if thorns > 0:
+			if enemy.thorns == 0:
+				_owing.append(enemy)
+			enemy.thorns += thorns
 
 
 ## One hit on a working tower: its damage off the tower's health, never below 0. At 0 the
@@ -1123,6 +1155,10 @@ func _hurt(tower: TowerState, enemy: EnemyState, damage: int) -> void:
 	if tower.health > 0:
 		return
 	tower.knocked_out = true
+	# It loses what it built up (15.5, 15.22).
+	tower.build = 0
+	tower.build_id = -1
+	tower.build_idle = 0
 	_emit({"kind": &"knocked_out", "cell": tower.cell, "tower": tower.type})
 	_refresh_boosts()
 
@@ -1135,6 +1171,20 @@ func _doze_timers() -> void:
 			tower.doze_ticks -= 1
 			dozing = dozing or tower.doze_ticks > 0
 	_dozes_on = dozing
+
+
+## 15.22, step 2(c): each keep lamp's build_idle above 0 runs down by 1, and at 0 its build
+## up fades to 0.
+func _keep_timers() -> void:
+	var on: bool = false
+	for tower: TowerState in towers:
+		if tower.build_idle > 0:
+			tower.build_idle -= 1
+			if tower.build_idle == 0:
+				tower.build = 0
+			else:
+				on = true
+	_keeps_on = on
 
 
 ## RULES 6.2, Yawn: every attacking tower whose center is within the yawn's reach of the
@@ -1540,10 +1590,13 @@ static func _is_twin_step(enemy: EnemyState) -> bool:
 	return absi(gap.x) + absi(gap.y) > 1
 
 
-## Step 5: hiding first, then attacking towers in spot order. Hits land at once (5.2,
-## 8.2 to 8.6). Out of reach and hidden are worked out every tick they can be on. With
-## neither, in a tick (`reuse`), the bucket waits for the first tower that is ready.
+## Step 5: owed thorns (15.22), then hiding, then attacking towers in spot order. Hits land
+## at once (5.2, 8.2 to 8.6). Out of reach and hidden are worked out every tick they can be
+## on. With neither, in a tick (`reuse`), the bucket waits for the first tower that is
+## ready. Cloaks are checked as each tower aims (_pick_targets).
 func _tower_step(reuse: bool = false) -> void:
+	if not _owing.is_empty():
+		_land_thorns()
 	var bucketed: bool = false
 	if not reuse or _reach_features or not _misters.is_empty() or _hidden_set:
 		_bucket(true)
@@ -1573,16 +1626,105 @@ func _tower_step(reuse: bool = false) -> void:
 		if stats.jumps > 0:
 			_chain_shot(tower, stats, picks[0])
 			continue
+		# 15.22: a Lighthouse adds its build up before the Bakery bonus. It has one target
+		# and no splash (15.21).
+		var bonus: int = tower.got_damage
+		if stats.build_step > 0:
+			bonus += _build_up(tower, stats, enemies[picks[0]].id)
 		_fired(tower, picks)
 		for index: int in picks:
 			var target: EnemyState = enemies[index]
 			if target.health <= 0:
 				continue                               # already defeated by this shot's splash
 			if stats.splash <= 0:
-				_hit(index, stats, tower.got_damage)
+				_hit(index, stats, bonus)
 				continue
 			for victim: int in _splash_victims(target.pos, stats):
-				_hit(victim, stats, tower.got_damage)
+				_hit(victim, stats, bonus)
+
+
+## docs/ARCHITECTURE.md 15.22, Build up (the Lighthouse), for a hit on the creature with
+## this id: the hit continues the build up when the tower has a keep and its build_idle is
+## above 0, or has none and the creature is build_id. A continuing hit first raises build by
+## build_step, up to build_max; any other hit sets it to 0. Then build_id becomes the
+## creature (no keep) or build_idle the keep time (keep). Returns what the hit adds. A hit a
+## bubble blocks still counts: it is a hit on that creature.
+func _build_up(tower: TowerState, stats: TowerStats, id: int) -> int:
+	var keep: bool = stats.build_keep_ms > 0
+	var going: bool = tower.build_idle > 0 if keep else tower.build_id == id
+	if going:
+		tower.build = mini(tower.build + stats.build_step, stats.build_max)
+	else:
+		tower.build = 0
+	if keep:
+		tower.build_idle = stats.build_keep_ms / Sim.MS_PER_TICK
+		_keeps_on = true
+	else:
+		tower.build_id = id
+	return tower.build
+
+
+## A tower's build up after its stats changed (an upgrade or a card; 15.22): kept, at most
+## the new build_max. The step onto a keep path sets build_id to -1, and build_idle to the
+## keep time when anything is built; a keep path keeps its time, at most the new keep. A
+## step off a keep, which no data has, starts again at 0.
+func _fit_build(tower: TowerState, old: TowerStats) -> void:
+	var stats: TowerStats = tower.stats
+	if stats.build_step <= 0:
+		tower.build = 0
+		tower.build_id = -1
+		tower.build_idle = 0
+		return
+	tower.build = mini(tower.build, stats.build_max)
+	if stats.build_keep_ms > 0:
+		var most: int = stats.build_keep_ms / Sim.MS_PER_TICK
+		if old.build_keep_ms <= 0:
+			tower.build_id = -1
+			tower.build_idle = most if tower.build > 0 else 0
+		else:
+			tower.build_idle = mini(tower.build_idle, most)
+		_keeps_on = _keeps_on or tower.build_idle > 0
+	elif old.build_keep_ms > 0:
+		tower.build = 0
+		tower.build_id = -1
+		tower.build_idle = 0
+
+
+## 15.22: thorns owed this tick land at the start of the towers step, in creature id
+## order, as one hit of each creature's sum. They are lost when it has left the map, cannot
+## be hit (out of reach or napping), or (from S22) is slippery.
+func _land_thorns() -> void:
+	for enemy: EnemyState in _owing:
+		var owed: int = enemy.thorns
+		enemy.thorns = 0
+		if enemy.health <= 0 or enemy.nap_ticks > 0 or _attack_out_of_reach(enemy):
+			continue
+		_emit({"kind": &"thorns", "id": enemy.id, "enemy": enemy.type, "pos": enemy.pos})
+		_strike(enemy, owed)
+	_owing.clear()
+
+
+## A tick that ends before its towers step (the battle is lost) owes nothing after it.
+func _drop_thorns() -> void:
+	for enemy: EnemyState in _owing:
+		enemy.thorns = 0
+	_owing.clear()
+
+
+## One hit of `damage` that is not a tower's (8.3): a bubble pops and blocks it; else armor,
+## then fright. No slow, lure or Bakery bonus.
+func _strike(enemy: EnemyState, damage: int) -> void:
+	if enemy.bubble:
+		enemy.bubble = false
+		enemy.bubble_ticks = catalog.rules.bubble_ms / Sim.MS_PER_TICK
+		_emit({"kind": &"popped", "id": enemy.id})
+		return
+	var taken: int = maxi(1, damage - enemy.armor)
+	if enemy.fright_pct > 0:
+		taken = Sim.pct_half_up(taken, 100 + enemy.fright_pct)
+	enemy.health -= taken
+	if enemy.health <= 0:
+		_downed = true
 
 
 ## 5.2: a shot adds the reload time, and at most one shot a tick, so a timer still below
@@ -1985,8 +2127,10 @@ func _work_out_mist() -> bool:
 
 ## Up to `targets` different creatures in reach that can be aimed at, in the tower's aim
 ## order (8.2). Low flyers count for a tower that hits walkers (5.15). Hidden creatures
-## are left out (6.2). A dazzling creature among them is the first target (6.2, Dazzle);
-## for a lure that comes before its rule of flyers that are not low first.
+## are left out (6.2), and so are cloaked ones whose cloak does not reach the tower's
+## center (15.22; checked only for a cloaked creature already in reach). A dazzling
+## creature among them is the first target (6.2, Dazzle); for a lure that comes before its
+## rule of flyers that are not low first.
 func _pick_targets(tower: TowerState, stats: TowerStats) -> Array[int]:
 	var reach: int = stats.reach * 200
 	var reach_sq: int = reach * reach
@@ -1996,6 +2140,7 @@ func _pick_targets(tower: TowerState, stats: TowerStats) -> Array[int]:
 	var hiding: bool = _hidden_set
 	var dazzle: bool = not _dazzlers.is_empty()
 	var dazzled: bool = false
+	var cloaks: bool = _cloakers > 0
 	if stats.hits_ground:
 		for cell: int in tower.near_cells:
 			var next: int = _head[cell]
@@ -2006,7 +2151,8 @@ func _pick_targets(tower: TowerState, stats: TowerStats) -> Array[int]:
 				if enemy.health <= 0 or (hiding and enemy.hidden):
 					continue
 				var d: Vector2i = enemy.pos - center
-				if d.x * d.x + d.y * d.y <= reach_sq:
+				var dist_sq: int = d.x * d.x + d.y * d.y
+				if dist_sq <= reach_sq and not (cloaks and enemy.cloak_sq > 0 and dist_sq > enemy.cloak_sq):
 					found.append(i)
 					# _to_go() for a walker, inlined: this loop is the hottest in the sim.
 					var dist: PackedInt32Array = _free_dist if enemy.breaker else _dist
@@ -2018,7 +2164,8 @@ func _pick_targets(tower: TowerState, stats: TowerStats) -> Array[int]:
 		if enemy.health <= 0 or (hiding and enemy.hidden):
 			continue
 		var d: Vector2i = enemy.pos - center
-		if d.x * d.x + d.y * d.y <= reach_sq:
+		var dist_sq: int = d.x * d.x + d.y * d.y
+		if dist_sq <= reach_sq and not (cloaks and enemy.cloak_sq > 0 and dist_sq > enemy.cloak_sq):
 			found.append(i)
 			to_go.append(enemy.fly_length - enemy.flown)
 			if dazzle and enemy.dazzle:
@@ -2198,9 +2345,10 @@ func _fold() -> void:
 func _effects_changed() -> void:
 	_fold()
 	for tower: TowerState in towers:
-		var old_max: int = tower.stats.health
+		var old_stats: TowerStats = tower.stats
 		_refresh_tower(tower)
-		_keep_damage(tower, old_max)
+		_keep_damage(tower, old_stats.health)
+		_fit_build(tower, old_stats)
 		if tower.kind == &"attack" or tower.kind == &"mend":
 			tower.reload = mini(tower.reload, tower.stats.reload_ms * 100)
 	_refresh_boosts()
@@ -2208,14 +2356,22 @@ func _effects_changed() -> void:
 		_derive(enemy)
 
 
-## A tower's own stats with card effects (2.8). Without card effects, the catalog's.
-func _tower_stats(type: StringName, tier: int, spec: int) -> TowerStats:
+## A tower's own stats with card effects (2.8), and on a hilltop cell its reach bonus when
+## it has a reach (docs/ARCHITECTURE.md 15.20). Without either, the catalog's. The cache
+## key holds the hilltop, so a tower type's stats on a plain spot and on a hilltop differ.
+func _tower_stats(type: StringName, tier: int, spec: int, cell: Vector2i = NO_CELL) -> TowerStats:
 	var base: TowerStats = catalog.tower(type).stats(tier, spec)
-	if card_effects.is_empty() or base == null:
+	if base == null:
 		return base
-	var key: String = "%s:%d:%d" % [type, tier, spec]
+	var hill: bool = base.reach > 0 and level.is_hilltop(cell)
+	if card_effects.is_empty() and not hill:
+		return base
+	var key: String = "%s:%d:%d:%d" % [type, tier, spec, 1 if hill else 0]
 	if not _stat_cache.has(key):
-		_stat_cache[key] = Modifiers.tower_stats(base, type, card_effects, tier == 1)
+		var out: TowerStats = base.copy() if card_effects.is_empty() else Modifiers.tower_stats(base, type, card_effects, tier == 1)
+		if hill:
+			out.reach += HILLTOP_REACH
+		_stat_cache[key] = out
 	return _stat_cache[key]
 
 
@@ -2436,7 +2592,7 @@ func _sell_value(tower: TowerState) -> int:
 ## A tower's kind, stats with card effects and reach cells.
 func _refresh_tower(tower: TowerState) -> void:
 	tower.kind = catalog.tower(tower.type).kind
-	tower.stats = _tower_stats(tower.type, tower.tier, tower.spec)
+	tower.stats = _tower_stats(tower.type, tower.tier, tower.spec, tower.cell)
 	_refresh_reach(tower)
 
 
@@ -2672,6 +2828,8 @@ func _derive(enemy: EnemyState) -> void:
 	enemy.yawns = data.yawn_ms > 0
 	enemy.blinks = data.blink_ms > 0
 	enemy.wakes = data.wake_reach > 0
+	var cloak: int = data.cloak * 200
+	enemy.cloak_sq = cloak * cloak
 
 
 ## A flyer flies straight from `start` to the base center (6.5).
@@ -2721,6 +2879,8 @@ func _track(enemy: EnemyState) -> void:
 		_wakers.append(enemy)
 	if enemy.blinks:
 		_blinkers += 1
+	if enemy.cloak_sq > 0:
+		_cloakers += 1
 	if _damage and not data.tower_attack.is_empty():
 		_attackers.append(enemy)
 
@@ -2760,6 +2920,8 @@ func _compact() -> void:
 			_diggers -= 1
 		if enemy.blinks:
 			_blinkers -= 1
+		if enemy.cloak_sq > 0:
+			_cloakers -= 1
 	enemies = kept
 	if not _watched.is_empty():
 		_watched = _alive(_watched)
@@ -2856,6 +3018,14 @@ func to_data() -> Dictionary:
 		}
 		if _damage:
 			tower_item["health"] = tower.health          # 15.5: only with tower damage
+		# 15.23: a Lighthouse's build up, each key only when it is not 0 (build_id not -1),
+		# so every other tower, and a lamp that built nothing, saves as before.
+		if tower.build != 0:
+			tower_item["build"] = tower.build
+		if tower.build_id != -1:
+			tower_item["build_id"] = tower.build_id
+		if tower.build_idle != 0:
+			tower_item["build_idle"] = tower.build_idle
 		tower_out.append(tower_item)
 	var enemy_out: Array = []
 	for enemy: EnemyState in enemies:
@@ -3019,6 +3189,9 @@ func _load(data: Variant, stats: Catalog, chk: DataCheck) -> bool:
 		chk.fail("gates", "seal every road")
 	_load_towers(top["towers"], chk)
 	_next_id = chk.integer(top, "next_id", "", 0, ID_CEILING)
+	for tower: TowerState in towers:
+		if tower.build_id >= _next_id:
+			chk.fail("towers", "a build up belongs to a creature that has appeared")
 	_load_enemies(top["enemies"], chk)
 	_load_releases(top["releases"], chk)
 	_check_crowd(chk)
@@ -3126,8 +3299,9 @@ func _load_towers(data: Variant, chk: DataCheck) -> void:
 		# 15.5: health is required with tower damage and refused without it.
 		if _damage:
 			keys.append("health")
-		# 14.7: doze_ticks is optional, 0 when missing, so older saves load.
-		if not chk.object(list[i], path, keys, ["doze_ticks"]) or not chk.ok():
+		# 14.7: doze_ticks is optional, 0 when missing, so older saves load. 15.23: so are the
+		# three build up keys, checked against the tower below.
+		if not chk.object(list[i], path, keys, ["doze_ticks", "build", "build_id", "build_idle"]) or not chk.ok():
 			return
 		var item: Dictionary = list[i]
 		var tower: TowerState = TowerState.new()
@@ -3167,7 +3341,30 @@ func _load_towers(data: Variant, chk: DataCheck) -> void:
 		if _damage:
 			tower.health = chk.integer(item, "health", path, 0, tower.stats.health)
 			tower.knocked_out = tower.health == 0
+		_load_build(tower, item, path, chk)
 		towers.append(tower)
+
+
+## 15.23: a Lighthouse's build up, on towers with build_step only: build 0 to build_max;
+## build_id -1 to 2^31 - 1, only without a keep (below next_id, checked once it is read);
+## build_idle 0 to the keep time, only with one. As play leaves them: anything built
+## belongs to a creature (no keep) or is still fading (keep), and a knocked out tower has
+## built nothing.
+func _load_build(tower: TowerState, item: Dictionary, path: String, chk: DataCheck) -> void:
+	var stats: TowerStats = tower.stats
+	var keep: bool = stats.build_keep_ms > 0
+	for key: String in ["build", "build_id", "build_idle"]:
+		if item.has(key) and (stats.build_step <= 0 or (key == "build_id" and keep) or (key == "build_idle" and not keep)):
+			chk.fail(path + "." + key, "is not a key of this tower")
+			return
+	tower.build = chk.integer(item, "build", path, 0, stats.build_max)
+	tower.build_id = chk.integer(item, "build_id", path, -1, ID_CEILING - 1, 1, -1)
+	tower.build_idle = chk.integer(item, "build_idle", path, 0, stats.build_keep_ms / Sim.MS_PER_TICK)
+	if tower.build > 0 and ((keep and tower.build_idle == 0) or (not keep and tower.build_id < 0)):
+		chk.fail(path + ".build", "a build up belongs to a creature, or is still fading")
+	if tower.knocked_out and (tower.build != 0 or tower.build_id != -1 or tower.build_idle != 0):
+		chk.fail(path + ".build", "a knocked out tower has built nothing")
+	_keeps_on = _keeps_on or tower.build_idle > 0
 
 
 func _load_enemies(data: Variant, chk: DataCheck) -> void:

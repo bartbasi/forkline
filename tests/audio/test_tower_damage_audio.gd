@@ -25,7 +25,7 @@ func after_each() -> void:
 func _event(kind: StringName, cell: Vector2i = Vector2i(2, 3)) -> Dictionary:
 	match kind:
 		&"tower_hit":
-			return {"kind": kind, "cell": cell, "id": 4, "enemy": &"goldnose", "damage": 5, "health": 95}
+			return {"kind": kind, "cell": cell, "id": 4, "enemy": &"scamp", "damage": 5, "health": 95}
 		&"knocked_out":
 			return {"kind": kind, "cell": cell, "tower": &"sling_post"}
 	return {"kind": kind, "cell": cell, "tower": &"sling_post", "gold": 20}

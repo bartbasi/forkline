@@ -265,7 +265,7 @@ static func tower_stats(base: TowerStats, tower: StringName, effects: Array[Dict
 		elif effect["type"] == "cost_add":
 			out.cost += int(effect["build"]) if first_step else int(effect["upgrade"])
 	out.cost = maxi(out.cost, 10)                      # 2.8: never below 10
-	out.reach = maxi(out.reach, 1)
+	out.reach = maxi(out.reach, 1) if base.reach > 0 else 0      # 15.21: a decoy keeps no reach
 	out.reload_ms = maxi(out.reload_ms, Sim.MS_PER_TICK)
 	out.damage = maxi(out.damage, 1 if base.damage > 0 else 0)
 	out.splash = maxi(out.splash, 0)
@@ -276,10 +276,11 @@ static func tower_stats(base: TowerStats, tower: StringName, effects: Array[Dict
 	# docs/ARCHITECTURE.md 15.21: at least 1 on a block with health, and 0 on one without.
 	out.health = maxi(out.health, 1) if base.health > 0 else 0
 	# 14.4: pulses, lines and lures have no splash, and pulses and lines one target, so no
-	# card gives them a number the sim never uses. The same for jumps (15.21).
-	if base.pulse or base.line > 0 or base.lure_ms > 0 or base.jumps > 0:
+	# card gives them a number the sim never uses. The same for jumps and build ups (15.21).
+	var one_hit: bool = base.jumps > 0 or base.build_step > 0
+	if base.pulse or base.line > 0 or base.lure_ms > 0 or one_hit:
 		out.splash = 0
-	if base.pulse or base.line > 0 or base.jumps > 0:
+	if base.pulse or base.line > 0 or one_hit:
 		out.targets = 1
 	return out
 

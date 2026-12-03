@@ -70,6 +70,50 @@ static func _grid(rows: Array) -> Dictionary:
 	return {"grid": rows}
 
 
+## The real catalog plus 12 copies of the Sling Post, test_post_1 to test_post_12: 22 tower types.
+static func _wide_catalog() -> Catalog:
+	var files: Array = SimFx.stats_files()
+	var source: Dictionary = {}
+	for item: Dictionary in files[0]["towers"]:
+		if item["id"] == "sling_post":
+			source = item
+	var letters: String = "ABCDEFGHIJKL"
+	for n: int in 12:
+		var copy: Dictionary = source.duplicate(true)
+		copy["id"] = "test_post_%d" % (n + 1)
+		copy["name"] = "Test Post %s" % letters[n]
+		copy["plural"] = "Test Posts %s" % letters[n]
+		for s: int in (copy["specs"] as Array).size():
+			copy["specs"][s]["id"] = "test_post_%d_path_%d" % [n + 1, s + 1]
+		(files[0]["towers"] as Array).append(copy)
+	var problems: PackedStringArray = Catalog.check(files[0], files[1], files[2])
+	if not problems.is_empty():
+		push_error("the wide catalog: %s" % ", ".join(problems))
+	return Catalog.from_data(files[0], files[1], files[2])
+
+
+static func _wide_ids(wide: Catalog) -> Array:
+	var out: Array = []
+	if wide == null:
+		return out
+	for tower_id: StringName in wide.tower_ids():
+		out.append(String(tower_id))
+	return out
+
+
+static func _wide_unlocked(wide: Catalog) -> Dictionary:
+	return {"towers": wide.tower_ids(), "creatures": wide.enemy_ids(), "chars": CustomMap.CHARS, "top_tier": 6}
+
+
+static func _wide_codes(map: CustomMap, wide: Catalog, unlocked_now: Dictionary = {}) -> Array:
+	var out: Array = []
+	if map == null:
+		return ["no map"]
+	for entry: Dictionary in map.problems(wide, unlocked_now if not unlocked_now.is_empty() else _wide_unlocked(wide)):
+		out.append("%s %s" % [entry["code"], entry["case"]])
+	return out
+
+
 # The load check
 
 func test_the_example_map_round_trips() -> void:
@@ -124,6 +168,16 @@ func test_grid_characters_are_format_1_s_own() -> void:
 	every[1] = "Q1234o."
 	assert_not_null(_map({"grid": every}), "every character of CHARS")
 	assert_eq(CustomMap.CHARS, CustomMap.PLAIN + "".join(PackedStringArray(CustomMap.FEATURES)))
+	assert_false(CustomMap.CHARS.contains("H"), "no hilltops in format 1 (docs/ARCHITECTURE.md 15.20)")
+	assert_true(LevelData.GRID_CHARS.contains("H"), "though a level may hold them")
+
+
+## 15.20: the play check reads MapShape's codes of tunnels, bridges and slides, in its order,
+## and no hilltop code, since a custom map holds no `H`.
+func test_the_play_check_reads_no_hilltop_code() -> void:
+	assert_eq(CustomMap.SHAPE_CODES, [&"tunnels", &"bridges", &"slides"] as Array[StringName])
+	assert_eq(MapShape.CODES.slice(0, 3), CustomMap.SHAPE_CODES, "in MapShape's order")
+	assert_false(CustomMap.SHAPE_CODES.has(MapShape.HILLTOPS))
 
 
 func test_top_tier_3_to_6() -> void:
@@ -383,6 +437,64 @@ func test_tower_and_tier_cases() -> void:
 	assert_eq(_codes(_map({"top_tier": 4, "towers": ["sling_post"]}), unlocked_now), [])
 
 
+## Bart, 2026-12-03: above tier 3 a map offers at most 12 tower types, as a campaign level
+## does (15.11, 15.13). The real catalog has fewer, so these tests add copies of the Sling Post.
+func test_at_most_12_towers_above_tier_3() -> void:
+	assert_eq(CustomMap.MAX_HIGH_TIER_TOWERS, 12)
+	var wide: Catalog = _wide_catalog()
+	var ids: Array = _wide_ids(wide)
+	assert_eq(ids.size(), 22)
+	var twelve: Array = ids.slice(0, 12)
+	var thirteen: Array = ids.slice(0, 13)
+	for tier: int in [4, 5, 6]:
+		assert_eq(_wide_codes(_map({"top_tier": tier, "towers": twelve}), wide), [], "12 at tier %d" % tier)
+		var found: Array[Dictionary] = _map({"top_tier": tier, "towers": thirteen}).problems(wide, _wide_unlocked(wide))
+		assert_eq(found.size(), 1, "13 at tier %d: %s" % [tier, found])
+		if found.is_empty():
+			continue
+		var entry: Dictionary = found[0]
+		assert_eq(entry.keys().size(), 9, "every key")
+		assert_eq([entry["code"], entry["case"], entry["count"], entry["limit"]], [&"towers", &"many", 13, 12], "13 at tier %d" % tier)
+		assert_eq([entry["cells"], entry["wave"], entry["entrances"], entry["id"], entry["feature"]],
+				[[] as Array[Vector2i], 0, [] as Array[int], &"", &""], "unused keys at their defaults")
+	var all_of_them: Array[Dictionary] = _map({"top_tier": 6, "towers": ids}).problems(wide, _wide_unlocked(wide))
+	assert_eq(all_of_them[0]["count"] if not all_of_them.is_empty() else 0, 22, "the count is every type offered")
+	for list: Array in [thirteen, ids]:
+		assert_eq(_wide_codes(_map({"top_tier": 3, "towers": list}), wide), [], "%d at tier 3" % list.size())
+
+
+func test_too_many_towers_comes_after_locked_and_before_tiers() -> void:
+	var wide: Catalog = _wide_catalog()
+	var ids: Array = _wide_ids(wide)
+	var unlocked_now: Dictionary = _wide_unlocked(wide)
+	unlocked_now["towers"] = (unlocked_now["towers"] as Array).slice(1)
+	assert_eq(_wide_codes(_map({"top_tier": 4, "towers": ids}), wide, unlocked_now), ["towers locked"], "one entry for the code, locked first")
+	unlocked_now = _wide_unlocked(wide)
+	unlocked_now["top_tier"] = 3
+	assert_eq(_wide_codes(_map({"top_tier": 4, "towers": ids}), wide, unlocked_now), ["towers many", "tiers locked"])
+	var blank: CustomMap = _map({"top_tier": 6, "towers": ids})
+	blank.grid = PackedStringArray([".......", ".......", ".......", ".......", ".......", ".......", ".......", "......."])
+	assert_eq(_wide_codes(blank, wide), ["base none", "entrances none", "spots none", "sockets short", "towers many", "waves entrance"])
+
+
+func test_an_older_map_with_20_towers_loads_and_reports_the_cap() -> void:
+	var wide: Catalog = _wide_catalog()
+	var twenty: Array = _wide_ids(wide).slice(0, 20)
+	var map: CustomMap = _map({"top_tier": 6, "towers": twenty})
+	assert_not_null(map, "the load check keeps its own ceiling")
+	if map == null:
+		return
+	assert_eq(map.towers.size(), 20)
+	var found: Array[Dictionary] = map.problems(wide, _wide_unlocked(wide))
+	assert_eq(found.size(), 1, str(found))
+	if found.is_empty():
+		return
+	assert_eq([found[0]["code"], found[0]["case"], found[0]["count"], found[0]["limit"]], [&"towers", &"many", 20, 12])
+	map.towers = map.towers.slice(0, 12)
+	assert_eq(map.problems(wide, _wide_unlocked(wide)), [] as Array[Dictionary], "fixed by allowing 12")
+	assert_eq(_codes(_map({"top_tier": 6})), [], "the example map's 2 towers at tier 6")
+
+
 func test_wave_and_creature_cases() -> void:
 	var empty: CustomMap = _map({"waves": [{"strength": 100, "groups": [_group("scamp", 1)]}, {"strength": 100, "groups": []}]})
 	var entry: Dictionary = _first(empty)
@@ -597,6 +709,20 @@ func test_new_map_defaults() -> void:
 	assert_not_null(CustomMap.from_data(JSON.parse_string(JSON.stringify(map.to_data()))), "a new map loads")
 
 
+## DM, 2026-12-03: with more than 12 towers unlocked a new map starts at tier 3, every
+## tower allowed, so it starts inside the cap. With 12 or fewer it takes the unlocked tier.
+func test_a_new_map_starts_inside_the_tower_cap() -> void:
+	var wide: Catalog = _wide_catalog()
+	var ids: Array[StringName] = wide.tower_ids()
+	for size: int in [12, 13, 22]:
+		var unlocked_now: Dictionary = {"towers": ids.slice(0, size), "creatures": [&"scamp"], "chars": CustomMap.PLAIN, "top_tier": 6}
+		var map: CustomMap = CustomMap.new_map("Wide", unlocked_now)
+		assert_eq(map.towers.size(), size, "every unlocked tower is allowed")
+		assert_eq(map.top_tier, 6 if size <= CustomMap.MAX_HIGH_TIER_TOWERS else 3, "%d towers unlocked" % size)
+		var codes: Array = _wide_codes(map, wide, _wide_unlocked(wide))
+		assert_false(codes.has("towers many"), "%d towers: %s" % [size, codes])
+
+
 func test_copy_a_level_on_every_campaign_level() -> void:
 	var game: GameData = _real()
 	var progress: Progress = Progress.new()
@@ -614,6 +740,7 @@ func test_copy_a_level_on_every_campaign_level() -> void:
 				continue
 			count += 1
 			assert_eq([map.name, map.start_gold, map.gates, map.top_tier, map.best, map.id], [level.name, level.start_gold, level.gates, level.top_tier, -1, &""], String(id))
+			assert_true(map.top_tier <= LevelData.TOP_TIER_MIN or map.towers.size() <= CustomMap.MAX_HIGH_TIER_TOWERS, "%s within the tower cap" % id)
 			for w: int in map.waves.size():
 				assert_eq(map.waves[w]["strength"], level.waves[w].strength, "%s wave %d strength written out" % [id, w + 1])
 			assert_eq(map.problems(game.catalog, CustomMap.unlocked(game, progress)), [] as Array[Dictionary], String(id))

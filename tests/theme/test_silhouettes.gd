@@ -30,8 +30,8 @@ func test_every_tower_tier_and_spec_draws_inside_its_box() -> void:
 
 func test_every_creature_and_boss_draws_inside_its_box() -> void:
 	var all: Array[StringName] = Silhouettes.CREATURES + Silhouettes.BOSSES
-	assert_eq(Silhouettes.CREATURES.size(), 30, "twenty nine creatures plus the Puff")
-	assert_eq(Silhouettes.BOSSES.size(), 14, "one boss per region")
+	assert_eq(Silhouettes.CREATURES.size(), 33, "thirty two creatures plus the Puff")
+	assert_eq(Silhouettes.BOSSES.size(), 16, "one boss per region")
 	for type: StringName in all:
 		assert_true(Silhouettes.ENEMY_SIZE.has(type), "%s has a size" % type)
 		var size: float = Silhouettes.enemy_size(type, 100.0)
@@ -85,7 +85,7 @@ func test_boss_silhouettes_are_distinct() -> void:
 
 
 func test_spec_list_matches_the_towers() -> void:
-	assert_eq(Silhouettes.TOWERS.size(), 22)
+	assert_eq(Silhouettes.TOWERS.size(), 26)
 	for type: StringName in Silhouettes.TOWERS:
 		assert_true(Silhouettes.SPECS.has(type), "%s has specs" % type)
 		assert_eq((Silhouettes.SPECS[type] as Array).size(), 2, "%s has two specs" % type)
@@ -98,7 +98,8 @@ func test_spec_list_matches_the_towers() -> void:
 ## The ids of docs/art/NAMES.md in campaign order: the first four regions'
 ## cast, then the expansion's (contract 14.1), then the second expansion's
 ## region by region, under the ids of docs/design/EXPANSION2.md (contract
-## 15.25), specs in order. Region 14 brings the first new flyers.
+## 15.25), specs in order. Region 14 brings the first new flyers; the casts
+## of regions 15 and 16 all walk.
 func test_ids_follow_the_contract_in_campaign_order() -> void:
 	assert_eq(Silhouettes.TOWERS, [
 		&"sling_post", &"pumpkin_catapult", &"lullaby_bell", &"longbow_loft", &"firework_tower", &"bakery",
@@ -106,6 +107,8 @@ func test_ids_follow_the_contract_in_campaign_order() -> void:
 		&"firefly_jar", &"tinkers_shed", &"lighthouse", &"gingerbread_house", &"woodpecker_post", &"nettle_hut",
 		&"wishing_well", &"cuckoo_clock", &"gatehouse", &"dovecote",
 		&"weather_vane", &"kite_post",
+		&"library", &"fox_den",
+		&"rooster_coop", &"treehouse",
 	] as Array[StringName])
 	assert_eq(Silhouettes.SPECS[&"bramble_cottage"], [&"wild_bramble", &"holly_crown"])
 	assert_eq(Silhouettes.SPECS[&"scarecrow"], [&"tall_scarecrow", &"crow_keeper"])
@@ -123,6 +126,10 @@ func test_ids_follow_the_contract_in_campaign_order() -> void:
 	assert_eq(Silhouettes.SPECS[&"dovecote"], [&"royal_dovecote", &"dove_flock"])
 	assert_eq(Silhouettes.SPECS[&"weather_vane"], [&"tall_vane", &"whirling_vane"])
 	assert_eq(Silhouettes.SPECS[&"kite_post"], [&"box_kite", &"kite_train"])
+	assert_eq(Silhouettes.SPECS[&"library"], [&"archive", &"rooftop_library"])
+	assert_eq(Silhouettes.SPECS[&"fox_den"], [&"silver_fox", &"leaping_fox"])
+	assert_eq(Silhouettes.SPECS[&"rooster_coop"], [&"loud_rooster", &"dawn_chorus"])
+	assert_eq(Silhouettes.SPECS[&"treehouse"], [&"mighty_oak", &"acorn_storm"])
 	assert_eq(Silhouettes.CREATURES, [
 		&"scamp", &"pip", &"skitter", &"flitter", &"shellback", &"bubbler", &"puffball", &"puff", &"mender", &"gatecrasher", &"dusk_moth",
 		&"mossbud", &"mistwisp", &"gleamer", &"sleepyhead", &"snowroller", &"yawner", &"blinker", &"hootling",
@@ -130,11 +137,15 @@ func test_ids_follow_the_contract_in_campaign_order() -> void:
 		&"popthorn", &"drumkin", &"pickpocket",
 		&"stiltwalker",
 		&"dropper", &"dartling",
+		&"goldnose", &"slippet",
+		&"fluffle",
 	] as Array[StringName])
 	assert_eq(Silhouettes.BOSSES, [
 		&"grumblesack", &"ironshell", &"moon_moth", &"old_tusk", &"burrowbelly", &"old_hayrick", &"snowsnore", &"glimmertoad",
 		&"rumblefoot", &"cragback", &"kettlehump", &"boomtum", &"highstep",
 		&"squallwing",
+		&"grabblepaws",
+		&"old_midnight",
 	] as Array[StringName])
 	assert_eq(Silhouettes.FLYERS, [&"flitter", &"dusk_moth", &"moon_moth", &"dropper", &"dartling", &"squallwing"] as Array[StringName])
 	for id: StringName in Silhouettes.TOWERS:

@@ -7,8 +7,8 @@ extends RefCounted
 
 const FORMAT: int = 1
 ## The tower kinds (2.6, 14.4). A13c's support kinds join with their regions (15.21):
-## `mend`, the Tinker's Shed, with region 9.
-const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright", "mend"]
+## `mend`, the Tinker's Shed, with region 9; `decoy`, the Gingerbread House, with region 10.
+const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright", "mend", "decoy"]
 const HITS: PackedStringArray = ["ground", "air", "both"]
 const MAX_TOWERS: int = 32
 const MAX_ENEMIES: int = 128                           # creatures and bosses (docs/ARCHITECTURE.md 15.11)
@@ -24,7 +24,7 @@ const ENEMY_OPTIONAL: PackedStringArray = [
 	"flying", "boss", "bubble", "heal", "heal_reach", "heal_ms", "split_into", "split_count",
 	"split_gap_ms", "break_ms", "summon", "speed_up", "release", "regrow", "regrow_ms", "mist", "dazzle",
 	"nap_ms", "dig_first_ms", "dig_every_ms", "dig_ms", "grow_pct", "grow_cap_pct", "yawn_ms", "yawn_reach",
-	"doze_ms", "blink_ms", "blink_tiles", "wake_reach", "tower_attack",
+	"doze_ms", "blink_ms", "blink_tiles", "wake_reach", "tower_attack", "cloak",
 ]
 ## tower_attack's picks (docs/ARCHITECTURE.md 15.5).
 const PICKS: PackedStringArray = ["nearest", "costly", "all"]
@@ -111,7 +111,7 @@ func _read_towers(data: Variant, chk: DataCheck) -> void:
 		type.info = chk.text(item, "info", path, 80)
 		var kind_value: Variant = item.get("kind", "")
 		if not DataCheck.is_string(kind_value) or not TOWER_KINDS.has(String(kind_value)):
-			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright or mend")
+			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright, mend or decoy")
 			continue
 		type.kind = StringName(String(kind_value))
 		var tiers: Array = chk.array(item, "tiers", path, 2, 2)
@@ -157,13 +157,14 @@ func _read_towers(data: Variant, chk: DataCheck) -> void:
 
 func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, chk: DataCheck) -> TowerStats:
 	var stats: TowerStats = TowerStats.new()
-	var required: PackedStringArray = ["cost", "reach"]
+	# 15.21: reach is required on every kind but decoy.
+	var required: PackedStringArray = ["cost"] if kind == &"decoy" else ["cost", "reach"]
 	var optional: PackedStringArray = PackedStringArray()
 	match kind:
 		&"attack":
 			required.append_array(["hits", "damage", "reload_ms"])
 			optional.append_array(["splash", "targets", "pierce", "slow_pct", "slow_ms", "pulse", "line", "lure_ms",
-				"jumps", "jump_reach"])
+				"jumps", "jump_reach", "build_step", "build_max", "build_keep_ms"])
 		&"slow":
 			required.append_array(["hits", "slow_pct", "slow_ms"])
 		&"boost":
@@ -175,8 +176,13 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 			# 15.21: a support kind with a beat. No hits, no targeting.
 			required.append_array(["reload_ms", "mend"])
 			optional.append("mend_all")
+		&"decoy":
+			# 15.21: the Gingerbread House. Its job is to be hit, so it always has health.
+			required.append("health")
+			optional.append("thorns")
 	# docs/ARCHITECTURE.md 15.5: a tower's health, for levels with tower damage.
-	optional.append("health")
+	if kind != &"decoy":
+		optional.append("health")
 	if is_spec:
 		required.append_array(["id", "name", "info"])
 		optional.append("high_tiers")
@@ -216,6 +222,15 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 		chk.fail(path, "jumps and jump_reach come together")
 	stats.mend = chk.integer(item, "mend", path, 1, 100000)
 	stats.mend_all = chk.boolean(item, "mend_all", path)
+	# 15.21: the Lighthouse's build up and the Gingerbread House's thorns.
+	stats.build_step = chk.integer(item, "build_step", path, 1, 100000)
+	stats.build_max = chk.integer(item, "build_max", path, 1, 100000)
+	if item.has("build_step") != item.has("build_max"):
+		chk.fail(path, "build_step and build_max come together")
+	stats.build_keep_ms = chk.integer(item, "build_keep_ms", path, 50, 60000, 50)
+	if item.has("build_keep_ms") and not item.has("build_step"):
+		chk.fail(path, "build_keep_ms comes only with build_step")
+	stats.thorns = chk.integer(item, "thorns", path, 1, 100000)
 	# 14.4: one way of attacking at most, with no splash, and one target for pulses and lines.
 	var ways: int = (1 if stats.pulse else 0) + (1 if stats.line > 0 else 0) + (1 if stats.lure_ms > 0 else 0)
 	if ways > 1:
@@ -229,12 +244,18 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 	# 15.21: jumps come with one target and none of splash, pulse, line and lure_ms.
 	if item.has("jumps") and (ways > 0 or stats.splash > 0 or stats.targets != 1):
 		chk.fail(path, "jumps come with one target and no splash, pulse, line or lure_ms")
+	# 15.21: so does a build up. The sim engineer's call (S17): a block holds at most one of
+	# jumps and build_step, since a build up belongs to one hit on one creature.
+	if item.has("build_step") and (ways > 0 or stats.splash > 0 or stats.targets != 1):
+		chk.fail(path, "build_step comes with one target and no splash, pulse, line or lure_ms")
+	if item.has("build_step") and item.has("jumps"):
+		chk.fail(path, "holds at most one of jumps and build_step")
 	return stats
 
 
 ## 14.4: pulse, line and lure_ms are on every stat block of a tower or on none, so its
 ## way of attacking never changes with its tier, tiers 4 to 6 included (15.2). The same
-## for health (15.5) and jumps (15.21).
+## for health (15.5), jumps and build_step (15.21).
 static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> void:
 	var blocks: Array[TowerStats] = []
 	blocks.append_array(type._tiers)
@@ -253,6 +274,10 @@ static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> 
 	for block: TowerStats in blocks:
 		if (block.jumps > 0) != (blocks[0].jumps > 0):
 			chk.fail(path, "jumps are on every stat block or on none")
+			break
+	for block: TowerStats in blocks:
+		if (block.build_step > 0) != (blocks[0].build_step > 0):
+			chk.fail(path, "build_step is on every stat block or on none")
 			break
 	# 15.5: health is on every stat block of a tower or on none.
 	for block: TowerStats in blocks:
@@ -332,6 +357,7 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 				}
 		if item.has("tower_attack"):
 			type.tower_attack = _read_tower_attack(item["tower_attack"], DataCheck.join(path, "tower_attack"), chk)
+		type.cloak = chk.integer(item, "cloak", path, 1, 1000)                  # 15.21
 		if type.id == &"":
 			continue
 		if _enemies.has(type.id):

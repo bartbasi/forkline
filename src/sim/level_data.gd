@@ -8,7 +8,8 @@ enum Kind { SCENERY, ROAD, SOCKET, SPOT, ENTRANCE, BASE }
 ## Map features (docs/ARCHITECTURE.md 14.2, RULES 3.5 to 3.9). Each is a road tile.
 enum Feature { NONE, TUNNEL, BRIDGE, SLIDE, STUMP }
 const FORMAT: int = 1
-const GRID_CHARS: String = ".#Go1234BTX^v<>PQ"
+## `H` is a build spot on a hilltop (docs/ARCHITECTURE.md 15.20): a spot, not road.
+const GRID_CHARS: String = ".#Go1234BTX^v<>PQH"
 ## The characters kind_at() gives ROAD, SOCKET, ENTRANCE or BASE for.
 const ROAD_CHARS: String = "#G1234BTX^v<>PQ"
 const MAX_TOWER_KINDS: int = 32                        # the towers a level offers; 10 before A13 (15.11)
@@ -38,6 +39,7 @@ var entrances: Array[Vector2i] = []
 var base: Vector2i = Vector2i(-1, -1)
 var sockets: Array[Vector2i] = []
 var spots: Array[Vector2i] = []
+var hilltops: Array[Vector2i] = []                     # the spots on a hilltop (15.20), in cell order; each is in spots too
 var start_gold: int = 0
 var gates: int = 0
 var strength: int = 100
@@ -123,7 +125,7 @@ func kind_at(cell: Vector2i) -> Kind:
 			return Kind.ROAD
 		71:  # "G"
 			return Kind.SOCKET
-		111:  # "o"
+		111, 72:  # "o", and "H", a spot on a hilltop (15.20)
 			return Kind.SPOT
 		66:  # "B"
 			return Kind.BASE
@@ -164,6 +166,13 @@ func slide_dir(cell: Vector2i) -> Vector2i:
 		62:  # ">"
 			return Vector2i(1, 0)
 	return Vector2i.ZERO
+
+
+## 15.20: a build spot on a hilltop. False outside the map.
+func is_hilltop(cell: Vector2i) -> bool:
+	if cell.x < 0 or cell.x >= Sim.MAP_COLUMNS or cell.y < 0 or cell.y >= rows:
+		return false
+	return grid[cell.y].unicode_at(cell.x) == 72  # "H"
 
 
 func is_road(cell: Vector2i) -> bool:
@@ -268,6 +277,8 @@ func _read_grid(lines: Array, chk: DataCheck) -> bool:
 					sockets.append(cell)
 				Kind.SPOT:
 					spots.append(cell)
+					if ch == 72:  # "H"
+						hilltops.append(cell)
 				Kind.BASE:
 					bases += 1
 					base = cell
@@ -435,7 +446,7 @@ func _check_spawn_bound(catalog: Catalog, chk: DataCheck) -> void:
 			chk.fail("waves[%d]" % w, "spawns %d creatures; at most %d" % [total, SPAWN_BOUND])
 
 
-## Only the grid and what it gives (rows, base, entrances, sockets, spots), unchecked, for
+## Only the grid and what it gives (rows, base, entrances, sockets, spots, hilltops), unchecked, for
 ## MapShape and RoadMap on a map in progress (docs/ARCHITECTURE.md 15.9). Never played. Null
 ## unless it has Sim.MAP_ROWS_MIN to Sim.MAP_ROWS_MAX rows of 7 GRID_CHARS. With two homes,
 ## the first in reading order; entrances by number, each number's first cell, up to the
@@ -461,6 +472,8 @@ static func of_grid(lines: PackedStringArray) -> LevelData:
 					level.sockets.append(cell)
 				Kind.SPOT:
 					level.spots.append(cell)
+					if level.is_hilltop(cell):
+						level.hilltops.append(cell)
 				Kind.BASE:
 					if level.base == Vector2i(-1, -1):
 						level.base = cell

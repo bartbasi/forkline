@@ -48,3 +48,4 @@ var release: Dictionary = {}
 ## docs/ARCHITECTURE.md 15.5: it attacks towers. {"damage": int, "reach": int, "every_ms": int,
 ## "pick": StringName (&"nearest", &"costly" or &"all")}, or {} for none.
 var tower_attack: Dictionary = {}
+var cloak: int = 0                                     # 15.21: only a tower within this reach of it can aim at it; 0 for none

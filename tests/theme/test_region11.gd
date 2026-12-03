@@ -271,14 +271,14 @@ func test_new_marks_differ_by_shape() -> void:
 	print("  new marks by shape: %.2f at most" % worst)
 
 
-## On one creature, every creature mark that can show at once (all but dug,
-## which replaces the creature) and the drowsy "z z": each new mark has its
-## own place and touches no other mark, and none takes a place kept for the
-## later marks.
+## On one creature, every creature mark that can show at once (all but dug
+## and night, which replace the creature) and the drowsy "z z": each new mark
+## has its own place and touches no other mark, and none takes a place kept for
+## the later marks.
 func test_new_marks_keep_their_own_places() -> void:
 	var others: Dictionary[String, Array] = {}
 	for mark: StringName in Silhouettes.MARKS:
-		if mark != &"dug" and not Silhouettes.TOWER_MARKS.has(mark):
+		if mark != &"dug" and mark != &"night" and not Silhouettes.TOWER_MARKS.has(mark):
 			others[String(mark)] = _boxes(_mark(mark))
 	others["drowsy"] = DROWSY
 	for mark: StringName in NEW_MARKS:
@@ -293,7 +293,7 @@ func test_new_marks_keep_their_own_places() -> void:
 	var pen: InkPen = InkPen.new(null)
 	Silhouettes.enemy_into(pen, &"potlid", Vector2.ZERO, 100.0, 0)
 	for mark: StringName in Silhouettes.MARKS:
-		if mark != &"dug" and not Silhouettes.TOWER_MARKS.has(mark):
+		if mark != &"dug" and mark != &"night" and not Silhouettes.TOWER_MARKS.has(mark):
 			Silhouettes.mark_into(pen, mark, Vector2.ZERO, 100.0, 0)
 	assert_true(Rect2(-60.0, -70.0, 120.0, 130.0).encloses(_bounds(pen)), "a creature wearing every mark: %s" % _bounds(pen))
 

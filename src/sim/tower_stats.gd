@@ -28,6 +28,11 @@ var jumps: int = 0                                     # Firefly Jar: its hit ju
 var jump_reach: int = 0                                # how far each jump goes, in the units of reach
 var mend: int = 0                                      # Tinker's Shed: health each beat gives, 0 for none (15.21)
 var mend_all: bool = false                             # it mends every damaged tower in reach, not only the most hurt
+var build_step: int = 0                                # Lighthouse: each hit on the same creature adds this, 0 for none (15.21)
+var build_max: int = 0                                 # the most it builds up to
+var build_keep_ms: int = 0                             # Sweeping Lamp: the build up carries across creatures until this
+                                                       # long with no hit; 0 for none
+var thorns: int = 0                                    # a decoy: what each attack that hits it costs the attacker, 0 for none
 
 
 ## The tower numbers the UI shows (docs/ARCHITECTURE.md 3.1, 14.6).
@@ -39,6 +44,7 @@ func numbers() -> Dictionary:
 		"boost_pct": boost_pct, "boost_damage": boost_damage,
 		"pulse": pulse, "line": line, "lure_ms": lure_ms, "fright_pct": fright_pct, "fright_ms": fright_ms,
 		"max_health": health, "jumps": jumps, "jump_reach": jump_reach, "mend": mend, "mend_all": mend_all,
+		"build_step": build_step, "build_max": build_max, "build_keep_ms": build_keep_ms, "thorns": thorns,
 	}
 
 
@@ -68,4 +74,8 @@ func copy() -> TowerStats:
 	out.jump_reach = jump_reach
 	out.mend = mend
 	out.mend_all = mend_all
+	out.build_step = build_step
+	out.build_max = build_max
+	out.build_keep_ms = build_keep_ms
+	out.thorns = thorns
 	return out

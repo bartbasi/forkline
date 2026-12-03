@@ -130,14 +130,14 @@ func test_hostile_mends_are_refused() -> void:
 	assert_true(_has(Rx.problems_with("tinkers_shed", 0, {"health": null}), "health is on every stat block or on none"))
 	for edge: Dictionary in [{"mend": 1}, {"mend": 100000}, {"mend_all": false}, {"mend_all": true}]:
 		assert_true(Rx.problems_with("tinkers_shed", 0, edge).is_empty(), "allowed: %s" % str(edge))
-	# An attack block holds no mend, and the support kinds of later regions are not in yet.
+	# An attack block holds no mend, and a kind no region has is refused.
 	assert_true(_has(Rx.problems_with("firefly_jar", 0, {"mend": 3}), "unknown key mend"))
 	assert_true(_has(Rx.problems_with("firefly_jar", 0, {"mend_all": true}), "unknown key mend_all"))
 	var files: Array = Rx.stats_files()
 	for tower: Dictionary in files[0]["towers"]:
 		if tower["id"] == "tinkers_shed":
-			tower["kind"] = "decoy"
-	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright or mend"))
+			tower["kind"] = "lantern"
+	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend or decoy"))
 
 
 func test_cards_keep_a_jar_on_one_target_with_no_splash() -> void:
