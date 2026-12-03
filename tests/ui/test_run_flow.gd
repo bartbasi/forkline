@@ -634,7 +634,7 @@ func test_continue_resumes_the_most_recent_of_the_three_saved_games() -> void:
 	# Then the level, from its card.
 	made.open_mode()
 	made.campaign_requested.emit()
-	(made.current_screen() as LevelSelect).level_chosen.emit(&"r1_l1")
+	(made.current_screen() as CampaignMap).level_chosen.emit(&"r1_l1")
 	(made.current_screen() as LevelCard).resume_requested.emit()
 	assert_eq(made.battle_screen().battle.level.id, &"r1_l1")
 	made.battle_screen().left.emit()

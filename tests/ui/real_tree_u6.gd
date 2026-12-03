@@ -298,7 +298,7 @@ func _real_lists() -> void:
 		var safe: Rect2 = Rect2(Vector2.ZERO, size)
 		# Campaign.
 		var vp: SubViewport = _viewport(size)
-		var list: LevelSelect = LevelSelect.new()
+		var list: CampaignMap = CampaignMap.new()
 		await _hosted(vp, list, size, safe)
 		list.populate(game, progress, &"")
 		await _frames()

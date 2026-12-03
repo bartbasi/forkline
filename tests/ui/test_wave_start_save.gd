@@ -44,7 +44,7 @@ func _start(made: App, mode: StringName) -> BattleScreen:
 	made.open_mode()
 	if mode == SavedGame.LEVEL:
 		made.campaign_requested.emit()
-		(made.current_screen() as LevelSelect).level_chosen.emit(&"r1_l1")
+		(made.current_screen() as CampaignMap).level_chosen.emit(&"r1_l1")
 		(made.current_screen() as LevelCard).play_requested.emit(false)
 	else:
 		if mode == SavedGame.RUN:

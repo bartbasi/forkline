@@ -40,8 +40,8 @@ func _start(made: App, id: StringName = &"r1_l1", relaxed: bool = false) -> Batt
 	Fx.mark_all_seen(made)
 	made.open_mode()
 	made.campaign_requested.emit()
-	assert_true(made.current_screen() is LevelSelect, "Campaign opens the level list")
-	(made.current_screen() as LevelSelect).level_chosen.emit(id)
+	assert_true(made.current_screen() is CampaignMap, "Campaign opens the level list")
+	(made.current_screen() as CampaignMap).level_chosen.emit(id)
 	assert_true(made.current_screen() is LevelCard, "a level opens its card")
 	(made.current_screen() as LevelCard).play_requested.emit(relaxed)
 	assert_true(made.current_screen() is BattleScreen, "Play starts the battle")
@@ -140,7 +140,7 @@ func test_the_end_panel_goes_to_the_next_level_and_the_level_list() -> void:
 	assert_eq(made.modal_count(), 0)
 	assert_eq(made.screen_count(), 4, "front door, mode, levels, card")
 	assert_true(made.handle_back() == &"page")
-	assert_true(made.current_screen() is LevelSelect)
+	assert_true(made.current_screen() is CampaignMap)
 
 
 # Leaving and Continue.
@@ -204,7 +204,7 @@ func test_a_saved_level_resumes_from_its_own_card() -> void:
 	screen.left.emit()
 	made.open_mode()
 	made.campaign_requested.emit()
-	var list: LevelSelect = made.current_screen() as LevelSelect
+	var list: CampaignMap = made.current_screen() as CampaignMap
 	list.level_chosen.emit(&"r1_l1")
 	var card: LevelCard = made.current_screen() as LevelCard
 	assert_not_null(card.resume_button, "the saved level's card offers Resume")

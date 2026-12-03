@@ -546,67 +546,66 @@ func test_a_junction_is_a_road_cell_with_three_or_four_road_neighbors() -> void:
 	assert_false(screen._is_junction(Vector2i(3, 1)), "scenery")
 
 
-# The level list shows every region with its unlock (RULES 16).
+# The campaign map shows every region with its unlock (RULES 16).
 
-func test_the_level_list_shows_every_region_and_every_level_of_the_campaign() -> void:
+func test_the_campaign_map_shows_every_region_and_every_level_of_the_campaign() -> void:
 	var game: GameData = Fx.game()
-	var list: LevelSelect = _keep(LevelSelect.new()) as LevelSelect
-	list.populate(game, Progress.new(), &"")
+	var map: CampaignMap = _keep(CampaignMap.new()) as CampaignMap
+	map.populate(game, Progress.new(), &"")
 	var total: int = 0
 	for region: Dictionary in game.campaign:
 		total += (region["levels"] as Array).size()
-	assert_eq(list.rows.size(), total)
-	assert_eq(list.region_labels.size(), game.campaign.size())
+	assert_eq(map.nodes.size(), total)
+	assert_eq(map.regions.size(), game.campaign.size())
 	assert_true(game.campaign.size() >= 2, "region 2 is in the campaign")
 	for id: StringName in game.levels:
-		assert_true(list.rows.has(id), "%s is in the list" % id)
+		assert_true(map.nodes.has(id), "%s is on the map" % id)
 
 
 func test_region_2_opens_with_level_1_6_cleared_and_6_stars() -> void:
 	var game: GameData = Fx.game()
-	var list: LevelSelect = _keep(LevelSelect.new()) as LevelSelect
+	var map: CampaignMap = _keep(CampaignMap.new()) as CampaignMap
 	var progress: Progress = Progress.new()
-	list.populate(game, progress, &"")
-	assert_true(list.rows[&"r2_l1"].overlay.disabled, "locked at the start")
-	assert_true(_texts(list).has("Locked. Clear level 1-6 and earn 6 stars."))
-	assert_true(_texts(list.rows[&"r2_l2"]).has("Clear level 2-1 first."))
+	map.populate(game, progress, &"")
+	assert_false(map.nodes[&"r2_l1"].is_open(), "locked at the start")
+	assert_eq(map.regions[1].lock_text, "Locked. Clear level 1-6 and earn 6 stars.")
+	assert_eq(CampaignText.level_lock_text(game, progress, &"r2_l2"), "Level 2-2 is locked. Clear level 1-6 and earn 6 stars.")
 	progress.record_level(&"r1_l6", 1)
-	list.populate(game, progress, &"")
-	assert_true(list.rows[&"r2_l1"].overlay.disabled, "level 1-6 alone is not enough: 6 stars are needed")
+	map.populate(game, progress, &"")
+	assert_false(map.nodes[&"r2_l1"].is_open(), "level 1-6 alone is not enough: 6 stars are needed")
 	for n: int in range(1, 6):
 		progress.record_level(StringName("r1_l%d" % n), 1)
-	list.populate(game, progress, &"")
-	assert_false(list.rows[&"r2_l1"].overlay.disabled, "six levels cleared open region 2")
-	assert_true(list.rows[&"r2_l2"].overlay.disabled, "its second level waits for the first")
-	assert_false(_texts(list).has("Locked. Clear level 1-6 and earn 6 stars."))
+	map.populate(game, progress, &"")
+	assert_true(map.nodes[&"r2_l1"].is_open(), "six levels cleared open region 2")
+	assert_false(map.nodes[&"r2_l2"].is_open(), "its second level waits for the first")
+	assert_eq(CampaignText.level_lock_text(game, progress, &"r2_l2"), "Level 2-2 is locked. Clear level 2-1 first.")
+	assert_true(map.regions[1].is_open)
 	progress.record_level(&"r2_l1", 1)
-	list.populate(game, progress, &"")
-	assert_false(list.rows[&"r2_l2"].overlay.disabled)
+	map.populate(game, progress, &"")
+	assert_true(map.nodes[&"r2_l2"].is_open())
 
 
 func test_a_four_region_campaign_lists_each_region_with_its_own_unlock() -> void:
 	var game: GameData = Fx.four_region_game()
-	var list: LevelSelect = _keep(LevelSelect.new()) as LevelSelect
+	var map: CampaignMap = _keep(CampaignMap.new()) as CampaignMap
 	var progress: Progress = Progress.new()
-	list.populate(game, progress, &"")
-	assert_eq(list.rows.size(), 24)
-	assert_eq(list.region_labels.size(), 4)
-	assert_eq(list.region_labels[3].text, "Region 4: Fixture region 4")
-	var texts: PackedStringArray = _texts(list)
-	assert_true(texts.has("Locked. Clear level 1-6 and earn 6 stars."))
-	assert_true(texts.has("Locked. Clear level 2-6 and earn 12 stars."))
-	assert_true(texts.has("Locked. Clear level 3-6 and earn 18 stars."))
-	assert_false(list.rows[&"x1_l1"].overlay.disabled)
+	map.populate(game, progress, &"")
+	assert_eq(map.nodes.size(), 24)
+	assert_eq(map.regions.size(), 4)
+	assert_eq(map.regions[3].region_name, "Fixture region 4")
+	assert_eq(map.regions[1].lock_text, "Locked. Clear level 1-6 and earn 6 stars.")
+	assert_eq(map.regions[2].lock_text, "Locked. Clear level 2-6 and earn 12 stars.")
+	assert_eq(map.regions[3].lock_text, "Locked. Clear level 3-6 and earn 18 stars.")
+	assert_true(map.nodes[&"x1_l1"].is_open())
 	for id: StringName in [&"x2_l1", &"x3_l1", &"x4_l1"]:
-		assert_true(list.rows[id].overlay.disabled, "%s is locked" % id)
+		assert_false(map.nodes[id].is_open(), "%s is locked" % id)
 	# Six stars at one per level open region 2, twelve open region 3, eighteen region 4.
 	for region: int in 3:
 		for n: int in 6:
 			progress.record_level(StringName("x%d_l%d" % [region + 1, n + 1]), 1)
-		list.populate(game, progress, &"")
+		map.populate(game, progress, &"")
 		var next_first: StringName = StringName("x%d_l1" % [region + 2])
-		assert_false(list.rows[next_first].overlay.disabled, "%s opens after region %d is cleared" % [next_first, region + 1])
-	assert_false(_texts(list).has("Locked. Clear level 3-6 and earn 18 stars."))
+		assert_true(map.nodes[next_first].is_open(), "%s opens after region %d is cleared" % [next_first, region + 1])
 
 
 # The Bell, the Bakery and the new creatures in the panels (RULES 9.3, 9.4).

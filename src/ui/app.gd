@@ -628,13 +628,13 @@ func _on_continue() -> void:
 func _on_campaign() -> void:
 	if damaged:
 		return
-	var screen: LevelSelect = LevelSelect.new()
+	var screen: CampaignMap = CampaignMap.new()
 	_fill_levels(screen)
 	screen.level_chosen.connect(open_level_card)
 	push_screen(screen)
 
 
-func _fill_levels(screen: LevelSelect) -> void:
+func _fill_levels(screen: CampaignMap) -> void:
 	var saved: SavedGame = saved_game(SavedGame.LEVEL)
 	screen.populate(game, progress, saved.level_id if saved != null else &"")
 

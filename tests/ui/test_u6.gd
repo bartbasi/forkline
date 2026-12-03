@@ -92,7 +92,7 @@ func _start(made: App, id: StringName = &"r1_l1", relaxed: bool = false, twist: 
 	Fx.mark_all_seen(made)
 	made.open_mode()
 	made.campaign_requested.emit()
-	(made.current_screen() as LevelSelect).level_chosen.emit(id)
+	(made.current_screen() as CampaignMap).level_chosen.emit(id)
 	var card: LevelCard = made.current_screen() as LevelCard
 	if twist:
 		card.twist_requested.emit(relaxed)

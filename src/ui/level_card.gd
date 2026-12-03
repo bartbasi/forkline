@@ -35,6 +35,9 @@ var star_icons: Array[StarIcon] = []
 var hint_label: Label
 var waves_label: Label
 var gates_label: Label
+## The place for the best score line, under the stars. A later task fills it and shows it. It is
+## hidden and empty now, so it takes no room.
+var score_row: HBoxContainer
 
 ## The Twist block. All null when the level has no Twist or it is not open yet.
 var twist_relaxed: bool = false
@@ -64,6 +67,9 @@ func _init(game: GameData, progress: Progress, id: StringName, has_saved: bool, 
 	column.add_child(name_label)
 	column.add_child(_facts(level))
 	column.add_child(_stars(game, progress, level))
+	score_row = HBoxContainer.new()
+	score_row.visible = false
+	column.add_child(score_row)
 	if not level.hint_text.is_empty():
 		column.add_child(_hint(level))
 	column.add_child(_difficulty(game, level, saved))

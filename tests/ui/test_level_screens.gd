@@ -90,42 +90,43 @@ func test_numbers_come_from_the_campaign_order() -> void:
 	assert_eq(CampaignText.gates_text(3), "3 gates")
 
 
-# The level list.
+# The campaign map (U7: tests/ui/test_campaign_map.gd checks it in full).
 
-func test_the_level_list_opens_levels_in_order_and_shows_the_rest_locked() -> void:
+func test_the_campaign_map_opens_levels_in_order_and_shows_the_rest_locked() -> void:
 	var game: GameData = Fx.game()
 	var progress: Progress = Progress.new()
-	var list: LevelSelect = _keep(LevelSelect.new()) as LevelSelect
-	list.populate(game, progress, &"")
-	assert_eq(list.rows.size(), game.levels.size(), "every level of the campaign is listed")
-	assert_false(list.rows[&"r1_l1"].overlay.disabled, "the first level is open")
-	assert_true(list.rows[&"r1_l2"].overlay.disabled, "the next is locked until this one is cleared")
+	var map: CampaignMap = _keep(CampaignMap.new()) as CampaignMap
+	map.populate(game, progress, &"")
+	assert_eq(map.nodes.size(), game.levels.size(), "every level of the campaign is on the map")
+	assert_true(map.nodes[&"r1_l1"].is_open(), "the first level is open")
+	assert_false(map.nodes[&"r1_l2"].is_open(), "the next is locked until this one is cleared")
 	progress.record_level(&"r1_l1", 1)
-	list.populate(game, progress, &"")
-	assert_false(list.rows[&"r1_l2"].overlay.disabled)
-	assert_true(list.rows[&"r1_l3"].overlay.disabled)
-	assert_true(_texts(list.rows[&"r1_l3"]).has("Clear level 1-2 first."), "a locked level says why")
-	assert_true(_texts(list.rows[&"r1_l1"]).has("1 of 3 stars"))
+	map.populate(game, progress, &"")
+	assert_true(map.nodes[&"r1_l2"].is_open())
+	assert_false(map.nodes[&"r1_l3"].is_open())
+	assert_eq(CampaignText.level_lock_text(game, progress, &"r1_l3"), "Level 1-3 is locked. Clear level 1-2 first.", "a locked level says why")
+	assert_eq(map.nodes[&"r1_l1"].stars, 1)
 
 
 func test_a_saved_level_says_so_and_a_tap_chooses_it() -> void:
 	var game: GameData = Fx.game()
-	var list: LevelSelect = _keep(LevelSelect.new()) as LevelSelect
-	list.populate(game, Progress.new(), &"r1_l1")
-	assert_true(_texts(list.rows[&"r1_l1"]).has("Saved game"))
+	var map: CampaignMap = _keep(CampaignMap.new()) as CampaignMap
+	map.populate(game, Progress.new(), &"r1_l1")
+	assert_true(map.nodes[&"r1_l1"].saved, "the saved game is marked")
+	assert_true(map.nodes[&"r1_l1"].summary.contains("Saved game"))
 	var chosen: Array[StringName] = []
-	list.level_chosen.connect(func(id: StringName) -> void: chosen.append(id))
-	list.rows[&"r1_l1"].tapped.emit()
+	map.level_chosen.connect(func(id: StringName) -> void: chosen.append(id))
+	map.nodes[&"r1_l1"].tapped.emit()
 	assert_eq(chosen, [&"r1_l1"] as Array[StringName])
 
 
 func test_level_names_are_the_data_names() -> void:
 	var game: GameData = Fx.game()
-	var list: LevelSelect = _keep(LevelSelect.new()) as LevelSelect
-	list.populate(game, Progress.new(), &"")
+	var map: CampaignMap = _keep(CampaignMap.new()) as CampaignMap
+	map.populate(game, Progress.new(), &"")
 	for id: StringName in game.levels:
-		assert_true(_texts(list.rows[id]).has(game.levels[id].name))
-	assert_true(_texts(list).has("Region 1: %s" % game.campaign[0]["name"]))
+		assert_true(map.nodes[id].summary.contains(game.levels[id].name))
+	assert_eq(map.regions.size(), game.campaign.size())
 
 
 # The level card.

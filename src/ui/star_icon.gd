@@ -27,18 +27,22 @@ func _draw() -> void:
 	var side: float = minf(size.x, size.y)
 	if side <= 0.0:
 		return
-	var middle: Vector2 = size * 0.5 + Vector2(0.0, side * 0.03)
+	paint(self, size * 0.5, side, earned)
+
+
+## Draws one star of the given side centered on `middle`, on any canvas item. The map
+## draws its stars with this, so a star looks the same everywhere.
+static func paint(canvas: CanvasItem, middle: Vector2, side: float, is_earned: bool) -> void:
 	var points: PackedVector2Array = PackedVector2Array()
+	var center: Vector2 = middle + Vector2(0.0, side * 0.03)
 	for i: int in 10:
 		var a: float = TAU * float(i) / 10.0 - PI / 2.0
 		var r: float = (0.48 if i % 2 == 0 else 0.21) * side
-		points.append(middle + Vector2(cos(a), sin(a)) * r)
-	if earned:
-		draw_colored_polygon(points, Palette.HONEY)
-		var closed: PackedVector2Array = points.duplicate()
-		closed.append(points[0])
-		draw_polyline(closed, Palette.INK_LINE, maxf(2.0, side * 0.06), true)
+		points.append(center + Vector2(cos(a), sin(a)) * r)
+	var closed: PackedVector2Array = points.duplicate()
+	closed.append(points[0])
+	if is_earned:
+		canvas.draw_colored_polygon(points, Palette.HONEY)
+		canvas.draw_polyline(closed, Palette.INK_LINE, maxf(2.0, side * 0.06), true)
 	else:
-		var open: PackedVector2Array = points.duplicate()
-		open.append(points[0])
-		draw_polyline(open, Palette.TEXT_SOFT, maxf(3.0, side * 0.07), true)
+		canvas.draw_polyline(closed, Palette.TEXT_SOFT, maxf(3.0, side * 0.07), true)
