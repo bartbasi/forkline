@@ -15,6 +15,11 @@ extends RefCounted
 ##   tier 3: two), so the building stands higher and its base gets wider.
 ## - At tier 3 the spec replaces the tower's signature piece (roof, arm, bell
 ##   top, bow, rockets, chimney). The building below it never changes.
+## - Tiers 4 to 6 (contract 15.12, docs/art/EXPANSION2_LOOK.md) are the tier
+##   3 path's look plus one pennant per tier above 3: tier 4 one, tier 5 two,
+##   tier 6 three. They hang from a cord across the front of the stone steps,
+##   and their tips reach below the steps onto the spot, so the count reads by
+##   shape. Tiers 1 to 3 are drawn exactly as before.
 ##
 ## Creatures: `center` is the creature's position and `size` the side of its
 ## drawing box (enemy_size() gives the box for a map cell). Walkers stand with
@@ -62,8 +67,14 @@ const ENEMY_SIZE: Dictionary[StringName, float] = {
 	&"yawner": 0.7, &"blinker": 0.56, &"hootling": 0.6,
 	&"burrowbelly": 1.16, &"old_hayrick": 1.16, &"snowsnore": 1.2, &"glimmertoad": 1.2,
 }
-## The status marks of the expansion (contract 14.9, docs/art/EXPANSION_LOOK.md 5).
-const MARKS: Array[StringName] = [&"hidden", &"napping", &"fright", &"awake", &"doze", &"low", &"dug"]
+## The status marks of the expansion (contract 14.9, docs/art/EXPANSION_LOOK.md 5),
+## then the tower damage marks (contract 15.12, docs/art/EXPANSION2_LOOK.md).
+const MARKS: Array[StringName] = [&"hidden", &"napping", &"fright", &"awake", &"doze", &"low", &"dug", &"damaged", &"knocked_out"]
+## The marks drawn over a tower, sized to the cell like draw_tower(). Every
+## other mark goes over a creature.
+const TOWER_MARKS: Array[StringName] = [&"doze", &"damaged", &"knocked_out"]
+## The highest tier a tower is drawn at (contract 15.2).
+const TOP_TIER: int = 6
 ## Tower ground line below the cell center, as a fraction of the cell.
 const TOWER_GROUND: float = 0.30
 ## Creature feet below the creature center, as a fraction of its box.
@@ -147,9 +158,16 @@ static func draw_boost(canvas: CanvasItem, center: Vector2, size: float) -> void
 ##   draws the lured flyer just above it.
 ## - &"dug": a dirt mound with claw tips standing on the feet line, drawn in
 ##   place of the creature. `frame` (4 frames) moves its clods and claws.
-## &"doze" goes over a tower: `center` and `size` are the cell center and side,
-## as for draw_tower(). It is one big "z" at the top right, inside the
-## tower's box.
+## The marks in TOWER_MARKS go over a tower: `center` and `size` are the cell
+## center and side, as for draw_tower(). Each stays inside the tower's box.
+## - &"doze": one big "z" at the top right.
+## - &"damaged" (at half health or less): a jagged crack with a fork, dark in
+##   a pale rim and an ink casing, on the left of the tower's body.
+## - &"knocked_out" (no health left): the same crack, and a tilted ring of
+##   three small five point stars over the tower's top: it sees stars. `frame`
+##   (4 frames) turns the ring a third of the way round, so it loops. The
+##   render draws one of the two damage marks, never both, and dims a knocked
+##   out tower.
 static func draw_mark(canvas: CanvasItem, mark: StringName, center: Vector2, size: float, frame: int = 0) -> void:
 	mark_into(InkPen.new(canvas), mark, center, size, frame)
 
@@ -198,7 +216,8 @@ static func draw_glyph(canvas: CanvasItem, glyph: StringName, center: Vector2, s
 # Drawing into a pen. Used by the public functions above and by the tests.
 
 static func tower_into(pen: InkPen, type: StringName, tier: int, spec: int, center: Vector2, size: float) -> void:
-	var t: int = clampi(tier, 1, 3)
+	var top: int = clampi(tier, 1, TOP_TIER)
+	var t: int = mini(top, 3)
 	var s: int = spec if t == 3 else -1
 	var scale: float = size / 100.0
 	var ground: Vector2 = center + Vector2(0.0, TOWER_GROUND * size)
@@ -235,6 +254,38 @@ static func tower_into(pen: InkPen, type: StringName, tier: int, spec: int, cent
 			_moth_lantern(pen, s)
 		_:
 			pen.box(-30, -60, 30, 0, Palette.STONE)
+	if top > 3:
+		pen.begin(ground, scale)
+		_pennants(pen, top - 3)
+
+
+## The tier mark of tiers 4 to 6: `count` pennants (1 to 3) on a cord across
+## the front of the stone steps. Local units with the ground line at y 0. Each
+## pennant hangs 23 units, so its tip reaches 10 below the steps, onto the
+## spot: the count shows in the outline as well as inside it.
+static func _pennants(pen: InkPen, count: int) -> void:
+	var xs: Array[float] = []
+	match count:
+		1:
+			xs = [0.0]
+		2:
+			xs = [-14.0, 14.0]
+		_:
+			xs = [-26.0, 0.0, 26.0]
+	var cord: PackedVector2Array = PackedVector2Array()
+	for i: int in 9:
+		var x: float = lerpf(-40.0, 40.0, float(i) / 8.0)
+		cord.append(Vector2(x, _cord_y(x)))
+	pen.path(cord, 2.0, Palette.TIMBER)
+	for x: float in xs:
+		var y: float = _cord_y(x)
+		pen.poly(PackedVector2Array([Vector2(x - 10.0, y), Vector2(x + 10.0, y), Vector2(x, 10.0)]), Palette.PENNANT)
+		pen.detail(Vector2(x - 7.0, y + 3.0), Vector2(x + 7.0, y + 3.0), 2.4, Palette.PLASTER)
+
+
+## The pennant cord's height at `x`: it sags a little in the middle.
+static func _cord_y(x: float) -> float:
+	return -14.0 + 2.5 * (1.0 - (x / 40.0) * (x / 40.0))
 
 
 static func enemy_into(pen: InkPen, type: StringName, center: Vector2, size: float, frame: int) -> void:
@@ -333,6 +384,11 @@ static func mark_into(pen: InkPen, mark: StringName, center: Vector2, size: floa
 			var o: Vector2 = Vector2(22, -80)
 			var s: float = 18.0
 			pen.path(PackedVector2Array([o, o + Vector2(s, 0), o + Vector2(0, s), o + Vector2(s, s)]), 5.0, Palette.FLOUR)
+		&"damaged":
+			_crack(pen)
+		&"knocked_out":
+			_crack(pen)
+			_dizzy_ring(pen, f)
 		&"low":
 			# A pale ring at the shadow line, under a flyer pulled low.
 			pen.path(_closed(InkPen.ellipse_pts(Vector2(0, 40), 26.0, 8.0, 24)), 3.5, Palette.BUBBLE)
@@ -350,6 +406,40 @@ static func mark_into(pen: InkPen, mark: StringName, center: Vector2, size: floa
 				pen.poly(PackedVector2Array([Vector2(x, 14), Vector2(x + 5, 14), Vector2(x + 4, 4)]), Palette.BONE)
 		_:
 			pass
+
+
+## The crack of the damage marks, in cell units around the cell center: a
+## jagged split down the left of the tower's body with a fork to the right.
+## Dark inside a pale rim, in an ink casing, so it reads on light plaster and
+## dark wood alike.
+static func _crack(pen: InkPen) -> void:
+	var main: PackedVector2Array = PackedVector2Array([Vector2(-6, -60), Vector2(-11, -52), Vector2(-7, -45), Vector2(-15, -37),
+		Vector2(-10, -29), Vector2(-17, -19), Vector2(-13, -8)])
+	var fork: PackedVector2Array = PackedVector2Array([Vector2(-10, -29), Vector2(-2, -25), Vector2(1, -17), Vector2(6, -13)])
+	pen.path(main, 7.5, Palette.BONE)
+	pen.path(fork, 5.5, Palette.BONE)
+	pen.path(main, 7.5, Palette.BONE, false)
+	pen.detail_path(main, 4.0, Palette.INK_LINE)
+	pen.detail_path(fork, 2.8, Palette.INK_LINE)
+
+
+## The ring of a knocked out tower: a tilted ellipse over the tower's top with
+## three five point stars on it, turned by `frame` (0 to 3).
+static func _dizzy_ring(pen: InkPen, frame: int) -> void:
+	var c: Vector2 = Vector2(0, -64)
+	var back: PackedVector2Array = InkPen.arc_pts(c, 30.0, 8.0, PI, TAU, 16)
+	var front: PackedVector2Array = InkPen.arc_pts(c, 30.0, 8.0, 0.0, PI, 16)
+	pen.path(back, 3.0, Palette.FLOUR)
+	pen.path(front, 3.0, Palette.FLOUR)
+	for k: int in 3:
+		var a: float = float(frame) * TAU / 12.0 + float(k) * TAU / 3.0
+		var at: Vector2 = c + Vector2(cos(a) * 30.0, sin(a) * 8.0)
+		var pts: PackedVector2Array = PackedVector2Array()
+		for i: int in 10:
+			var b: float = TAU * float(i) / 10.0 - PI / 2.0
+			var r: float = 10.0 if i % 2 == 0 else 4.4
+			pts.append(at + Vector2(cos(b), sin(b)) * r)
+		pen.poly(pts, Palette.MOON)
 
 
 # Towers. Local units: 100 is one cell, ground at y 0, up is negative.

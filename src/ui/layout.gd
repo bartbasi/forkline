@@ -21,6 +21,9 @@ const CONTENT_MAX: float = 1100.0
 ## get_display_cutouts), so on Android the safe area keeps this much clear at the bottom:
 ## 64 logical px, about 20 dp on the cover (3.14 px per dp) and 24 dp at 2.63 px per dp.
 const GESTURE_MARGIN: float = 64.0
+## A map of this many rows or fewer is fitted whole into its slot and never scrolls. A taller
+## one takes the cell a map of this many rows would get and scrolls (docs/ARCHITECTURE.md 15.4).
+const FIT_ROWS: int = 13
 
 
 ## True when the window is close to square or wider than tall.
@@ -69,6 +72,19 @@ static func keep_bottom_clear(safe: Rect2, full: Vector2, min_bottom: float) -> 
 	if bottom >= safe.end.y or bottom - safe.position.y < MIN_TOUCH:
 		return safe
 	return Rect2(safe.position, Vector2(safe.size.x, bottom - safe.position.y))
+
+
+## The side of one map cell, in logical px, for a map of `rows` rows in a slot `slot` big. A map
+## of FIT_ROWS rows or fewer is fitted whole, as large as the width and the height allow. A taller
+## one takes the cell a FIT_ROWS row map would get, raised to MIN_TOUCH where the width allows,
+## so its cells stay 48 dp or more and the rest of the map scrolls (docs/ARCHITECTURE.md 15.4).
+static func map_cell(slot: Vector2, rows: int) -> float:
+	if slot.x <= 0.0 or slot.y <= 0.0 or rows <= 0:
+		return 0.0
+	var wide: float = slot.x / float(Sim.MAP_COLUMNS)
+	if rows <= FIT_ROWS:
+		return minf(wide, slot.y / float(rows))
+	return maxf(minf(wide, slot.y / float(FIT_ROWS)), minf(MIN_TOUCH, wide))
 
 
 ## The width a text page may use: the safe width, less padding, capped.

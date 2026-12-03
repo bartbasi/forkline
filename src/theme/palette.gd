@@ -124,6 +124,69 @@ const GLEN_STEM: Color = Color("efe3cf")
 const GLEN_FERN: Color = Color("2f4a4f")
 const GLEN_MOTE: Color = Color("fff1c9")
 
+# Regions 9 to 16 (docs/art/EXPANSION2_LOOK.md 3), under the region ids of
+# docs/design/EXPANSION2.md 13.1 (provisional names). Colors only for now:
+# each region's own scenery comes in its step E{r}.0. They keep about the
+# meadow's luminance or sit darker, never lighter, so roads, spots and
+# outlines keep their contrast. Roads are Russet Orchards' cart track, so a
+# bridge deck reads on it, and Breezy Downs has Frostpine's pale road as chalk.
+# 9 Copper Gorge: rust red rock.
+const COPPER_GROUND: Color = Color("804f46")
+const COPPER_GROUND_LIGHT: Color = Color("955d53")
+const COPPER_GROUND_DARK: Color = Color("71443c")
+const COPPER_ROAD: Color = Color("e8c99a")
+const COPPER_ROAD_EDGE: Color = Color("85603e")
+const COPPER_ROAD_DOT: Color = Color("cfa878")
+# 10 Saltwind Heights: windswept olive sea grass.
+const SALTWIND_GROUND: Color = Color("5e6049")
+const SALTWIND_GROUND_LIGHT: Color = Color("6c6e54")
+const SALTWIND_GROUND_DARK: Color = Color("52543f")
+const SALTWIND_ROAD: Color = Color("e8c99a")
+const SALTWIND_ROAD_EDGE: Color = Color("85603e")
+const SALTWIND_ROAD_DOT: Color = Color("cfa878")
+# 11 Heatherfold: wine heather moor.
+const HEATHER_GROUND: Color = Color("653951")
+const HEATHER_GROUND_LIGHT: Color = Color("905c78")
+const HEATHER_GROUND_DARK: Color = Color("572e45")
+const HEATHER_ROAD: Color = Color("e8c99a")
+const HEATHER_ROAD_EDGE: Color = Color("85603e")
+const HEATHER_ROAD_DOT: Color = Color("cfa878")
+# 12 Fairmeadow: deep gold-green fairground grass at night.
+const FAIR_GROUND: Color = Color("45440e")
+const FAIR_GROUND_LIGHT: Color = Color("716e31")
+const FAIR_GROUND_DARK: Color = Color("393905")
+const FAIR_ROAD: Color = Color("e8c99a")
+const FAIR_ROAD_EDGE: Color = Color("85603e")
+const FAIR_ROAD_DOT: Color = Color("cfa878")
+# 13 Tenfords: deep green water meadow.
+const TENFORDS_GROUND: Color = Color("244845")
+const TENFORDS_GROUND_LIGHT: Color = Color("4a736f")
+const TENFORDS_GROUND_DARK: Color = Color("1a3c3a")
+const TENFORDS_ROAD: Color = Color("e8c99a")
+const TENFORDS_ROAD_EDGE: Color = Color("85603e")
+const TENFORDS_ROAD_DOT: Color = Color("cfa878")
+# 14 Breezy Downs: grey-green downland turf, white chalk roads.
+const DOWNS_GROUND: Color = Color("3d4533")
+const DOWNS_GROUND_LIGHT: Color = Color("666f5a")
+const DOWNS_GROUND_DARK: Color = Color("323a29")
+const DOWNS_ROAD: Color = Color("efdfc4")
+const DOWNS_ROAD_EDGE: Color = Color("8a7764")
+const DOWNS_ROAD_DOT: Color = Color("d8c5a6")
+# 15 Blossomvale: dusky mauve; the blossom pink goes in the scenery.
+const BLOSSOM_GROUND: Color = Color("4d444c")
+const BLOSSOM_GROUND_LIGHT: Color = Color("736972")
+const BLOSSOM_GROUND_DARK: Color = Color("413940")
+const BLOSSOM_ROAD: Color = Color("e8c99a")
+const BLOSSOM_ROAD_EDGE: Color = Color("85603e")
+const BLOSSOM_ROAD_DOT: Color = Color("cfa878")
+# 16 Dawnreach: deep blue night fields.
+const DAWN_GROUND: Color = Color("2a4556")
+const DAWN_GROUND_LIGHT: Color = Color("516f84")
+const DAWN_GROUND_DARK: Color = Color("203a49")
+const DAWN_ROAD: Color = Color("e8c99a")
+const DAWN_ROAD_EDGE: Color = Color("85603e")
+const DAWN_ROAD_DOT: Color = Color("cfa878")
+
 # Map features (EXPANSION_LOOK.md 4), the same on every ground.
 const MOUND: Color = Color("6c9150")
 const MOUND_LIGHT: Color = Color("86a964")
@@ -164,6 +227,9 @@ const SNOW_WARM: Color = Color("f6efe2")
 const SNOW_WARM_SHADE: Color = Color("d9cdb8")
 const HOLLY: Color = Color("4f7d4c")
 const CROW: Color = Color("4f3f46")
+# Tiers 4 to 6 and tower damage (docs/art/EXPANSION2_LOOK.md). A pennant per
+# tier above 3, in cloth red with a cream band, always in an ink outline.
+const PENNANT: Color = Color("b8483a")
 
 # Night creatures and their sparkles.
 const CREATURE_BASIC: Color = Color("8a93d8")
@@ -296,6 +362,12 @@ static func graphic_pairs() -> Array[PackedStringArray]:
 		PackedStringArray(["MOON", "INK_LINE", "the napping mark's moon in its outline"]),
 		PackedStringArray(["DIRT", "ROAD", "the dug mound on the road"]),
 		PackedStringArray(["BONE", "INK_LINE", "the dug mound's claw tips in their outline"]),
+		# Tiers 4 to 6 and tower damage (EXPANSION2_LOOK.md).
+		PackedStringArray(["INK_LINE", "PENNANT", "a tier pennant's outline"]),
+		PackedStringArray(["INK_LINE", "STONE", "a pennant's outline on the stone steps"]),
+		PackedStringArray(["INK_LINE", "PAD", "a pennant's tip on the build spot"]),
+		PackedStringArray(["PLASTER", "PENNANT", "the cream band on a pennant"]),
+		PackedStringArray(["INK_LINE", "BONE", "a damage crack in its pale rim"]),
 		# The expansion's cast: each body against the ink outline that holds it.
 		PackedStringArray(["INK_LINE", "THATCH", "the Scarecrow's straw"]),
 		PackedStringArray(["INK_LINE", "SNOW_WARM", "the Snow Fort's walls and snowballs"]),
@@ -334,12 +406,20 @@ static func graphic_pairs() -> Array[PackedStringArray]:
 const GROUND_PREFIX: Dictionary[StringName, String] = {
 	&"lantern_hill": "", &"millbrook": "MILLBROOK_", &"willow_fen": "FEN_", &"moonspire_keep": "KEEP_",
 	&"hollow_lanes": "LANES_", &"russet_orchards": "ORCHARD_", &"frostpine_ridge": "FROST_", &"starglen": "GLEN_",
+	&"copper_gorge": "COPPER_", &"saltwind_heights": "SALTWIND_", &"heatherfold": "HEATHER_", &"fairmeadow": "FAIR_",
+	&"tenfords": "TENFORDS_", &"breezy_downs": "DOWNS_", &"blossomvale": "BLOSSOM_", &"dawnreach": "DAWN_",
 }
 ## The grounds that use Lantern Hill's ROAD, ROAD_EDGE and ROAD_DOT.
 const SHARED_ROAD: Array[StringName] = [&"lantern_hill", &"millbrook", &"willow_fen", &"moonspire_keep"]
-## The grounds a map feature can stand on: a run map with a feature takes
-## one of these (MapArt.ground_of), and regions 1 to 4 have no features.
-const FEATURE_GROUNDS: Array[StringName] = [&"hollow_lanes", &"russet_orchards", &"frostpine_ridge", &"starglen"]
+## The grounds a map feature can stand on: regions 5 to 16. A run map with a
+## feature takes one of regions 5 to 8 (MapArt.ground_of), and regions 1 to 4
+## have no features.
+const FEATURE_GROUNDS: Array[StringName] = [&"hollow_lanes", &"russet_orchards", &"frostpine_ridge", &"starglen",
+	&"copper_gorge", &"saltwind_heights", &"heatherfold", &"fairmeadow", &"tenfords", &"breezy_downs", &"blossomvale", &"dawnreach"]
+## The grounds of regions 9 to 16 that have no scenery of their own yet. They
+## draw plain trees, bushes and tufts in their own colors until step E{r}.0
+## gives each its region's scenery and takes it off this list.
+const PLAIN_GROUNDS: Array[StringName] = [&"copper_gorge", &"saltwind_heights", &"heatherfold", &"fairmeadow", &"tenfords", &"breezy_downs", &"blossomvale", &"dawnreach"]
 
 
 ## The token name of a ground's color. `role` is GROUND, GROUND_LIGHT,

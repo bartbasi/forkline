@@ -13,6 +13,11 @@ extends Node2D
 ## texture. It sits above the route lines and the walkers under a deck (14.10).
 
 const CELL: float = 128.0
+## The texture never grows past this on a side (contract 15.4). bake() lowers the scale in steps of
+## SCALE_STEP until it fits, as MapAtlas does.
+const MAX_SIDE: int = 4096
+const SCALE_STEP: float = 0.25
+const MIN_SCALE: float = 0.25
 ## Room around the map in the texture, in cells, for the entrance thickets.
 const MARGIN: float = 0.75
 ## The characters MapArt.draw_features draws (ice slides belong to the ground).
@@ -83,9 +88,20 @@ func setup(grid: PackedStringArray, material: Material, ground: StringName = &"l
 	bake(1.0)
 
 
-## Queues one draw at `scale` texels per local pixel.
+## The largest scale at or below `scale` that keeps both sides of this layer within MAX_SIDE, in
+## steps of SCALE_STEP.
+func fitting_scale(scale: float) -> float:
+	var used: float = maxf(scale, MIN_SCALE)
+	var longest: float = maxf(_area.size.x, _area.size.y) * CELL
+	while ceili(longest * used) > MAX_SIDE and used > MIN_SCALE + 0.001:
+		used = maxf(used - SCALE_STEP, MIN_SCALE)
+	return used
+
+
+## Queues one draw at `scale` texels per local pixel, or the largest step below it that fits
+## MAX_SIDE.
 func bake(scale: float) -> void:
-	texel_scale = maxf(scale, 0.25)
+	texel_scale = fitting_scale(scale)
 	_viewport.size = Vector2i(ceili(_area.size.x * CELL * texel_scale), ceili(_area.size.y * CELL * texel_scale))
 	_painter.position = -_area.position * CELL * texel_scale
 	_painter.scale = Vector2(texel_scale, texel_scale)

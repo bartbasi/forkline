@@ -110,30 +110,29 @@ func test_stumps_come_in_twins_that_are_not_neighbors_contract_14_2() -> void:
 	assert_true(_has(_problems(below), "must not be neighbors"), "twins one above the other")
 
 
-func test_a_level_offers_up_to_ten_towers_contract_14_2() -> void:
-	assert_eq(LevelData.MAX_TOWER_KINDS, 10)
+## The ten towers of A12 are still offered together; A13 raised the limit to 32
+## (docs/ARCHITECTURE.md 15.11, tested in test_six_tiers.gd).
+func test_a_level_offers_ten_towers_contract_14_2() -> void:
+	assert_true(LevelData.MAX_TOWER_KINDS >= 10)
 	var files: Array = Fx.stats_files()
 	var ids: Array = []
 	var base_tower: Dictionary = files[0]["towers"][0]
-	for i: int in 11 - (files[0]["towers"] as Array).size():
+	for i: int in 10 - (files[0]["towers"] as Array).size():
 		var extra: Dictionary = base_tower.duplicate(true)
 		extra["id"] = "extra_tower_%d" % i
 		extra["specs"][0]["id"] = "extra_path_a_%d" % i
 		extra["specs"][1]["id"] = "extra_path_b_%d" % i
 		files[0]["towers"].append(extra)
 	var big: Catalog = Catalog.from_data(files[0], files[1], files[2])
-	assert_not_null(big, "a catalog with 11 towers")
+	assert_not_null(big, "a catalog with 10 towers")
 	if big == null:
 		return
 	for id: StringName in big.tower_ids():
 		ids.append(String(id))
-	assert_eq(ids.size(), 11)
 	var data: Dictionary = Fx.level_data(Fx.LINE_GRID, [{"groups": [Fx.group("scamp", 1)]}], {"towers": ids.slice(0, 10)})
 	assert_eq(LevelData.check(data, big).size(), 0, "10 towers")
 	var level: LevelData = LevelData.from_data(data, big)
 	assert_eq(level.towers.size(), 10)
-	data["towers"] = ids
-	assert_true(LevelData.check(data, big).size() > 0, "11 towers are refused")
 	data["towers"] = []
 	assert_true(LevelData.check(data, big).size() > 0, "none is refused")
 

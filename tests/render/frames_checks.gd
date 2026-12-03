@@ -11,18 +11,40 @@ extends SceneTree
 
 const Fx: GDScript = preload("res://tests/render/render_fixtures.gd")
 const Sx: GDScript = preload("res://tests/sim/fixtures/sim_fixtures.gd")
-const WATCHDOG_SECONDS: float = 120.0
+const Tall: GDScript = preload("res://tests/render/tall_map_fixtures.gd")
+## The watchdog only catches a hang, so its limits are far above a busy machine's pace (the whole run
+## took about 100 s on a quiet PC, and a scenario takes a few seconds). One scenario that runs past
+## SCENARIO_SECONDS, or the run past TOTAL_SECONDS, is a hang. Both are wall clock.
+const SCENARIO_SECONDS: float = 90.0
+const TOTAL_SECONDS: float = 900.0
+const POLL_SECONDS: float = 2.0
 const FRAMES_PER_LEVEL: int = 240
 
 var failures: int = 0
 var checks: int = 0
+var _started_ms: int = 0
+var _scenario_ms: int = 0
 
 
 func _initialize() -> void:
-	create_timer(WATCHDOG_SECONDS).timeout.connect(func() -> void:
-		print("FAIL watchdog: the checks did not finish")
-		quit(2))
+	_started_ms = Time.get_ticks_msec()
+	_scenario_ms = _started_ms
+	create_timer(POLL_SECONDS).timeout.connect(_watch)
 	_run.call_deferred()
+
+
+## Starts the clock of one scenario.
+func _begin() -> void:
+	_scenario_ms = Time.get_ticks_msec()
+
+
+func _watch() -> void:
+	var now: int = Time.get_ticks_msec()
+	if float(now - _scenario_ms) / 1000.0 > SCENARIO_SECONDS or float(now - _started_ms) / 1000.0 > TOTAL_SECONDS:
+		print("FAIL watchdog: the checks did not finish (a scenario ran %.0f s, the run %.0f s)" % [float(now - _scenario_ms) / 1000.0, float(now - _started_ms) / 1000.0])
+		quit(2)
+		return
+	create_timer(POLL_SECONDS).timeout.connect(_watch)
 
 
 func check(condition: bool, message: String) -> void:
@@ -41,11 +63,14 @@ func _run() -> void:
 	for size: Vector2i in [Fx.COVER, Fx.INNER]:
 		for grid: Array in [Sx.TUNNEL_GRID, Sx.BRIDGE_GATE_GRID, Sx.STUMP_GRID, Sx.SLIDE_DOWN_GRID, Sx.FEATURE_GRID]:
 			await _play_feature_map(grid, size)
+	for size: Vector2i in [Fx.COVER, Fx.INNER]:
+		await _play_tall(size)
 	print("%d checks, %d failed" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
 
 func _play(id: String, size: Vector2i) -> void:
+	_begin()
 	var host: SubViewport = SubViewport.new()
 	host.size = size
 	host.transparent_bg = false
@@ -124,6 +149,7 @@ func _play(id: String, size: Vector2i) -> void:
 ## The arena with every new tower and path, a mixed wave and a boss wave, drawn through real
 ## frames, then the one-shot marks made by hand and the six gate looks drawn together.
 func _play_arena(size: Vector2i) -> void:
+	_begin()
 	var host: SubViewport = SubViewport.new()
 	host.size = size
 	host.transparent_bg = false
@@ -211,6 +237,7 @@ func _play_arena(size: Vector2i) -> void:
 ## A map with features through real frames: the ground by its first feature, the kept feature
 ## layer, walkers under decks, in tunnels and on twin steps, route lines split and over decks.
 func _play_feature_map(grid: Array, size: Vector2i) -> void:
+	_begin()
 	var host: SubViewport = SubViewport.new()
 	host.size = size
 	host.transparent_bg = false
@@ -271,5 +298,94 @@ func _play_feature_map(grid: Array, size: Vector2i) -> void:
 		check(under > 0, "%s: a walker went under a deck" % label)
 	view.fit(Rect2(0, 0, 500, 900))
 	await process_frame
+	host.queue_free()
+	await process_frame
+
+
+## The 20 row map of tiers 4 to 6 inside a clipping slot, scrolled up and down while two waves of 120
+## play at 3x. The ground and the sheet are drawn once: a scroll moves one transform and nothing else
+## draws again (docs/ARCHITECTURE.md 15.4, 15.15). Prints the script time of the busiest frames.
+func _play_tall(size: Vector2i) -> void:
+	_begin()
+	var host: SubViewport = SubViewport.new()
+	host.size = size
+	host.transparent_bg = false
+	host.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(host)
+	var slot: Control = Control.new()
+	slot.clip_contents = true
+	var landscape: bool = size.x * 3 > size.y * 2
+	var slot_rect: Rect2 = Rect2(24, 60, float(size.x) - 400.0, float(size.y) - 120.0) if landscape else Rect2(0, 236, float(size.x), float(size.y) - 600.0)
+	slot.position = slot_rect.position
+	slot.size = slot_rect.size
+	host.add_child(slot)
+	var b: Battle = Tall.battle()
+	var label: String = "tall %s" % size
+	check(b != null, "%s: the 20 row battle is valid" % label)
+	if b == null:
+		host.queue_free()
+		return
+	var view: MapView = MapView.new()
+	slot.add_child(view)
+	view.setup(b)
+	var cell: float = maxf(slot_rect.size.x / 7.0, 154.0)
+	if landscape:
+		cell = 167.0
+	var fitted: Vector2 = Vector2(7.0, 20.0) * cell
+	var base_x: float = (slot_rect.size.x - fitted.x) * 0.5
+	view.fit(Rect2(Vector2(base_x, 0.0), fitted))
+	var max_scroll: float = maxf(fitted.y - slot_rect.size.y, 0.0)
+	check(max_scroll > 0.0, "%s: the map scrolls" % label)
+	view.show_routes(b.routes(b.closed_cells()))
+	view.show_range(Vector2i(3, 10), 300, true)
+	view.show_selection(Vector2i(1, 9))
+	for i: int in 3:
+		await process_frame
+		view.sync(0.0)
+	var atlas: MapAtlas = view.get("_atlas") as MapAtlas
+	check(atlas.size.y <= MapAtlas.MAX_HEIGHT, "%s: the sheet is within 4096 texels" % label)
+	var ground_size: Vector2i = (view.get("_ground") as MapGround).texture_size()
+	check(ground_size.x <= 4096 and ground_size.y <= 4096, "%s: the ground is within 4096 texels (%s)" % [label, ground_size])
+	check(view.tower_count() == b.towers.size() and view.tower_count() == 32, "%s: a node for each of 32 towers" % label)
+	var ground_bakes: int = view.ground_bakes()
+	var sheet_bakes: int = view.atlas_bakes()
+	b.start_next_wave()
+	var clock: BattleClock = BattleClock.new()
+	clock.speed = 3
+	var peak: int = 0
+	var syncs: Array[int] = []
+	for i: int in 1500:
+		if b.phase == Battle.Phase.WAVE:
+			for t: int in clock.advance(1.0 / 60.0):
+				b.step()
+			if b.next_wave_info()["refusal"] == &"":
+				b.start_next_wave()
+		else:
+			clock.reset()
+			if b.waves_started < b.level.waves.size():
+				b.start_next_wave()
+		var events: Array[Dictionary] = b.take_events()
+		# A scroll from the top to the bottom and back, only a transform.
+		var at: float = 0.5 - 0.5 * cos(float(i) / 90.0 * PI)
+		view.position = Vector2(base_x, -max_scroll * at)
+		view.sync(clock.alpha())
+		view.play_events(events)
+		await process_frame
+		peak = maxi(peak, b.enemies.size())
+		if b.enemies.size() >= 100:
+			syncs.append(view.last_sync_usec)
+		check(view.creature_count() == b.enemies.size(), "%s frame %d: a node for each creature" % [label, i])
+		if b.phase == Battle.Phase.WON or b.phase == Battle.Phase.LOST:
+			break
+	check(peak >= 100, "%s: the waves crowded the map (peak %d live)" % [label, peak])
+	check(view.ground_bakes() == ground_bakes, "%s: the ground was not drawn again while scrolling and playing" % label)
+	check(view.atlas_bakes() == sheet_bakes, "%s: the sheet was not drawn again, no tower or creature needed a new look" % label)
+	syncs.sort()
+	if not syncs.is_empty():
+		var total: int = 0
+		for u: int in syncs:
+			total += u
+		print("tall %s: peak %d live, sync mean %.2f ms, p99 %.2f ms over %d frames (dev PC, headless)" % [
+			size, peak, float(total) / float(syncs.size()) / 1000.0, float(syncs[syncs.size() * 99 / 100]) / 1000.0, syncs.size()])
 	host.queue_free()
 	await process_frame

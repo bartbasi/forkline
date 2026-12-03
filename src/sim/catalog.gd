@@ -8,6 +8,9 @@ extends RefCounted
 const FORMAT: int = 1
 const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright"]
 const HITS: PackedStringArray = ["ground", "air", "both"]
+const MAX_TOWERS: int = 32
+const MAX_ENEMIES: int = 128                           # creatures and bosses (docs/ARCHITECTURE.md 15.11)
+const MAX_REGIONS: int = 16                            # region_stars values (15.11)
 const RULE_KEYS: PackedStringArray = [
 	"format", "start_lives", "relaxed_lives_pct", "relaxed_gold_pct", "refund_pct",
 	"early_bonus_pct", "clear_bonus", "clear_bonus_per_wave", "star2_lives",
@@ -89,7 +92,7 @@ func _read_towers(data: Variant, chk: DataCheck) -> void:
 		return
 	var top: Dictionary = data
 	chk.integer(top, "format", "", FORMAT, FORMAT)
-	var list: Array = chk.array(top, "towers", "", 1, 32)
+	var list: Array = chk.array(top, "towers", "", 1, MAX_TOWERS)
 	var spec_ids: Dictionary = {}
 	for i: int in list.size():
 		var path: String = "towers[%d]" % i
@@ -110,12 +113,21 @@ func _read_towers(data: Variant, chk: DataCheck) -> void:
 		for t: int in tiers.size():
 			type._tiers.append(_read_stats(tiers[t], "%s.tiers[%d]" % [path, t], type.kind, false, chk))
 		var specs: Array = chk.array(item, "specs", path, 2, 2)
+		var high_paths: int = 0
 		for s: int in specs.size():
 			var spec_path: String = "%s.specs[%d]" % [path, s]
 			type._spec_stats.append(_read_stats(specs[s], spec_path, type.kind, true, chk))
 			if typeof(specs[s]) != TYPE_DICTIONARY:
 				continue
 			var spec: Dictionary = specs[s]
+			# 15.2: tiers 4, 5 and 6 on this path, exactly 3 stat blocks, optional.
+			if spec.has("high_tiers"):
+				high_paths += 1
+				var blocks: Array = chk.array(spec, "high_tiers", spec_path, 3, 3)
+				var high: Array[TowerStats] = []
+				for h: int in blocks.size():
+					high.append(_read_stats(blocks[h], "%s.high_tiers[%d]" % [spec_path, h], type.kind, false, chk))
+				type._high_stats.append(high)
 			var spec_id: StringName = chk.ident(spec, "id", spec_path)
 			if spec_id != &"" and spec_ids.has(spec_id):
 				chk.fail(DataCheck.join(spec_path, "id"), "repeats %s" % spec_id)
@@ -123,6 +135,11 @@ func _read_towers(data: Variant, chk: DataCheck) -> void:
 			type.specs.append(spec_id)
 			type._spec_names.append(chk.text(spec, "name", spec_path, 24))
 			type._spec_infos.append(chk.text(spec, "info", spec_path, 80))
+		# 15.2: both paths hold high_tiers, or neither, so a tower has 3 tiers or 6.
+		if high_paths == 1:
+			chk.fail(DataCheck.join(path, "specs"), "both paths hold high_tiers, or neither")
+		if type._high_stats.size() != 2:
+			type._high_stats.clear()
 		_check_attack_way(type, path, chk)
 		if type.id == &"":
 			continue
@@ -150,6 +167,7 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 			required.append_array(["hits", "fright_pct", "fright_ms"])
 	if is_spec:
 		required.append_array(["id", "name", "info"])
+		optional.append("high_tiers")
 	if not chk.object(data, path, required, optional):
 		return stats
 	var item: Dictionary = data
@@ -192,11 +210,14 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 
 
 ## 14.4: pulse, line and lure_ms are on every stat block of a tower or on none, so its
-## way of attacking never changes with its tier.
+## way of attacking never changes with its tier, tiers 4 to 6 included (15.2).
 static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> void:
 	var blocks: Array[TowerStats] = []
 	blocks.append_array(type._tiers)
 	blocks.append_array(type._spec_stats)
+	for high: Array in type._high_stats:
+		for block: TowerStats in high:
+			blocks.append(block)
 	if blocks.is_empty():
 		return
 	for block: TowerStats in blocks:
@@ -211,7 +232,7 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 		return
 	var top: Dictionary = data
 	chk.integer(top, "format", "", FORMAT, FORMAT)
-	var list: Array = chk.array(top, "enemies", "", 1, 64)
+	var list: Array = chk.array(top, "enemies", "", 1, MAX_ENEMIES)
 	var paths: Dictionary[StringName, String] = {}
 	for i: int in list.size():
 		var path: String = "enemies[%d]" % i
@@ -392,7 +413,7 @@ func _read_rules(data: Variant, chk: DataCheck) -> void:
 	r.max_waves_running = chk.integer(top, "max_waves_running", "", 1, 10, 1, 1)
 	r.max_gates = chk.integer(top, "max_gates", "", 0, 8)
 	r.bubble_ms = chk.integer(top, "bubble_ms", "", 50, 60000, 50, 50)
-	var stars: Array = chk.array(top, "region_stars", "", 1, 8)
+	var stars: Array = chk.array(top, "region_stars", "", 1, MAX_REGIONS)
 	for i: int in stars.size():
 		var count: int = chk.whole(stars[i], "region_stars[%d]" % i, 0, 1000)
 		if not r.region_stars.is_empty() and count < r.region_stars.back():

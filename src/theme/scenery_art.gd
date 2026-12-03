@@ -103,7 +103,10 @@ static func draw(pen: InkPen, center: Vector2, cell: float, h: int, near_road: b
 					pen.glow(m, 6.0, Palette.GLEN_MOTE, 0.8)
 					pen.detail_circle(m, 1.8, Palette.GLEN_MOTE)
 		_:
-			_lantern_hill(pen, h, near_road, kind)
+			if Palette.PLAIN_GROUNDS.has(ground):
+				_plain(pen, h, near_road, kind, ground)
+			else:
+				_lantern_hill(pen, h, near_road, kind)
 
 
 # Lantern Hill, as it has always been.
@@ -127,6 +130,20 @@ static func _lantern_hill(pen: InkPen, h: int, near_road: bool, kind: int) -> vo
 			else:
 				pen.detail_circle(p, 3.2, petals[(h + k) % petals.size()])
 				pen.detail_circle(p, 1.3, Palette.LANTERN)
+
+
+## The provisional scenery of regions 9 to 16 (Palette.PLAIN_GROUNDS): round
+## trees and bushes in the ground's own dark and light, and tufts with cream
+## flowers near the roads. Step E{r}.0 replaces it with the region's own.
+static func _plain(pen: InkPen, h: int, near_road: bool, kind: int, ground: StringName) -> void:
+	var dark: Color = Palette.ground_color(ground, "GROUND_DARK").darkened(0.2)
+	var light: Color = Palette.ground_color(ground, "GROUND_LIGHT")
+	if not near_road and kind < 3:
+		_round_tree(pen, Vector2(float(h % 9) - 4.0, 28), 0.62 + float(h % 3) * 0.05, dark, light)
+	elif not near_road and kind < 5:
+		_clump(pen, dark, light)
+	else:
+		_small_things(pen, h, near_road, [Palette.PLASTER, Palette.HONEY], Palette.ground_color(ground, "GROUND_DARK"))
 
 
 static func _tree(pen: InkPen, foot: Vector2, k: float, pine: bool) -> void:

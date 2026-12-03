@@ -176,7 +176,7 @@ static func _muzzle_full(tower: StringName, cell: Vector2i, tier: int, spec: int
 		&"longbow_loft":
 			var x: float = 0.0
 			var rise: float = 0.0
-			if spec == 1 and tier == 3:
+			if spec == 1 and tier >= 3:
 				x = (float(index % 3) - 1.0) * 0.3
 				rise = 0.06 if index % 3 == 1 else 0.0
 			return c + Vector2(x, -0.56 - lift - rise) * CELL
@@ -184,9 +184,9 @@ static func _muzzle_full(tower: StringName, cell: Vector2i, tier: int, spec: int
 			return c + Vector2(0.0, -0.58 - lift) * CELL
 		&"moth_lantern":
 			# Where the lantern hangs: one big one, or one of the three of the Garland.
-			if tier == 3 and spec == 0:
+			if tier >= 3 and spec == 0:
 				return c + Vector2(0.08, -0.49 - lift) * CELL
-			if tier == 3 and spec == 1:
+			if tier >= 3 and spec == 1:
 				var lamps: Array[Vector2] = [Vector2(0.30, -0.34), Vector2(0.35, -0.16), Vector2(0.44, 0.02)]
 				return c + (lamps[index % 3] + Vector2(0.0, -lift)) * CELL
 			return c + Vector2(0.30, -0.31 - lift) * CELL

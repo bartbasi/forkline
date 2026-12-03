@@ -54,8 +54,11 @@ const FRONT_FRAMES: int = 2
 ## a sleeper did not pop and is back, yawned that towers are dozing (silent when
 ## no tower dozes), burrowed and surfaced are low earthy sounds, and blinked is a
 ## faint sparkle. The three that repeat all game (burrowed, surfaced, blinked)
-## are frequent sounds, so they give way to every other sound. no_lives_lost
-## has no entry on purpose: the won sound already says it.
+## are frequent sounds, so they give way to every other sound. Tower damage
+## (architecture 15.5): tower_hit is a quiet thud and frequent too, knocked_out
+## is a gentle falling sigh and repaired a tap and a chime, both messages that
+## always play. no_lives_lost has no entry on purpose: the won sound already
+## says it.
 const EVENT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"wave_started": &"wave_started",
 	&"spawned": &"spawned",
@@ -84,6 +87,9 @@ const EVENT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"surfaced": &"surfaced",
 	&"blinked": &"blinked",
 	&"yawned": &"yawned",
+	&"tower_hit": &"tower_hit",
+	&"knocked_out": &"knocked_out",
+	&"repaired": &"repaired",
 }
 ## UI sound names (architecture 3.8). Each is also a sound id.
 const UI_SOUNDS: Array[StringName] = [&"tap", &"refuse", &"star"]
@@ -105,6 +111,7 @@ const GAIN_DB: Dictionary[StringName, float] = {
 	&"shot_moth_lantern": -13.0, &"shot_beacon_lantern": -12.0, &"shot_lantern_garland": -13.0,
 	&"napped": -12.0, &"woke": -12.0, &"burrowed": -17.0, &"surfaced": -17.0,
 	&"blinked": -20.0, &"yawned": -12.0,
+	&"tower_hit": -16.0, &"knocked_out": -10.0, &"repaired": -9.0,
 }
 ## The least time between two starts of the same sound, in ms. Events in the
 ## same frame therefore make one sound, not a stack.
@@ -126,6 +133,8 @@ const GAP_MS: Dictionary[StringName, int] = {
 	&"shot_moth_lantern": 70, &"shot_beacon_lantern": 70, &"shot_lantern_garland": 70,
 	&"napped": 150, &"woke": 150, &"burrowed": 200, &"surfaced": 200,
 	&"blinked": 250, &"yawned": 300,
+	# Hits are the most frequent of the three, so they are the most spaced.
+	&"tower_hit": 130, &"knocked_out": 300, &"repaired": 150,
 }
 ## Shot sounds by tower id: the tower's plain shot, then its tier 3 path 0 and
 ## path 1 (the order of architecture 2.2). The Lullaby Bell and the Bakery never
@@ -156,14 +165,16 @@ const SHOT_IDS: Dictionary[StringName, bool] = {
 const MAX_SHOTS: int = 4
 ## Frequent sounds: every shot, plus these. When all voices are busy they give
 ## way to every other sound. A big split releases many creatures, so released is one.
-## Diggers and blinkers repeat all wave long, so those three are too.
+## Diggers and blinkers repeat all wave long, so those three are too, and so
+## are tower hits, which come every few seconds from every biter.
 const OTHER_COMMON: Array[StringName] = [
 	&"spawned", &"popped", &"defeated", &"healed", &"released",
-	&"burrowed", &"surfaced", &"blinked",
+	&"burrowed", &"surfaced", &"blinked", &"tower_hit",
 ]
 
 ## Shots take one of five pitches by tower cell, and puffs and blinks one of three by
-## creature id, so a big wave sounds like a music box, not a machine.
+## creature id, so a big wave sounds like a music box, not a machine. A tower
+## hit takes one of the three by tower cell.
 const SHOT_PITCHES: PackedFloat32Array = [0.84, 0.94, 1.05, 1.25, 1.4]
 const PUFF_PITCHES: PackedFloat32Array = [0.9, 1.0, 1.12]
 
@@ -454,6 +465,11 @@ func _pitch_for(sound: StringName, event: Dictionary) -> float:
 		if cell is Vector2i:
 			var c: Vector2i = cell
 			return SHOT_PITCHES[absi(c.x * 3 + c.y * 5) % SHOT_PITCHES.size()]
+	elif sound == &"tower_hit":
+		var hit_cell: Variant = event.get("cell")
+		if hit_cell is Vector2i:
+			var h: Vector2i = hit_cell
+			return PUFF_PITCHES[absi(h.x * 5 + h.y * 7) % PUFF_PITCHES.size()]
 	elif sound == &"defeated" or sound == &"blinked":
 		var id: Variant = event.get("id")
 		if typeof(id) == TYPE_INT:

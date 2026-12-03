@@ -338,7 +338,8 @@ func place_tower(cell: Vector2i, type: StringName) -> StringName:
 	return DONE
 
 
-## spec 0 or 1 only from tier 2 to 3.
+## spec 0 or 1 only from tier 2 to 3. Every other step takes -1 and keeps the tower's
+## spec (docs/ARCHITECTURE.md 15.2).
 func upgrade_tower(cell: Vector2i, spec: int = -1) -> StringName:
 	if _over():
 		return &"over"
@@ -348,11 +349,12 @@ func upgrade_tower(cell: Vector2i, spec: int = -1) -> StringName:
 	var refusal: StringName = _upgrade_refusal(tower, spec)
 	if refusal != &"":
 		return refusal
-	var price: int = _tower_stats(tower.type, tower.tier + 1, spec).cost
+	var next_spec: int = _next_spec(tower, spec)
+	var price: int = _tower_stats(tower.type, tower.tier + 1, next_spec).cost
 	gold -= price
 	_pay(tower, price)
 	tower.tier += 1
-	tower.spec = spec
+	tower.spec = next_spec
 	_refresh_tower(tower)
 	# 5.2: the timer keeps running but never stays above the new reload.
 	tower.reload = mini(tower.reload, tower.stats.reload_ms * 100)
@@ -593,19 +595,21 @@ func tower_numbers(cell: Vector2i) -> Dictionary:
 
 
 ## One entry, or two for the step to tier 3: {"spec", "cost", "refusal", "before", "after"}.
+## From tier 3 up, one entry with spec -1 for the next tier on the same path, or none at
+## the tower's full top (docs/ARCHITECTURE.md 15.2).
 func upgrade_options(cell: Vector2i) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var tower: TowerState = tower_at(cell)
-	if tower == null or tower.tier >= 3:
+	if tower == null or tower.tier >= _full_top(tower.type):
 		return out
 	var specs: Array[int] = []
-	if tower.tier == 1:
-		specs.append(-1)
-	else:
+	if tower.tier == 2:
 		specs.append_array([0, 1])
+	else:
+		specs.append(-1)
 	var before: Dictionary = tower.stats.numbers()
 	for spec: int in specs:
-		var after: TowerStats = _tower_stats(tower.type, tower.tier + 1, spec)
+		var after: TowerStats = _tower_stats(tower.type, tower.tier + 1, _next_spec(tower, spec))
 		var refusal: StringName = &"over" if _over() else _upgrade_refusal(tower, spec)
 		out.append({"spec": spec, "cost": after.cost, "refusal": refusal, "before": before, "after": after.numbers()})
 	return out
@@ -1832,7 +1836,7 @@ func _fright(enemy: EnemyState, pct: int, ticks: int) -> void:
 func _fold() -> void:
 	_banned.clear()
 	_added_towers.clear()
-	_tier_cap = 3
+	_tier_cap = level.top_tier                         # 15.2: lowered by a Twist's tier_cap
 	_no_selling = false
 	_armor_add = 0
 	_all_bubbles = false
@@ -1978,7 +1982,7 @@ func _wave_effects_problem(w: int, risk: Array) -> String:
 func _card_effects_problem(effects: Array[Dictionary]) -> String:
 	for id: StringName in catalog.tower_ids():
 		var type: TowerType = catalog.tower(id)
-		for step: Array in [[1, -1], [2, -1], [3, 0], [3, 1]]:
+		for step: Array in [[1, -1], [2, -1], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0], [6, 1]]:
 			var base: TowerStats = type.stats(step[0], step[1])
 			if base == null:
 				continue
@@ -2091,20 +2095,35 @@ func _refresh_boosts() -> void:
 			tower.got_damage = maxi(tower.got_damage, bakery.stats.boost_damage)
 
 
+## Refusals in the order of docs/ARCHITECTURE.md 15.2: the full top, the cap, then the
+## path and the price. So on a top tier of 3 every refusal is what it was before A13.
 func _upgrade_refusal(tower: TowerState, spec: int) -> StringName:
-	if tower.tier >= 3:
+	if tower.tier >= _full_top(tower.type):
 		return &"top_tier"
 	if tower.tier + 1 > _tier_cap:
 		return &"tier_cap"
-	if tower.tier == 1 and spec != -1:
-		return &"bad_spec"
 	if tower.tier == 2 and spec == -1:
 		return &"pick_spec"
 	if tower.tier == 2 and spec != 0 and spec != 1:
 		return &"bad_spec"
-	if gold < _tower_stats(tower.type, tower.tier + 1, spec).cost:
+	if tower.tier != 2 and spec != -1:
+		return &"bad_spec"
+	if gold < _tower_stats(tower.type, tower.tier + 1, _next_spec(tower, spec)).cost:
 		return &"too_poor"
 	return &""
+
+
+## A tower's full top (15.2): 3 on a level whose top tier is 3, else its type's top tier.
+func _full_top(type: StringName) -> int:
+	if level.top_tier == LevelData.TOP_TIER_MIN:
+		return LevelData.TOP_TIER_MIN
+	return catalog.tower(type).top_tier()
+
+
+## The spec a tower has after its next upgrade: the one picked on the step to tier 3,
+## else the one it has.
+static func _next_spec(tower: TowerState, spec: int) -> int:
+	return spec if tower.tier == 2 else tower.spec
 
 
 func _gate_refusal() -> StringName:
@@ -2727,10 +2746,11 @@ func _load_towers(data: Variant, chk: DataCheck) -> void:
 		if not _offered(tower.type):
 			chk.fail(path + ".type", "must be a tower this battle offers")
 			continue
-		tower.tier = chk.integer(item, "tier", path, 1, _tier_cap, 1, 1)
+		# 15.2: up to the cap and to the tower's full top, so its stats exist.
+		tower.tier = chk.integer(item, "tier", path, 1, mini(_tier_cap, _full_top(tower.type)), 1, 1)
 		tower.spec = chk.integer(item, "spec", path, -1, 1, 1, -1)
 		if (tower.tier < 3) != (tower.spec == -1):
-			chk.fail(path + ".spec", "must be -1 below tier 3 and 0 or 1 at tier 3")
+			chk.fail(path + ".spec", "must be -1 below tier 3 and 0 or 1 from tier 3 on")
 			continue
 		var aim_value: Variant = item["aim"]
 		if not DataCheck.is_string(aim_value) or not AIM_NAMES.has(String(aim_value)):
@@ -3087,7 +3107,7 @@ func _load_record(data: Variant, chk: DataCheck) -> void:
 	for tower: TowerState in towers:
 		if not _built.has(tower.type):
 			chk.fail("record.built", "must hold every tower type on the map")
-	_max_tier = chk.integer(item, "max_tier", "record", 0, 3)
+	_max_tier = chk.integer(item, "max_tier", "record", 0, level.top_tier)
 	for tower: TowerState in towers:
 		if tower.tier > _max_tier:
 			chk.fail("record.max_tier", "must be at least every tower's tier")

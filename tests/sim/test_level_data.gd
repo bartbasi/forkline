@@ -79,9 +79,12 @@ func test_map_size_rules_3_1() -> void:
 	var short: Array = Fx.LINE_GRID.slice(0, 7)
 	_grid_refused(short, "7 rows")
 	var tall: Array = Fx.FORK_GRID.duplicate()
-	for i: int in 4:
+	for i: int in 10:
 		tall.insert(1, "...#...")
-	_grid_refused(tall, "14 rows")
+	assert_eq(tall.size(), 20)
+	assert_true(LevelData.check(_data({"grid": tall}), catalog).is_empty(), "20 rows (docs/ARCHITECTURE.md 15.3)")
+	tall.insert(1, "...#...")
+	_grid_refused(tall, "21 rows")
 	var wide: Array = Fx.FORK_GRID.duplicate()
 	wide[4] = ".#...#.."
 	_grid_refused(wide, "8 columns")
@@ -134,7 +137,7 @@ func test_spot_and_socket_limits() -> void:
 	var grid: Array = [
 		"ooo1ooo", "ooo#ooo", "ooo#ooo", "ooo#ooo", "ooo#ooo", "ooo#ooo", "ooo#ooo", "oooBooo",
 	]
-	_grid_refused(grid, "more than 24 spots")
+	_grid_refused(grid, "more than 32 spots")
 	var sockets: Array = ["...1...", "...G...", "...G...", "...G...", "...G...", "...G...", "...G...", "...G...", "...G...", "...G...", "...B..."]
 	_grid_refused(sockets, "more than 8 sockets")
 

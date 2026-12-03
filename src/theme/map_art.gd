@@ -21,9 +21,11 @@ extends RefCounted
 enum Gate { SOCKET, CLOSED, FIXED, BROKEN, REFUSED, OPEN }
 enum Route { WALK, BREAK, FLY }
 
-## The 8 region grounds, in campaign order.
+## The 16 region grounds, in campaign order. Regions 9 to 16 use the region
+## ids of docs/design/EXPANSION2.md 13.1 (docs/art/EXPANSION2_LOOK.md 3).
 const GROUNDS: Array[StringName] = [&"lantern_hill", &"millbrook", &"willow_fen", &"moonspire_keep",
-	&"hollow_lanes", &"russet_orchards", &"frostpine_ridge", &"starglen"]
+	&"hollow_lanes", &"russet_orchards", &"frostpine_ridge", &"starglen",
+	&"copper_gorge", &"saltwind_heights", &"heatherfold", &"fairmeadow", &"tenfords", &"breezy_downs", &"blossomvale", &"dawnreach"]
 ## The road characters, the same as LevelData.ROAD_CHARS (contract 14.2).
 const ROAD_CHARS: String = "#G1234BTX^v<>PQ"
 ## A run map's ground: the region of its first feature character.

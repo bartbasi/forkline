@@ -13,7 +13,7 @@ func test_constants_match_the_contract() -> void:
 	assert_eq(Sim.UNIT, 20000)
 	assert_eq(Sim.MAP_COLUMNS, 7)
 	assert_eq(Sim.MAP_ROWS_MIN, 8)
-	assert_eq(Sim.MAP_ROWS_MAX, 13)
+	assert_eq(Sim.MAP_ROWS_MAX, 20, "13 before A13 (15.3)")
 	assert_eq(Sim.MAX_ENTRANCES, 4)
 
 

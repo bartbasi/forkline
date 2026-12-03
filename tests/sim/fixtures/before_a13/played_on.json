@@ -1,0 +1,57 @@
+{
+  "checkpoints": [
+    {
+      "events": "70f5d819bd14406956b4e7913bb490a5723e11d22507041eca5633f698e80e41",
+      "state": "d681d71124ba3eafd1d9dd0609d39e162ba805fbd2d2f696a53bdeb5f0102499",
+      "tick": 3000
+    },
+    {
+      "events": "82c5987097541983f09076d7533fb214fc4287be1bd13943602b67678bd92c1c",
+      "state": "163732b2b02cac61c84a8288439147369111d3f4ea4fbb12fd21afee4f76c74d",
+      "tick": 3200
+    },
+    {
+      "events": "f45e2b49b73930edbb1d1eda6e7723b8b47240e58fd001c71a43b901d020bb3f",
+      "state": "b60c74b8e408418df7e02c86b2f853aa430431d4bf42335f1ecdef71f4fb109b",
+      "tick": 3400
+    },
+    {
+      "events": "fbd7e91e9fd1de28597bad9be91512288ee0ed7a05e0510e22a381c5cc5a3a9f",
+      "state": "8abe370298522059349ca6b30c14ea66b8db0d6587d1a9f19570622e5f76683d",
+      "tick": 3600
+    },
+    {
+      "events": "46f664b3a7ee467d55b72c418cb66daecdb4f469e28a07b8e89893ab7eb058ff",
+      "state": "d920124ea7aca588e73e11abb0db995632f0552a01fee9cd78b26d4383b425ca",
+      "tick": 3800
+    },
+    {
+      "events": "18d3ceda390c891d0776aedbb3e37398e0afd906b7e94fa88aa257f50fe7c735",
+      "state": "a3020cc613b0ab795ad14f1cbb294db4872ca690e0c8bd5cf1be1ab7904852f3",
+      "tick": 4000
+    },
+    {
+      "events": "d1bc4fd75e19a6e0c7b6ba5aa473eef618af59cbc5aba6d9a6437fc891c96aef",
+      "state": "5166ef63dff7bd8282f3b82694970be8e1dfe3cec0677f62c5f9c4eba100eeb6",
+      "tick": 4200
+    },
+    {
+      "events": "9a0470c45f07d10258544b8b9cca6f841e71f743518b177dacb081f7473af620",
+      "state": "8e6e22f56250433c356fc1986222f88a66612e008f64a7102e8263b54b6699b8",
+      "tick": 4400
+    },
+    {
+      "events": "3c901c5af7482f63ed8bd27da9741fa10a9d66dc4099c53ea9013fcbfd4c23fc",
+      "state": "fdf3371ccc0e95abbaf4c3dbaed7d6dc6938e18a32e22e8453e7efde8534427e",
+      "tick": 4432
+    }
+  ],
+  "phase": 2,
+  "result": {
+    "lives_left": 34,
+    "stars": 1,
+    "waves_cleared": 12,
+    "won": true
+  },
+  "tick": 4432
+}

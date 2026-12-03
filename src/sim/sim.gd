@@ -10,7 +10,7 @@ const MS_PER_TICK: int = 50
 const UNIT: int = 20000
 const MAP_COLUMNS: int = 7
 const MAP_ROWS_MIN: int = 8
-const MAP_ROWS_MAX: int = 13
+const MAP_ROWS_MAX: int = 20                           # 13 before A13 (docs/ARCHITECTURE.md 15.3)
 const MAX_ENTRANCES: int = 4
 
 

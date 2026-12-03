@@ -19,6 +19,10 @@ extends ScreenFrame
 ## the tapped cell stays in sight. Landscape: the map on the left and one side column
 ## with the HUD, the open panel and the preview.
 ##
+## A map taller than Layout.FIT_ROWS rows scrolls up and down under a finger drag (MapScroll,
+## docs/ARCHITECTURE.md 15.4): the map area clips, the view never moves by itself, the preview
+## starts folded and the hint sits at the top of the dock, never over map rows.
+##
 ## Taps on a spot open the build or tower panel, a tap on a creature opens its
 ## numbers, and a tap on a gate socket places or takes back a gate. A gate can also be
 ## dragged (from the strip or from a socket) with the route lines showing the result,
@@ -69,6 +73,13 @@ const DOCK_MARGIN: int = 14
 ## Frames the preview stays open and unseen before the screen measures it. The map, the HUD
 ## and the preview itself settle in that time.
 const FIT_FRAMES: int = 3
+## What the dock keeps at the bottom of a portrait slot on a map that scrolls: the folded preview
+## strip (206 px on the cover) and its 12 px gap. The last row can rise above it. A test checks
+## the strip is never taller (tests/ui/test_map_scroll_screen.gd).
+const STRIP_ROOM: float = 218.0
+## Frames the screen keeps bringing the hint's cell into view after a level's first start, while
+## the layout settles.
+const REVEAL_FRAMES: int = 8
 
 var battle: Battle = null
 var audio: AudioService = null
@@ -147,6 +158,12 @@ var _drag_from: Vector2i = NO_CELL
 var _drag_target: Vector2i = NO_CELL
 var _drag_sig: Array = []
 
+## The scroll of a tall map. For a map that fits it has no range and does nothing.
+var _scroll: MapScroll = MapScroll.new()
+## The hint's cell, scrolled into view at a level's first start. NO_CELL for none.
+var _reveal_cell: Vector2i = NO_CELL
+var _reveal_wait: int = 0
+## The map's place in the slot with no scroll and no sheet slide.
 var _map_base: Vector2 = Vector2.ZERO
 var _pan: float = 0.0
 var _pan_target: float = 0.0
@@ -287,6 +304,7 @@ func setup(new_battle: Battle, new_audio: AudioService, new_progress: Progress, 
 	audio = new_audio
 	progress = new_progress
 	map_view.setup(battle, region)
+	_scroll.configure(battle.level.rows, 0.0, 0.0, 0.0)
 	hud.refresh(battle)
 	hud.set_speed(clock.speed)
 	_sync_warnings()
@@ -577,19 +595,52 @@ func _context_parent_changed() -> void:
 
 ## Fits the map into its slot, then slides it if the sheet would hide the selection.
 ## The slot is everything under the HUD, so the map is as big as the width allows. In
-## portrait it sits at the top of the slot, so it never moves when the dock changes.
+## portrait it sits at the top of the slot, so it never moves when the dock changes. A map
+## taller than Layout.FIT_ROWS rows takes the cell of a 13 row map, raised to a touch target
+## where the width allows, fills the slot and scrolls (MapScroll, docs/ARCHITECTURE.md 15.4).
 func _fit_map() -> void:
 	if battle == null:
 		return
 	var area: Vector2 = map_area.size
-	var grid: Vector2 = Vector2(float(Sim.MAP_COLUMNS), float(battle.level.rows)) * MapView.CELL
-	var k: float = minf(area.x / grid.x, area.y / grid.y)
-	if k <= 0.0:
+	var rows: int = battle.level.rows
+	var cell: float = Layout.map_cell(area, rows)
+	if cell <= 0.0:
 		return
-	var fitted: Vector2 = grid * k
-	var top: float = (area.y - fitted.y) * 0.5 if landscape else 0.0
+	_scroll.configure(rows, cell, area.y, 0.0 if landscape else STRIP_ROOM)
+	var fitted: Vector2 = Vector2(float(Sim.MAP_COLUMNS), float(rows)) * cell
+	var top: float = (area.y - fitted.y) * 0.5 if landscape and not _scroll.is_tall() else 0.0
+	map_area.clip_contents = _scroll.is_tall()
 	map_view.fit(Rect2(Vector2((area.x - fitted.x) * 0.5, top), fitted))
 	_map_base = map_view.position
+	if _reveal_cell.y >= 0:
+		_scroll.reveal_row(_reveal_cell.y)
+	_apply_pan()
+
+
+## True for a map that scrolls: taller than Layout.FIT_ROWS rows (docs/ARCHITECTURE.md 15.4).
+## It gets the dock rules of a tall map whether or not this slot leaves it a range.
+func map_is_tall() -> bool:
+	return battle != null and battle.level.rows > Layout.FIT_ROWS
+
+
+## How far the map is scrolled, in px. 0 for a map that fits.
+func scroll_px() -> float:
+	return _scroll.offset_px()
+
+
+## The most the map can scroll, in px.
+func scroll_max_px() -> float:
+	return _scroll.max_px()
+
+
+## The map's first row that is at least partly in view.
+func top_row() -> int:
+	return _scroll.top_row()
+
+
+## Scrolls the map to `px`, clamped. The player's finger does this; tests call it too.
+func scroll_to_px(px: float) -> void:
+	_scroll.set_offset_px(px)
 	_apply_pan()
 
 
@@ -598,7 +649,7 @@ func _update_pan() -> void:
 	_pan_target = 0.0
 	if _context != null and not landscape and _selected.x >= 0 and _sheet.visible:
 		var cell_px: float = map_view.scale.y * MapView.CELL
-		var cell_top: float = _map_base.y + float(_selected.y) * cell_px
+		var cell_top: float = _map_base.y - _scroll.offset_px() + float(_selected.y) * cell_px
 		var sheet_top: float = _sheet_scroll.global_position.y - map_area.global_position.y
 		var need: float = cell_top + cell_px * 1.2 - sheet_top
 		_pan_target = clampf(need, 0.0, maxf(0.0, cell_top - cell_px * 0.2))
@@ -617,6 +668,10 @@ func _sync_dock() -> void:
 ## call button, nearest the bottom with no highlight); else the top of the dock anyway.
 func _place_hint() -> void:
 	if landscape or battle == null or not hint_banner.visible or hint_banner.get_parent() == null:
+		return
+	if map_is_tall():
+		# Rows move, so the hint never goes over them: it stays at the top of the dock.
+		_put_hint_in_dock()
 		return
 	if _fit_wait > 0:
 		return
@@ -744,6 +799,13 @@ func _free_band_top(height: float, steady: float = -1.0) -> float:
 func _start_fit() -> void:
 	if landscape or battle == null or battle.phase != Battle.Phase.BUILD or not is_inside_tree():
 		return
+	if map_is_tall():
+		# There is never room under a map that scrolls: every build phase starts folded, and a tap
+		# opens the preview over the map (docs/ARCHITECTURE.md 15.4).
+		_fit_wait = 0
+		preview.modulate.a = 1.0
+		preview.set_open(false)
+		return
 	preview.set_open(true)
 	preview.modulate.a = 0.0
 	_fit_wait = FIT_FRAMES
@@ -784,7 +846,7 @@ func preview_fits() -> bool:
 
 
 func _apply_pan() -> void:
-	map_view.position = Vector2(_map_base.x, _map_base.y - _pan)
+	map_view.position = Vector2(_map_base.x, _map_base.y - _scroll.offset_px() - _pan)
 
 
 func _update_sheet() -> void:
@@ -841,6 +903,7 @@ func frame(delta: float) -> void:
 	_sync_warnings()
 	_step_fit()
 	_place_hint()
+	_step_reveal()
 	if _drag_active and battle.phase != Battle.Phase.BUILD:
 		cancel_drag()
 	if not _drag_active:
@@ -853,6 +916,16 @@ func frame(delta: float) -> void:
 		else:
 			_pan = lerpf(_pan, _pan_target, 1.0 - exp(-PAN_RATE * delta))
 		_apply_pan()
+
+
+## The hint's cell is brought into view for a few frames after a level's first start, while the
+## layout settles. After that the view stays where the player leaves it.
+func _step_reveal() -> void:
+	if _reveal_cell.y < 0 or _scroll.cell <= 0.0:
+		return
+	_reveal_wait -= 1
+	if _reveal_wait <= 0:
+		_reveal_cell = NO_CELL
 
 
 func _handle(events: Array[Dictionary]) -> void:
@@ -946,6 +1019,9 @@ func _check_sights() -> void:
 		hint_banner.show_hint(battle.level.hint_text)
 		_hint_cell = battle.level.hint_cell
 		map_view.show_hint(_hint_cell)
+		if map_is_tall() and _hint_cell.y >= 0:
+			_reveal_cell = _hint_cell
+			_reveal_wait = REVEAL_FRAMES
 	_refresh_new_tags()
 	if not items.is_empty():
 		_show_card(items)
@@ -1205,8 +1281,10 @@ func _on_map_input(event: InputEvent) -> void:
 			_press_at = at
 			_travel = 0.0
 			_press_cell = map_view.cell_at(at)
+			_scroll.press(at, _gate_drag_possible(_press_cell))
 		elif _pressing:
 			_pressing = false
+			_scroll.release(at)
 			if _drag_active:
 				end_drag(at)
 			elif _travel < TapButton.DEADZONE:
@@ -1216,7 +1294,11 @@ func _on_map_input(event: InputEvent) -> void:
 	if motion != null and _pressing:
 		var where: Vector2 = map_area.get_global_transform() * motion.position
 		_travel = maxf(_travel, where.distance_to(_press_at))
-		if not _drag_active and _travel >= TapButton.DEADZONE:
+		if _scroll.move(where):
+			# A finger drag scrolls the map and follows the finger. The view is the player's now.
+			_reveal_cell = NO_CELL
+			_apply_pan()
+		elif not _scroll.is_scrolling() and not _drag_active and _travel >= TapButton.DEADZONE:
 			_maybe_begin_drag(where)
 		if _drag_active:
 			move_drag(where)
@@ -1306,17 +1388,26 @@ func _gate_at(cell: Vector2i) -> GateState:
 
 # The gate drag.
 
-func _maybe_begin_drag(where: Vector2) -> void:
-	if battle.phase != Battle.Phase.BUILD or draft_is_open():
-		return
-	if battle.level.kind_at(_press_cell) != LevelData.Kind.SOCKET:
-		return
-	var gate: GateState = _gate_at(_press_cell)
+## True when a finger that went down on `cell` can begin a gate drag: a build phase, a socket,
+## and a gate there that can be lifted or a gate in hand. Such a finger stays a gate drag and
+## never scrolls the map (docs/ARCHITECTURE.md 15.4).
+func _gate_drag_possible(cell: Vector2i) -> bool:
+	if battle.phase != Battle.Phase.BUILD or draft_is_open() or cell.x < 0:
+		return false
+	if battle.level.kind_at(cell) != LevelData.Kind.SOCKET:
+		return false
+	var gate: GateState = _gate_at(cell)
 	if gate != null:
-		if gate.fixed:
-			return
+		return not gate.fixed
+	return battle.gates_in_hand > 0
+
+
+func _maybe_begin_drag(where: Vector2) -> void:
+	if not _gate_drag_possible(_press_cell):
+		return
+	if _gate_at(_press_cell) != null:
 		begin_drag(_press_cell, where)
-	elif battle.gates_in_hand > 0:
+	else:
 		begin_drag(NO_CELL, where)
 
 
@@ -1394,6 +1485,7 @@ func end_drag(where: Vector2) -> void:
 ## Drops a drag with no change (a layout change, the wave starting, the pause).
 func cancel_drag() -> void:
 	_pressing = false
+	_scroll.cancel()
 	gate_tray.cancel_drag()
 	if not _drag_active:
 		return
@@ -1439,8 +1531,12 @@ func _socket_center(cell: Vector2i) -> Vector2:
 func _socket_near(point: Vector2, cell_px: float) -> Vector2i:
 	var best: Vector2i = NO_CELL
 	var best_d: float = SNAP_CELLS * cell_px
+	var view: Rect2 = map_area.get_global_rect()
 	for socket: Vector2i in battle.level.sockets:
-		var d: float = _socket_center(socket).distance_to(point)
+		var center: Vector2 = _socket_center(socket)
+		if _scroll.is_tall() and not view.has_point(center):
+			continue                                           # a gate goes only onto a socket in view
+		var d: float = center.distance_to(point)
 		if d <= best_d:
 			best_d = d
 			best = socket

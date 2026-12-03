@@ -274,7 +274,7 @@ func setup(new_battle: Battle, region: StringName = &"lantern_hill") -> void:
 	_leaks.material = _premult
 	add_child(_leaks)
 	for id: StringName in level.towers:
-		_atlas.add_tower_looks(id)
+		_atlas.add_tower_looks(id, _look_top(id))
 		_lures = _lures or _lures_flyers(id)
 	for id: StringName in _level_enemy_types():
 		_add_enemy_pictures(id)
@@ -1033,6 +1033,14 @@ func _add_enemy_closure(id: StringName, out: Array[StringName]) -> void:
 			todo.append(StringName(t.release["enemy"]))
 
 
+## The highest tier a tower can reach in this battle (15.2): 3 on a level whose top tier is 3,
+## else the lower of the level's top tier and the tower's own top.
+func _look_top(id: StringName) -> int:
+	if level.top_tier <= 3 or not battle.catalog.has_tower(id):
+		return 3
+	return mini(level.top_tier, battle.catalog.tower(id).top_tier())
+
+
 ## Makes sure the sheet has the pictures of what cards add: a tower from an `add_tower` card, and
 ## the creatures of a waiting risk card's `add_group`. Looks at the lists only when their sizes
 ## change. Returns true when the sheet grew and must be laid out again.
@@ -1045,7 +1053,7 @@ func _prepare_atlas() -> bool:
 	for effect: Dictionary in battle.card_effects:
 		if String(effect.get("type", "")) == "add_tower":
 			var added: StringName = StringName(effect.get("tower", ""))
-			_atlas.add_tower_looks(added)
+			_atlas.add_tower_looks(added, _look_top(added))
 			_lures = _lures or _lures_flyers(added)
 	var wanted: Array[StringName] = []
 	for card: Dictionary in battle.risk_waiting:

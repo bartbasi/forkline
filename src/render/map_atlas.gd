@@ -102,8 +102,8 @@ func _init() -> void:
 
 
 static func tower_key(type: StringName, tier: int, spec: int) -> String:
-	var t: int = clampi(tier, 1, 3)
-	return "t:%s:%d:%d" % [type, t, spec if t == 3 else -1]
+	var t: int = clampi(tier, 1, Silhouettes.TOP_TIER)
+	return "t:%s:%d:%d" % [type, t, spec if t >= 3 else -1]
 
 
 static func enemy_key(type: StringName, frame: int) -> String:
@@ -136,20 +136,22 @@ func add_tower(type: StringName, tier: int, spec: int) -> void:
 	e.key = key
 	e.kind = Kind.TOWER
 	e.type = type
-	e.tier = clampi(tier, 1, 3)
-	e.spec = spec if e.tier == 3 else -1
+	e.tier = clampi(tier, 1, Silhouettes.TOP_TIER)
+	e.spec = spec if e.tier >= 3 else -1
 	e.tile = TOWER_TILE * CELL
 	e.center = TOWER_CENTER * CELL
 	e.anchor = e.center + Vector2(0.0, Silhouettes.TOWER_GROUND * CELL)
 	_add(e)
 
 
-## Every look of one tower: tier 1, tier 2 and both tier 3 paths.
-func add_tower_looks(type: StringName) -> void:
+## Every look of one tower up to `top` (its full top in that battle, 3 to 6): tier 1, tier 2, then
+## each tier from 3 to `top` on both paths. Tiers 4 to 6 are the tier 3 look and one to three pennants.
+func add_tower_looks(type: StringName, top: int = 3) -> void:
 	add_tower(type, 1, -1)
 	add_tower(type, 2, -1)
-	add_tower(type, 3, 0)
-	add_tower(type, 3, 1)
+	for tier: int in range(3, clampi(top, 3, Silhouettes.TOP_TIER) + 1):
+		add_tower(type, tier, 0)
+		add_tower(type, tier, 1)
 
 
 ## `flyer` also makes the lowered picture a lured flyer is drawn with.

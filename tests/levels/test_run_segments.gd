@@ -212,7 +212,7 @@ func test_every_bottom_segments_last_row_is_scenery() -> void:
 	if data == null:
 		fail("the run files do not load")
 		return
-	assert_eq(int(data.rows["top"]) + int(data.rows["middle"]) + int(data.rows["bottom"]), Sim.MAP_ROWS_MAX, "run maps have 13 rows")
+	assert_eq(int(data.rows["top"]) + int(data.rows["middle"]) + int(data.rows["bottom"]), 13, "run maps have 13 rows")
 	var bottoms: Array[Dictionary] = data.segments_of(&"bottom")
 	assert_true(bottoms.size() >= 2, "more than one bottom segment, for variety")
 	for bottom: Dictionary in bottoms:
@@ -241,7 +241,7 @@ func test_every_stack_is_a_valid_run_map() -> void:
 		assert_not_null(level, label)
 		if level == null:
 			continue
-		assert_eq(level.rows, Sim.MAP_ROWS_MAX, "%s: 13 rows" % label)
+		assert_eq(level.rows, 13, "%s: 13 rows" % label)
 		assert_eq(level.grid[level.rows - 1], ".".repeat(Sim.MAP_COLUMNS), "%s: the bottom row is scenery" % label)
 		assert_true(level.spots.size() >= data.spots_min and level.spots.size() <= data.spots_max, "%s: %d spots" % [label, level.spots.size()])
 		assert_true(level.sockets.size() >= data.sockets_min and level.sockets.size() <= data.sockets_max, "%s: %d sockets" % [label, level.sockets.size()])

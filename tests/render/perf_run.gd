@@ -7,10 +7,11 @@ extends SceneTree
 ##
 ##     godot --path . --script res://tests/render/perf_run.gd
 ##
-## Optional: --only=synthetic (only the crowd), --only=cover (only the cover screen), --only=storm, --only=build (the build phase only), --only=expansion (the new cast, V4).
+## Optional: --only=tall (the 20 row map of tiers 4 to 6, scrolling, V6), --only=synthetic (only the crowd), --only=cover (only the cover screen), --only=storm, --only=build (the build phase only), --only=expansion (the new cast, V4).
 ## Prints one block per run. The numbers are for this PC, not the phone (docs/ARCHITECTURE.md 9.4).
 
 const Fx: GDScript = preload("res://tests/render/render_fixtures.gd")
+const Tall: GDScript = preload("res://tests/render/tall_map_fixtures.gd")
 const MAX_SECONDS: float = 45.0
 
 
@@ -33,6 +34,11 @@ func _run() -> void:
 	if only == "expansion":
 		for s: Array in [["cover", Vector2i(904, 2316), Fx.COVER], ["inner", Vector2i(1812, 2176), Fx.INNER]]:
 			await _measure("%s expansion crowd, two waves of 120, 3x" % s[0], Fx.expansion_crowd(), s[1], s[2], 0, true)
+		quit(0)
+		return
+	if only == "tall":
+		for s: Array in [["cover", Vector2i(904, 2316), Fx.COVER], ["inner", Vector2i(1812, 2176), Fx.INNER]]:
+			await _measure("%s 20 row map, 32 towers of tiers 4 to 6, two waves of 120, scrolling, 3x" % s[0], Tall.battle(), s[1], s[2], 0, true, true)
 		quit(0)
 		return
 	if only == "build":
@@ -90,7 +96,9 @@ func _build_phase() -> void:
 		await process_frame
 
 
-func _measure(label: String, b: Battle, pixels: Vector2i, logical: Vector2i, from_wave: int, early: bool) -> void:
+## With `tall` the map has the cell of a tall map (15.4), sits in a clipping slot and scrolls from the
+## top to the bottom and back every 3 seconds while the wave plays.
+func _measure(label: String, b: Battle, pixels: Vector2i, logical: Vector2i, from_wave: int, early: bool, tall: bool = false) -> void:
 	var host: SubViewport = SubViewport.new()
 	host.size = pixels
 	host.size_2d_override = logical
@@ -103,14 +111,30 @@ func _measure(label: String, b: Battle, pixels: Vector2i, logical: Vector2i, fro
 	host.add_child(back)
 	back.size = Vector2(logical)
 	var view: MapView = MapView.new()
-	host.add_child(view)
-	view.setup(b)
 	var landscape: bool = logical.y < int(1.5 * float(logical.x))
-	if landscape:
-		var h: float = float(logical.y) - 120.0
-		view.fit(Rect2(40, 60, h * 7.0 / float(b.level.rows), h))
+	var base: Vector2 = Vector2.ZERO
+	var max_scroll: float = 0.0
+	if tall:
+		var slot: Control = Control.new()
+		slot.clip_contents = true
+		slot.position = Vector2(24, 60) if landscape else Vector2(0, 236)
+		slot.size = Vector2(float(logical.x) - 400.0, float(logical.y) - 120.0) if landscape else Vector2(float(logical.x), float(logical.y) - 600.0)
+		host.add_child(slot)
+		slot.add_child(view)
+		view.setup(b)
+		var cell: float = 167.0 if landscape else 154.0
+		var fitted: Vector2 = Vector2(7.0, float(b.level.rows)) * cell
+		base = Vector2((slot.size.x - fitted.x) * 0.5, 0.0)
+		view.fit(Rect2(base, fitted))
+		max_scroll = maxf(fitted.y - slot.size.y, 0.0)
 	else:
-		view.fit(Rect2(0, 236, float(logical.x), float(logical.x) / 7.0 * float(b.level.rows)))
+		host.add_child(view)
+		view.setup(b)
+		if landscape:
+			var h: float = float(logical.y) - 120.0
+			view.fit(Rect2(40, 60, h * 7.0 / float(b.level.rows), h))
+		else:
+			view.fit(Rect2(0, 236, float(logical.x), float(logical.x) / 7.0 * float(b.level.rows)))
 	Fx.fast_forward(b, from_wave)
 	b.start_next_wave()
 	var clock: BattleClock = BattleClock.new()
@@ -139,6 +163,8 @@ func _measure(label: String, b: Battle, pixels: Vector2i, logical: Vector2i, fro
 			if early and b.next_wave_info()["refusal"] == &"":
 				b.start_next_wave()
 		var events: Array[Dictionary] = b.take_events()
+		if tall:
+			view.position = Vector2(base.x, -max_scroll * (0.5 - 0.5 * cos(float(now - started) / 3000000.0 * TAU)))
 		view.sync(clock.alpha())
 		view.play_events(events)
 		if b.enemies.size() >= 20:

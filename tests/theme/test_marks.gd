@@ -11,18 +11,20 @@ const MAX_OVERLAP: float = 0.8
 ## A creature mark for a box of 100 at (0, 0): 0.6 left and right, 0.7 above,
 ## 0.6 below (Silhouettes.draw_mark).
 const CREATURE_BOX: Rect2 = Rect2(-60.0, -70.0, 120.0, 130.0)
-## The doze mark for a cell of 100: the tower's box (test_silhouettes.gd).
+## The tower marks (doze, damaged, knocked_out) for a cell of 100: the
+## tower's box (test_silhouettes.gd).
 const TOWER_BOX: Rect2 = Rect2(-54.0, -86.0, 108.0, 128.0)
 const GRAPHIC_MIN: float = 3.0
 
 
 func test_marks_follow_the_contract() -> void:
-	assert_eq(Silhouettes.MARKS, [&"hidden", &"napping", &"fright", &"awake", &"doze", &"low", &"dug"] as Array[StringName])
+	assert_eq(Silhouettes.MARKS, [&"hidden", &"napping", &"fright", &"awake", &"doze", &"low", &"dug", &"damaged", &"knocked_out"] as Array[StringName])
+	assert_eq(Silhouettes.TOWER_MARKS, [&"doze", &"damaged", &"knocked_out"] as Array[StringName])
 
 
 func test_every_mark_draws_inside_its_box_in_every_frame() -> void:
 	for mark: StringName in Silhouettes.MARKS:
-		var limit: Rect2 = TOWER_BOX if mark == &"doze" else CREATURE_BOX
+		var limit: Rect2 = TOWER_BOX if Silhouettes.TOWER_MARKS.has(mark) else CREATURE_BOX
 		for frame: int in 4:
 			var pen: InkPen = _mark(mark, frame)
 			assert_true(pen.shapes.size() >= 2, "%s frame %d draws" % [mark, frame])
@@ -47,7 +49,7 @@ func test_marks_are_distinct_shapes() -> void:
 	var masks: Array[PackedByteArray] = []
 	for mark: StringName in Silhouettes.MARKS:
 		var pen: InkPen = _mark(mark, 0)
-		masks.append(_mask(pen, TOWER_BOX if mark == &"doze" else CREATURE_BOX))
+		masks.append(_mask(pen, TOWER_BOX if Silhouettes.TOWER_MARKS.has(mark) else CREATURE_BOX))
 	for i: int in masks.size():
 		assert_true(_count(masks[i]) > 4, "%s has a visible shape" % Silhouettes.MARKS[i])
 		for j: int in range(i + 1, masks.size()):
@@ -90,6 +92,29 @@ func test_dug_moves_with_the_frame() -> void:
 	assert_eq(first.size(), later.size())
 	assert_ne(first, later, "the mound's clods and claws move")
 	assert_true(a.size.x > 60.0, "the mound is about as wide as Burrowbelly: %s" % a)
+
+
+## Tower damage (contract 15.12): the damaged crack, and a knocked out tower
+## with the same crack and a ring of three stars that turns and loops in 4
+## frames. Shapes, so neither shows by color alone.
+func test_damage_marks_share_the_crack_and_knocked_out_adds_stars() -> void:
+	var damaged: InkPen = _mark(&"damaged", 0)
+	var out: InkPen = _mark(&"knocked_out", 0)
+	assert_true(out.shapes.size() > damaged.shapes.size(), "knocked out draws more")
+	for i: int in damaged.shapes.size():
+		assert_eq(out.shapes[i].points, damaged.shapes[i].points, "knocked out starts with the crack")
+	var stars: int = 0
+	for s: InkPen.Shape in out.shapes:
+		if s.width <= 0.0 and s.color == Palette.MOON and s.points.size() == 10:
+			stars += 1
+	assert_eq(stars, 3, "three five point stars")
+	assert_ne(_points(_mark(&"knocked_out", 1)), _points(out), "the ring turns")
+	assert_eq(_points(_mark(&"knocked_out", 4)), _points(out), "and loops in 4 frames")
+	assert_eq(_points(_mark(&"damaged", 3)), _points(damaged), "the crack holds still")
+	# The crack is on the left of the body, clear of the doze z at the top right.
+	var crack: Rect2 = _bounds(damaged)
+	var z: Rect2 = _bounds(_mark(&"doze", 0))
+	assert_false(crack.intersects(z), "the crack and the doze z do not overlap: %s %s" % [crack, z])
 
 
 func test_an_unknown_mark_draws_nothing() -> void:

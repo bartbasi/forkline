@@ -84,7 +84,7 @@ func test_ranges_ids_and_types_are_checked() -> void:
 		["twist", {"type": "fixed_gates", "cells": [[7, 0]]}],
 		["twist", {"type": "fixed_gates", "cells": [[1, 3], [1, 3]]}],
 		["twist", {"type": "ban_tower", "tower": "dragon"}],
-		["twist", {"type": "tier_cap", "tier": 3}],
+		["twist", {"type": "tier_cap", "tier": 6}],
 		["twist", {"type": "count_pct", "pct": 200, "flyers": 1, "last_wave": false}],
 		["risk", {"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
 		["twist", {"type": "armor_add", "amount": 1001}],

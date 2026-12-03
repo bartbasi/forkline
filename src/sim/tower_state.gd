@@ -8,8 +8,8 @@ enum Aim { FIRST, LAST, STRONG }                       # RULES 8.2; FIRST is the
 
 var cell: Vector2i = Vector2i(-1, -1)
 var type: StringName = &""
-var tier: int = 1                                      # 1, 2 or 3
-var spec: int = -1                                     # -1 below tier 3, else 0 or 1
+var tier: int = 1                                      # 1 to 6 (docs/ARCHITECTURE.md 15.2)
+var spec: int = -1                                     # -1 below tier 3; 0 or 1 from tier 3 on, kept by every later upgrade
 var aim: Aim = Aim.FIRST
 var reload: int = 0                                    # 1/100 ms until it may fire, 0 to its reload between ticks; 0 is ready
 var spent_now: int = 0                                 # bought in the current build phase: refunded in full

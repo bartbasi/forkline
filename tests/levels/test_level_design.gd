@@ -584,7 +584,7 @@ func test_a_13_row_maps_bottom_row_is_scenery() -> void:
 	var tall: int = 0
 	for id: String in order:
 		var level: LevelData = _level(id)
-		if level == null or level.rows != Sim.MAP_ROWS_MAX:
+		if level == null or level.rows != 13:
 			continue
 		tall += 1
 		assert_eq(level.grid[level.rows - 1], ".".repeat(Sim.MAP_COLUMNS), "%s: the bottom row of a 13 row map is all scenery" % id)

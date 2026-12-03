@@ -29,7 +29,7 @@ const PCT_CEILING: int = 1000000000
 const VALUE_CEILING: int = 1000000000000
 
 ## type: [uses, {field: rule}]. Rules: pct 1 to 1,000; refund 1 to 100 (4.6); count 1 to 200; gates 0 to
-## max_gates; lives 1 to 1,000; cells; tower and enemy ids; tier 1 or 2; bool;
+## max_gates; lives 1 to 1,000; cells; tower and enemy ids; tier 1 to 5 (15.2); bool;
 ## time (a multiple of 50 up to 600,000); every (50 to 600,000); entrance 1 to 4;
 ## gain 0 to 1,000 (gold and lives a card or risk card gives, never negative);
 ## number -1,000 to 1,000; add_stat and pct_stat (stat names).
@@ -119,7 +119,7 @@ static func _check_one(data: Variant, path: String, catalog: Catalog, use: Strin
 			"lives":
 				chk.whole(value, field_path, 1, 1000)
 			"tier":
-				chk.whole(value, field_path, 1, 2)
+				chk.whole(value, field_path, 1, LevelData.TOP_TIER_MAX - 1)
 			"entrance":
 				chk.whole(value, field_path, 1, Sim.MAX_ENTRANCES)
 			"time":

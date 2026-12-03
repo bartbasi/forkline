@@ -26,6 +26,8 @@ const EFFECTS: Array[StringName] = [
 	&"shot_moth_lantern", &"shot_beacon_lantern", &"shot_lantern_garland",
 	# Expansion creature events: a nap, a wake, a dig, a surfacing, a blink, a yawn.
 	&"napped", &"woke", &"burrowed", &"surfaced", &"blinked", &"yawned",
+	# Tower damage (architecture 15.5): a hit, a knock out, a repair.
+	&"tower_hit", &"knocked_out", &"repaired",
 ]
 const TRACKS: Array[StringName] = [&"menu", &"battle"]
 
@@ -171,6 +173,9 @@ static func render_effect(id: StringName) -> AudioStreamWAV:
 		&"surfaced": return _surfaced()
 		&"blinked": return _blinked()
 		&"yawned": return _yawned()
+		&"tower_hit": return _tower_hit()
+		&"knocked_out": return _knocked_out()
+		&"repaired": return _repaired()
 	return null
 
 
@@ -658,4 +663,41 @@ static func _yawned() -> AudioStreamWAV:
 	AudioSynth.noise(buf, r, 0.0, 0.5, 0.2, 0.1, 77)
 	AudioSynth.sweep(buf, r, 0.0, 0.6, 330.0, 200.0, 0.4, 3.5)
 	AudioSynth.sweep(buf, r, 0.0, 0.5, 660.0, 400.0, 0.1, 5.0)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A tower takes a hit: a soft low thud and a puff of dull air, like a cushion
+## being patted. No crack and no high edge, so it stays pleasant when many
+## towers are hit in a big wave.
+static func _tower_hit() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.2, r)
+	AudioSynth.sweep(buf, r, 0.0, 0.12, 190.0, 95.0, 0.55, 20.0)
+	AudioSynth.noise(buf, r, 0.0, 0.07, 0.25, 0.12, 81)
+	AudioSynth.partial(buf, r, 0.0, 0.15, 140.0, 0.2, 24.0, 600.0, false)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A tower is knocked out: a deflating sigh that slides down, a breath of air,
+## and one low music box note settling. Clear to read as "it stopped", never
+## harsh, and nothing breaks.
+static func _knocked_out() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.85, r)
+	AudioSynth.noise(buf, r, 0.0, 0.4, 0.18, 0.1, 82)
+	AudioSynth.sweep(buf, r, 0.0, 0.55, 520.0, 170.0, 0.4, 4.0)
+	AudioSynth.sweep(buf, r, 0.0, 0.45, 780.0, 255.0, 0.1, 5.5)
+	AudioSynth.music_box(buf, r, 0.35, AudioSynth.hz(60), 0.18, false)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A tower is repaired: a small wooden hammer tap, then a warm two note chime
+## going up.
+static func _repaired() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.75, r)
+	AudioSynth.noise(buf, r, 0.0, 0.03, 0.3, 0.3, 83)
+	AudioSynth.sweep(buf, r, 0.0, 0.07, 330.0, 210.0, 0.45, 30.0)
+	AudioSynth.music_box(buf, r, 0.1, AudioSynth.hz(76), 0.2, false)
+	AudioSynth.music_box(buf, r, 0.2, AudioSynth.hz(83), 0.2, false)
 	return AudioSynth.to_stream(buf, r, false)

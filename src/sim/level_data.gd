@@ -11,8 +11,8 @@ const FORMAT: int = 1
 const GRID_CHARS: String = ".#Go1234BTX^v<>PQ"
 ## The characters kind_at() gives ROAD, SOCKET, ENTRANCE or BASE for.
 const ROAD_CHARS: String = "#G1234BTX^v<>PQ"
-const MAX_TOWER_KINDS: int = 10
-const MAX_SPOTS: int = 24
+const MAX_TOWER_KINDS: int = 32                        # the towers a level offers; 10 before A13 (15.11)
+const MAX_SPOTS: int = 32                              # 24 before A13 (15.3)
 const MAX_SOCKETS: int = 8
 const MAX_WAVES: int = 40
 const MAX_GROUPS: int = 8
@@ -25,7 +25,10 @@ const STAR3_FIELDS: Dictionary = {
 const REQUIRED: PackedStringArray = [
 	"format", "id", "name", "grid", "start_gold", "gates", "strength", "towers", "star3", "waves",
 ]
-const OPTIONAL: PackedStringArray = ["hint", "twist"]
+const OPTIONAL: PackedStringArray = ["hint", "twist", "top_tier"]
+## A level's top tier (docs/ARCHITECTURE.md 15.2): 3 unless the file sets 4 to 6.
+const TOP_TIER_MIN: int = 3
+const TOP_TIER_MAX: int = 6
 
 var id: StringName = &""
 var name: String = ""
@@ -47,6 +50,7 @@ var waves: Array[WaveData] = []
 var twist_name: String = ""
 var twist_text: String = ""
 var twist_effects: Array[Dictionary] = []
+var top_tier: int = TOP_TIER_MIN                       # 3 to 6 (15.2)
 
 
 static func check(data: Variant, catalog: Catalog) -> PackedStringArray:
@@ -100,6 +104,9 @@ func to_data() -> Dictionary:
 		out["hint"] = hint
 	if not twist_name.is_empty():
 		out["twist"] = {"name": twist_name, "text": twist_text, "effects": twist_effects.duplicate(true)}
+	# 15.2: written only when not 3, so a level from before A13 keeps its shape byte for byte.
+	if top_tier != TOP_TIER_MIN:
+		out["top_tier"] = top_tier
 	return out
 
 
@@ -197,6 +204,7 @@ func _read(data: Variant, catalog: Catalog, chk: DataCheck) -> void:
 			chk.fail("towers[%d]" % i, "repeats %s" % tower_id)
 		else:
 			towers.append(tower_id)
+	top_tier = chk.integer(top, "top_tier", "", TOP_TIER_MIN, TOP_TIER_MAX, 1, TOP_TIER_MIN)
 	_read_star3(top.get("star3", null), catalog, chk)
 	if top.has("hint"):
 		_read_hint(top["hint"], grid_ok, chk)
@@ -316,7 +324,8 @@ func _read_star3(data: Variant, catalog: Catalog, chk: DataCheck) -> void:
 		"gates_at_most":
 			value = chk.integer(star, "value", "star3", 0, 3)
 		"tier_at_most":
-			value = chk.integer(star, "value", "star3", 1, 2, 1, 1)
+			# 15.2: a cap below the level's top tier, or every win would meet it.
+			value = chk.integer(star, "value", "star3", 1, top_tier - 1, 1, 1)
 		"towers_at_most", "early_calls_at_least", "kinds_at_most":
 			value = chk.integer(star, "value", "star3", 0, 100)
 	var tower_id: StringName = &""

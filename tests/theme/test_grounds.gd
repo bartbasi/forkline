@@ -40,11 +40,38 @@ const PLAIN: PackedStringArray = [
 
 
 func test_grounds_follow_the_contract() -> void:
+	# Regions 9 to 16: the ids of docs/design/EXPANSION2.md 13.1 (contract 15.12).
 	assert_eq(MapArt.GROUNDS, [&"lantern_hill", &"millbrook", &"willow_fen", &"moonspire_keep",
-		&"hollow_lanes", &"russet_orchards", &"frostpine_ridge", &"starglen"] as Array[StringName])
+		&"hollow_lanes", &"russet_orchards", &"frostpine_ridge", &"starglen",
+		&"copper_gorge", &"saltwind_heights", &"heatherfold", &"fairmeadow", &"tenfords", &"breezy_downs", &"blossomvale", &"dawnreach"] as Array[StringName])
 	assert_eq(Palette.GROUND_PREFIX.keys(), MapArt.GROUNDS, "Palette has every ground's tokens, in the same order")
 	for g: StringName in Palette.FEATURE_GROUNDS:
-		assert_true(MapArt.GROUNDS.find(g) >= 4, "%s is one of regions 5 to 8" % g)
+		assert_true(MapArt.GROUNDS.find(g) >= 4, "%s is one of regions 5 to 16" % g)
+	assert_eq(Palette.FEATURE_GROUNDS.size(), 12, "regions 5 to 16 can hold features")
+	for g: StringName in Palette.PLAIN_GROUNDS:
+		assert_true(MapArt.GROUNDS.find(g) >= 8, "%s is one of regions 9 to 16" % g)
+
+
+## Every ground is its own color: at least 10 apart in CIE Lab (CIE76), where
+## the closest approved pair today, Moonspire Keep and Willow Fen, is about 13.
+func test_every_ground_is_apart_from_every_other() -> void:
+	for i: int in MapArt.GROUNDS.size():
+		for j: int in range(i + 1, MapArt.GROUNDS.size()):
+			var a: Vector3 = _lab(Palette.ground_color(MapArt.GROUNDS[i], "GROUND"))
+			var b: Vector3 = _lab(Palette.ground_color(MapArt.GROUNDS[j], "GROUND"))
+			assert_true(a.distance_to(b) >= 10.0, "%s and %s are %.1f apart" % [MapArt.GROUNDS[i], MapArt.GROUNDS[j], a.distance_to(b)])
+
+
+## The plain scenery of regions 9 to 16 stays inside its cell and is not
+## Lantern Hill's.
+func test_plain_grounds_draw_their_own_scenery() -> void:
+	var meadow: InkPen = _ground(PLAIN, &"lantern_hill")
+	for g: StringName in Palette.PLAIN_GROUNDS:
+		var pen: InkPen = _ground(PLAIN, g)
+		assert_false(_uses(pen, Palette.TREE_DARK), "%s has no Lantern Hill trees" % g)
+		assert_true(_uses(pen, Palette.ground_color(g, "GROUND_LIGHT")), "%s draws in its own light" % g)
+		assert_ne(pen.shapes.size(), 0)
+	assert_true(_uses(meadow, Palette.TREE_DARK) or _uses(meadow, Palette.TREE), "Lantern Hill keeps its trees")
 
 
 func test_grounds_match_the_campaign_regions() -> void:
@@ -279,6 +306,22 @@ func _check(fg: String, bg: String, minimum: float, where: String) -> void:
 	assert_true(ratio >= minimum, "%s: %s on %s %.2f:1, needs %.1f:1" % [where, fg, bg, ratio, minimum])
 	var deut: float = Palette.contrast(_deuteranope(a), _deuteranope(b))
 	assert_true(deut >= minimum, "%s: %s on %s for a deuteranope %.2f:1, needs %.1f:1" % [where, fg, bg, deut, minimum])
+
+
+## CIE Lab (D65) of an sRGB color.
+func _lab(c: Color) -> Vector3:
+	var l: Color = c.srgb_to_linear()
+	var x: float = (0.4124 * l.r + 0.3576 * l.g + 0.1805 * l.b) / 0.95047
+	var y: float = 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b
+	var z: float = (0.0193 * l.r + 0.1192 * l.g + 0.9505 * l.b) / 1.08883
+	var fx: float = _lab_f(x)
+	var fy: float = _lab_f(y)
+	var fz: float = _lab_f(z)
+	return Vector3(116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz))
+
+
+func _lab_f(t: float) -> float:
+	return pow(t, 1.0 / 3.0) if t > 0.008856 else 7.787 * t + 16.0 / 116.0
 
 
 ## A color as a deuteranope sees it (Machado, Oliveira and Fernandes 2009,
