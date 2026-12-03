@@ -1,10 +1,10 @@
 # Forkline: Architecture
 
-Owner: architect. Status: revised for phase 7, and brought up to the built sim (S1), the run code (R1, R2), the saves (S2), the run segments (L4), the Twist and run screens (U2), the rules alignment (G1), the run tuning (G3), the security fixes (S4, R4, S5) and the ceilings on stacked effects (S6, S7), 2026-10-25; then to the perk rule (G5, R5), the QA round 3 fixes (docs/reviews/qa-2026-10-26.md), the Fold5 frame times (V2) and the shot rework (commit a68c16c), 2026-10-26; then section 13 marked up to B5, with what is in progress or next, and brought up to the wave start save (QA 2026-10-27 m1), the shot polish and the release build (P2), 2026-10-27. Then change block A12 (section 14), 2026-10-27: the expansion to 8 regions, with its build plan at the end of section 13. Then A12 brought up to S8, A2, R6, S9, A3, V3, U4 and S10a, the V3 follow-up, and the Fold5 rerun (docs/render/perf-fold5-2026-10-27.md), with those steps and G6 marked done in section 13, 2026-10-27. Then A12 amended, 2026-10-28: the music setting, Restart and finger scrolling (3.5, 3.6, 3.8, 5.5, 7.4), the perf test's ratio rule (9.2), the Silhouettes lists (14.9), the doze, grower and tier rules (14.5, 14.7, 14.8), the wake pass (14.12), and a note on `no_lives_lost` (14.6). Then change block A13 (section 15), 2026-12-02: the second expansion to 16 regions, with six tiers, taller maps that scroll, tower damage, the level score, the Advanced run, custom maps and the scoreboards, and its build plan in 15.18. Sections 2 to 14 point to it with "A13". Then A13 amended (A13b), 2026-12-03: custom maps as docs/design/CUSTOM_MAPS.md asks (15.9), with the hard map rules in MapShape, and the build plan's S15, U14, L9, G10 and G11 (15.18). Then A13 amended again (A13c), 2026-12-03: docs/design/EXPANSION2.md's contract requests settled (15.19), tower damage as it designs it (15.5), hilltops and stepping stones (15.20), the 16 towers and 22 creatures and bosses in the data, the sim, the saves, the runs and the screens (15.21 to 15.25), and the build plan rewritten region by region (15.18).
+Owner: architect. Status: revised for phase 7, and brought up to the built sim (S1), the run code (R1, R2), the saves (S2), the run segments (L4), the Twist and run screens (U2), the rules alignment (G1), the run tuning (G3), the security fixes (S4, R4, S5) and the ceilings on stacked effects (S6, S7), 2026-10-25; then to the perk rule (G5, R5), the QA round 3 fixes (docs/reviews/qa-2026-10-26.md), the Fold5 frame times (V2) and the shot rework (commit a68c16c), 2026-10-26; then section 13 marked up to B5, with what is in progress or next, and brought up to the wave start save (QA 2026-10-27 m1), the shot polish and the release build (P2), 2026-10-27. Then change block A12 (section 14), 2026-10-27: the expansion to 8 regions, with its build plan at the end of section 13. Then A12 brought up to S8, A2, R6, S9, A3, V3, U4 and S10a, the V3 follow-up, and the Fold5 rerun (docs/render/perf-fold5-2026-10-27.md), with those steps and G6 marked done in section 13, 2026-10-27. Then A12 amended, 2026-10-28: the music setting, Restart and finger scrolling (3.5, 3.6, 3.8, 5.5, 7.4), the perf test's ratio rule (9.2), the Silhouettes lists (14.9), the doze, grower and tier rules (14.5, 14.7, 14.8), the wake pass (14.12), and a note on `no_lives_lost` (14.6). Then change block A13 (section 15), 2026-12-02: the second expansion to 16 regions, with six tiers, taller maps that scroll, tower damage, the level score, the Advanced run, custom maps and the scoreboards, and its build plan in 15.18. Sections 2 to 14 point to it with "A13". Then A13 amended (A13b), 2026-12-03: custom maps as docs/design/CUSTOM_MAPS.md asks (15.9), with the hard map rules in MapShape, and the build plan's S15, U14, L9, G10 and G11 (15.18). Then A13 amended again (A13c), 2026-12-03: docs/design/EXPANSION2.md's contract requests settled (15.19), tower damage as it designs it (15.5), hilltops and stepping stones (15.20), the 16 towers and 22 creatures and bosses in the data, the sim, the saves, the runs and the screens (15.21 to 15.25), and the build plan rewritten region by region (15.18). Then A13 amended again (A13d), 2026-12-03: the contract requests of that night's build and Bart's decisions of that day (15.26).
 
 This is the contract every agent builds against: folders and owners, ids and data files, every public class with its methods and data shapes, routing, saves, resume, orientation, outbound links, the performance budget, the tests, the build plans for phase 5 (section 11), phase 7 and the expansion (section 13), the expansion's changes (section 14), and the second expansion's changes with their build plan (section 15). Do not invent a public method that another area must call. If you need a change here, put it in your report for the DM.
 
-Sources: docs/BRIEF.md, CLAUDE.md (with Bart's hard stop A decisions), docs/design/RULES.md and docs/art/NAMES.md, and for section 14 docs/design/EXPANSION.md and docs/art/EXPANSION_LOOK.md, and for section 15 Bart's requests of 2026-12-02 in CLAUDE.md, docs/design/PROGRESSION.md, docs/design/CUSTOM_MAPS.md, docs/design/EXPANSION2.md and docs/art/EXPANSION2_LOOK.md (drafts Bart has not seen yet). RULES.md holds every game rule and number, and it wins over this document on every rule. If the two disagree, this document has a bug: report it. "RULES 7.3" means section 7.3 of RULES.md.
+Sources: docs/BRIEF.md, CLAUDE.md (with Bart's hard stop A decisions), docs/design/RULES.md and docs/art/NAMES.md, and for section 14 docs/design/EXPANSION.md and docs/art/EXPANSION_LOOK.md, and for section 15 Bart's requests of 2026-12-02 in CLAUDE.md, docs/design/PROGRESSION.md, docs/design/CUSTOM_MAPS.md, docs/design/EXPANSION2.md and docs/art/EXPANSION2_LOOK.md (drafts; Bart's decisions on them so far are in CLAUDE.md). RULES.md holds every game rule and number, and it wins over this document on every rule. If the two disagree, this document has a bug: report it. "RULES 7.3" means section 7.3 of RULES.md.
 
 Parts marked (phase 7) belong to the roguelite mode, the daily challenge or Twists. They are built in phase 7, in the order of section 13.
 
@@ -1365,7 +1365,7 @@ func is_in_front() -> bool                             # the app is in front, or
 
 ### 3.9 Theme: src/theme/ (art-director)
 
-The art director built this. Each file's doc comments give the details. Other areas use only the members below; `InkPen` and `MapArt.gate_into()` are internal to src/theme/ and its tests. Everything takes ids from 2.2 and draws onto any `CanvasItem`, so src/theme/ uses nothing outside Godot's core types.
+The art director built this. Each file's doc comments give the details. Other areas use only the members below. `InkPen` and the draws that take one in place of a canvas (`MapArt.gate_into()` and the like) are internal to the art director's code (src/theme/, tests/theme/ and the review tool in tools/icon/), with one exception: MapAtlas (src/render/) records shapes into an `InkPen` with `Silhouettes.enemy_into()`, `mark_into()` and `growth_into()` to measure and bake its sheet (since V4; A13d, 15.26). Everything takes ids from 2.2 and draws onto any `CanvasItem`, so src/theme/ uses nothing outside Godot's core types.
 
 ```gdscript
 class_name Palette extends RefCounted                  # src/theme/palette.gd: the color tokens of docs/art/THEME.md, as constants
@@ -2481,7 +2481,7 @@ Bart asked on 2026-12-02 (CLAUDE.md, the three lines of that day) for:
 - a scoreboard for each of campaign, roguelite, daily and custom maps, on this phone only;
 - towers that creatures can damage in regions 9 to 16.
 
-The game designers wrote docs/design/EXPANSION2.md (G8, whose contract requests A13c settles in 15.19 to 15.25), PROGRESSION.md (G9) and CUSTOM_MAPS.md (G10, whose contract requests A13b settles in 15.9), all drafts for Bart. RULES.md takes each in once it is approved (G12 and G11 in 15.18). RULES.md wins on every rule, as everywhere in this contract.
+The game designers wrote docs/design/EXPANSION2.md (G8, whose contract requests A13c settles in 15.19 to 15.25), PROGRESSION.md (G9) and CUSTOM_MAPS.md (G10, whose contract requests A13b settles in 15.9), all drafts for Bart. RULES.md takes each in once it is approved (G12 and G11 in 15.18). RULES.md wins on every rule, as everywhere in this contract. A13d (15.26) records the contract requests of the build itself.
 
 This block holds the contract changes. It does not wait for the design numbers: it fixes shapes, ids, limits, classes, signals and save fields. Where a design detail is still open, it names an assumption and leaves a hook, marked **(assumption)**. G12 and G11 confirm each one or send a contract change request through the DM. A choice the architect made where the brief and the designs are silent is marked **(architect)**. Bart has not seen these yet. "PROGRESSION 3.2" means section 3.2 of PROGRESSION.md. Where this block differs from sections 1 to 14 it wins, and those sections point here with "A13". The build plan is 15.18.
 
@@ -2489,7 +2489,7 @@ This block holds the contract changes. It does not wait for the design numbers: 
 
 | Kind | Ids |
 |---|---|
-| Towers, tier 3 paths, creatures, bosses, regions | The EXPANSION2.md name in id form, as 2.2 says. Names stay provisional until Bart sees them (CLAUDE.md). An id is fixed when its region's data lands (E{r}.1 in 15.18), and it stays if the name changes later, as `prize_pumpkin` did. |
+| Towers, tier 3 paths, creatures, bosses, regions | The EXPANSION2.md name in id form, as 2.2 says. Bart approved the names on 2026-12-03 (CLAUDE.md). An id is fixed when its region's data lands (E{r}.1 in 15.18), and it stays if the name changes later, as `prize_pumpkin` did. |
 | Levels | `r9_l1` to `r16_l6` |
 | Cards | `tower_` plus the tower id, and each perk's RULES name in id form |
 | Custom maps | `map_1` to `map_50` (15.9). Players never see them. |
@@ -2619,7 +2619,7 @@ func repair_all() -> StringName
 func repair_all_cost() -> int                          # the sum of repair_cost over every tower; 0 when none is damaged
 ```
 
-- **Events:** `&"tower_hit"` with `cell: Vector2i`, `id: int` (the creature), `enemy: StringName`, `damage: int` (the health lost) and `health: int` (what is left), for an attack or a burst; `&"knocked_out"` with `cell` and `tower: StringName`; `&"repaired"` with `cell`, `tower` and `gold: int`. 15.23 lists the rest of A13c's events.
+- **Events:** `&"tower_hit"` with `cell: Vector2i`, `tower: StringName` (the type id of the tower hit, A13d), `id: int` (the creature), `enemy: StringName`, `damage: int` (the health lost) and `health: int` (what is left), for an attack or a burst; `&"knocked_out"` with `cell` and `tower: StringName`; `&"repaired"` with `cell`, `tower` and `gold: int`. 15.23 lists the rest of A13c's events.
 - **Queries:** the tower numbers (`numbers`, `before`, `after` and `tower_numbers`) add `max_health`, the stat block's `health`. `tower_numbers(cell)` also adds `health` (now), `repair` (the price now) and `knocked_out`, 0 or false without `tower_damage`. The UI shows health only when `battle.level.tower_damage` is true.
 - **Refusals** (3.1) add `&"not_damaged"`, `&"knocked_out"` and `&"repairs_locked"`.
 - **Saves:** with `tower_damage`, every tower saves `health` (0 to its max) and every creature with `tower_attack` saves `attack_left` (1 to `every_ms * 100`). Both are required there and refused in any other battle, the exact key rule of 14.7. A save from before A13 has no `tower_damage`, so it loads unchanged.
@@ -2635,7 +2635,7 @@ The rule is PROGRESSION 2.2: lives left times a life's value, plus the gold held
   - on Relaxed, that times `score_relaxed_pct` over 100, rounded down;
   - it is never above `Battle.SCORE_MAX`, 99,999,999 (PROGRESSION 2.5), so play never makes a best that a save refuses.
 - Integers only and no clock, so the same commands always give the same score, a game saved and loaded mid-wave included, and the bots can measure it.
-- `Battle.result()` adds `"score": int`, `"score_life": int` (a life's value) and `"score_worth": int` (the gold plus the towers' sell values, before any halving), so the end panel can write "14 lives at 130 each, plus 2,680 in gold and towers." without working anything out itself.
+- `Battle.result()` adds `"score": int`, `"score_life": int` (a life's value) and `"score_worth": int` (the gold plus the towers' sell values, before any halving), so the end panel can write "14 lives at 130 each, plus 2,680 in gold and towers." without working anything out itself. All three are 0 unless the battle is WON, as `score()` is (A13d).
 - rules.json gains `score_life_pct`, 1 to 1,000 (PROGRESSION: 20, a fifth of the starting gold), and `score_relaxed_pct`, 1 to 100 (PROGRESSION: 50). They are required like every rules key, so the DM lands them with S14's code as one step.
 - **Who scores** (PROGRESSION 2.1, 2.5): every win of a campaign level or of a Twist, on Normal or Relaxed. Each level keeps one best and each Twist its own, and a best only goes up. Runs and dailies have no score; their boards rank results (15.8). Custom maps score by the same rule (15.9).
 - The end panel reads the result and the best from before this win, which the App passes in, and writes the lines of PROGRESSION 2.6. The level card shows the level's best and its Twist's best. Both come from `Scores` (15.8).
@@ -2780,9 +2780,9 @@ A custom map is made of the level shape's own keys (2.4), so it becomes a level 
 
 **The load check**, `CustomMap.from_data`, accepts a map still being made, so a map that is not yet playable is kept. All or nothing:
 
-- `format` 1. `id` is `map_<n>`, n from 1 to `MAX_MAPS`, equal to its file's name. `name` follows the name rule below.
+- `format` 1. `id` is `map_<n>`, n from 1 to `MAX_MAPS` with no leading zero (`is_map_id()`), equal to its file's name. `name` follows the name rule below.
 - `grid`: `ROWS_MIN` to `ROWS_MAX` rows, 8 to 13, of 7 characters of `CHARS` (A13c). `CHARS` is format 1's own list, the grid characters before A13c, and does not follow `LevelData.GRID_CHARS`, so A13c's `H` and `S` do not widen what a format 1 map may hold (the format rule below). The editor draws the whole map, so a taller one never reaches it. Nothing else about the map is checked here: not the routes, the entrances, the home or the counts.
-- `start_gold` 0 to 100,000; `gates` 0 to 3; `top_tier` 3 to 6; `towers` 0 to `LevelData.MAX_TOWER_KINDS` ids with no repeats.
+- `start_gold` 0 to 100,000; `gates` 0 to 3; `top_tier` 3 to 6; `towers` 0 to `LevelData.MAX_TOWER_KINDS` ids with no repeats, at every top tier. The cap of 12 above tier 3 is the play check's (`towers`, `many`), so a map saved before it still loads and can be fixed (A13d).
 - `waves`: 0 to `MAX_WAVES`, each with 0 to `MAX_GROUPS` groups and a `strength` of 50 to 1,000, read as 100 when missing and always written. Each group has the shape and limits of 2.4, except `entrance`: 1 to 4 here, because a map in progress may send creatures from an entrance it does not have yet. The play check matches it to the map.
 - Ids must be well formed. Unknown ones load, and the play check refuses them.
 - `best`, optional: 0 to `Battle.SCORE_MAX`. Missing means none.
@@ -2824,6 +2824,7 @@ A custom map is made of the level shape's own keys (2.4), so it becomes a level 
 | 11 | `slides` | MapShape's | The first `slides` entry | cells |
 | 12 | `towers` | `none` | No tower | |
 | 12 | `towers` | `locked` | A tower not in `unlocked["towers"]` | id |
+| 12 | `towers` | `many` | `top_tier` above 3 and more than `MAX_HIGH_TIER_TOWERS` towers (Bart, 2026-12-03; A13d) | count: the map's towers; limit: 12 |
 | 13 | `tiers` | `locked` | `top_tier` above `unlocked["top_tier"]` | count: the map's top tier; limit: the unlocked one |
 | 14 | `waves` | `none` | No wave | |
 | 14 | `waves` | `empty` | A wave with no group | wave |
@@ -2839,6 +2840,7 @@ A custom map is made of the level shape's own keys (2.4), so it becomes a level 
 - **The last step** runs only when the list is still empty. It makes the level, `LevelData.from_data(level_data(catalog), catalog)`, and null gives `invalid`. Then `Battle.create(level, catalog, false, [])`, and null gives `crowded` with case `save`. So every map that passes can be played and saved.
 - An id the catalog does not know (a damaged file, or a map from a newer build) is `locked` too. The UI then writes the sentence without the name.
 - `no_route` and the shape checks need a level for a grid that may break the load checks. `LevelData.of_grid` gives one (below).
+- Codes 9 to 11 read MapShape's entries only for `SHAPE_CODES`, in that order. A custom map holds neither `H` nor `S`, so MapShape's later codes (`hilltops`, and from S20 `stones`, 15.20) never apply to one, and the play check never reads them (A13d).
 - **Names in messages come from the data** (2.1; tests/project/ suggests a check). So the `limits` lines take the creature's name instead of a fixed plural. One way to say it: "Mender: wave 4 brings 22. A wave brings at most 20." And "Each Puffball counts as 4." is built from the data, for each creature in the wave with a `split_count` **(architect; the game designer may reword them within 2.1 in G11)**. The words "bosses", "Tunnel", "Bridge", "Ice slide" and "Hollow stumps" are fixed text, as 14.1 allows.
 
 **MapShape** holds the hard map rules of RULES 3.6 to 3.8 that `LevelData.check` leaves out (14.2). The play check and tests/levels/ share it, so each rule is written once. It is not a load check: no saved battle or run map is checked against it in play.
@@ -2855,9 +2857,9 @@ static func problems(level: LevelData) -> Array[Dictionary]
     # slide or run appears once for each case it breaks.
 # LevelData (sim-engineer)
 static func of_grid(grid: PackedStringArray) -> LevelData
-    # only the grid and what it gives (rows, base, entrances, sockets, spots), unchecked, for MapShape and RoadMap on a
-    # map in progress; never played. Null unless it has Sim.MAP_ROWS_MIN to Sim.MAP_ROWS_MAX rows of 7 GRID_CHARS. With
-    # two homes, the first; entrances by number, each number's first cell, up to the first number missing.
+    # only the grid and what it gives (rows, base, entrances, sockets, spots, hilltops), unchecked, for MapShape and
+    # RoadMap on a map in progress; never played. Null unless it has Sim.MAP_ROWS_MIN to Sim.MAP_ROWS_MAX rows of 7
+    # GRID_CHARS. With two homes, the first; entrances by number, each number's first cell, up to the first number missing.
 ```
 
 | Code | Case | Rule | cells |
@@ -2891,6 +2893,7 @@ The level design guides stay in tests/levels/ only: a tunnel's share of a route,
 | `BOSS_GROUP_MAX` | 2: a boss group holds 1 or 2 | the UI; past it, `limits` |
 | `MAX_BOSSES` | 2 bosses in one wave's groups | `limits` |
 | `WAVE_LIMITS` | `mender` 20, `hootling` 6 and `mistwisp` 6 in one wave; A13c adds `potlid` 6 (S18) and `drumkin` 6 (S19), 15.24 | `limits` |
+| `MAX_HIGH_TIER_TOWERS` | 12 towers on a map whose `top_tier` is above 3 (Bart, 2026-12-03; A13d) | `towers` (`many`). Setup refuses a tick that would pass 12, and a step of the top tier from 3 to 4 with more than 12 ticked. |
 
 - They count a wave's own groups, not what a boss summons or releases (CUSTOM_MAPS 3.6). Two waves at once then stay inside every save tally of 5.6 and 14.7: at most 4 bosses, so at most 4 that summon (8 allowed); 40 healers (40 allowed); and 6 Hootlings and 2 Glimmertoads a wave, so 16 that wake (40 allowed).
 - A creature with no row, such as a new healer from EXPANSION2.md, is still safe: the last step's `Battle.create` refuses a map that could pass a tally, as `crowded` (`save`). EXPANSION2.md adds a row for a creature that needs a message of its own (CUSTOM_MAPS 3.6).
@@ -2900,7 +2903,7 @@ The level design guides stay in tests/levels/ only: a tunnel's share of a route,
 
 **New maps and copies** (CUSTOM_MAPS 1.4):
 
-- `new_map(name, unlocked)`: 11 rows of scenery; one wave at strength 100 of 6 `scamp` from entrance 1, at 0 ms, 1,500 ms apart; every unlocked tower; the unlocked top tier; 300 gold; 0 gates; no best; id `&""`.
+- `new_map(name, unlocked)`: 11 rows of scenery; one wave at strength 100 of 6 `scamp` from entrance 1, at 0 ms, 1,500 ms apart; every unlocked tower; the unlocked top tier, or 3 when more than `MAX_HIGH_TIER_TOWERS` towers are unlocked, so a new map starts inside the cap with every tower (DM, 2026-12-03; A13d); 300 gold; 0 gates; no best; id `&""`.
 - `from_level(level, name)` is Copy a level: the level's grid, starting gold, gates, top tier, towers and waves, each wave's strength written out (its own, or else the level's), and no hint, star rule or Twist. It gives null for a level of more than `ROWS_MAX` rows or with a grid character outside `PLAIN` and `FEATURES`, so the UI also uses it to pick which cleared levels to list. A level it accepts copies to a map with no problems, since clearing the level unlocked everything in it (tests/save/).
 - Copy, on a map card: `from_data(map.to_data())`, then id `&""`, no best and the new name. It needs no method of its own.
 - The UI picks every name by CUSTOM_MAPS 1.5: "My map N", numbered copies, and a level's name through `clean_name`. Names are unique among the player's maps, ignoring case, by the UI's rule only. `from_data` never checks it.
@@ -2918,7 +2921,7 @@ The level design guides stay in tests/levels/ only: a tunnel's share of a route,
 
 - `user://maps/map_<n>.json`, with its `.tmp` and `.bak`, written atomically (5.3), at most 64 KB each, at most 50 maps (CUSTOM_MAPS 1.6).
 - `SaveStore.load_maps()` probes only the 50 possible names and never lists the folder. Each map loads as 5.4 loads a file. A locked copy or a newer format: the map is left out and left alone, and its slot stays taken. A map whose every copy fails: left out and every copy deleted, so it never comes back and its slot frees. It never crashes. The App calls it when the map maker or ScoreScreen opens and at a custom map's win, not at launch.
-- `save_map(map)`: a map with id `&""` takes the lowest n with no copy of `map_<n>` on disk, and gets that id only when the write succeeds. False when all 50 are taken, the file is locked or the write failed.
+- `save_map(map)`: a map with id `&""` takes the lowest n with no copy of `map_<n>` on disk, and gets that id only when the write succeeds. False when all 50 are taken, the map would not load back through `from_data`, the file is locked or the write failed.
 - New map, Copy and Copy a level make nothing when `save_map` returns false, and show CUSTOM_MAPS 1.2's line, so the editor only ever holds a map with an id. A later write that fails leaves the last good copy on disk and stops nothing. A win on content that never reached the file records no best (the best, above).
 - `delete_map(id)` deletes every copy.
 - **When a map is written.** A new map (New map, Copy, Copy a level) at once, so it takes its slot. In the editor, after every change and every Undo, once the touch that made it ends, and again on leaving, at Play, and in `leave_app()` (focus loss, app pause and close request). And when a win raises its best. There is no Save button. Writing after every change keeps every change through a crash or a forced stop with the app in front, which brings no focus loss (section 6). A write whose text equals the last text written to that file is skipped (5.1), so a touch that changed nothing costs no write.
@@ -2935,11 +2938,13 @@ const MAX_GROUPS: int = 8
 const GROUP_MAX: int = 120
 const BOSS_GROUP_MAX: int = 2
 const MAX_BOSSES: int = 2
+const MAX_HIGH_TIER_TOWERS: int = 12                   # A13d: the most towers a map offers when its top_tier is above 3
 const WAVE_LIMITS: Dictionary[StringName, int] = {&"mender": 20, &"hootling": 6, &"mistwisp": 6}
                                                        # A13c: S18 adds &"potlid": 6 and S19 &"drumkin": 6, in that order
 const CHARS: String = ".#Go1234BTX^v<>PQ"              # A13c: the grid characters a format 1 map may hold; never follows GRID_CHARS
 const PLAIN: String = ".#Go1234B"                      # always unlocked
 const FEATURES: Array[String] = ["T", "X", "^v<>", "PQ"]   # the features the map maker offers, each unlocked whole
+const SHAPE_CODES: Array[StringName] = [&"tunnels", &"bridges", &"slides"]   # A13d: MapShape's codes the play check reads, in order
 var id: StringName                                     # &"map_1" to &"map_50"; &"" until first saved
 var name: String
 var grid: PackedStringArray
@@ -2952,6 +2957,8 @@ var best: int                                          # the best score; -1 for 
 static func new_map(name: String, unlocked: Dictionary) -> CustomMap   # CUSTOM_MAPS 1.4's defaults
 static func from_level(level: LevelData, name: String) -> CustomMap    # Copy a level; null when the map maker cannot hold it
 static func clean_name(text: String) -> String
+static func is_map_id(value: Variant) -> bool          # A13d: a String or StringName from map_1 to map_50, no leading zero;
+                                                       # from_data, SaveStore, SavedGame and the App ask it
 static func unlocked(game: GameData, progress: Progress) -> Dictionary
                                                        # {"towers": Array[StringName], "creatures": Array[StringName],
                                                        # "chars": String, "top_tier": int}
@@ -3037,7 +3044,7 @@ What keeps every existing save loading:
 | `RunData.MAX_TIERS` | 4 | 12 |
 | Progress entries | 512 | no change: 96 levels and about 200 seen ids |
 
-- The build panel offers any number of towers in a grid that scrolls with a finger drag, every button at least `MIN_TOUCH`, in both layouts at both Fold5 sizes. At most 12 towers on a level, as EXPANSION2 8.2 accepts, checked by tests/levels/, because each offered tower takes up to ten looks in the map's atlas (15.13).
+- The build panel offers any number of towers in a grid that scrolls with a finger drag, every button at least `MIN_TOUCH`, in both layouts at both Fold5 sizes. At most 12 towers on a level, as EXPANSION2 8.2 accepts, checked by tests/levels/, because each offered tower takes up to ten looks in the map's atlas (15.13). A custom map whose top tier is above 3 has the same cap, `CustomMap.MAX_HIGH_TIER_TOWERS` (Bart, 2026-12-03; 15.9).
 - EXPANSION2.md's new creature abilities and map features are A13c (15.19 to 15.25), landed region by region by the engine steps S16 to S23 before each region's E{r}.1 (15.18). `LevelData.GRID_CHARS` and `ROAD_CHARS`, `MapArt.ROAD_CHARS`, `RunSegments.ROAD_CHARS` and `RunData.TIER_FEATURES` grow with them (15.20).
 - The campaign map needs nothing new from the data (15.14).
 
@@ -3127,7 +3134,7 @@ Ground rules:
 - **Nothing new shows to a player until its data or screen is in.** An Advanced run needs run.json's `advanced` and U12b, a region needs campaign.json, and the map maker and the scoreboards show once U13 and U14 land. They need nothing from the regions, so they run beside the expansion.
 - **Each region lands on its own** (A13c). Its own engine steps land before its content: a sim step, a render step, a UI step, and its looks and sounds. No step builds a rule before the region that first needs it.
 - **The region loop** of A12 then runs for regions 9 to 16 in order. A region's content may be built while the region before it is tuned, but its pass waits for that tuning.
-- Names stay provisional until Bart sees them (CLAUDE.md), so they never hold up a step. An id is fixed when it lands and does not follow a later rename (15.1).
+- Bart approved the names on 2026-12-03 (CLAUDE.md). An id is fixed when it lands and does not follow a later rename (15.1).
 - The DM checks each new region on the Fold5, on both screens, scrolling and folding mid-wave, once U11, U12a, V6 and V7 are in.
 - At most four agents at once. Sizes: S is a short task, M a normal one, L a large one that the DM may split where the row says.
 - Labels: commits already use S12, G7, U6 to U9, A9 and L8, so this plan goes on at S13, U10, V6, A4, AU2, R7, B8, L9, QA6 and SEC4. The campaign map, the DM's task U7, is U10 here, because commit ed4ec27 is already called U7. The DM's commits call EXPANSION2.md G8 (dd9d84b), PROGRESSION.md G9 (9ac6343) and CUSTOM_MAPS.md G10 (6f6676e). So CUSTOM_MAPS.md's fold into RULES.md is G11, and the fold of EXPANSION2.md, PROGRESSION.md and tower damage is G12. A13c splits U12 into U12a and U12b, and adds S16 to S23, V9 to V16, U15 to U22 and SEC5.
@@ -3165,10 +3172,10 @@ Engine steps:
 | 10 | **S17** (L): `H` and hilltops (15.20); the Lighthouse's build up; kind `decoy`, decoys first and thorns; cloak | **V10** (S): the beam, wider with build up; crumb bursts and thorn stars; the Lobber's arc; range rings on hilltops | **U16** (S): the hilltop line; build up; thorns; cloak | MapArt's `H`; beam, thorn and throw sounds |
 | 11 | **S18** (L): pecks and `MAX_PECKS`; stings; lend, `MAX_AURAS` and `potlid` in `WAVE_LIMITS`; the hit cap | **V11** (S): wood chips; stings; the three marks | **U17** (S): pecks, stings, lent armor, the cap | marks `stung`, `pecked`, `lent` |
 | 12 | **S19** (L): kind `well`; kind `hold` with its rest; bursts in `hurts_towers()`; drums, in `MAX_AURAS`, and `drumkin` in `WAVE_LIMITS`; steal and `lives` 0 | **V12** (S): coins; bursts; the two marks | **U18** (S): extra gold, holds, bursts, drums, the steal | marks `held`, `drummed`; cuckoo, chime, burst and steal sounds |
-| 13 | **S20** (L): `S` and stepping stones (15.20); kind `guard` and sturdy gates; `whole_map`; climbing and `steps` in `routes()`. `ROAD_CHARS` gains `S`, and tests in tests/sim/, tests/run/ and tests/theme/ pin it to one value, so the DM lands S20 with the one line changes of `MapArt.ROAD_CHARS` and `RunSegments.ROAD_CHARS` in one step. | **V13** (M): sturdy gates; the climb icon; climbs; dove streaks; no ring for the whole map | **U19** (S): "Whole map", sturdy gates, climbers | MapArt's `S`; `draw_sturdy`; the climb sound |
+| 13 | **S20** (L): `S` and stepping stones (15.20); kind `guard` and sturdy gates; `whole_map`; climbing and `steps` in `routes()`. `ROAD_CHARS` gains `S`, and tests in tests/sim/, tests/run/ and tests/theme/ pin it to one value, so the DM lands S20 with the one line changes of `MapArt.ROAD_CHARS` and `RunSegments.ROAD_CHARS` in one step. | **V13** (M): sturdy gates; the climb icon; climbs; dove streaks; no ring for the whole map | **U19** (S): "Whole map", sturdy gates, climbers | MapArt's `S`; `draw_sturdy`; `draw_climb` (A13d); the climb sound |
 | 14 | **S21** (M): kind `vane`, bent lines, hovers and `fly_via` in `routes()`. The Kite Post is a `line` with `hits` `air`, which the data already allows. | **V14** (M): bent flight lines and the hover ring; `held` while hovering; the kite ribbon; the Dropper's drop | **U20** (S): the vane's reach and hover | none beyond the cast |
 | 15 | **S22** (M): kind `hush`; pounce; slippery. The Goldnose and Grabblepaws use S14's `costly` pick. | **V15** (S): the hush mark and ring; the fox's streak | **U21** (S): hush, pounce, slippery | mark `hushed`; the "shh" |
-| 16 | **S23** (M): kind `crow`; Treehouse growth; fluff. Old Midnight needs only S14, today's dig and today's summon. | **V16** (S): `night` for Old Midnight; acorns; going home; `draw_growth`; fluff | **U22** (S): crows, growth, fluff | mark `night`; `draw_growth`; crow and fluff sounds |
+| 16 | **S23** (M): kind `crow`, with `sent_home` carrying `tower` and `spec` (A13d, 15.23); Treehouse growth; fluff. Old Midnight needs only S14, today's dig and today's summon. | **V16** (S): `night` for Old Midnight; acorns; going home; `draw_growth`; fluff | **U22** (S): crows, growth, fluff | mark `night`; `draw_growth`; crow and fluff sounds |
 
 The region loop, for each region r from 9 to 16, at content tier r - 4:
 
@@ -3267,7 +3274,7 @@ The requests of docs/art/EXPANSION2_LOOK.md 14 to the contract (the art director
 | L3 | A Treehouse growth overlay | Accepted: `Silhouettes.draw_growth()`, 0 to 3 acorns (15.25) |
 | L4 | `H` and `S` in the grid characters and in MapArt | Accepted (15.20) |
 
-**Names.** EXPANSION2_LOOK 6 renames this creature to the Drumkin, id `drumkin` (DM, 2026-12-03, provisional until Bart sees the names). No data held the old id, so this contract writes `drumkin` throughout.
+**Names.** EXPANSION2_LOOK 6 renames this creature to the Drumkin, id `drumkin` (DM, 2026-12-03; Bart approved it with the other names that day). No data held the old id, so this contract writes `drumkin` throughout.
 
 ### 15.20 Hilltops and stepping stones (2.3, 3.1, 14.2)
 
@@ -3276,7 +3283,7 @@ The requests of docs/art/EXPANSION2_LOOK.md 14 to the contract (the art director
 | `H` | SPOT | NONE | A build spot on a knoll. A tower there has `Battle.HILLTOP_REACH`, 50, more on its `reach` (EXPANSION2 4.4). |
 | `S` | ROAD | `STONES` | Stepping stones. A walker whose center is on one when its move starts moves at `Battle.STONE_PCT`, 50, percent (EXPANSION2 4.5). |
 
-- `LevelData.GRID_CHARS` becomes `".#Go1234BTX^v<>PQHS"` and `ROAD_CHARS` `"#G1234BTX^v<>PQS"`. `Feature.STONES` comes last, so the other features keep their numbers. LevelData gains `hilltops: Array[Vector2i]`, in cell order, and `is_hilltop(cell) -> bool`. A hilltop is in `spots` too, so `MAX_SPOTS` counts it. tests/sim/test_road_chars.gd learns that `H` is a spot.
+- `LevelData.GRID_CHARS` becomes `".#Go1234BTX^v<>PQHS"` and `ROAD_CHARS` `"#G1234BTX^v<>PQS"`. `H` joins with S17 and `S` with S20, so between the two `GRID_CHARS` is `".#Go1234BTX^v<>PQH"` and `ROAD_CHARS` does not change (A13d). `Feature.STONES` comes last, so the other features keep their numbers. LevelData gains `hilltops: Array[Vector2i]`, in cell order, and `is_hilltop(cell) -> bool`, false outside the map; `of_grid` fills `hilltops` too. A hilltop is in `spots` too, so `MAX_SPOTS` counts it. tests/sim/test_road_chars.gd learns that `H` is a spot.
 - **Routing** does not change (EXPANSION2 4.2): a stone is one node with the usual steps, and a hilltop is not road.
 - **The hilltop** goes into the tower's own `TowerState.stats.reach` when that reach is above 0, so it covers every reach a tower has: range, rings, boost reach, mends, holds, hushes, crows, Wells, vanes, the Gatehouse's reach and a line's length. A Dovecote and a Gingerbread House have no reach, so a hilltop gives them nothing, as EXPANSION2 4.4 says. Battle's stat cache key adds the hilltop. The `numbers()` of a cell (build options, upgrade options and tower numbers) count its hilltop, so the panels show the reach the tower has there, and the UI adds the hilltop line when `level.is_hilltop(cell)`.
 - **Stones** are not a slow: no slow slot and no slow mark, a wake does not end them, and a Fox Den does not count them. Flyers fly over, and a blink ignores them (15.22, Speed).
@@ -3316,7 +3323,7 @@ Attack blocks gain optional fields:
 |---|---|---|---|
 | jumps, jump_reach | 1 to 10; 1 to 1,000. Both or neither. | Firefly Jar | Its hit jumps on |
 | build_step, build_max | 1 to 100,000 each. Both or neither. | Lighthouse | The build up |
-| build_keep_ms | 50 to 60,000; only with build_step | Sweeping Lamp | The build up carries across creatures until this long with no hit |
+| build_keep_ms | 50 to 60,000, a multiple of 50; only with build_step | Sweeping Lamp | The build up carries across creatures until this long with no hit |
 | peck | 1 to 1,000 | Woodpecker Post | Armor each hit takes away for good |
 | sting, sting_ms | 1 to 100,000; 500 to 60,000, a multiple of 500. Both or neither. | Nettle Hut | The sting a hit leaves |
 | whole_map | true or false | Dovecote | Its range is the whole map. Its blocks have no `reach`. |
@@ -3325,9 +3332,9 @@ Attack blocks gain optional fields:
 
 Checks, beside those of 2.6, 14.4 and 15.2:
 
-- `reach` is required on every kind but `decoy`, and on attack blocks without `whole_map`. A `whole_map` block holds no `reach`.
+- `reach` is required on every kind but `decoy`, whose blocks hold none, and on attack blocks without `whole_map`. A `whole_map` block holds no `reach`.
 - `jumps`, `build_step`, `peck`, `sting`, `whole_map`, `pounce_pct` and `growth_step` are on every block of a tower or on none, as `pulse`, `line` and `lure_ms` are, so a tower's way of attacking never changes with its tier. `mend_all`, `thorns`, `hover_ms` and `build_keep_ms` may belong to one path.
-- `jumps` and `build_step` come with one target and none of `splash`, `pulse`, `line` and `lure_ms`. `whole_map` comes with none of `splash`, `pulse`, `line` and `lure_ms`. A block holds at most one of `lure_ms`, `peck`, `sting` and `pounce_pct`, the fields that say whom a tower aims at first.
+- `jumps` and `build_step` come with one target and none of `splash`, `pulse`, `line` and `lure_ms`, and a block holds at most one of the two, since a build up belongs to one hit on one creature (S17, A13d). `whole_map` comes with none of `splash`, `pulse`, `line` and `lure_ms`. A block holds at most one of `lure_ms`, `peck`, `sting` and `pounce_pct`, the fields that say whom a tower aims at first.
 - `TowerStats` gains a field for each, and `numbers()` returns them, 0 or false when absent. `TowerType.kind` may be any of the 12 kinds.
 
 enemies.json, new optional fields (EXPANSION2 7.1 to 7.3):
@@ -3375,10 +3382,10 @@ New state, read only outside src/sim/:
 The rules (EXPANSION2 5 to 7). "Can be hit" keeps 14.5's meaning: not out of reach and not napping. A knocked out tower does nothing in any step.
 
 - **Beat towers** (`mend`, `hold`, `crow`) act in the rings step on a timer kept in `TowerState.reload` and saved as today. It runs down 5,000 a tick (50 ms at rate 100; no boost), as an attacking tower's reload does. At 0 or less, a tower with something to act on acts and adds `reload_ms * 100`; one with nothing to act on waits at 0, as a pulse tower does (14.5).
-- **Jumps.** After the hit on its target, the hit jumps up to `jumps` times. Each jump goes to the nearest creature to the center of the one just hit, within `jump_reach`, that the tower can hit, that can be hit, is not slippery, is above 0 health and was not hit by this shot; a tie goes to the lower id. Each jump is a full hit (bubble, armor, fright, cap), on hidden and cloaked creatures too. `fired` lists the target and the jumps in hit order.
+- **Jumps.** After the hit on its target, the hit jumps up to `jumps` times. Each jump goes to the nearest creature to the center of the one just hit, within `jump_reach`, that the tower can hit, that can be hit, is not slippery, is above 0 health and was not hit by this shot; a tie goes to the lower id. Each jump is a full hit (bubble, armor, fright, cap), on hidden and cloaked creatures too, and a hit a bubble blocks still passes the spark on (S16). `fired` lists the target and the jumps in hit order, before the events the hits send.
 - **Mend** (beat). It mends the working towers other than itself whose centers are within its reach and that are damaged: with `mend_all` every one, otherwise the one with the lowest health as a share of its max (compare `health * other_max`), a tie to spot order. Each gains `mend`, up to its max. `mended` lists them.
-- **Build up** (Lighthouse). A hit continues the build up when the tower has `build_keep_ms` and its `build_idle` is above 0, or has none and its target is `build_id`. A continuing hit first raises `build` by `build_step`, up to `build_max`; any other hit sets `build` to 0. Then `build_id` becomes the target (no keep) or `build_idle` becomes `build_keep_ms / 50` (keep), and the hit deals its damage plus `build`. In step 2(c), each keep tower's `build_idle` above 0 runs down by 1, and at 0 its `build` goes to 0. An upgrade keeps `build`, at most the new `build_max`; the step onto a keep path sets `build_id` to -1, and `build_idle` to `build_keep_ms / 50` when `build` is above 0 **(architect: EXPANSION2 6.3 says the Sweeping Lamp's build up stays from one creature to the next; this reads it as growing on every hit inside the keep time)**.
-- **Decoys and thorns** (`decoy`). Decoys first: 15.5. Each time an attack hits a decoy with `thorns`, the hit that knocks it out included, the attacker owes `thorns`. Owed thorns land at the start of the towers step of the same tick as one hit of their sum, with bubble, armor, fright and cap counting, and `thorns` is sent. When the attacker has left the map, cannot be hit, or is slippery, they are lost **(architect)**.
+- **Build up** (Lighthouse). A hit continues the build up when the tower has `build_keep_ms` and its `build_idle` is above 0, or has none and its target is `build_id`. A continuing hit first raises `build` by `build_step`, up to `build_max`; any other hit sets `build` to 0. Then `build_id` becomes the target (no keep) or `build_idle` becomes `build_keep_ms / 50` (keep), and the hit deals its damage plus `build`. A hit a bubble blocks is still a hit on that creature: it raises the build up or starts it again, as any hit does, though it deals nothing (S17, A13d). In step 2(c), each keep tower's `build_idle` above 0 runs down by 1, and at 0 its `build` goes to 0. An upgrade keeps `build`, at most the new `build_max`; the step onto a keep path sets `build_id` to -1, and `build_idle` to `build_keep_ms / 50` when `build` is above 0 **(architect: EXPANSION2 6.3 says the Sweeping Lamp's build up stays from one creature to the next; this reads it as growing on every hit inside the keep time)**.
+- **Decoys and thorns** (`decoy`). Decoys first: 15.5. Each time an attack hits a decoy with `thorns`, the hit that knocks it out included, the attacker owes `thorns`. Owed thorns land at the start of the towers step of the same tick as one hit of their sum. It is not a tower's hit (S17, A13d): a bubble pops and blocks it; otherwise the sum less armor, at least 1, then fright, then the cap. No slow, lure, peck, sting or Bakery bonus comes with it. `thorns` is sent only when they land, before the hit's own events, so a bubble that blocks them sends `thorns` and then `popped`. When the attacker is at 0 health or has left the map, cannot be hit, or is slippery, they are lost with no event **(architect)**. A tick whose movement step loses the battle ends before its towers step and drops what is owed, so nothing is ever owed between ticks.
 - **Pecks.** A hit that no bubble blocks adds `peck` to the creature's `pecks` after its damage, at most `MAX_PECKS`, 3,000. Armor is `max(0, data armor + Twist armor_add + lent - pecks)`, worked out whenever one of them changes. A tower with `peck` aims at creatures with armor above 0 first.
 - **Stings.** A hit that no bubble blocks, on a creature that is not slippery, leaves a sting: a stronger `sting` replaces the one it has, an equal one keeps the longer time, a weaker one changes nothing, and `sting_ticks` becomes `sting_ms / 50`. At the start of the towers step, each creature with `sting_ticks` above 0, in id order, runs it down by 1. When the result is a multiple of 10, a tick lands: `max(1, sting - armor)`, then fright and cap, never blocked by a bubble, and nothing while it cannot be hit. At 0 the sting ends. The Bakery bonus adds to the hit, not the ticks. A tower with `sting` aims at creatures with no sting first.
 - **Wells** (`well`). A defeated creature (not one that naps) pays its bounty, after `bounty_pct` effects, plus `bounty * well_pct / 100`, rounded down, for the best working Well whose reach holds its center. Gold stays at most BIG. `defeated` carries the Well's part in `extra`.
@@ -3391,7 +3398,7 @@ The rules (EXPANSION2 5 to 7). "Can be hit" keeps 14.5's meaning: not out of rea
 - **Pounce.** Against a creature that is slowed, held, hovering or frightened, a tower with `pounce_pct` deals `Sim.pct_half_up(damage + bonus, pounce_pct)` before armor. It aims at such creatures first.
 - **Growth** (Treehouse). Its damage is `Sim.pct_half_up(damage, 100 + growth)`, card effects already in `damage`, and then the Bakery bonus. When a wave is cleared, each tower with `growth_step` raises `growth` by `growth_step`, up to `growth_max`: always without `tower_damage`, and only at full health with it. An upgrade keeps it, at most the new `growth_max`.
 - **Steal.** A creature with `steal` that reaches the base costs no lives and takes its steal (15.21). `leaked` carries it in `gold`, 0 for every other creature.
-- **Cloak.** A tower can aim at a creature with `cloak` only when the creature's center is within `cloak` of the tower's center, compared squared. Splash, pulses, lines, jumps and rings still reach it.
+- **Cloak.** A cloak stops only aiming (S17, A13d). A tower can aim at a creature with `cloak` only when the creature's center is within `cloak` of the tower's center, compared squared; a hilltop adds nothing to that. Everything that does not aim still reaches it: splash, pulses, the rest of a line, jumps, rings, sting ticks and thorns. The creature's own attacks do not change.
 - **Lend and drum** (step 2(f)). A creature's `lent` is the best `lend.armor` among the other creatures with `lend` whose reach holds its center, and its `drum_pct` the best `drum.pct` the same way. A lender out of reach still lends; a napping one gives nothing (DM, 2026-10-27: a napping creature does nothing). Load works them out from the loaded positions, so the panels read right. Nothing in a tick reads them before step 2(f) works them out again, so a loaded game plays on as an unbroken one.
 - **Cap.** After armor, fright and pounce, the damage of one hit, sting tick or thorns is at most `maxi(1, Sim.pct_half_up(max_health, cap_pct))`.
 - **Climb.** A climber walks the breaker route (`EnemyState.breaker` is true). At a center whose next node is a closed gate: when the gate's `sturdy_pct` is above 100 it stops and breaks it as a breaker does, in its `break_ms`; otherwise it walks on into the gate's cell, sending `climbed`, and the gate stays closed for everyone else. A `"break"` climber breaks the gate as it leaves that cell's center (`gate_broken`, distances worked out again). A climber breaking a gate that stops being sturdy stops breaking and climbs it.
@@ -3423,10 +3430,11 @@ New events:
 | `&"burst"` | `id`, `enemy`, `pos`. A `tower_hit` follows for each tower it reaches. |
 | `&"hushed"` | `id`, `enemy`, `pos`: an attack or a burst was lost to a hush |
 | `&"climbed"` | `id`, `cell` (the gate): a climber starts its step onto a closed gate |
-| `&"sent_home"` | `cell` (the Rooster Coop), `id`, `enemy`, `pos` |
+| `&"sent_home"` | `cell` (the Rooster Coop), `tower: StringName` and `spec: int` (-1 below tier 3), as `fired` has them (A13d), `id`, `enemy`, `pos` |
 | `&"fluffed"` | `id`, `enemy`, `pos` |
 
 - `defeated` adds `extra: int`, the Well's part of `gold`, 0 for none. `leaked` adds `gold: int`, what a steal took, 0 for none.
+- `tower_hit` carries `tower: StringName`, the type id of the tower hit (15.5, A13d).
 - `fired`: a Firefly Jar lists its target and its jumps in hit order. A Kite Post is a line, as 14.6 says.
 
 Queries:
@@ -3456,7 +3464,7 @@ Saves keep 14.7's rules: exact keys, all or nothing, every format still 1.
 | fly_via, hover_ticks | flyers only. `fly_via` a cell inside the map whose bend gives two legs above 0, and `flown` then 0 to the bent `fly_length`. `hover_ticks` 0 to 1,200, only with `fly_via`, and above 0 only while `flown` is at most the first leg. |
 | sting, sting_ticks | 0 to 100,000 and 0 to 1,200; both 0 or both above 0 |
 | pecks | 0 to `MAX_PECKS` |
-| towers' build, build_id, build_idle | on towers with `build_step` only. `build` 0 to `build_max`; `build_id` -1 to 2^31 - 1, only without `build_keep_ms`; `build_idle` 0 to `build_keep_ms / 50`, only with it. |
+| towers' build, build_id, build_idle | on towers with `build_step` only. `build` 0 to `build_max`; `build_id` -1 to 2^31 - 1, only without `build_keep_ms`; `build_idle` 0 to `build_keep_ms / 50`, only with it. As play leaves them (S17, A13d): `build_id` below `next_id`; `build` above 0 only with `build_id` 0 or more (no keep) or `build_idle` above 0 (keep); a knocked out tower holds none of the three. |
 | towers' growth | on towers with `growth_step` only; 0 to `growth_max` |
 | walkers | `_load_step` (14.3) lets a climber stand on a closed gate's cell |
 | at once | A fourth tally beside the summoners', healers' and wakers': creatures with `lend` or `drum`. The `max_waves_running` largest add up to at most `MAX_AURAS`, 40. `Battle.create` refuses a level past it, as for the others (15.9). Real levels and runs stay far below: at most 6 Potlids and 6 Drumkins a wave (EXPANSION2 7.8), and no risk card adds either. |
@@ -3485,26 +3493,33 @@ sim-engineer, custom maps (15.9):
 **Theme** (art-director; each E{r}.0, as docs/art/EXPANSION2_LOOK.md part two plans it, its section 13 in order):
 
 - Silhouettes' `TOWERS`, `SPECS`, `CREATURES`, `BOSSES` and `FLYERS` take each region's cast. The Dropper, Dartling and Squallwing are flyers. A tower at tier 6 has ten looks (15.13).
-- `MARKS` gains, each at the end when its region lands, so older marks keep their numbers: `stung`, `pecked` and `lent` (E11.0); `held` and `drummed` (E12.0); `hushed` (E15.0); `night` (E16.0). Each is a shape, never only a color. Cloaked, slippery and capped creatures show it in their own look.
+- `MARKS` gains, each at the end when its region lands, so older marks keep their numbers: `stung`, `pecked` and `lent` (E11.0); `held` and `drummed` (E12.0); `hushed` (E15.0); `night` (E16.0). Each is a shape, never only a color. Cloaked, slippery and capped creatures show it in their own look. `night`, like `dug` (14.9), is drawn in place of the creature: it stands on the feet line, in 4 frames (A13d). Every other creature mark has its own place, so any of them can show at once.
 - MapArt draws `H` (E10.0) and `S` (E13.0) as part of the ground (15.20).
 
 ```gdscript
 # MapArt (E13.0)
 static func draw_sturdy(canvas: CanvasItem, center: Vector2, cell: float, across: bool) -> void
     # stone pillars at the gate posts; drawn over draw_gate_at's CLOSED or FIXED look; across as there
+static func draw_climb(canvas: CanvasItem, center: Vector2, cell: float, dir: Vector2i) -> void
+    # A13d: the climb icon, an arched arrow that hops over the gate in the cell centered at center and lands
+    # on the side dir points to; dir is the step the route takes across the gate
 # Silhouettes (E16.0)
+const GROWTH_ACORNS: Array[Vector2]                    # A13d: the acorns' places in the crown, in tower units; its size,
+                                                       # 3, is the most draw_growth() draws, and the render reads it
 static func draw_growth(canvas: CanvasItem, center: Vector2, size: float, steps: int) -> void
     # acorns in a Treehouse's crown, over draw_tower; steps is growth / growth_step, any value from 0 up,
-    # drawn as 0 to 3 acorns; center and size as draw_tower's
+    # drawn as 0 to GROWTH_ACORNS.size() acorns; center and size as draw_tower's
 ```
+
+`sturdy_into()`, `climb_into()` and `growth_into()` draw the same into an `InkPen`. They stay the theme's own, as 3.9 says, except that MapAtlas bakes the acorns with `growth_into()`.
 
 **Render** (render-engineer; V9 to V16), from the sim's state and events only, as EXPANSION2_LOOK 13 and 14 ask:
 
 - Shots, one drawn shot per `fired`, so the cap of 96 holds: the spark's zigzag through `at`; the Lighthouse's beam, wider and brighter with `build`; pecks with wood chips; stings; a dove's streak; the Kite's ribbon to `to`; the fox's pounce; acorns.
-- Tower attacks, from `tower_hit` and its `enemy`: Gnawler bites, the Lobber's pebble arc, the Dropper's drop, and one stomp ring for each stomping creature in a tick, however many towers it hits. A crumb burst when a decoy is hit.
+- Tower attacks, from `tower_hit` and its `enemy`: Gnawler bites, the Lobber's pebble arc, the Dropper's drop, and one stomp ring for each stomping creature in a tick, however many towers it hits. A crumb burst when a decoy is hit, known by the event's `tower`.
 - Marks: `stung` while `sting_ticks` is above 0, `pecked` with `pecks` above 0, `lent` with `lent` above 0, `held` while `hold_ticks` is above 0 or while hovering, `drummed` with `drum_pct` above 0, `hushed` while `hush_ticks` is above 0. Old Midnight while dug is drawn as `night` in place of the creature, where a digger shows `dug`; the render knows it by its id, `old_midnight`.
 - Effects: `mended` (a hammer spark on each tower), `thorns`, `burst`, `climbed`, `sent_home` (a hop away in a puff, never hurt), `fluffed`, and coins for a `defeated` with `extra` above 0. `draw_growth` on each Treehouse with `growth` above 0.
-- Gates and lines: `draw_sturdy` on each gate whose `sturdy_pct` is above 100. A climb icon on each gate in a route's `steps`, as the crack is drawn on each gate in `cracks`; `routes()` never lists a gate in both, so the crack wins where both creatures reach it. A flight line bent at `fly_via` shows only bent, with a small dotted ring at the bend when the vane there has `hover_ms`.
+- Gates and lines: `draw_sturdy` on each gate whose `sturdy_pct` is above 100. The climb icon, `MapArt.draw_climb()` with `dir` the step the route takes across the gate, on each gate in a route's `steps`, as the crack is drawn on each gate in `cracks` (A13d: the theme draws the icon, not the render); `routes()` never lists a gate in both, so the crack wins where both creatures reach it. A flight line bent at `fly_via` shows only bent, with a small dotted ring at the bend when the vane there has `hover_ms`.
 - A range ring counts the hilltop, since it reads `stats.reach`. A `whole_map` tower has none.
 
 **UI** (ui-engineer; U12a, then U15 to U22): EXPANSION2 5.9's damage strings (U12a); a panel row for each new number, with before and after values on upgrades (RULES 9.5); the hilltop line; "Whole map" in the range row; "Growth" with "30% of 50%"; the creature panel's statuses from `enemy_numbers` and its tower attack rows from the data; the level card's tower list; InfoScreen's new towers, creatures and bosses from the data, and hilltops and stepping stones, whose names are fixed text (14.1).
@@ -3533,3 +3548,40 @@ static func draw_growth(canvas: CanvasItem, center: Vector2, size: float, steps:
 | tests/audio/ | audio-engineer | Each new event kind and `fired` sound |
 
 Owners: no new path. Everything here lands in a path its owner already holds (15.17), so the table in CLAUDE.md does not change. S20's `ROAD_CHARS` lines in src/run/ and src/theme/ land by their owners, or by a grant in S20's brief (15.18).
+
+### 15.26 A13d: the requests of the build of 2026-12-03
+
+The architect, 2026-12-03. The DM listed the contract change requests of that night's build: S16 and S17 (regions 9 and 10), the map maker, the looks of E13.0 and E16.0, and the sounds of region 16. Each was checked against the code in the working tree, and the sections named were edited in place, marked A13d. Bart's decisions of that day (CLAUDE.md) are in too: the names are approved (15.1, 15.18, 15.19); a custom map above tier 3 offers at most 12 towers (row 4); and the score rule stays as written, so 15.6 keeps it.
+
+| # | From | Request | Answer | Where |
+|---|---|---|---|---|
+| 1 | S16 | `tower_hit` carries `tower: StringName`, the type id of the tower hit | Accepted. Audio has no Battle, and a hit on a decoy sounds and looks different: a crunch and crumbs. | 15.5, 15.23, 15.25 |
+| 2 | S14 | `result()`'s `score`, `score_life` and `score_worth` are 0 unless the battle is WON | Accepted, as `score()` is | 15.6 |
+| 3 | S15 | `CustomMap.is_map_id(value)` | Accepted as public: `from_data`, SaveStore, SavedGame and the App share one rule for a map id | 15.9 |
+| 4 | Bart | At most 12 towers on a custom map whose top tier is above 3 | `CustomMap.MAX_HIGH_TIER_TOWERS`, 12. Code 12, `towers`, gains the case `many` after `locked`. `from_data` keeps `LevelData.MAX_TOWER_KINDS` as its ceiling, so an older map with more still loads and can be fixed. `new_map` takes top tier 3 when more than 12 towers are unlocked (DM), and the highest unlocked otherwise. Setup refuses a step past the cap. A saved custom battle holds its level and is not checked against the cap, so one saved before it still resumes. | 15.9, 15.11 |
+| 5 | S17 | The play check reads only MapShape's tunnels, bridges and slides | Accepted: `CustomMap.SHAPE_CODES`. A custom map never holds `H`, so the hilltop code never applies to one. | 15.9 |
+| 6 | E13.0 | The climb icon in the theme, `MapArt.draw_climb()` | Accepted. The render calls it as it calls `draw_sturdy()`, where EXPANSION2_LOOK 10.4 and 15.25 had the render draw the icon itself. | 15.18, 15.25 |
+| 7 | E16.0 | `Silhouettes.GROWTH_ACORNS` | Accepted: its size, 3, is the most acorns `draw_growth()` draws, and the render reads it | 15.25 |
+| 8 | E16.0 | `night` takes Old Midnight's place, as `dug` takes a digger's | Accepted | 15.25 |
+| 9 | S17 | `H` a spot in `GRID_CHARS`; `LevelData.hilltops` and `is_hilltop()`; `HILLTOP_REACH` 50; MapShape's `hilltops` with `many` and `share`, `MAX_HILLTOPS` 4 | Already the contract (15.20, 15.22), and the code matches. Added: `H` lands with S17 and `S` with S20, `is_hilltop()` is false outside the map, and `of_grid` finds hilltops. | 15.9, 15.20 |
+| 10 | S17 | A hit a bubble blocks still counts for the build up | Accepted: it is still a hit on that creature, as it is for a spark's jump (S16) | 15.22 |
+| 11 | S17 | No block holds both `jumps` and `build_step` | Accepted: a build up belongs to one hit on one creature | 15.21 |
+| 12 | S17 | Load checks so that a saved build up is one that play can leave | Accepted: `build_id` below `next_id`; a build up above 0 belongs to a creature or is still fading; a knocked out tower built nothing | 15.23 |
+| 13 | S17 | Thorns are a plain hit: a bubble blocks them, then armor (at least 1), fright and the cap; no slow or Bakery bonus; the event only when they land; dropped when the battle is lost in that tick | Accepted | 15.22 |
+| 14 | S17 | Decoys first for `costly` as well as `nearest` | Already the contract, and the code matches | 15.5 |
+| 15 | S17 | A cloak stops only aiming | Accepted and written out: whatever does not aim still reaches it, and its own attacks do not change | 15.22 |
+| 16 | S16 | Kind `mend` with `mend` and optional `mend_all`; `jumps` and `jump_reach` on attack blocks; `mended` with `cell` and `cells`; run.json's `advanced.level` a campaign level | Already the contract (15.7, 15.21, 15.23), and the code matches | none |
+| 17 | audio | `sent_home` carries `tower` and `spec`, as `fired` does | Accepted, for the reason `fired` carries them (3.1): the Rooster Coop's paths crow differently, and audio has no Battle. S23 sends both. The audio already reads `spec` and plays the plain crow when it is missing. | 15.18, 15.23 |
+
+Found while checking, and fixed in place:
+
+- Catalog takes `build_keep_ms` only as a multiple of 50, so `build_keep_ms / 50` is exact (15.21).
+- A decoy's blocks hold no `reach`: Catalog refuses the key (15.21).
+- `save_map` also returns false for a map that would not load back through `from_data` (15.9).
+- 3.9 called `InkPen` internal to src/theme/, but MapAtlas has baked its sheet with it since V4. 3.9 now names that exception.
+
+Two points where the DM's list and the code differ, and the contract follows the code: `draw_growth()` takes `size`, the cell side as `draw_tower()` takes it, where the list said `cell`; and `GROWTH_ACORNS` is an `Array[Vector2]` of 3 places, not a count.
+
+Tests landed with the code: tests/sim/ `tower_hit`'s `tower` and region 10's rows; tests/save/ the `many` case at its edges and in its order, `new_map` past 12 unlocked towers, and `SHAPE_CODES`; tests/ui/ Setup's two refusals and an older map of 20 towers; tests/theme/ `draw_climb` in four directions; tests/audio/ the crow by `spec`. S23 adds `sent_home`'s fields to its tests/sim/ rows.
+
+Owners: no new path, so the table in CLAUDE.md does not change.
