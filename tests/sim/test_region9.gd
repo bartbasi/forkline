@@ -137,7 +137,7 @@ func test_hostile_mends_are_refused() -> void:
 	for tower: Dictionary in files[0]["towers"]:
 		if tower["id"] == "tinkers_shed":
 			tower["kind"] = "lantern"
-	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard or vane"))
+	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard, vane or hush"))
 
 
 func test_cards_keep_a_jar_on_one_target_with_no_splash() -> void:

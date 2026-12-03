@@ -58,6 +58,8 @@ const EFFECTS: Array[StringName] = [
 	&"sent_home", &"sent_home_loud", &"sent_home_chorus",
 	&"shot_treehouse", &"shot_mighty_oak", &"shot_acorn_storm",
 	&"fluffed", &"midnight_cloak", &"midnight_lift", &"midnight_call", &"tower_midnight",
+	# A sturdy gate (a Gatehouse's) that finally breaks: the same crack, heavier.
+	&"gate_broken_sturdy",
 ]
 const TRACKS: Array[StringName] = [&"menu", &"battle"]
 
@@ -164,6 +166,7 @@ static func render_effect(id: StringName) -> AudioStreamWAV:
 		&"healed": return _healed()
 		&"leaked": return _leaked()
 		&"gate_broken": return _gate_broken()
+		&"gate_broken_sturdy": return _gate_broken_sturdy()
 		&"wave_cleared": return _wave_cleared()
 		&"build_started": return _build_started()
 		&"built": return _built()
@@ -392,6 +395,20 @@ static func _gate_broken() -> AudioStreamWAV:
 	AudioSynth.sweep(buf, r, 0.0, 0.2, 170.0, 70.0, 0.6, 14.0)
 	AudioSynth.noise(buf, r, 0.07, 0.05, 0.3, 0.3, 23)
 	AudioSynth.noise(buf, r, 0.13, 0.04, 0.2, 0.3, 25)
+	return AudioSynth.to_stream(buf, r, false)
+
+
+## A sturdy gate breaks, after a long fight: the same dull crack, but lower, with a
+## deeper thud under it and a longer fall of splinters. Heavier, still soft.
+static func _gate_broken_sturdy() -> AudioStreamWAV:
+	var r: int = AudioSynth.EFFECT_RATE
+	var buf: PackedFloat32Array = AudioSynth.buffer(0.55, r)
+	AudioSynth.noise(buf, r, 0.0, 0.09, 0.6, 0.4, 131)
+	AudioSynth.sweep(buf, r, 0.0, 0.28, 130.0, 50.0, 0.65, 11.0)
+	AudioSynth.sweep(buf, r, 0.02, 0.2, 260.0, 110.0, 0.2, 16.0)
+	AudioSynth.noise(buf, r, 0.09, 0.06, 0.3, 0.35, 133)
+	AudioSynth.noise(buf, r, 0.16, 0.05, 0.22, 0.35, 135)
+	AudioSynth.noise(buf, r, 0.23, 0.04, 0.15, 0.35, 137)
 	return AudioSynth.to_stream(buf, r, false)
 
 

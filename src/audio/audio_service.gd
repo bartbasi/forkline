@@ -173,6 +173,8 @@ const GAIN_DB: Dictionary[StringName, float] = {
 	&"shot_treehouse": -15.0, &"shot_mighty_oak": -14.0, &"shot_acorn_storm": -16.0,
 	&"fluffed": -18.0, &"midnight_cloak": -11.0, &"midnight_lift": -12.0,
 	&"midnight_call": -10.0, &"tower_midnight": -10.0,
+	# A sturdy gate breaks once in a long while, so it may be as readable as a plain break.
+	&"gate_broken_sturdy": -6.0,
 }
 ## The least time between two starts of the same sound, in ms. Events in the
 ## same frame therefore make one sound, not a stack.
@@ -226,6 +228,7 @@ const GAP_MS: Dictionary[StringName, int] = {
 	&"shot_treehouse": 85, &"shot_mighty_oak": 100, &"shot_acorn_storm": 85,
 	&"fluffed": 300, &"midnight_cloak": 1500, &"midnight_lift": 1500,
 	&"midnight_call": 2000, &"tower_midnight": 600,
+	&"gate_broken_sturdy": 150,
 }
 ## Shot sounds by tower id: the tower's plain shot, then its tier 3 path 0 and
 ## path 1 (the order of architecture 2.2). The Lullaby Bell and the Bakery never
@@ -606,6 +609,7 @@ func wait_until_ready() -> void:
 ## `tower_hit` picks its sound by `enemy` (and by `tower`, for a decoy), a
 ## `burst` and a `spawned` by `enemy`, a `leaked` with `gold` above 0 is a steal
 ## and a `defeated` with `extra` above 0 a pop in a Well's ring (architecture 15.23). A
+## `gate_broken` with `sturdy` true is the heavier break. A
 ## `sent_home` picks its crow by `spec`, and Old Midnight's `burrowed`, `surfaced` and
 ## `released` (by `source`) have their own sounds.
 static func sound_for(event: Dictionary) -> StringName:
@@ -616,6 +620,10 @@ static func sound_for(event: Dictionary) -> StringName:
 	if sound == &"yawned":
 		var cells: Variant = event.get("cells")
 		return sound if cells is Array and not (cells as Array).is_empty() else &""
+	if sound == &"gate_broken":
+		# A sturdy gate's break (an optional `sturdy` flag, architecture 15.22) is heavier.
+		var sturdy: Variant = event.get("sturdy")
+		return &"gate_broken_sturdy" if typeof(sturdy) == TYPE_BOOL and bool(sturdy) else sound
 	if sound == &"leaked":
 		return &"stolen" if _positive(event.get("gold")) else sound
 	if sound == &"defeated":

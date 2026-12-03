@@ -20,6 +20,8 @@ var features: Array[StringName] = []     # InfoArt.FEATURE_IDS order
 var tower_damage: bool = false
 ## True when the catalog holds a creature that climbs closed gates, so the guide says how climbers go.
 var climbers: bool = false
+## True when the catalog holds a tower that bends the flight of flyers, so the guide says how it does.
+var vanes: bool = false
 
 
 ## The content of a game. A null game, or one with no catalog, shows nothing.
@@ -30,6 +32,7 @@ static func from_game(game: GameData) -> InfoContent:
 	for id: StringName in game.catalog.tower_ids():
 		if Silhouettes.has_tower(id):
 			content.towers.append(id)
+			content.vanes = content.vanes or game.catalog.tower(id).kind == &"vane"
 	for id: StringName in game.catalog.enemy_ids():
 		if not Silhouettes.has_enemy(id):
 			continue

@@ -9,8 +9,9 @@ const FORMAT: int = 1
 ## The tower kinds (2.6, 14.4). A13c's support kinds join with their regions (15.21):
 ## `mend`, the Tinker's Shed, with region 9; `decoy`, the Gingerbread House, with region 10;
 ## `well`, the Wishing Well, and `hold`, the Cuckoo Clock, with region 12; `guard`, the
-## Gatehouse, with region 13; `vane`, the Weather Vane, with region 14.
-const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright", "mend", "decoy", "well", "hold", "guard", "vane"]
+## Gatehouse, with region 13; `vane`, the Weather Vane, with region 14; `hush`, the Library,
+## with region 15.
+const TOWER_KINDS: PackedStringArray = ["attack", "slow", "boost", "fright", "mend", "decoy", "well", "hold", "guard", "vane", "hush"]
 const HITS: PackedStringArray = ["ground", "air", "both"]
 const MAX_TOWERS: int = 32
 const MAX_ENEMIES: int = 128                           # creatures and bosses (docs/ARCHITECTURE.md 15.11)
@@ -27,7 +28,7 @@ const ENEMY_OPTIONAL: PackedStringArray = [
 	"split_gap_ms", "break_ms", "summon", "speed_up", "release", "regrow", "regrow_ms", "mist", "dazzle",
 	"nap_ms", "dig_first_ms", "dig_every_ms", "dig_ms", "grow_pct", "grow_cap_pct", "yawn_ms", "yawn_reach",
 	"doze_ms", "blink_ms", "blink_tiles", "wake_reach", "tower_attack", "cloak", "lend", "cap_pct",
-	"burst", "drum", "steal", "climb",
+	"burst", "drum", "steal", "climb", "slippery",
 ]
 ## A climber's ways (docs/ARCHITECTURE.md 15.21).
 const CLIMBS: PackedStringArray = ["over", "break"]
@@ -116,7 +117,7 @@ func _read_towers(data: Variant, chk: DataCheck) -> void:
 		type.info = chk.text(item, "info", path, 80)
 		var kind_value: Variant = item.get("kind", "")
 		if not DataCheck.is_string(kind_value) or not TOWER_KINDS.has(String(kind_value)):
-			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard or vane")
+			chk.fail(DataCheck.join(path, "kind"), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard, vane or hush")
 			continue
 		type.kind = StringName(String(kind_value))
 		var tiers: Array = chk.array(item, "tiers", path, 2, 2)
@@ -172,7 +173,8 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 		&"attack":
 			required.append_array(["hits", "damage", "reload_ms"])
 			optional.append_array(["splash", "targets", "pierce", "slow_pct", "slow_ms", "pulse", "line", "lure_ms",
-				"jumps", "jump_reach", "build_step", "build_max", "build_keep_ms", "peck", "sting", "sting_ms", "whole_map"])
+				"jumps", "jump_reach", "build_step", "build_max", "build_keep_ms", "peck", "sting", "sting_ms", "whole_map",
+				"pounce_pct"])
 		&"slow":
 			required.append_array(["hits", "slow_pct", "slow_ms"])
 		&"boost":
@@ -201,6 +203,10 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 			# 15.21: the Weather Vane. It bends every flyer's line, so no hits, no beat, no
 			# targeting; a Whirling Vane also makes the flyers it bends hover.
 			optional.append("hover_ms")
+		&"hush":
+			# 15.21: the Library. Every tick it hushes the creatures of its hits kind in its ring;
+			# no beat, no targeting.
+			required.append_array(["hits", "hush_ms"])
 	# docs/ARCHITECTURE.md 15.5: a tower's health, for levels with tower damage.
 	if kind != &"decoy":
 		optional.append("health")
@@ -268,6 +274,10 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 	stats.whole_map = chk.boolean(item, "whole_map", path)
 	# 15.21: the Whirling Vane's hover, whole ticks as every other time a tower block holds.
 	stats.hover_ms = chk.integer(item, "hover_ms", path, 50, 60000, 50)
+	# 15.21: the Library's hush, whole ticks as every other time a tower block holds, and the Fox
+	# Den's pounce.
+	stats.hush_ms = chk.integer(item, "hush_ms", path, 50, 60000, 50)
+	stats.pounce_pct = chk.integer(item, "pounce_pct", path, 101, 1000)
 	# 14.4: one way of attacking at most, with no splash, and one target for pulses and lines.
 	var ways: int = (1 if stats.pulse else 0) + (1 if stats.line > 0 else 0) + (1 if stats.lure_ms > 0 else 0)
 	if ways > 1:
@@ -291,16 +301,18 @@ func _read_stats(data: Variant, path: String, kind: StringName, is_spec: bool, c
 	if stats.whole_map and (ways > 0 or stats.splash > 0):
 		chk.fail(path, "whole_map comes without splash, pulse, line or lure_ms")
 	# 15.21: at most one of the fields that say whom a tower aims at first. The Fox Den's
-	# pounce_pct joins them with region 15.
+	# pounce_pct joined them with region 15, with a line of its own so the older lines stay.
 	var firsts: int = (1 if item.has("lure_ms") else 0) + (1 if item.has("peck") else 0) + (1 if item.has("sting") else 0)
 	if firsts > 1:
 		chk.fail(path, "holds at most one of lure_ms, peck and sting")
+	if item.has("pounce_pct") and firsts > 0:
+		chk.fail(path, "pounce_pct comes without lure_ms, peck or sting")
 	return stats
 
 
 ## 14.4: pulse, line and lure_ms are on every stat block of a tower or on none, so its
 ## way of attacking never changes with its tier, tiers 4 to 6 included (15.2). The same
-## for health (15.5), jumps, build_step, peck and sting (15.21).
+## for health (15.5), jumps, build_step, peck, sting, whole_map and pounce_pct (15.21).
 static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> void:
 	var blocks: Array[TowerStats] = []
 	blocks.append_array(type._tiers)
@@ -335,6 +347,10 @@ static func _check_attack_way(type: TowerType, path: String, chk: DataCheck) -> 
 	for block: TowerStats in blocks:
 		if block.whole_map != blocks[0].whole_map:
 			chk.fail(path, "whole_map is on every stat block or on none")
+			break
+	for block: TowerStats in blocks:
+		if (block.pounce_pct > 0) != (blocks[0].pounce_pct > 0):
+			chk.fail(path, "pounce_pct is on every stat block or on none")
 			break
 	# 15.5: health is on every stat block of a tower or on none.
 	for block: TowerStats in blocks:
@@ -424,6 +440,7 @@ func _read_enemies(data: Variant, chk: DataCheck) -> void:
 		if item.has("drum"):
 			type.drum = _read_pair(item["drum"], DataCheck.join(path, "drum"), "pct", 1000, chk)
 		type.steal = chk.integer(item, "steal", path, 1, 100000)
+		type.slippery = chk.boolean(item, "slippery", path)                     # 15.21
 		if (type.lives == 0) != item.has("steal"):
 			chk.fail(path, "lives 0 comes only with steal, and steal only with lives 0")
 		# 15.21: a climber walks, and breaks the sturdy gates it meets in its break_ms.

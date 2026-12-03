@@ -987,7 +987,7 @@ func _handle(events: Array[Dictionary]) -> void:
 
 ## Route lines show through the whole build phase and hide during waves (RULES 7.5).
 func _sync_routes() -> void:
-	var sig: Array = [battle.phase, battle.waves_started, battle.closed_cells()]
+	var sig: Array = [battle.phase, battle.waves_started, battle.closed_cells(), _route_towers()]
 	if sig == _routes_sig:
 		return
 	_routes_sig = sig
@@ -995,6 +995,17 @@ func _sync_routes() -> void:
 		map_view.show_routes(battle.routes(battle.closed_cells()))
 	else:
 		map_view.show_routes([] as Array[Dictionary])
+
+
+## What the route lines read from the towers: a flight line bends at a working vane (15.23) and a gate is sturdy
+## beside a Gatehouse (15.20), so building, upgrading, selling or a knock out of one redraws the lines. Empty in a
+## game with neither kind of tower.
+func _route_towers() -> Array:
+	var out: Array = []
+	for tower: TowerState in battle.towers:
+		if tower.kind == &"vane" or tower.kind == &"guard":
+			out.append([tower.cell, tower.tier, tower.spec, tower.knocked_out])
+	return out
 
 
 # Stars during play (RULES 10.6).

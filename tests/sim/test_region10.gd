@@ -147,7 +147,7 @@ func test_hostile_decoys_are_refused() -> void:
 	for tower: Dictionary in files[0]["towers"]:
 		if tower["id"] == "gingerbread_house":
 			tower["kind"] = "wall"
-	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard or vane"))
+	assert_true(_has(Catalog.check(files[0], files[1], files[2]), "must be attack, slow, boost, fright, mend, decoy, well, hold, guard, vane or hush"))
 
 
 func test_hostile_cloaks_are_refused() -> void:

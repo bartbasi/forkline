@@ -31,6 +31,13 @@ const FEATURE_TEXT: Dictionary[StringName, String] = {
 ## The paragraph on climbers, added to "Flyers and gate breakers" once the catalog holds a climber.
 const CLIMBERS_TEXT: String = "Climbers step over a closed gate instead of breaking it. The dashed line shows an arched arrow on each gate they will climb. A sturdy gate, with stone pillars at its posts, cannot be climbed, so they break it, and it takes longer."
 
+## The paragraphs on bent flight lines, added to "Flyers and gate breakers" once the catalog holds a
+## tower that bends them (EXPANSION2 6.11). Fixed text, so it names no tower.
+const VANES_TEXT: PackedStringArray = [
+	"Some towers bend the flight of flyers. A flyer's line is set when it appears: straight to the village. If that line passes within such a tower's reach, the flyer turns to fly over the tower first, then on to the village.",
+	"The dotted line shows each bend during a build phase. A tower built or sold later does not change flyers already in the air. Some of these towers also make a flyer hover over them for a moment. A hovering flyer stands still and does not attack.",
+]
+
 ## The Repairs page (EXPANSION2 5.9). It shows only when some level has tower damage, so the guide
 ## stays as it was until the player reaches those levels.
 const REPAIRS: Dictionary = {"title": "Repairs", "text": [
@@ -162,6 +169,8 @@ func _sections(rules: Dictionary) -> Array[Dictionary]:
 		sections.insert(_index_of(sections, "Before each wave"), features)
 	if _content.climbers:
 		(sections[_index_of(sections, "Flyers and gate breakers")]["text"] as Array).append(CLIMBERS_TEXT)
+	if _content.vanes:
+		(sections[_index_of(sections, "Flyers and gate breakers")]["text"] as Array).append_array(VANES_TEXT)
 	if _content.tower_damage:
 		# After Upgrades: damage and repairs belong with what towers cost to keep (EXPANSION2 5.9).
 		sections.insert(_index_of(sections, "Targeting"), REPAIRS)

@@ -32,7 +32,7 @@ var build_idle: int = 0
 ## Bakery, how many attacking towers it reaches.
 var near_cells: PackedInt32Array = PackedInt32Array()
 var kind: StringName = &"attack"                       # the tower type's kind: attack, slow, boost, fright, mend, decoy, well,
-                                                       # hold, guard or vane
+                                                       # hold, guard, vane or hush
 var stats: TowerStats = null
 var got_pct: int = 0
 var got_damage: int = 0

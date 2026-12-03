@@ -42,6 +42,9 @@ var sturdy_pct: int = 0                                # Gatehouse: gates in its
                                                        # 101 to 1,000; 0 for none (15.21)
 var whole_map: bool = false                            # Dovecote: its range is the whole map, and its block has no reach (15.21)
 var hover_ms: int = 0                                  # Whirling Vane: a flyer it bends hovers at it this long, 0 for none (15.21)
+var hush_ms: int = 0                                   # Library: how long a hush lingers once given, 0 for none (15.21)
+var pounce_pct: int = 0                                # Fox Den: damage times this over 100 against a slowed, held, hovering
+                                                       # or frightened creature, 101 to 1,000; 0 for none (15.21)
 
 
 ## The tower numbers the UI shows (docs/ARCHITECTURE.md 3.1, 14.6).
@@ -55,7 +58,8 @@ func numbers() -> Dictionary:
 		"max_health": health, "jumps": jumps, "jump_reach": jump_reach, "mend": mend, "mend_all": mend_all,
 		"build_step": build_step, "build_max": build_max, "build_keep_ms": build_keep_ms, "thorns": thorns,
 		"peck": peck, "sting": sting, "sting_ms": sting_ms, "well_pct": well_pct, "hold_ms": hold_ms,
-		"sturdy_pct": sturdy_pct, "whole_map": whole_map, "hover_ms": hover_ms,
+		"sturdy_pct": sturdy_pct, "whole_map": whole_map, "hover_ms": hover_ms, "hush_ms": hush_ms,
+		"pounce_pct": pounce_pct,
 	}
 
 
@@ -97,4 +101,6 @@ func copy() -> TowerStats:
 	out.sturdy_pct = sturdy_pct
 	out.whole_map = whole_map
 	out.hover_ms = hover_ms
+	out.hush_ms = hush_ms
+	out.pounce_pct = pounce_pct
 	return out

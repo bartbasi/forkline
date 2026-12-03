@@ -16,13 +16,13 @@ const AIM_NAMES: PackedStringArray = ["First", "Last", "Strong"]
 ## The change rows of regions 9 to 12 that may stack (see `stacks`).
 const STACKABLE_LABELS: PackedStringArray = [
 	"Mends", "Jump reach", "Keeps build up", "Armor taken", "Sting length", "Hold time", "Chimes every", "Most build up",
-	"Extra gold", "Towers mended", "Top hit", "Break time",
+	"Extra gold", "Towers mended", "Top hit", "Break time", "Flyers hover", "Bosses hover",
 ]
 ## A change row stacks above this many characters of its name and both values.
 const STACK_ABOVE: int = 22
-## The support kinds of regions 9 to 13 (docs/ARCHITECTURE.md 15.21). They have no damage, rate or
+## The support kinds of regions 9 to 14 (docs/ARCHITECTURE.md 15.21). They have no damage, rate or
 ## targeting, so their panels show their own numbers (EXPANSION2 6). Later regions add theirs.
-const SUPPORT_KINDS: Array[StringName] = [&"mend", &"decoy", &"well", &"hold", &"guard"]
+const SUPPORT_KINDS: Array[StringName] = [&"mend", &"decoy", &"well", &"hold", &"guard", &"vane"]
 
 
 ## Hundredths of a tile as tiles with no needless zeros: 250 is "2.5", 75 is "0.75".
@@ -69,6 +69,12 @@ static func reach_text(numbers: Dictionary) -> String:
 	if bool(numbers.get("whole_map", false)):
 		return "Whole map"
 	return tiles_text(int(numbers.get("reach", 0)))
+
+
+## How long a vane makes a boss hover: half the flyer's time, in whole ticks (docs/ARCHITECTURE.md 15.22).
+static func boss_hover_ms(hover_ms: int) -> int:
+	@warning_ignore("integer_division")
+	return hover_ms / (2 * Sim.MS_PER_TICK) * Sim.MS_PER_TICK
 
 
 ## What a mend gives, long ("5 health a second") or short for a before and after row ("5 a second").
@@ -416,6 +422,13 @@ static func _support_rows(numbers: Dictionary, kind: StringName, with_health: bo
 			rows.append(PackedStringArray(["Break time", times_text(int(numbers.get("sturdy_pct", 0)))]))
 			rows.append(PackedStringArray(["Reach", tiles_text(reach)]))
 			rows.append(PackedStringArray(["Climbers", "Cannot climb"]))
+		&"vane":
+			rows.append(PackedStringArray(["Reach", tiles_text(reach)]))
+			rows.append(PackedStringArray(["Flyers", "Turn to fly over it"]))
+			var hover_ms: int = int(numbers.get("hover_ms", 0))
+			if hover_ms > 0:
+				rows.append(PackedStringArray(["Flyers hover", time_text(hover_ms)]))
+				rows.append(PackedStringArray(["Bosses hover", time_text(boss_hover_ms(hover_ms))]))
 	return rows
 
 
@@ -516,6 +529,16 @@ static func _support_changes(out: Array[Dictionary], before: Dictionary, after: 
 		&"guard":
 			_change(out, "Break time", times_text(int(before.get("sturdy_pct", 0))), times_text(int(after.get("sturdy_pct", 0))))
 			_change(out, "Reach", tiles_text(int(before.get("reach", 0))), tiles_text(int(after.get("reach", 0))))
+		&"vane":
+			_change(out, "Reach", tiles_text(int(before.get("reach", 0))), tiles_text(int(after.get("reach", 0))))
+			var was: int = int(before.get("hover_ms", 0))
+			var now: int = int(after.get("hover_ms", 0))
+			_change(out, "Flyers hover", _hover_or_none(was), _hover_or_none(now))
+			_change(out, "Bosses hover", _hover_or_none(boss_hover_ms(was) if was > 0 else 0), _hover_or_none(boss_hover_ms(now) if now > 0 else 0))
+
+
+static func _hover_or_none(ms: int) -> String:
+	return time_text(ms) if ms > 0 else "none"
 
 
 static func _keep_or_no(ms: int) -> String:
@@ -609,6 +632,8 @@ static func status_lines(numbers: Dictionary, more: Dictionary = {}) -> PackedSt
 		out.append("Stung: %d every 0.5 s, %s left" % [int(numbers["sting"]), time_text(int(numbers["sting_ms"]))])
 	if int(numbers.get("held_ms", 0)) > 0:
 		out.append("Held: %s left" % time_text(int(numbers["held_ms"])))
+	if int(numbers.get("hover_ms", 0)) > 0:
+		out.append("Hovering: %s left" % time_text(int(numbers["hover_ms"])))
 	if int(numbers.get("lent", 0)) > 0:
 		out.append("Lent armor: %d more from a creature beside it" % int(numbers["lent"]))
 	if int(numbers.get("pecks", 0)) > 0:

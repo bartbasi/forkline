@@ -20,7 +20,8 @@ extends RefCounted
 ## Cuckoo Clock's holds and rests, bursts, drums and steals (15.5, 15.22); from region 13,
 ## stepping stones, the Gatehouse (kind guard) with its sturdy gates, the Dovecote's whole
 ## map, and climbers (15.20, 15.22); from region 14, the Weather Vane (kind vane), which bends
-## flight lines and makes flyers hover (15.22).
+## flight lines and makes flyers hover (15.22); from region 15, the Library (kind hush) with its
+## hushes, the Fox Den's pounce, and slippery creatures (15.22).
 
 enum Phase { BUILD, WAVE, WON, LOST }
 const FORMAT: int = 1
@@ -119,7 +120,7 @@ const ENEMY_KEYS: PackedStringArray = [
 const ENEMY_OPTIONAL: PackedStringArray = ["fright_pct", "fright_ticks"]
 ## Optional on load, 0 when missing, and written only when not 0, so a battle with none of
 ## them saves byte for byte as before (docs/ARCHITECTURE.md 15.23).
-const ENEMY_IF_SET: PackedStringArray = ["pecks", "sting", "sting_ticks", "hold_ticks", "rest_ticks"]
+const ENEMY_IF_SET: PackedStringArray = ["pecks", "sting", "sting_ticks", "hold_ticks", "rest_ticks", "hush_ticks"]
 
 
 ## A batch of creatures being released at one spot (6.2). Internal.
@@ -199,6 +200,8 @@ var _drummed_on: bool = false                          # some creature may be dr
 var _holds_on: bool = false                            # some creature may be held or resting (15.22)
 var _has_wells: bool = false                           # a working Wishing Well stands (15.22)
 var _hovers_on: bool = false                           # some flyer may be hovering at a vane (15.22)
+var _has_hushes: bool = false                          # a working Library stands (15.22)
+var _hushes_on: bool = false                           # some creature may be hushed
 # The aura passes, as the wake pass: per cell, a chain of the lenders (then the drummers)
 # whose reach touches it.
 var _aura_head: PackedInt32Array = PackedInt32Array()
@@ -359,6 +362,8 @@ func step() -> void:
 	_spawn_step()
 	_timer_step()
 	_ring_step(true)
+	if _has_hushes:
+		_hush_step()
 	if _has_beats:
 		_beat_step()
 	_move_step()
@@ -799,6 +804,8 @@ func enemy_numbers(id: int) -> Dictionary:
 		"steal": _scaled(type.steal, enemy.wave) if type.steal > 0 else 0,
 		# 15.23: the hover's time left while it hovers at a vane, 0 when not hovering.
 		"hover_ms": enemy.hover_ticks * Sim.MS_PER_TICK if enemy.hovering else 0,
+		# 15.23: the hush's time left, 0 when not hushed.
+		"hushed_ms": enemy.hush_ticks * Sim.MS_PER_TICK,
 	}
 
 
@@ -1135,7 +1142,7 @@ func _timer_step() -> void:
 	if _awake_set or not _wakers.is_empty():
 		_work_out_wake(true)
 	_work_out_auras()
-	if _holds_on or _hovers_on:
+	if _holds_on or _hovers_on or _hushes_on:
 		_hold_timers()
 	if not _attackers.is_empty():
 		_attack_step()
@@ -1146,8 +1153,8 @@ func _timer_step() -> void:
 ## timer runs (RULES 7.7), unless it naps. At 0 or less the timer adds every_ms * 100, so it
 ## attacks at most once a tick, and between ticks the timer is 1 to every_ms * 100. Then it
 ## attacks, unless it is out of reach: then that attack is lost. A held or hovering
-## creature's timer stops, as a napping one's (15.22). Only a battle with tower damage lists
-## attackers.
+## creature's timer stops, as a napping one's (15.22); a hushed one's runs and its attack is
+## lost (_attack). Only a battle with tower damage lists attackers.
 func _attack_step() -> void:
 	for enemy: EnemyState in _attackers:
 		if enemy.nap_ticks > 0 or enemy.hold_ticks > 0 or enemy.hovering:
@@ -1181,7 +1188,9 @@ func _attack_out_of_reach(enemy: EnemyState) -> bool:
 ## or `costly` pick takes a working decoy within reach first: the nearest one, a tie to spot
 ## order. An attack with no tower in reach does nothing. Damage never scales with strength.
 ## Each hit on a decoy with thorns, the one that knocks it out included, makes the
-## attacker owe them (15.22).
+## attacker owe them (15.22). A hushed creature's attack is lost (15.22, Hushes): when it
+## would have hit a tower, `hushed` is sent in place of the hits (the sim engineer's call,
+## S22, so the "shh" shows only where a hit was stopped).
 func _attack(enemy: EnemyState, attack: Dictionary) -> void:
 	var reach: int = int(attack["reach"]) * 200
 	var reach_sq: int = reach * reach
@@ -1222,6 +1231,10 @@ func _attack(enemy: EnemyState, attack: Dictionary) -> void:
 		picked.append(decoy)
 	elif best != null:
 		picked.append(best)
+	if enemy.hush_ticks > 0:
+		if not picked.is_empty():
+			_emit({"kind": &"hushed", "id": enemy.id, "enemy": enemy.type, "pos": enemy.pos})
+		return
 	for tower: TowerState in picked:
 		var thorns: int = tower.stats.thorns
 		_hurt(tower, enemy, damage)
@@ -1453,14 +1466,19 @@ static func _set_armor(enemy: EnemyState) -> void:
 	enemy.armor = maxi(0, enemy.own_armor + enemy.lent - enemy.pecks)
 
 
-## Step 2(g), holds and hovers (docs/ARCHITECTURE.md 15.22): each creature in id order runs its
-## hold down a tick, and when the hold ends its rest of REST_TICKS begins; otherwise a rest runs
-## down. So a hold and a rest are never both above 0. The hold runs down whether or not the
-## creature naps. Then a hovering flyer's hover runs down, and at 0 it flies on.
+## Step 2(g), holds, hushes and hovers (docs/ARCHITECTURE.md 15.22): each creature in id order
+## runs its hold down a tick, and when the hold ends its rest of REST_TICKS begins; otherwise a
+## rest runs down. So a hold and a rest are never both above 0. The hold runs down whether or
+## not the creature naps. Then a hush runs down, and a hovering flyer's hover, and at 0 it
+## flies on.
 func _hold_timers() -> void:
 	var on: bool = false
 	var hovers: bool = false
+	var hushes: bool = false
 	for enemy: EnemyState in enemies:
+		if enemy.hush_ticks > 0:
+			enemy.hush_ticks -= 1
+			hushes = hushes or enemy.hush_ticks > 0
 		if enemy.hold_ticks > 0:
 			enemy.hold_ticks -= 1
 			if enemy.hold_ticks == 0:
@@ -1477,6 +1495,7 @@ func _hold_timers() -> void:
 				hovers = true
 	_holds_on = on
 	_hovers_on = hovers
+	_hushes_on = hushes
 
 
 ## RULES 6.2, Regrow: unless it naps, it gains its regrow at its wave's strength (rounded
@@ -1630,6 +1649,42 @@ func _ring_step(reuse: bool = false) -> void:
 				enemy.slow_ticks = ticks
 			elif pct == slow and ticks > enemy.slow_ticks:
 				enemy.slow_ticks = ticks
+
+
+## Step 3, after Bells and Scarecrows and before the beat towers: Libraries, in spot order
+## (docs/ARCHITECTURE.md 15.22, Hushes). Every tick, each creature of a working Library's hits
+## kind in its ring that can be hit (the bucket, as a ring reads it: a low flyer counts as a
+## walker, 5.15) gets hush_ticks of at least hush_ms / 50, so the hush lingers hush_ms after it
+## leaves. Bosses too, for the whole time (EXPANSION2 6.13). A hush is not a hit and not a
+## slow: hidden, cloaked, slippery, awake and held creatures are hushed too. No event: the
+## render reads hush_ticks.
+func _hush_step() -> void:
+	if not _bucket_ok:
+		_bucket(false)
+	for tower: TowerState in towers:
+		if tower.kind != &"hush" or tower.knocked_out:
+			continue
+		var stats: TowerStats = tower.stats
+		var ticks: int = stats.hush_ms / Sim.MS_PER_TICK
+		var reach: int = stats.reach * 200
+		var reach_sq: int = reach * reach
+		var center: Vector2i = Sim.center(tower.cell)
+		var ring: PackedInt32Array = PackedInt32Array()
+		if stats.hits_ground:
+			for cell: int in tower.near_cells:
+				var i: int = _head[cell]
+				while i >= 0:
+					ring.append(i)
+					i = _link[i]
+		ring.append_array(_flyer_list if stats.hits_air else _low_list)
+		for i: int in ring:
+			var enemy: EnemyState = enemies[i]
+			var d: Vector2i = enemy.pos - center
+			if enemy.health <= 0 or d.x * d.x + d.y * d.y > reach_sq:
+				continue
+			if ticks > enemy.hush_ticks:
+				enemy.hush_ticks = ticks
+				_hushes_on = true
 
 
 ## Step 3, after Bells and Scarecrows: the beat towers, each kind in spot order
@@ -1953,6 +2008,8 @@ func _tower_step(reuse: bool = false) -> void:
 				_hit(index, stats, bonus)
 				continue
 			for victim: int in _splash_victims(target.pos, stats):
+				if victim != index and enemies[victim].slippery:
+					continue                               # 15.22: a splash's other victims skip a slippery one
 				_hit(victim, stats, bonus)
 
 
@@ -2005,12 +2062,12 @@ func _fit_build(tower: TowerState, old: TowerStats) -> void:
 
 ## 15.22: thorns owed this tick land at the start of the towers step, in creature id
 ## order, as one hit of each creature's sum. They are lost when it has left the map, cannot
-## be hit (out of reach or napping), or (from S22) is slippery.
+## be hit (out of reach or napping), or is slippery (15.22).
 func _land_thorns() -> void:
 	for enemy: EnemyState in _owing:
 		var owed: int = enemy.thorns
 		enemy.thorns = 0
-		if enemy.health <= 0 or enemy.nap_ticks > 0 or _attack_out_of_reach(enemy):
+		if enemy.health <= 0 or enemy.nap_ticks > 0 or enemy.slippery or _attack_out_of_reach(enemy):
 			continue
 		_emit({"kind": &"thorns", "id": enemy.id, "enemy": enemy.type, "pos": enemy.pos})
 		_strike(enemy, owed)
@@ -2101,12 +2158,12 @@ func _fired(tower: TowerState, hit: Array[int], to: Variant = null) -> void:
 
 
 ## 5.12: a pulse hits every creature the tower can hit within its ring, in id order, with
-## no aim. With none there, its timer waits at 0.
+## no aim, so never a slippery one (15.22). With none there, its timer waits at 0.
 func _pulse(tower: TowerState, stats: TowerStats) -> void:
 	var reach: int = stats.reach * 200
 	var reach_sq: int = reach * reach
 	var center: Vector2i = Sim.center(tower.cell)
-	var victims: Array[int] = _in_reach(tower.near_cells, center, reach_sq, stats)
+	var victims: Array[int] = _without_slippery(_in_reach(tower.near_cells, center, reach_sq, stats), -1)
 	if victims.is_empty():
 		tower.reload = 0
 		return
@@ -2119,8 +2176,9 @@ func _pulse(tower: TowerState, stats: TowerStats) -> void:
 
 ## 5.14: the line from the tower's center through the target, as long as the tower's
 ## reach or up to the map's edge, hits every creature the tower can hit whose center is
-## within half the line width of it, in id order, the target always among them. Integer
-## math only (docs/ARCHITECTURE.md 14.5): one isqrt, and every product below 10^14.
+## within half the line width of it, in id order, the target always among them. The rest of
+## the line skips slippery creatures (15.22). Integer math only (docs/ARCHITECTURE.md 14.5):
+## one isqrt, and every product below 10^14.
 func _line_shot(tower: TowerState, stats: TowerStats, target: int) -> void:
 	var a: Vector2i = Sim.center(tower.cell)
 	var d: Vector2i = enemies[target].pos - a
@@ -2129,7 +2187,7 @@ func _line_shot(tower: TowerState, stats: TowerStats, target: int) -> void:
 	if d != Vector2i.ZERO:
 		var n: int = Sim.isqrt(d.x * d.x + d.y * d.y)
 		end = _line_end(a, d, n, stats.reach * 200, map.rows)
-		victims = _line_victims(a, end, d, n, stats)
+		victims = _without_slippery(_line_victims(a, end, d, n, stats), target)
 	if not victims.has(target):
 		victims.append(target)
 	victims.sort()
@@ -2165,8 +2223,9 @@ func _chain_shot(tower: TowerState, stats: TowerStats, target: int) -> void:
 
 
 ## The index of the creature a jump from `from` goes to, or -1: the nearest within
-## reach_sq that the tower can hit, is in the bucket (so can be hit), is above 0 health
-## and is not in `hit`; a tie to the lower id. Bucket cells are read only within reach.
+## reach_sq that the tower can hit, is in the bucket (so can be hit), is above 0 health, is
+## not slippery (15.22) and is not in `hit`; a tie to the lower id. Bucket cells are read
+## only within reach.
 func _jump_to(from: Vector2i, reach: int, reach_sq: int, stats: TowerStats, hit: Array[int]) -> int:
 	var found: PackedInt32Array = PackedInt32Array()
 	if stats.hits_ground:
@@ -2180,7 +2239,7 @@ func _jump_to(from: Vector2i, reach: int, reach_sq: int, stats: TowerStats, hit:
 	for list: PackedInt32Array in [found, _flyer_list if stats.hits_air else _low_list]:
 		for i: int in list:
 			var enemy: EnemyState = enemies[i]
-			if enemy.health <= 0:
+			if enemy.health <= 0 or enemy.slippery:
 				continue
 			var d: Vector2i = enemy.pos - from
 			var dist_sq: int = d.x * d.x + d.y * d.y
@@ -2191,6 +2250,24 @@ func _jump_to(from: Vector2i, reach: int, reach_sq: int, stats: TowerStats, hit:
 			next = i
 			next_sq = dist_sq
 	return next
+
+
+## `victims` without the slippery creatures, except the tower's own pick `aimed` (-1 for none),
+## in the same order (15.22). The list itself when none is slippery.
+func _without_slippery(victims: Array[int], aimed: int) -> Array[int]:
+	var first: int = -1
+	for k: int in victims.size():
+		if victims[k] != aimed and enemies[victims[k]].slippery:
+			first = k
+			break
+	if first < 0:
+		return victims
+	var out: Array[int] = victims.slice(0, first)
+	for k: int in range(first + 1, victims.size()):
+		var index: int = victims[k]
+		if index == aimed or not enemies[index].slippery:
+			out.append(index)
+	return out
 
 
 ## The end B of a line from a along d (not (0, 0)), `length` sub-units long, pulled back
@@ -2286,7 +2363,12 @@ func _defeat_step() -> void:
 				"extra": extra})
 			var type: EnemyType = catalog.enemy(enemy.type)
 			if _damage and not type.burst.is_empty():
-				_burst(enemy, type.burst)
+				if enemy.hush_ticks > 0:
+					# 15.22, Hushes: a hushed creature's burst is lost, and `hushed` takes the
+					# place of `burst`.
+					_emit({"kind": &"hushed", "id": enemy.id, "enemy": enemy.type, "pos": enemy.pos})
+				else:
+					_burst(enemy, type.burst)
 			if type.split_into != &"":
 				_begin_release(enemy, type.split_into, type.split_count, type.split_gap_ms / Sim.MS_PER_TICK, tick + 1)
 	for enemy: EnemyState in _watched:
@@ -2311,8 +2393,7 @@ func _well_extra(enemy: EnemyState) -> int:
 
 ## 15.5, Bursts: in the defeats step, after its bounty, the `burst` event, then every working
 ## tower within the burst's reach of the creature's center takes its damage, in spot order,
-## decoys included, with no thorns. Only with tower damage. From S22 a hushed creature does
-## not burst.
+## decoys included, with no thorns. Only with tower damage, and never while hushed (15.22).
 func _burst(enemy: EnemyState, burst: Dictionary) -> void:
 	_emit({"kind": &"burst", "id": enemy.id, "enemy": enemy.type, "pos": enemy.pos})
 	var reach: int = int(burst["reach"]) * 200
@@ -2519,8 +2600,9 @@ func _work_out_mist() -> bool:
 ## center (15.22; checked only for a cloaked creature already in reach). A dazzling
 ## creature among them is the first target (6.2, Dazzle); for a lure that comes before its
 ## rule of flyers that are not low first, for a Woodpecker Post before its rule of creatures
-## with armor first, and for a Nettle Hut before its rule of creatures with no sting first
-## (15.22). A block holds at most one of the three (15.21).
+## with armor first, for a Nettle Hut before its rule of creatures with no sting first, and
+## for a Fox Den before its rule of slowed, held, hovering or frightened creatures first
+## (15.22). A block holds at most one of the four (15.21).
 func _pick_targets(tower: TowerState, stats: TowerStats) -> Array[int]:
 	var reach: int = stats.reach * 200
 	var reach_sq: int = WHOLE_MAP_SQ if stats.whole_map else reach * reach    # 15.22, Whole map
@@ -2564,6 +2646,7 @@ func _pick_targets(tower: TowerState, stats: TowerStats) -> Array[int]:
 	var lure: bool = stats.lure_ms > 0
 	var peck: bool = stats.peck > 0
 	var sting: bool = stats.sting > 0
+	var pounce: bool = stats.pounce_pct > 0
 	var strong: bool = tower.aim == TowerState.Aim.STRONG
 	var last: bool = tower.aim == TowerState.Aim.LAST
 	while picks.size() < stats.targets and not found.is_empty():
@@ -2583,6 +2666,8 @@ func _pick_targets(tower: TowerState, stats: TowerStats) -> Array[int]:
 				better = a.armor > 0
 			elif sting and (a.sting_ticks > 0) != (b.sting_ticks > 0):
 				better = b.sting_ticks > 0
+			elif pounce and _pounceable(a) != _pounceable(b):
+				better = _pounceable(a)
 			elif strong and a.max_health != b.max_health:
 				better = a.max_health > b.max_health
 			elif a_go != b_go:
@@ -2644,11 +2729,14 @@ func _cells_around(at: Vector2i, radius: int) -> PackedInt32Array:
 	return cells
 
 
-## One hit on the creature at `index` (8.3): a bubble pops and blocks it; else armor,
-## fright, the cap (15.22), damage, then a peck, a sting, a slow or a lure. bonus is the
-## best Bakery damage bonus on the tower (8.6), counted before armor; a sting never takes
-## it. A lure counts at once: the flyer joins the low flyers for the towers that act after
-## this one (5.15). A peck counts at once too, for the hits after it.
+## One hit on the creature at `index` (8.3): a bubble pops and blocks it; else a pounce,
+## armor, fright, the cap (15.22), damage, then a peck, a sting, a slow or a lure. bonus is
+## the best Bakery damage bonus on the tower (8.6), counted before armor; a sting never takes
+## it, and a slippery creature takes no sting (15.22). A pounce (the Fox Den) multiplies the
+## damage and bonus by pounce_pct over 100, rounded half up, before armor, against a creature
+## that is slowed, held, hovering or frightened when the hit lands. A lure counts at once: the
+## flyer joins the low flyers for the towers that act after this one (5.15). A peck counts at
+## once too, for the hits after it.
 func _hit(index: int, stats: TowerStats, bonus: int) -> void:
 	var enemy: EnemyState = enemies[index]
 	if enemy.bubble:
@@ -2657,6 +2745,8 @@ func _hit(index: int, stats: TowerStats, bonus: int) -> void:
 		_emit({"kind": &"popped", "id": enemy.id})
 		return
 	var damage: int = stats.damage + bonus
+	if stats.pounce_pct > 0 and _pounceable(enemy):
+		damage = Sim.pct_half_up(damage, stats.pounce_pct)
 	var taken: int = damage if stats.pierce else maxi(1, damage - enemy.armor)
 	if enemy.fright_pct > 0:
 		taken = Sim.pct_half_up(taken, 100 + enemy.fright_pct)
@@ -2668,7 +2758,7 @@ func _hit(index: int, stats: TowerStats, bonus: int) -> void:
 	if stats.peck > 0:
 		enemy.pecks = mini(enemy.pecks + stats.peck, MAX_PECKS)
 		_set_armor(enemy)
-	if stats.sting > 0:
+	if stats.sting > 0 and not enemy.slippery:
 		_sting(enemy, stats.sting, stats.sting_ms / Sim.MS_PER_TICK)
 	if stats.slow_pct > 0:
 		_slow(enemy, stats.slow_pct, stats.slow_ms / Sim.MS_PER_TICK)
@@ -2680,8 +2770,7 @@ func _hit(index: int, stats: TowerStats, bonus: int) -> void:
 
 
 ## 15.22, Stings: one sting per creature. A stronger one replaces it, an equal one keeps
-## the longer time, a weaker one changes nothing. From region 15 a slippery creature takes
-## none.
+## the longer time, a weaker one changes nothing. A slippery creature takes none (_hit).
 func _sting(enemy: EnemyState, sting: int, ticks: int) -> void:
 	if sting > enemy.sting:
 		enemy.sting = sting
@@ -2689,6 +2778,12 @@ func _sting(enemy: EnemyState, sting: int, ticks: int) -> void:
 	elif sting == enemy.sting:
 		enemy.sting_ticks = maxi(enemy.sting_ticks, ticks)
 	_stings_on = true
+
+
+## 15.22, Pounce: slowed, held, hovering or frightened. Stones, hushes and lends are none of
+## these.
+static func _pounceable(enemy: EnemyState) -> bool:
+	return enemy.slow_pct > 0 or enemy.hold_ticks > 0 or enemy.hovering or enemy.fright_pct > 0
 
 
 ## One slow slot per creature: a stronger slow replaces it, an equal one keeps the
@@ -3016,13 +3111,14 @@ func _refresh_tower(tower: TowerState) -> void:
 ## Bakeries whose reach covers its tile center. Bells, Bakeries and the Bakery itself
 ## get nothing. A knocked out tower gives and gets nothing (docs/ARCHITECTURE.md 15.5).
 ## Worked out again whenever a tower or a card effect changes, and at each knock-out and
-## repair, with what a tick can skip: rings, beats and Wells (15.22); and with them the
-## sturdy gates (15.22).
+## repair, with what a tick can skip: rings, beats, Wells and Libraries (15.22); and with
+## them the sturdy gates (15.22).
 func _refresh_boosts() -> void:
 	_refresh_sturdy()
 	_has_rings = false
 	_has_beats = false
 	_has_wells = false
+	_has_hushes = false
 	for tower: TowerState in towers:
 		tower.got_pct = 0
 		tower.got_damage = 0
@@ -3033,6 +3129,8 @@ func _refresh_boosts() -> void:
 			_has_beats = true
 		if tower.kind == &"well" and not tower.knocked_out:
 			_has_wells = true
+		if tower.kind == &"hush" and not tower.knocked_out:
+			_has_hushes = true
 	for bakery: TowerState in towers:
 		if bakery.kind != &"boost" or bakery.knocked_out:
 			continue
@@ -3276,6 +3374,7 @@ func _derive(enemy: EnemyState) -> void:
 	enemy.break_ms = _break_ms(enemy.type)
 	enemy.breaker = enemy.break_ms > 0
 	enemy.climb = data.climb
+	enemy.slippery = data.slippery
 	enemy.watched = not data.speed_up.is_empty() or not data.release.is_empty()
 	enemy.mist = data.mist
 	enemy.dazzle = data.dazzle
@@ -3618,6 +3717,8 @@ func to_data() -> Dictionary:
 			item["hold_ticks"] = enemy.hold_ticks
 		if enemy.rest_ticks != 0:
 			item["rest_ticks"] = enemy.rest_ticks
+		if enemy.hush_ticks != 0:
+			item["hush_ticks"] = enemy.hush_ticks       # 15.23: a hush, only when not 0
 		if enemy.flying:
 			item["fly_from"] = DataCheck.cell_data(enemy.fly_from)
 			item["flown"] = enemy.flown
@@ -4061,6 +4162,7 @@ func _load_enemies(data: Variant, chk: DataCheck) -> void:
 		_stings_on = _stings_on or enemy.sting_ticks > 0
 		_holds_on = _holds_on or enemy.hold_ticks > 0 or enemy.rest_ticks > 0
 		_hovers_on = _hovers_on or enemy.hovering
+		_hushes_on = _hushes_on or enemy.hush_ticks > 0
 
 
 ## 14.7: regrow, nap, dig, yawn and blink, each between ticks as play leaves it; and the
@@ -4088,18 +4190,22 @@ func _load_own_timers(enemy: EnemyState, type: EnemyType, item: Dictionary, path
 
 ## 15.23: pecks 0 to MAX_PECKS; a sting 0 to MAX_STING with 0 to 1,200 ticks left, both 0 or
 ## both above 0; a hold of 0 to 1,200 ticks and a rest of 0 to REST_TICKS, never both above
-## 0. Any creature may hold them. The armor follows the pecks; the lend and the drum are
-## worked out once every creature is loaded.
+## 0; and a hush of 0 to 1,200 ticks. Any creature may hold them, but a slippery one never
+## holds a sting, as play leaves it (the sim engineer's call, S22). The armor follows the
+## pecks; the lend and the drum are worked out once every creature is loaded.
 func _load_marks(enemy: EnemyState, item: Dictionary, path: String, chk: DataCheck) -> void:
 	enemy.pecks = chk.integer(item, "pecks", path, 0, MAX_PECKS)
 	enemy.sting = chk.integer(item, "sting", path, 0, MAX_STING)
 	enemy.sting_ticks = chk.integer(item, "sting_ticks", path, 0, 60000 / Sim.MS_PER_TICK)
 	if (enemy.sting == 0) != (enemy.sting_ticks == 0):
 		chk.fail(path + ".sting_ticks", "a sting has both its damage and its time")
+	if enemy.sting > 0 and enemy.slippery:
+		chk.fail(path + ".sting", "a slippery creature takes no sting")
 	enemy.hold_ticks = chk.integer(item, "hold_ticks", path, 0, 60000 / Sim.MS_PER_TICK)
 	enemy.rest_ticks = chk.integer(item, "rest_ticks", path, 0, REST_TICKS)
 	if enemy.hold_ticks > 0 and enemy.rest_ticks > 0:
 		chk.fail(path + ".rest_ticks", "a creature rests only after its hold")
+	enemy.hush_ticks = chk.integer(item, "hush_ticks", path, 0, 60000 / Sim.MS_PER_TICK)
 	_set_armor(enemy)
 
 
