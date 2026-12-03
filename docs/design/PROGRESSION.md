@@ -7,7 +7,9 @@ Draft for Bart, 2026-12-02. Game designer. It covers four things Bart asked for 
 - Every campaign level gets a score made of lives and gold at the win, so a player can see if they did better or worse.
 - Four scoreboards, kept on the phone only: campaign, roguelite, daily and custom maps.
 
-Where Bart's words left a choice open, the choice made here is marked **Provisional** and listed again in section 8 with the recommendation. Every number is a starting target until each region's balance pass, as in RULES.md. This file adds to docs/design/RULES.md and changes nothing in it until Bart approves. docs/design/EXPANSION2.md (regions 9 to 16, written in parallel) builds its towers on sections 1 and 4. docs/design/CUSTOM_MAPS.md (to come) uses the score of section 2.
+Where Bart's words left a choice open, the choice made here is marked **Provisional** and listed again in section 8 with the recommendation. Every number is a starting target until each region's balance pass, as in RULES.md. docs/design/EXPANSION2.md (regions 9 to 16, written in parallel) builds its towers on sections 1 and 4. docs/design/CUSTOM_MAPS.md uses the score of section 2.
+
+Folded into RULES.md, 2026-12-03 (task G11). The DM accepted this file for the build, provisional until Bart sees it, and docs/design/RULES.md now holds its rules: sections 5.16, 9.8, 10.7 and 14.10, and lines in 2, 4.6, 5.2, 10.3, 11, 12.6 and 16. Everyone builds from RULES.md. Where the two differ, RULES.md wins. This file keeps the tier tables of 1.10, the framework of 4, the strings and the reasons. Changed here in G11: tier 6 first comes on 9-6, not 9-5 (1.2, 1.9, 5.6, question 1; the DM's call); the two growth exceptions of EXPANSION2 6.18 are accepted (1.4, 1.5); repairs follow the gold paid in, as EXPANSION2 5.5 settled (1.7, 4.2); the tier marks are pennants (1.1, S1); custom maps are always Normal, open at 12 stars and have no test play (5.1, 5.5); every Advanced run has tower damage, as contract block A13c settled (3.3, 3.4); and section 7 is answered by contract block A13.
 
 ## Contents
 
@@ -28,26 +30,25 @@ Where Bart's words left a choice open, the choice made here is marked **Provisio
 - Regions 1 to 8, normal runs and the daily keep tier 3 as the top, exactly as today. Nothing there changes.
 - A tower climbs on the path it picked at tier 3. Tiers 4, 5 and 6 are three more upgrades on that path. There is no second choice. Selling stays the only way to pick again (RULES 4.6).
 - Every tower has them: the ten towers of regions 1 to 8 (1.10) and the new towers of regions 9 to 16 (EXPANSION2.md, built to section 4).
-- No new names. A tier 5 Quickshot is still a Quickshot. The art director may mark tiers 4 to 6 on the map by shape (section 8, suggestion S1).
+- No new names. A tier 5 Quickshot is still a Quickshot. The art director marks tiers 4 to 6 by shape: one, two or three red pennants under the tower's steps (docs/art/EXPANSION2_LOOK.md 1).
 
 ### 1.2 The top tier of each level
 
 - Each level has a top tier from 3 to 6. A level file that does not set one has 3, so regions 1 to 8 need no change.
-- **Provisional:** region 9 opens one tier at a time, so each new tier comes alone first, like each new creature:
+- Region 9 opens one tier at a time, so each new tier comes alone first, like each new creature (the DM's call, 2026-12-03, provisional for Bart):
 
 | Levels | Top tier |
 |---|---|
 | 1-1 to 8-6 | 3 |
 | 9-1, 9-2 | 4 |
-| 9-3, 9-4 | 5 |
-| 9-5 to 16-6 | 6 |
+| 9-3 to 9-5 | 5 |
+| 9-6 to 16-6 | 6 |
 
-- By 9-6, the boss level of region 9, the player has used all six tiers. The Advanced run opens there (3.1), so it needs no teaching of its own.
-- EXPANSION2.md may move a step one level earlier or later so no level brings two new things at once. Region 9 still ends at 6.
+- Tier 6 comes on 9-6, the boss level of region 9, one level later than this file first had it, so 9-5 teaches only the Tinker's Shed (EXPANSION2 8.2). Tier 6 is a bigger number, not a new rule. The Advanced run opens once 9-6 is cleared (3.1), when the player has met all six tiers, so it needs no teaching of its own.
 - A first-sight hint marks each step. Suggested lines, for EXPANSION2.md to merge with its own hints (one hint per level, RULES 9.6):
   - 9-1: "Tier 3 towers can now go on to tier 4."
   - 9-3: "Towers can now reach tier 5."
-  - 9-5: "Towers can now reach tier 6, the top."
+  - 9-6: "Towers can now reach tier 6, the top." EXPANSION2 8.4 adds the boss's line after it.
 - A Twist or a third star can set a lower cap inside a level (1.8). That is separate from the top tier.
 
 ### 1.3 Prices
@@ -74,6 +75,7 @@ Where Bart's words left a choice open, the choice made here is marked **Provisio
 - Attacking paths: the path's main number grows to about 1.45, 1.9 and 2.5 times its tier 3 value at tiers 4, 5 and 6.
 - Support paths (Bells, Scarecrows, Bakeries, and the lure of a Moth Lantern): the effect grows to about 1.25, 1.5 and 1.75 times. A support multiplies the towers around it, and those grow too, so its own growth stays smaller.
 - The main number is the one the path's card line names: rate for the Quickshot, damage for the Stone Sling, the slow for a Bell, and so on. The tables in 1.10 give it for every path.
+- Two paths of EXPANSION2.md grow differently, accepted by the DM on 2026-12-03: the Wishing Well's extra gold grows slower than a support's, because gold compounds, and the Tall Vane's reach grows 1.5 tiles, because reach is its whole job (EXPANSION2 6.18).
 - So damage for each 100 gold falls to about 0.9, 0.8 and 0.75 of tier 3's. Prices and main numbers move by the same factors on every path, so the tier 3 standings of RULES 5.10 carry over: each path stays the right answer where it was, and none becomes best everywhere (1.11).
 - Why the value falls: a tier 6 tower puts a lot of power on one spot. While spots are free, building wide is the better buy. When spots run out, or one spot sees most of the road, going tall wins. Both are real choices, and that is the point.
 - Tier 6 is strong, but it does not make regions 9 to 16 easy. Their waves are built and tuned with tiers 4 to 6 in play, and the bots check them that way (6.1).
@@ -82,7 +84,7 @@ Where Bart's words left a choice open, the choice made here is marked **Provisio
 
 1. The path's own job. Grow its main number first.
 2. Keep the weakness. A tower that cannot hit flyers still cannot at tier 6. Armor still blunts a tower that does not ignore it. Bells and Scarecrows still deal no damage.
-3. Reach grows little: at most 0.5 tiles from tier 3 to tier 6, in one step, usually at tier 5. Maps are only 7 columns wide.
+3. Reach grows little: at most 0.5 tiles from tier 3 to tier 6, in one step, usually at tier 5. Maps are only 7 columns wide. The Tall Vane is the one exception (1.4).
 4. A tier 6 capstone is allowed only when it sharpens the job. It uses a stat that already exists (targets, splash, slow on hit, a wider line or ring) and never removes a weakness. It shows in the upgrade as one more changed number, so it needs no new text. None of the ten towers needs one: in the rough model (1.11), a second Quickshot target and a wider Prize Pumpkin splash both took columns from the Triple Bow, so both were left out.
 5. Small steps are fine. A tier may change one number only.
 
@@ -97,14 +99,13 @@ Where Bart's words left a choice open, the choice made here is marked **Provisio
 | Fright | At most 70% (Tall Scarecrow tier 6). |
 | Pulse, line and lure | As today: one target, no splash; a lure only on a tower that hits flyers only. |
 
-RULES 2 says every time is a multiple of 0.1 s. A reload of 0.15 s breaks that sentence, so RULES 2 and 5.2 need one line each when Bart approves this file (section 7). The data check already accepts multiples of 0.05 s.
+RULES 2 and 5.2 now say this (G11): every time is a multiple of 0.05 s, the shortest reload is 0.15 s, and the biggest boost takes 0.085 s off in one tick. The data check already accepts multiples of 0.05 s.
 
 ### 1.7 Selling, repairs and tower damage
 
 - Selling is unchanged (RULES 4.6). Each purchase is remembered, so a tier 6 tower refunds the full price of every purchase made in the current build phase and 70% of every other one, rounded down.
-- In regions 9 to 16 towers can be damaged, need gold to repair, and sell for less while damaged (EXPANSION2.md designs this). The prices here assume repairs cost in proportion to the gold paid into the tower, so a tier 6 tower costs more to repair. That is the fair price of putting much gold on one spot, and no tier price is lowered for it.
-- If EXPANSION2.md settles on a flat repair price instead, tall play gets cheaper to keep up than wide play. Then the bots check tall against wide (6.1) in region 9's balance pass, and the tier 4 to 6 prices are tuned there.
-- A damaged tower's sell value is what EXPANSION2.md sets. The score counts that value (2.2).
+- In regions 9 to 16 towers can be damaged, need gold to repair, and sell for less while damaged (RULES 8.9, EXPANSION2 5). Repairs cost in proportion to the gold paid into the tower, as EXPANSION2 5.5 settled, so a tier 6 tower costs more to repair. That is the fair price of putting much gold on one spot, and no tier price is lowered for it. The bots still check tall against wide (6.1).
+- A damaged tower sells for its usual refund less its repair price (RULES 8.9). The score counts that value (2.2).
 
 ### 1.8 Third stars and Twists with six tiers
 
@@ -120,7 +121,7 @@ All strings below already exist, now with higher numbers. No new screen.
 - Tower panel heading: "Tier 5: Quickshot", the same form as "Tier 3: Quickshot" today.
 - Next upgrade: "Upgrade to tier 4", then the before and after numbers with the arrow (RULES 9.5), then the button "Upgrade for 250".
 - At the level's top tier of 6, or of 3 in regions 1 to 8: "Fully upgraded."
-- At a top tier of 4 or 5 (9-1 to 9-4): "At the tier cap. This level stops towers at tier 4." (the existing sentence with the level's number).
+- At a top tier of 4 or 5 (9-1 to 9-5): "At the tier cap. This level stops towers at tier 4." (the existing sentence with the level's number).
 - At a Twist's cap: the same sentence, as today.
 - The tier 3 path choice is unchanged: "Pick a path for tier 3. The choice is permanent."
 
@@ -326,7 +327,7 @@ Score = lives left × life value + gold + tower value.
 | Lives left | Lives at the win. |
 | Life value | The level's Normal starting gold (RULES 12.3) divided by 5, rounded down. The same on Relaxed and in the level's Twist. 1-1 starts with 200 gold, so each life is worth 40. 8-6 starts with 1000, so each life is worth 200. |
 | Gold | The gold held at the win, the last wave's clear bonus included. |
-| Tower value | What the Sell button would pay for every tower on the map at the win (RULES 4.6). No build phase is open at the win, so that is 70% of everything paid for them, rounded down per tower. A damaged tower counts at its damaged sell value (EXPANSION2.md). |
+| Tower value | What the Sell button would pay for every tower on the map at the win (RULES 4.6). No build phase is open at the win, so that is 70% of everything paid for them, rounded down per tower. A damaged tower counts at its damaged sell value (RULES 8.9). |
 | Relaxed | The whole score is halved, rounded down. |
 
 All of it is whole numbers, so the same game always gives the same score.
@@ -439,7 +440,7 @@ Everything in RULES 14 holds, except:
 | Starting gold | 300, Relaxed 450 | 450, Relaxed 680. **Provisional** |
 | Lives, gates, waves, drafts | RULES 14 | Same |
 | Cards | As today | The same pool, plus the tower cards and base perks of the new towers in its content |
-| Tower damage | Never | Whenever its content has a creature that damages towers (3.4) |
+| Tower damage | Never | Whenever its content has a creature that damages towers (3.4). So always: tier 5 brings the Gnawler |
 
 - One factor, 1.5, makes every wave bigger: health, bounties, clear bonuses and risk card rewards all follow strength. The extra gold pays for tiers 4 to 6. The new creatures and tower damage are what make it harder, and the bars of 6.3 set how much. Wave 1 is 150 and wave 17 is 390.
 - Starting gold is 1.5 times too, so wave 1 asks the same as in a normal run. Relaxed is 1.5 times that, rounded up to 10, as in RULES 11.
@@ -450,6 +451,8 @@ Everything in RULES 14 holds, except:
 ### 3.4 Tower damage in Advanced runs
 
 Recommendation: yes. Tower damage comes with the creatures that cause it, everywhere. An Advanced run whose content has such a creature has the whole mechanic: damage, repairs at the campaign's prices, and damaged sell values. If its content has none, nothing changes. Why: a creature without its rule would not match its info card, and one rule everywhere is simpler to learn and to build.
+
+Settled by contract block A13c (docs/ARCHITECTURE.md 15.24): every Advanced run's content holds the Gnawler, tier 5, so every Advanced run has tower damage, and one of its packs always brings a creature that hurts towers (EXPANSION2 11.1, RULES 14.10).
 
 ### 3.5 How the choice appears
 
@@ -495,8 +498,8 @@ The new towers of regions 9 to 16 follow section 1 exactly. This section is the 
 
 Regions 9 to 16 bring creatures that damage towers (EXPANSION2.md). For tiers 4 to 6 this means:
 
-- Recommended: repair cost follows the gold paid into the tower, so a tall tower costs more to keep up. The prices of 4.1 assume this.
-- If towers have health, decide in EXPANSION2.md whether it grows with tier. Recommended: it does not, so a tier 6 tower is as easy to hurt as a tier 1, and going tall keeps a real risk.
+- Repair cost follows the gold paid into the tower, so a tall tower costs more to keep up (EXPANSION2 5.5 settled this). The prices of 4.1 assume it.
+- Tower health does not grow with tier, as recommended here: EXPANSION2 5.3 settled 100 at every tier, so a tier 6 tower is as easy to hurt as a tier 1, and going tall keeps a real risk. The Gingerbread House, whose job is to be hit, is the one exception.
 - A damaged tower's sell value feeds the score (2.2). Repairs are gold spent, so they lower the score with no extra rule.
 
 ### 4.3 Armor
@@ -522,7 +525,7 @@ Bart asked for four scoreboards on 2026-12-02: campaign, roguelite, daily and cu
 ### 5.1 One screen, four boards
 
 - **Provisional:** one screen, "Scores", opened by a "Scores" button at the bottom of the Play screen (the mode screen). Tabs: "Campaign", "Roguelite", "Daily" and "My maps".
-- The Roguelite and Daily tabs show once the roguelite is open (12 stars). "My maps" shows once the map maker exists (CUSTOM_MAPS.md).
+- The Roguelite and Daily tabs show once the roguelite is open (12 stars). "My maps" shows once the map maker is open, at the same 12 stars (CUSTOM_MAPS 1.1).
 - Under the tabs, one line: "Your best results on this phone."
 - A board with nothing on it yet says "No scores yet."
 - The boards are read only. They show what the records already hold and add no choices.
@@ -563,18 +566,17 @@ Bart asked for four scoreboards on 2026-12-02: campaign, roguelite, daily and cu
 
 - One row per custom map, in the order of the player's map list (CUSTOM_MAPS.md).
 - Row: the map's name and "Best: 4,500" or "No score yet".
-- The score is section 2's rule. The life value is the map's starting gold divided by 5, rounded down. If custom maps offer Relaxed, it halves the score as on a campaign level.
-- Editing a map in any way that can change play clears its best, since the old score was made on a different map. Deleting a map deletes its row.
+- The score is section 2's rule. The life value is the map's starting gold divided by 5, rounded down. Custom maps are always Normal (CUSTOM_MAPS 6.1), so their scores are never halved.
+- Editing a map in any way that can change play clears its best, since the old score was made on a different map. Undoing every change before leaving the editor brings it back (CUSTOM_MAPS 2.7). Deleting a map deletes its row.
 - No total: maps differ in size and length, so a total would mean nothing.
 - Better or worse: the end panel lines of 2.6, the same as on a campaign level.
-- **Provisional:** a test play inside the map maker, if CUSTOM_MAPS.md has one, records nothing. Only a play started from the map list does.
 
 ### 5.6 Every new string in this file
 
 | Where | Text |
 |---|---|
 | Tower panel, at a top tier of 4 or 5 | "At the tier cap. This level stops towers at tier 4." (the existing sentence) |
-| Level hints, region 9 | "Tier 3 towers can now go on to tier 4." "Towers can now reach tier 5." "Towers can now reach tier 6, the top." |
+| Level hints, region 9 | "Tier 3 towers can now go on to tier 4." (9-1) "Towers can now reach tier 5." (9-3) "Towers can now reach tier 6, the top." (9-6, with the boss's line after it) |
 | Third star, tier caps 2 to 5 | "No tower above tier 4." (the existing form) |
 | End panel, a win | "Score: 4,500" |
 | End panel, the parts | "14 lives at 130 each, plus 2,680 in gold and towers." On Relaxed the sentence ends "..., halved on Relaxed." |
@@ -631,15 +633,15 @@ The named strategies need a rule for tiers 4 to 6. A starting point for the bala
 
 ## 7. What the contract needs
 
-For the architect's A13. Each is a change request through the DM. None is decided here beyond the rule it serves.
+For the architect's A13. Each is a change request through the DM. None is decided here beyond the rule it serves. Contract block A13 (docs/ARCHITECTURE.md 15.2 to 15.8) answers all eleven. RULES.md 17.2 lists where G11 differs (task G11).
 
 1. Tower data: three more stat blocks for each path (tiers 4 to 6), checked like the others. Both paths' prices match at each tier. Reloads stay multiples of 50 ms, which the check already demands.
 2. TowerState and saves: tier 1 to 6. A loaded tier above the level's top tier is refused.
 3. Level data: a top tier, 3 to 6, absent meaning 3. The third star's tier cap may be 1 to one below the top tier. A Twist's tier cap may be 1 to 5.
 4. Refusals: "Fully upgraded." when a tower is at tier 6, or at tier 3 in a level whose top tier is 3. "At the tier cap." otherwise at the level's top tier, and at a Twist's cap.
-5. RULES 2 and 5.2: times may be multiples of 0.05 s. The shortest reload is 0.15 s and the biggest boost takes 0.085 s off in one tick. RULES.md gets these lines after Bart approves this file.
+5. RULES 2 and 5.2: times may be multiples of 0.05 s. The shortest reload is 0.15 s and the biggest boost takes 0.085 s off in one tick. RULES.md has these lines since G11.
 6. Score: worked out at the win from lives, gold, every tower's sell value at that tick, the level's Normal starting gold and Relaxed, in whole numbers. The sim's result is the natural home, so a test can check it. Saved per level and per Twist as a best, 0 to 99,999,999, absent meaning none.
-7. Tower damage: the score reads the damaged sell value, whatever EXPANSION2.md sets. Advanced runs switch the mechanic on with their content, exactly as levels do.
+7. Tower damage: the score reads the damaged sell value (RULES 8.9). Advanced runs switch the mechanic on with their content, as levels do (3.4).
 8. Advanced run: the run save says whether it is Advanced. Its tier goes from 5 to 12. Its strength factor (150%) and starting gold come from run data, so they can be tuned without code. The daily and normal runs stay at tiers 0 to 4 and play as before.
 9. The clock: one saved time, the end of the last counted run, in Unix seconds, 0 to 7,258,118,400. The App reads the clock and passes the value in, as it does for the daily's date, so nothing under src/run reads the clock.
 10. Scoreboards: the two run lists (10 rows each: won, waves 0 to 18, lives 0 to 40, Relaxed, the day it ended as a day key), and the daily history (30 rows: day key, won, waves, lives). Custom map bests keyed by map, cleared when the map changes. Every field validated with far ceilings, written atomically, like every save.
@@ -649,7 +651,7 @@ For the architect's A13. Each is a change request through the DM. None is decide
 
 Each has the answer this file uses. Bart decides.
 
-1. The top tier rises through region 9 (4, then 5, then 6 from 9-5), or is 6 from 9-1? **Recommend rising.** Each new tier comes alone first, as each creature does, and region 9 still ends at 6.
+1. The top tier rises through region 9 (4, then 5, then 6 from 9-6), or is 6 from 9-1? **Recommend rising.** Each new tier comes alone first, as each creature does, and region 9 still ends at 6. The DM decided on 2026-12-03: rising, with tier 6 on 9-6 (EXPANSION2 8.2), provisional for Bart.
 2. Relaxed halves the score, and each level keeps one best? **Recommend yes.** One plain rule, and a good Normal win stays above a Relaxed one (2.4).
 3. Twists keep their own best and stay out of the totals? **Recommend yes.**
 4. The Advanced run first appears once 9-6 is cleared, when the player has used all six tiers? **Recommend yes.** It then needs no teaching of its own.
@@ -667,5 +669,5 @@ Each has the answer this file uses. Bart decides.
 
 ### Suggestions for Bart, outside this file's rules
 
-- S1. The art director could mark tiers 4, 5 and 6 on the tower itself by shape, for example one to three small pennants on the roof, so a tall tower reads at a glance. Shape, not color.
+- S1. Taken up: the art director marks tiers 4, 5 and 6 by shape, with one to three red pennants under the tower's steps, so a tall tower reads at a glance (docs/art/EXPANSION2_LOOK.md 1).
 - S2. Region 9's balance pass should play the score through every level once and read the bests on the board, before any of it ships.

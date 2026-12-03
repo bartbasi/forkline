@@ -1,6 +1,6 @@
 # Forkline rules, version 1
 
-Approved by Bart at hard stop A, 2026-10-23, and grown to 8 regions with the expansion he approved on 2026-10-27. Owner: game designer.
+Approved by Bart at hard stop A, 2026-10-23, and grown to 8 regions with the expansion he approved on 2026-10-27. Grown to 16 regions with the second expansion of 2026-12-03, which Bart has not seen yet (below). Owner: game designer.
 
 Phase 4 additions, 2026-10-23. No number changed. Added: the Puff's card line and the word "pop" (6.6), tower plurals (5.9), and the answers to the contract's open points: pausing on a size change (4.7), leaving and coming back (4.10), early calls in runs (4.9, 14.4), where released creatures appear (6.2, 6.3), Gateless Night (14.5) and Iron Gate (7.6, 14.6).
 
@@ -55,11 +55,20 @@ Region 8 tuning, 2026-10-30 (task E8.3, with the 5-6 follow-up of E5.5), after t
 
 Final balance pass, 2026-10-30 (task G7), after the final balance report (docs/balance/final-2026-10-30.md). The plan and its evidence are in docs/design/TUNING_FINAL.md. No number of a tower, creature or rule changes, and data/stats/ does not change. Changed plan: the last wave of 3-5 brings 33 Pips instead of 32, and its third star stays (12.4). Changed checks: on a level whose third star caps tower tiers, the "All three stars" check may take two more searches of 6000 builds before it calls the star out of reach, as for tower and kinds limits (12.6). From tier 2 on, the run bars on how often runs are won and lost are read with the tower cards of tiers 2 to 4 and their perks out of the pool, floor and ceiling, and the first reading, the pool as the player has it, is reported beside them and is not a bar (14.8). Glimmertoad's two run packs stay at 50 (14.3). The 3-5 wave changes what Bart approved, so it is for the DM to tell Bart. It goes ahead under the DM's rule of 2026-10-28 (CLAUDE.md).
 
-Names follow docs/art/NAMES.md, which Bart approved at hard stop B and which holds the names of regions 5 to 8 that he approved on 2026-10-27. The tables in 5.1, 5.3 to 5.8, 5.12 to 5.15, 6.1, 6.3 and 12.1 give each tower, tier 3 path, creature, boss and region its id from that list, so the data files have one source. In each tower's tier table, the first tier 3 row is spec 0 and the second is spec 1.
+Second expansion, 2026-12-03 (task G11, which contract 15.18 calls G12). On 2026-12-02 Bart asked for eight more regions, each with two new towers, new creatures and longer maps; six tiers for every tower there; towers that creatures can damage; a score on every won level; an Advanced run; a map maker; and scoreboards (CLAUDE.md). docs/design/EXPANSION2.md, docs/design/PROGRESSION.md and docs/design/CUSTOM_MAPS.md design them, and docs/art/EXPANSION2_LOOK.md gives their looks. Contract blocks A13, A13b and A13c build them (docs/ARCHITECTURE.md 15). Bart has not seen any of it. The DM accepted the three files for the build on 2026-12-03, under Bart's approval of 2026-10-28, with these calls: tier 6 first comes on 9-6; the Wishing Well grows slower and the Tall Vane's reach grows past 0.5 tiles; the creature EXPANSION2 first named otherwise is the Drumkin, `drumkin`, because its first name belongs to a children's book character; the art director's wording for knocked out towers, the Weather Vane, the held, pecked and hushed marks and the Treehouse's acorns; and cells of about 47 dp for maps taller than 13 rows on a 16:9 phone, a known limit. This file now holds the rules of all of it: 16 regions and 96 levels.
 
-This file holds every game rule and number for version 1. The sim engineer, level designer, roguelite engineer, balance analyst and UI engineer build from it. If something here is unclear or seems to conflict with docs/ARCHITECTURE.md, ask the DM. Do not guess.
+- New: hilltops and stepping stones (3.10, 3.11), tiers 4 to 6 (5.16), the sixteen new towers (5.17), the new creatures and bosses (6.7), tower damage (8.9), the scoreboards (9.8), the level score (10.7), the Advanced run (14.10), the map maker (20), and the answers to contract block A13 (17.2).
+- Changed to hold them: the pillars (1), words, units and rounding (2), grid heights, tile kinds, spots and features (3.1, 3.2, 3.4, 3.5), the core loop (4.1 to 4.7, 4.10), the tower rules, the Bakery, the cards and the Moth Lantern (5.1, 5.2, 5.8 to 5.11, 5.15), creature rules, bosses, strength, flyers and card lines (6.1 to 6.6), routes, route lines, gates and breakers (7.3, 7.5 to 7.8), the tick order and combat (8.1 to 8.8), what the screen shows (9.1, 9.3 to 9.7), stars (10.2, 10.3, 10.5), Relaxed (11), the campaign (12.1 to 12.6), Twists (13), runs and the daily (14.1 to 14.3, 14.5 to 14.9, 15), progression (16) and the brief coverage (18).
+- Regions 1 to 8, normal runs and the daily play exactly as before. No number of a tower, creature or rule of regions 1 to 8 changes.
+- Every new name, number and string is provisional until Bart sees it. Every new number is a starting target for its region's balance pass, as the first numbers of this file were.
+- The long tables stay in the three design files, and this file points to them: the sixteen towers and their tiers (EXPANSION2 6), tiers 4 to 6 of the ten towers (PROGRESSION 1.10), the creatures and bosses (EXPANSION2 7), the levels, hints and third stars (EXPANSION2 8), the Twists (EXPANSION2 10), run tiers, cards and packs (EXPANSION2 11), the scoreboards' strings (PROGRESSION 5) and the map maker's editor and checks (CUSTOM_MAPS). Those tables are rules. Where one of the three files differs from this one, this file wins.
+- data/stats/ follows in steps (contract 15.18): S14 lands three rules.json keys, `repair_pct` 40, `score_life_pct` 20 and `score_relaxed_pct` 50; E9.1 writes `region_stars` with 16 values and gives the ten towers tiers 4 to 6 and health; and each region's E{r}.1 adds its towers, creatures and boss.
 
-The numbers are starting values. The balance bots tune them, and every change comes back into this file through the game designer. data/stats/ holds this file's tower, creature and core rule numbers, with the names, plurals and card lines, as data in the contract's units (milliseconds, and hundredths of a tile). This file and those files change together, in the same step. The one exception is the expansion of 2026-10-27: its numbers join data/stats/ one region at a time, in each region's loop (contract section 13). Regions 5, 6 and 7 joined on 2026-10-28, and region 8 on 2026-10-29, so data/stats/ now holds every tower, creature and boss of the game. Section 17 answers the assumptions in the first draft of docs/ARCHITECTURE.md. Section 19 is written for Bart. It holds no rules, and nobody builds from it.
+Names follow docs/art/NAMES.md, which Bart approved at hard stop B and which holds the names of regions 5 to 8 that he approved on 2026-10-27. The tables in 5.1, 5.3 to 5.8, 5.12 to 5.15, 6.1, 6.3 and 12.1 give each tower, tier 3 path, creature, boss and region its id from that list, so the data files have one source. In each tower's tier table, the first tier 3 row is spec 0 and the second is spec 1. The names and ids of regions 9 to 16 are those of EXPANSION2 13, provisional until Bart sees them, and their tables in EXPANSION2 6 and 7 give each its id the same way.
+
+This file holds every game rule and number for version 1, itself or in a table it points to. The sim engineer, level designer, roguelite engineer, balance analyst and UI engineer build from it. If something here is unclear or seems to conflict with docs/ARCHITECTURE.md, ask the DM. Do not guess.
+
+The numbers are starting values. The balance bots tune them, and every change comes back into this file through the game designer. data/stats/ holds this file's tower, creature and core rule numbers, with the names, plurals and card lines, as data in the contract's units (milliseconds, and hundredths of a tile). This file and those files change together, in the same step. The one exception is the expansion of 2026-10-27: its numbers join data/stats/ one region at a time, in each region's loop (contract section 13). Regions 5, 6 and 7 joined on 2026-10-28, and region 8 on 2026-10-29, so data/stats/ holds every tower, creature and boss of regions 1 to 8. The second expansion joins the same way, one region at a time, from E9.1 on (contract 15.18). Section 17 answers the assumptions in the first draft of docs/ARCHITECTURE.md, and 17.2 those of its block A13. Section 19 is written for Bart. It holds no rules, and nobody builds from it.
 
 ## Contents
 
@@ -82,6 +91,7 @@ The numbers are starting values. The balance bots tune them, and every change co
 17. Answers to the architecture assumptions
 18. Brief section 3 coverage
 19. For Bart at hard stop A
+20. Map maker
 
 ## 1. Design pillars
 
@@ -89,14 +99,14 @@ These come from brief section 2. Each rule below serves at least one of them.
 
 | Pillar | Where the rules use it |
 |---|---|
-| Real choices keep players coming back, most of all the moment two towers click together | Ten towers with clear counters (5.1), two tier 3 paths each, pairs to discover (5.11), star challenges (10.3) |
+| Real choices keep players coming back, most of all the moment two towers click together | Twenty-six towers with clear counters (5.1, 5.17), two tier 3 paths each, tiers 4 to 6 from region 9 on (5.16), pairs to discover (5.11), star challenges (10.3), and a score that rewards a clean win (10.7) |
 | Players hate ads and pay to win | Everything is earned by playing (16). Unlocks add variety, never power (14.6) |
-| Hand-built levels beat generated ones | Every campaign map and wave is hand-built (12). Runs join hand-built segments and hand-built wave packs (14) |
-| Clarity over count, no super tower | Every number is shown (9). Combat has no randomness (8.1). No tower is best everywhere (5.10) |
+| Hand-built levels beat generated ones | Every campaign map and wave is hand-built (12). Runs join hand-built segments and hand-built wave packs (14). The map maker lets players hand-build their own (20) |
+| Clarity over count, no super tower | Every number is shown (9). Combat has no randomness (8.1). No tower is best everywhere (5.10, 5.17), at any tier (5.16) |
 | No ambushes | Wave preview before every wave (9.1). One new thing per wave, each with an info card (9.2, 12.5) |
-| Short sessions | Levels take 5 to 10 minutes (12.5). Runs take about 12 to 16 minutes at 1x, about 15 to 20 of real play with card picks (14.1). Pause at any moment (4.7) |
-| Path control without fiddly mazes | A few gates on hand-built forks (7), and from region 5 on, map features that change which roads join (3.5) |
-| Roguelite runs drive replay | Short seeded runs with card drafts (14) and a daily run (15) |
+| Short sessions | Levels take 5 to 10 minutes, and 8 to 12 in regions 9 to 16 (12.5). Runs take about 12 to 16 minutes at 1x, about 15 to 20 of real play with card picks (14.1). Pause at any moment, and leaving saves the exact moment (4.7, 4.10) |
+| Path control without fiddly mazes | A few gates on hand-built forks (7), from region 5 on map features that change which roads join (3.5), and from region 14 on Weather Vanes that steer flyers (5.17) |
+| Roguelite runs drive replay | Short seeded runs with card drafts (14), a daily run (15), and from region 9 on an Advanced run (14.10) |
 | Cozy and bright for everyone | Gentle names and one-line cards (5.9, 6.6). Defeated creatures pop into sparkles. No blood |
 
 ## 2. Words, units and rounding
@@ -108,30 +118,41 @@ These come from brief section 2. Each rule below serves at least one of them.
 | Walker | A creature that follows roads. |
 | Flyer | A creature that flies straight to the base. It ignores roads and gates. |
 | Tower | Anything the player builds on a build spot. |
-| Attacking tower | Sling Post, Pumpkin Catapult, Longbow Loft, Firework Tower, Bramble Cottage, Snow Fort, Moth Lantern. Bells, Scarecrows and Bakeries do not attack. |
+| Attacking tower | Sling Post, Pumpkin Catapult, Longbow Loft, Firework Tower, Bramble Cottage, Snow Fort, Moth Lantern, and from region 9 on the Firefly Jar, Lighthouse, Woodpecker Post, Nettle Hut, Dovecote, Kite Post, Fox Den and Treehouse. Bells, Scarecrows, Bakeries and the eight support towers of 5.17 do not attack. |
 | Build spot | A tile where one tower can stand. |
 | Gate socket | A road tile where a gate can go. |
 | Entrance | Where creatures appear. Marked A, B, C, D on the map. Level data numbers them 1 to 4. |
 | Base | The road tile creatures try to reach. |
-| Map feature | A tunnel, bridge, ice slide or hollow stump. Regions 5 to 8 bring one each (3.5). |
+| Map feature | A tunnel, bridge, ice slide, hollow stump or stepping stones. Regions 5 to 8 bring one each, and region 13 brings stepping stones (3.5). A hilltop is a build spot, not a map feature (3.10). |
 | Wave | One numbered set of creatures. It is made of groups. |
 | Group | One creature type, a count, an entrance, a start time and a gap between creatures. |
 | Build phase | The calm time before each wave. Nothing moves. |
 | Wave phase | The time while any wave is on the map. |
 | Strength | A whole percent on each wave. 100 means the base numbers in this file (6.4). |
+| Tier | How far a tower is upgraded: 1 to 3, and 4 to 6 in regions 9 to 16 and the Advanced run (5.16). |
+| Top tier | The highest tier a level allows, 3 to 6 (5.16). |
+| Health | From region 9 on, on levels with tower damage: how much damage a tower can take (8.9). |
+| Knocked out | A tower at 0 health. It stays on its spot and does nothing until it is repaired (8.9). |
+| Repair | Gold paid in a build phase to bring a damaged tower back to full health (8.9). |
+| Score | The number a won campaign level, Twist or custom map gives, from lives, gold and towers (10.7). |
+| Advanced run | A harder run with towers up to tier 6 and the content of regions 9 to 16 (14.10). |
+| Custom map | A map the player makes in the map maker (20). |
 
 Units:
 
 - Distances are in tiles, measured in a straight line between centers.
 - Speeds are in tiles per second.
-- Times are in seconds. Every time in this file is a multiple of 0.1 s, so it is a whole number of ticks.
-- The sim's tick length is set in docs/ARCHITECTURE.md (its first draft uses 50 ms). All rules here are written in seconds.
+- Times are in seconds. Every time in this file is a multiple of 0.05 s, so it is a whole number of ticks.
+- The sim's tick length is set in docs/ARCHITECTURE.md: 50 ms. All rules here are written in seconds.
 
 Rounding:
 
 - Round half up to a whole number for health, heal and regrow amounts and gold scaled by strength (bounties, clear bonuses, risk card rewards), and for percent changes to gold or damage. Example: 52.5 becomes 53.
 - Refunds round down.
 - The early call bonus rounds up.
+- Repair prices round up (8.9).
+- A Wishing Well's extra gold rounds down (5.17), so a Well never pays more than its percent earns.
+- The level score's life value and its Relaxed half round down (10.7).
 - Health and bounty are never below 1.
 - Speeds, positions, slows and attack rates follow the contract's integer math in fine sub-units. Any rounding there is far below what a player can see.
 
@@ -139,11 +160,13 @@ Rounding:
 
 ### 3.1 Grid
 
-- A map is 7 tiles wide and 8 to 13 tiles tall. Row 0 is the top row. Rows count down the screen. Columns count left to right.
+- A map is 7 tiles wide and 8 to 20 tiles tall. Row 0 is the top row. Rows count down the screen. Columns count left to right.
 - South means one row down, north one row up, west one column left, east one column right.
 - Why 7 wide: the Fold5 cover screen is 344 dp wide. Seven tiles keep each tile at about 49 dp there, so every build spot and gate socket is a 48 dp touch target (contract section 7.4).
-- Heights: region 1 maps are 8 to 11 rows, so the first maps are small and easy to read. Regions 2 to 8 use 10 to 13 rows. Run maps are 13 rows (14.2).
-- On a 13 row map the bottom row is scenery only: no road, build spot, gate socket, entrance or base. On the Fold5 cover screen the folded wave preview covers part of that row (9.1). Maps of 8 to 12 rows have no such rule.
+- Heights: region 1 maps are 8 to 11 rows, so the first maps are small and easy to read. Regions 2 to 8 use 10 to 13 rows. Regions 9 to 16 use 14 to 20, about one row more each region (EXPANSION2 3.1). Run maps are 13 rows (14.2), and custom maps 8 to 13 (20).
+- On a 13 row map the bottom row is scenery only: no road, build spot, gate socket, entrance or base. On the Fold5 cover screen the folded wave preview covers part of that row (9.1). Maps of 8 to 12 rows have no such rule, and neither do maps of 14 rows or more, which scroll.
+- A map of 14 rows or more scrolls up and down with a finger drag, never sideways, and never to follow a creature. Its cells are the size a 13 row map gets, raised toward 48 dp where the width allows (contract 15.4): at least 48 dp on both Fold5 screens. On a 16:9 phone they may be as small as about 47 dp, a known limit the DM accepted. In portrait the Fold5 cover shows about 12 full rows at once, and the inner screen about 13 in landscape. A level, fresh or resumed, opens with row 0 at the top. The view moves by itself only to keep a tapped cell above an open sheet, as on any map, and once at a level's first start, to show its hint's spot (9.6). A gate goes only onto a socket in view.
+- Level guide for tall maps: a map is built from stretches, each one fork with both its branches, their sockets and the spots that watch them. Every stretch fits within 11 rows, so each decision is on screen at once on the Fold5 cover (EXPANSION2 3.2). On phones that show fewer rows, a stretch may need a short scroll.
 - Every range and speed in this file assumes a 7-wide grid, and all of them are in tiles.
 - The landscape layout shows the same grid. Grid directions never change with the screen.
 
@@ -160,6 +183,8 @@ Rounding:
 | Bridge | A road tile where two roads cross without joining (3.7). |
 | Ice slide | A road tile that walkers cross one way only (3.8). |
 | Hollow stump | A road tile joined to its twin stump by one step (3.9). |
+| Hilltop | A build spot on a rocky knoll. A tower there reaches 0.5 tiles further (3.10). |
+| Stepping stones | A road tile of flat stones across a stream. Walkers cross it at half speed (3.11). |
 | Scenery | Everything else. Nothing happens there. |
 
 ### 3.3 Roads
@@ -186,10 +211,20 @@ Rounding:
 | 6 | 10 to 12 |
 | 7 | 10 to 12 |
 | 8 | 11 to 12 |
+| 9 | 12 to 15 |
+| 10 | 13 to 16 |
+| 11 | 14 to 16 |
+| 12 | 14 to 17 |
+| 13 | 15 to 18 |
+| 14 | 16 to 19 |
+| 15 | 17 to 20 |
+| 16 | 18 to 22 |
+
+- A map holds at most 32 build spots, hilltops included (contract 15.3).
 
 ### 3.5 Map features
 
-From region 5 on, maps hold map features. Each of regions 5 to 8 brings one (12.1, 12.2).
+From region 5 on, maps hold map features. Each of regions 5 to 8 brings one, and region 13 brings stepping stones (12.1, 12.2).
 
 | Feature | Grid characters | Region | What it does |
 |---|---|---|---|
@@ -197,13 +232,17 @@ From region 5 on, maps hold map features. Each of regions 5 to 8 brings one (12.
 | Bridge | `X` | 6 | Two roads cross without joining (3.7). |
 | Ice slide | `^`, `v`, `<`, `>` | 7 | A one-way road (3.8). |
 | Hollow stumps | `P`, `Q` | 8 | Twin stumps join two far roads (3.9). |
+| Stepping stones | `S` | 13 | Walkers cross at half speed (3.11). |
+
+Hilltops (`H`, region 10) are build spots, not a map feature: they change no road. They follow 3.10, and the rules below that speak of features do not count them.
 
 - Every feature is a fixed part of the map, with no timer and no chance, so the same inputs still give the same result.
 - Every feature shows on the map by its shape, never by color alone. The route line always shows where walkers will go (7.5).
 - The shortest open route (7.3) stays the only routing rule. Features change which steps exist, never how a walker picks one.
 - A feature tile is never a gate socket, entrance, base or build spot.
 - Flyers fly over every feature, and a feature never puts a flyer out of reach (8.8).
-- A feature stays in the game after its region. Each region's levels use its own feature. Levels 5 and 6 of regions 6, 7 and 8 may also use one earlier feature, never two, so the last levels mix ideas without a new rule.
+- A feature stays in the game after its region. Each region's levels use its own feature. Levels 5 and 6 of regions 6, 7, 8, 10 and 13 may also use one earlier feature, never two, so the last levels mix ideas without a new rule.
+- Regions 9, 11, 12 and 14 have no feature of their own. Each of their maps uses one earlier feature at most, and 9-1 to 9-3 use none. Maps of regions 15 and 16 may use two earlier kinds, never three, and tiles of different kinds are never next to each other (EXPANSION2 4.6, 4.7).
 - Run maps hold features too (14.2).
 - The grid characters are those of the level files (contract 2.3).
 
@@ -251,13 +290,33 @@ From region 5 on, maps hold map features. Each of regions 5 to 8 brings one (12.
 - Breakers use stump steps like any walker. Targeting counts the stump step as one step, as routing does (8.2).
 - Level guide: on most maps the stump step is the shortcut the gates must close. Each pair lies on some gate placement's shortest route.
 
+### 3.10 Hilltops
+
+- A hilltop (`H`) is a build spot on a rocky knoll. Hilltops first come in region 10, and any map from region 10 on may have them. A hilltop is a build spot in every way: one tower, spot order, spot counts and star rules include it.
+- A tower on a hilltop has 0.5 tiles more on every reach it has: range, so a Snow Fort's or Kite Post's line runs 0.5 tiles further too, ring, boost reach, mend reach, vane reach and a Gatehouse's reach. A Dovecote, whose range is the whole map, gains nothing. Nor does a Gingerbread House: its draw depends on the attacker's reach, not the house's (5.17, 8.9).
+- A hilltop gives no shelter: a tower on one takes tower damage like any other (8.9). A cloaked creature still needs the tower within its cloak reach (6.7).
+- A map has at most 4 hilltops, and at most a quarter of its spots are hilltops.
+- On screen: the knoll stands higher than the spots around it, with a flat top, so it reads by shape. The tower panel's range row includes the hilltop, with the line "On a hilltop: reaches 0.5 tiles further." An empty hilltop's build sheet shows the same line. Range rings include it.
+- Level guide: each hilltop watches a fork or a bend that matters, in the same stretch (3.1). Never put one where only one tower kind can use it well.
+- Run maps: from tier 6 on, some middle segments hold hilltops (14.9, EXPANSION2 11.3).
+
+### 3.11 Stepping stones
+
+- A stepping stone tile (`S`) is a road tile of flat stones across a stream, from region 13 on. Stones come in straight runs of 1 to 3 tiles, all in one row or all in one column. A map has at most 8 stone tiles. A stone tile is never a gate socket, entrance or base, and never next to a tunnel, bridge, ice slide or stump tile.
+- A walker whose center is on a stone tile when its move starts moves at half speed. This multiplies with drums and slows (8.5). Breakers, climbers and bosses cross at half speed too. Flyers fly over.
+- Stones are not a slow. They use no slow slot and show no slow mark, a wake does not end them, a Fox Den does not count them, and a blink ignores them. Attack timers and gate breaking run as usual on stones, so a biter on stones beside a tower bites more often for each tile it crosses (8.9).
+- Routing does not change: a stone tile is one ordinary step (7.3). Routes count steps, not time, so a route over stones can be the shortest and the slowest.
+- Gates, refusal and the route line do not change. Stones read by shape: round flat stones with water around them.
+- Level guide: every stone run lies on some gate placement's shortest route. On each stones map, one sensible placement keeps walkers off the stones and another sends them over.
+- Run maps: from tier 9 on, some middle segments hold stones (14.9, EXPANSION2 11.3).
+
 ## 4. Core loop
 
 ### 4.1 Level flow
 
 1. The level starts in a build phase with the starting gold and lives.
 2. The player starts the next wave. A wave phase begins.
-3. Creatures come down the roads and fly toward the base. Each one that reaches the base costs lives.
+3. Creatures come down the roads and fly toward the base. Each one that reaches the base costs lives, except a Pickpocket, which takes gold (6.7).
 4. When every creature of every started wave is gone, defeated or through, and nothing is left to spawn:
    - If the final wave has started and lives are above 0, the level is won.
    - Otherwise a new build phase begins.
@@ -268,14 +327,14 @@ Clearing the final wave is not enough on its own. After an early call (4.9), an 
 ### 4.2 Build phase
 
 - No time passes. Nothing moves. There is no timer.
-- The player can build, upgrade, sell, change targeting, place, move and remove gates, read the wave preview and tap anything for its numbers.
+- The player can build, upgrade, sell, change targeting, place, move and remove gates, repair towers (8.9), read the wave preview and tap anything for its numbers.
 - It ends only when the player starts the next wave.
 
 ### 4.3 Wave phase
 
 - The game runs in real time at the chosen speed.
 - The player can build, upgrade, sell, change targeting, tap anything for its numbers, and call the next wave early.
-- Gates cannot be touched (7.6).
+- Gates cannot be touched (7.6), and towers cannot be repaired: repairs wait until the wave is over (8.9).
 
 ### 4.4 Lives
 
@@ -283,7 +342,7 @@ Clearing the final wave is not enough on its own. After an early call (4.9), an 
 |---|---|---|
 | Starting lives, campaign and runs | 20 | 40 |
 
-- A creature that reaches the base costs its lives number (6.1). Most cost 1. Bosses cost 20.
+- A creature that reaches the base costs its lives number (6.1). Most cost 1. Bosses cost 20. A Pickpocket costs 0 and takes gold instead (6.7).
 - At 0 lives or fewer, the level or run is lost at once, even in the middle of a wave.
 - Lives never rise above the starting lives. Nothing adds lives in the campaign. In runs, Tea Break does, up to the starting lives (14.5).
 
@@ -296,8 +355,10 @@ Clearing the final wave is not enough on its own. After an early call (4.9), an 
 | Wave clear bonus | Paid when the last creature of a wave is gone, defeated or through. (20 + 5 times the wave number) times strength / 100, rounded half up. Wave 1 at strength 100 pays 25. Wave 10 at strength 150 pays 105. |
 | Early call bonus | 4.9. |
 | Selling | 4.6. |
+| Wishing Well | From region 12 on, a pop in a Well's ring pays its bounty plus the Well's percent of it (5.17). |
 
 - There is no other income in the campaign. Runs add card effects (14.5).
+- From region 9 on, gold also pays for repairs (8.9), and a Pickpocket that gets through takes gold (6.7). Gold never goes below 0.
 - There is no gold cap a player can reach. The sim holds gold at 1,000,000,000, the most a save holds.
 
 ### 4.6 Building, upgrading and selling
@@ -310,8 +371,9 @@ Building:
 
 Upgrading:
 
-- Every tower has three tiers. Tier 1 is the build. Tier 2 is one upgrade.
-- At tier 3 the player picks one of two specializations. The choice is permanent for that tower. Selling the tower is the only way to choose again.
+- Every tower has three tiers in regions 1 to 8, normal runs and the daily. In regions 9 to 16 and the Advanced run it has six, up to the level's top tier (5.16). Tier 1 is the build. Tier 2 is one upgrade.
+- At tier 3 the player picks one of two specializations. The choice is permanent for that tower. Selling the tower is the only way to choose again. Tiers 4 to 6 are three more upgrades on the same path, with no new choice.
+- A knocked out tower cannot be upgraded until it is repaired (8.9).
 - Every upgrade shows its cost and its before and after numbers before the player confirms (9.5).
 - An upgrade changes the tower's numbers at once, even during a wave. What happens to its reload timer is in 5.2.
 
@@ -323,6 +385,7 @@ Selling:
 - A purchase made during a wave phase, even while paused, never refunds in full.
 - Refunds always use the price paid. If a run card changes prices later (Bargain, 14.6), a sale still pays back from what was actually paid.
 - Selling never makes a profit. In runs, Fair Trade raises the 70% to 90% (14.5). No card or rule ever raises it above 100%.
+- A damaged tower sells for its refund less its repair price, never below 0 (8.9).
 
 Examples:
 
@@ -337,7 +400,7 @@ All prices are multiples of 10, so 70% is always a whole number.
 - The player can pause at any moment. The sim freezes at once.
 - While paused the player can build, upgrade, sell, change targeting, tap anything for its numbers and read the wave preview.
 - Calling the next wave works while paused. The wave starts on the same tick, so nothing moves until play resumes.
-- Gates stay locked if the game is paused during a wave.
+- Gates stay locked, and repairs wait, if the game is paused during a wave.
 - Opening the Pause menu also pauses.
 - Leaving the app during a wave pauses it (4.10).
 - Any change of the window's size during a wave pauses the game: folding or unfolding the phone, split screen, or a pop-up window. Bart chose this for folding at hard stop A, and every other size change follows the same rule. The player resumes when ready. In a build phase nothing moves, so a size change there only changes the layout.
@@ -362,15 +425,16 @@ All prices are multiples of 10, so 70% is always a whole number.
 ### 4.10 Leaving and coming back
 
 - Leaving the app saves the game at that exact moment, even mid-wave (Bart, hard stop A). Coming back resumes it paused, on the Pause menu.
-- One game can be saved per mode: one campaign level or Twist, one roguelite run and one daily run. One never ends another. The Continue card resumes the most recent one. The saved level's card, the Roguelite button and the Daily button each resume their own.
+- One game can be saved per mode: one campaign level or Twist, one roguelite run, normal or Advanced (14.10), one daily run and one custom map (20). One never ends another. The Continue card resumes the most recent one. The saved level's card, the Roguelite button, the Daily button and the saved map's card each resume their own.
 - Starting a different campaign level or Twist while one is saved first asks the player. If they confirm, the saved game ends as if it were abandoned from Pause, so nothing is recorded. If they cancel, nothing changes.
 - Starting a new roguelite run while one is saved, or a new daily while a daily is saved, also asks first. If they confirm, the saved run ends as if it were abandoned from Pause: it counts as lost at its current wave (14.7), and it records what any ended run records: its unlock counters (14.6), and for a daily its result for the day's best and the streak (15). So starting over never hides a loss. If they cancel, nothing changes.
+- Starting a custom map while one is saved also asks first. If they confirm, the saved game ends and nothing is recorded (20).
 
 ## 5. Towers
 
 ### 5.1 The ten towers
 
-Regions 1 to 4 bring the first six, in 5.3 to 5.8. Regions 5 to 8 bring one each, in 5.12 to 5.15 (12.1).
+Regions 1 to 4 bring the first six, in 5.3 to 5.8. Regions 5 to 8 bring one each, in 5.12 to 5.15 (12.1). Regions 9 to 16 bring sixteen more, two a region (5.17), and every tower gains tiers 4 to 6 there (5.16).
 
 | Tower | Id | Its one job | Hits | The right answer for | Weak against |
 |---|---|---|---|---|---|
@@ -393,11 +457,12 @@ A flyer that a Moth Lantern has lured low can be hit by every tower, as if it we
 - An attack hits on the tick it fires. Attacks never miss. Projectiles are only drawn. The render may hold a hit's flash or puff until the drawn projectile arrives, but the sim never waits.
 - Every attacking tower has a reload timer. Each tick the timer goes down by the tick length times the tower's rate multiplier (1, or more with a Bakery boost). When the timer is 0 or less and a target is in range, the tower fires and adds its reload time to the timer, keeping any leftover. When the timer is 0 or less and no target is in range, the timer is set to 0 and waits there, so a tower never saves up shots. This keeps every rate exact at any tick length.
 - A tower that was waiting at 0, a new tower too (4.6), still runs its timer down on the tick it fires and keeps that leftover, so its next reload is one tick shorter than a full one. Example: with a reload of 1.0 s, which is 20 ticks of 0.05 s, it fires again 19 ticks later, then every 20.
-- A tower fires at most once a tick. If a shot still leaves the timer below 0, the timer is set to 0. That can only happen when a boost takes more off the timer in one tick than the whole reload time, and no number in this file allows it: the shortest reload is 0.2 s, and the biggest boost takes 0.07 s off in one tick. So a tower never banks shots, and between ticks its timer is always from 0 up to its reload time.
+- A tower fires at most once a tick. If a shot still leaves the timer below 0, the timer is set to 0. That can only happen when a boost takes more off the timer in one tick than the whole reload time, and no number in this file allows it: the shortest reload is 0.15 s (a Quickshot at tiers 4 to 6, 5.16), and the biggest boost takes 0.085 s off in one tick (a tier 6 Grand Oven). So a tower never banks shots, and between ticks its timer is always from 0 up to its reload time.
 - Upgrading keeps the reload timer running, but never above the new reload time. If more is left on the timer than the new reload time, the timer drops to the new reload time. Otherwise it is unchanged. So an upgraded tower never waits longer for its next shot than its new numbers say, and an upgrade never gives a free shot.
 - Example: a tier 2 Pumpkin Catapult has 1.8 s left on its timer. Upgraded to a Jam Pot (reload 1.5 s), its timer drops to 1.5 s. Upgraded to a Prize Pumpkin (reload 2.5 s) instead, it keeps 1.8 s.
 - A run card that changes reload times (Steady Aim, Heavy Pumpkins, Long Fuse) follows the same rule for every tower it changes, at the moment it is taken.
 - The rate shown on screen is the rate multiplier divided by the reload time, to one decimal.
+- A knocked out tower's timer waits until it is repaired (8.9). The beat towers of 5.17 (Tinker's Shed, Cuckoo Clock, Rooster Coop) keep their beat the same way, except that no boost ever speeds it.
 - Damage is always a whole number.
 - A dozing tower (6.2, Yawn) does not fire, and its reload timer does not run down.
 - Bramble pulses, Snow Fort lines and Moth Lantern shots are hits like any other: a bubble blocks one, armor counts unless the tower ignores it, and a fright adds to it (8.3).
@@ -490,7 +555,8 @@ Bakes treats that make the towers around it attack faster. Does not attack. Has 
 | 3 | Spice Kitchen | `spice_kitchen` | 240 | 510 | Attack rate +25% and +2 damage per hit | 1.5 |
 
 - Reach 1.5 covers the eight tiles around the Bakery, diagonals included. It boosts the attacking towers on those tiles.
-- It never boosts Bells, Scarecrows, other Bakeries or itself.
+- It never boosts Bells, Scarecrows, other Bakeries or itself, nor the eight support towers of 5.17. It boosts the eight attacking towers of 5.17 like any other.
+- A knocked out Bakery boosts nothing, and a knocked out tower gets no boost (8.9).
 - Grand Oven: the most speed. Best next to big hitters such as Giant Bows and Prize Pumpkins.
 - Spice Kitchen: the +2 damage counts before armor, so it lets quick small hitters such as Quickshots chew through armor.
 - Boost rules are in 8.6.
@@ -532,7 +598,9 @@ These lines appear on the info card the first time a tower is available, and on 
 | Beacon Lantern | Reaches far and holds flyers low longer. |
 | Lantern Garland | Lures three flyers at once. |
 
-Plurals, for the star 3 line "Build no ..." (10.3): Sling Posts, Pumpkin Catapults, Lullaby Bells, Longbow Lofts, Firework Towers, Bakeries, Bramble Cottages, Scarecrows, Snow Forts, Moth Lanterns.
+Plurals, for the star 3 line "Build no ..." (10.3): Sling Posts, Pumpkin Catapults, Lullaby Bells, Longbow Lofts, Firework Towers, Bakeries, Bramble Cottages, Scarecrows, Snow Forts, Moth Lanterns. From region 9 on: Firefly Jars, Tinker's Sheds, Lighthouses, Gingerbread Houses, Woodpecker Posts, Nettle Huts, Wishing Wells, Cuckoo Clocks, Gatehouses, Dovecotes, Weather Vanes, Kite Posts, Libraries, Fox Dens, Rooster Coops, Treehouses.
+
+The card lines of the sixteen towers of regions 9 to 16 and their paths are in EXPANSION2 6.19.
 
 ### 5.10 Why no tower is best everywhere
 
@@ -594,6 +662,8 @@ What this table shows:
 - The Scarecrow and the Moth Lantern deal no damage worth counting. Like the Bell and the Bakery, the bots judge them on real maps: the Scarecrow's fright is worth more the more towers aim into its ring, and the Lantern is worth what the ground towers under a flight line can add.
 - One watch item: the new numbers make the Bramble region 5's staple. It stood in nearly every three-star build that the searches found on 5-2 to 5-6, often as a Holly Crown where armored walkers come (docs/design/TUNING_R5.md). In region 5 that is the plan: its answers are towers that need no aim. Regions 6 and 7 showed the same share: 98% to 100% of the three-star builds on 8 of their 12 levels. But searches that left the cottage out still found 455 to 1370 three-star builds in 3000 on each of those levels, and on 3 of them the third star caps towers at tier 2, where no Holly Crown can stand. So the share shows a cheap tower that suits roads with bridges and loops, not a tower the player needs, and its numbers stay (docs/design/TUNING_R67.md). From now on the watch item measures need, not share: if a search without the cottage finds fewer than a quarter as many three-star builds as a search with every tower, on two or more levels of one region, the first lever is the Holly Crown's damage, 24 down to 20 to match the Wild Bramble's, and the next is tier 1 damage, 10 down to 8. Runs are measured before either changes.
 
+The towers of regions 9 to 16 have the same kind of tables, in EXPANSION2 6.20, and tiers 4 to 6 of the ten towers above have theirs in PROGRESSION 1.11. Each region's balance pass recomputes them with its new towers.
+
 ### 5.11 Pairs players can discover
 
 These pairings are designed in. They are the moments the brief calls out.
@@ -618,6 +688,8 @@ These pairings are designed in. They are the moments the brief calls out.
 | Moth Lantern and Pumpkin Catapult | A lured flock sinks into the splash. |
 | Moth Lantern and Giant Bow | A lured Moon Moth meets the biggest arrow in the game. |
 | Moth Lantern and Lullaby Bell | A lured flyer counts as a walker for Bells, so any Bell slows it. |
+
+Pairs with the towers of regions 9 to 16 are in EXPANSION2 6.21.
 
 ### 5.12 Bramble Cottage
 
@@ -691,10 +763,87 @@ A tall lantern on a curled post. Its light lures flyers low, where every tower c
 - The Lantern Garland picks up to 3 different flyers: first every flyer in range that is not low, in its mode's order, then, with targets to spare, low flyers in the same order. With fewer flyers in range than targets, the spare targets go unused, as a Triple Bow's do.
 - A lure is part of the hit. A bubble that blocks the hit blocks the lure too: the flyer stays high, and only the bubble pops (8.3).
 - A lure counts at once. Towers that act later in the same tick, in spot order (3.4), can already aim at the lured flyer as if it were a walker.
-- A low flyer still flies its straight line, still ignores roads and gates, and still counts as a flyer for every other rule. But every tower can aim at it and hit it as if it were a walker: Catapult splash, Longbow arrows, Bramble rings and Snow Fort lines reach it, every Bell slows it and every Scarecrow frightens it. Sling Posts and Fireworks hit it as before.
-- Bosses can be lured. The Moon Moth is the one flying boss, and the flyers a boss releases can be lured too.
+- A low flyer still flies its straight line, or the line a Weather Vane bent (5.17), still ignores roads and gates, and still counts as a flyer for every other rule. But every tower can aim at it and hit it as if it were a walker: Catapult splash, Longbow arrows, Bramble rings and Snow Fort lines reach it, every Bell slows it and every Scarecrow frightens it. Sling Posts and Fireworks hit it as before.
+- Bosses can be lured. The Moon Moth and Squallwing are the flying bosses (6.3, 6.7), and the flyers a boss releases can be lured too.
 - Beacon Lantern: reaches far and holds flyers low longer.
 - Lantern Garland: lures three flyers with each shot, for flocks.
+
+### 5.16 Tiers 4 to 6
+
+From region 9 on, every tower climbs three more tiers on the path it picked at tier 3. PROGRESSION 1 has the reasons and the tables.
+
+- Where: every level of regions 9 to 16, up to the level's top tier, and the Advanced run (14.10). Regions 1 to 8, normal runs and the daily keep tier 3 as the top, exactly as before.
+- Every tower has them: the ten towers of 5.1 and the sixteen of 5.17, both paths alike. There is no new choice, and no new name: a tier 5 Quickshot is still a Quickshot, and its panel reads "Tier 5: Quickshot".
+- The top tier of each level is in its level file, 3 when the file does not set one. Region 9 opens one tier at a time, so each new tier comes alone first. A Twist has its level's top tier.
+
+| Levels | Top tier |
+|---|---|
+| 1-1 to 8-6 | 3 |
+| 9-1, 9-2 | 4 |
+| 9-3 to 9-5 | 5 |
+| 9-6 to 16-6 | 6 |
+| Advanced runs | 6 |
+| Custom maps | 3 to 6, as the player sets it (20) |
+
+- Hints mark each step: 9-1 "Tier 3 towers can now go on to tier 4.", 9-3 "Towers can now reach tier 5.", and 9-6 "Towers can now reach tier 6, the top." followed by Rumblefoot's line (EXPANSION2 8.4).
+- Prices: tier 4 costs 1.25 times the path's tier 3 price, tier 5 1.5 times and tier 6 2 times, each rounded to the nearest 10, a 5 rounding up. Both paths of a tower cost the same at each tier. A tier 6 tower costs about 3.3 times a tier 3 tower in all.
+- Growth: an attacking path's main number, the one its card line names, grows to about 1.45, 1.9 and 2.5 times its tier 3 value at tiers 4, 5 and 6. A support path's effect grows to about 1.25, 1.5 and 1.75 times. So damage for each 100 gold falls to about 0.9, 0.8 and 0.75 of tier 3's: building wide is the better buy while spots are free, and going tall wins when they run out.
+- Reach grows at most 0.5 tiles from tier 3 to tier 6, in one step, usually at tier 5. Every path keeps its weakness at every tier. A tier 6 capstone is allowed only when it sharpens the job with a stat that already exists. None of the ten towers of 5.1 has one.
+- Two exceptions, accepted by the DM on 2026-12-03: the Wishing Well's extra gold grows slower than a support's, because gold compounds, and the Tall Vane's reach grows 1.5 tiles, because reach is its whole job (EXPANSION2 6.18).
+- Limits on the data: reloads are multiples of 0.05 s and never below 0.15 s, and only the Quickshot goes below 0.2 s. A Bakery boost is at most 70%. Targets per shot are at most 3, slows at most 75% and frights at most 70%. Cards may still add to these, inside the ceilings of 8.7 and 14.6.
+- Health does not grow with tier: 100 at every tier, except the Gingerbread House (8.9).
+- Third stars and Twists: a third star caps tiers at 1 up to one below the level's top tier, and reads "Upgrade no towers." at 1 or "No tower above tier 4." from 2 to 5 (10.3). A Twist that caps tiers reads "No tower can go above tier 4." (13).
+- On screen: "Upgrade to tier 4", the before and after numbers (9.5), then "Upgrade for 250". At the level's top tier of 6, or of 3 in regions 1 to 8: "Fully upgraded." At a top tier of 4 or 5: "At the tier cap. This level stops towers at tier 4." Tiers 4, 5 and 6 show one, two or three red pennants under the tower's steps, so each reads by shape (docs/art/EXPANSION2_LOOK.md).
+- The numbers: PROGRESSION 1.3 and 1.10 for the ten towers of 5.1, and EXPANSION2 6.18 for the sixteen of 5.17. Those of the sixteen are starting targets: each region's balance pass sets the exact numbers of its towers.
+
+### 5.17 The sixteen towers of regions 9 to 16
+
+Regions 9 to 16 bring two towers each. EXPANSION2 6.1 to 6.16 give each one's tiers 1 to 3 in the format of 5.3, with its ids, its rules and the reasons. EXPANSION2 6.17 has the rules for all sixteen, 6.18 tiers 4 to 6, 6.19 the card lines, 6.20 why none is best everywhere and 6.21 the pairs. All of it is part of this file.
+
+| Tower | Id | Region | Price | Its one job | Hits |
+|---|---|---|---|---|---|
+| Firefly Jar | `firefly_jar` | 9 | 120 | Its hit jumps from creature to creature | Walkers and flyers |
+| Tinker's Shed | `tinkers_shed` | 9 | 100 | Mends damaged towers during waves | Nothing |
+| Lighthouse | `lighthouse` | 10 | 150 | Hits harder each time it hits the same creature | Walkers and flyers |
+| Gingerbread House | `gingerbread_house` | 10 | 90 | Draws attacks that pick one tower | Nothing |
+| Woodpecker Post | `woodpecker_post` | 11 | 110 | Every hit takes armor away for good | Walkers |
+| Nettle Hut | `nettle_hut` | 11 | 120 | Stings that hurt a walker over 3 s | Walkers |
+| Wishing Well | `wishing_well` | 12 | 100 | Pops in its ring pay more gold | Nothing |
+| Cuckoo Clock | `cuckoo_clock` | 12 | 110 | Holds walkers in place on a beat | Nothing |
+| Gatehouse | `gatehouse` | 13 | 100 | Gates near it are hard to break and cannot be climbed | Nothing |
+| Dovecote | `dovecote` | 13 | 140 | Reaches the whole map | Walkers and flyers |
+| Weather Vane | `weather_vane` | 14 | 100 | Bends the flight of flyers that pass near it | Nothing |
+| Kite Post | `kite_post` | 14 | 120 | Hits every flyer in a straight line | Flyers |
+| Library | `library` | 15 | 110 | Creatures in its ring cannot hurt towers | Nothing |
+| Fox Den | `fox_den` | 15 | 130 | Hits three times as hard on slowed, held or frightened walkers | Walkers (Leaping Fox: flyers too) |
+| Rooster Coop | `rooster_coop` | 16 | 150 | Sends the walker with the most health in its ring home | Nothing |
+| Treehouse | `treehouse` | 16 | 140 | Grows stronger after each wave it ends at full health | Walkers and flyers |
+
+The price is tier 1's. Rules for all sixteen:
+
+- Attacking towers: the Firefly Jar, Lighthouse, Woodpecker Post, Nettle Hut, Dovecote, Kite Post, Fox Den and Treehouse. Reload timers, Bakery boosts, run perks, targeting modes and the tick order work as for the others (5.2, 8).
+- Support towers: the Tinker's Shed, Gingerbread House, Wishing Well, Cuckoo Clock, Gatehouse, Weather Vane, Library and Rooster Coop. They have no targeting, a Bakery never boosts them, and they never doze.
+- Beat towers (the Tinker's Shed, Cuckoo Clock and Rooster Coop) act each time their timer runs out. With nothing in reach to act on, the timer waits at 0, as the Bramble Cottage's does.
+- Every new hit is a hit: chain jumps, Kite lines, Dovecote doves and thorns. A bubble blocks one, armor counts, a fright adds, and a cap comes last (8.3). Sting ticks are the one exception: no bubble blocks them, and they never pop one.
+- Each tower, in one line. The exact rules are in EXPANSION2 6.1 to 6.16, as contract 15.22 builds them.
+  - Firefly Jar: after the hit on its target, the spark jumps to the nearest creature within jump reach of the one just hit, not yet hit by this shot, up to its number of jumps. Each jump is a full hit. Jumps reach hidden and cloaked creatures, never slippery ones.
+  - Tinker's Shed: each beat, it mends the most hurt working tower in its reach, by health as a share of max (Patch Crew: every damaged one). Never itself, and never a knocked out tower. It works only while a wave runs.
+  - Lighthouse: each hit on the same creature adds its build up, to its most; a hit on another creature starts again at 0 (Sweeping Lamp: the build up carries on to the next creature, and fades after 2.0 s with no hit). A knock-out resets it.
+  - Gingerbread House: decoys and thorns (8.9).
+  - Woodpecker Post: each hit that no bubble blocks takes armor away for good, never below 0. It aims at creatures with armor first.
+  - Nettle Hut: each hit that no bubble blocks leaves a sting that ticks every 0.5 s for its length. One sting a creature: a stronger one replaces it, an equal one keeps the longer time. It aims at creatures with no sting first. A Bakery's damage bonus adds to the hit, not the ticks.
+  - Wishing Well: a pop in its ring pays the bounty plus the Well's percent of it, rounded down. The best Well counts. Only pops pay.
+  - Cuckoo Clock: each beat, every creature of its kind in its ring is held for its hold time, a boss for half. A held creature does not move, and its attack timer and gate breaking stop. After a hold it cannot be held again for 2.0 s. A hold is not a slow: a wake does not end it.
+  - Gatehouse: a closed gate whose socket is within its reach is sturdy. Breaking it takes the Gatehouse's number of times longer, and a climber must break it instead of climbing. The best Gatehouse counts. If it is knocked out or sold mid-break, the usual rate returns at once and the progress so far stays (7.7).
+  - Dovecote: its range is the whole map. It has no range ring, and its panel says "Whole map".
+  - Weather Vane: when a flyer appears, if its straight line passes within a working vane's reach, the line becomes two legs: to the vane's center, then to the base. The first vane along the line bends it, a tie to spot order, and only one vane bends each flyer. The line is fixed for the flyer's life. Whirling Vane: the flyer hovers at the vane for its hover time, a boss for half, and hovering counts as held.
+  - Kite Post: the Snow Fort's line (5.14), for flyers. Every flyer whose center is within half the line width of the segment from the post through its target, out to its range, is hit.
+  - Library: every creature of its kind in its ring is hushed, and the hush lingers 1.0 s. A hushed creature's attacks and bursts are lost. Nothing else changes: it still moves, breaks gates, heals and summons. Bosses are hushed too.
+  - Fox Den: against a creature that is slowed, held, hovering or frightened, its hit is three times as hard, before armor. It aims at such creatures first. Stones are not a slow, and a hush is not a hold.
+  - Rooster Coop: each beat, the walker with the most health left in its ring goes home (Dawn Chorus: the two with the most). Going home, it leaves the map at once, with no bounty, no lives, and no burst, release or split. Never a boss, and never one out of reach or napping. Hidden, cloaked and slippery walkers can go home: crowing is not a hit.
+  - Treehouse: when a wave is cleared, its growth rises by its step, up to its most, and its damage is its tier's damage times (100 + growth) / 100, rounded half up. On a level with tower damage it grows only at full health. An upgrade keeps the growth, and a knock-out or a sale loses it.
+- Every tower has 100 health, except the Gingerbread House (8.9). The Gingerbread House and the Tinker's Shed are offered only on levels with tower damage, and the Gatehouse only on levels whose waves bring breakers or climbers (EXPANSION2 8.2).
+- Prices are multiples of 10. Refunds, upgrades and the before and after numbers follow 4.6 and 9.5.
 
 ## 6. Creatures
 
@@ -724,7 +873,7 @@ Numbers at strength 100. Health, heal and regrow amounts, and bounty scale with 
 | Blinker | `blinker` | 60 | 0 | 0.9 | Walks | 1 | 9 | Every 3.0 s, it blinks 2 tiles ahead (6.2). |
 | Hootling | `hootling` | 80 | 1 | 0.9 | Walks | 1 | 11 | No creature within 1.5 tiles of it can be slowed (6.2). |
 
-That is 18 creature types, plus the Puff that only a Puffball makes, plus one boss per region (6.3). The last eight come in regions 5 to 8, two a region (12.2). All eight walk: flyers keep coming in every region, as Flitters, Dusk Moths and boss releases, so gates are never a complete answer.
+That is 18 creature types, plus the Puff that only a Puffball makes, plus one boss per region (6.3). The last eight come in regions 5 to 8, two a region (12.2). All eight walk: flyers keep coming in every region, as Flitters, Dusk Moths and boss releases, so gates are never a complete answer. Regions 9 to 16 bring 14 more creatures and 8 more bosses (6.7).
 
 ### 6.2 Special rules
 
@@ -745,10 +894,10 @@ Splits (Puffball):
 
 Releases (Puffs and boss batches):
 
-- A release is a Puffball's 3 Puffs, or one batch of creatures from a boss: Grumblesack's 2 Scamps, the Moon Moth's 3 Flitters, Old Tusk's 4 Dusk Moths, Burrowbelly's 2 Mistwisps or Glimmertoad's 6 Flitters (6.3).
+- A release is a Puffball's 3 Puffs, or one batch of creatures from a boss: Grumblesack's 2 Scamps, the Moon Moth's 3 Flitters, Old Tusk's 4 Dusk Moths, Burrowbelly's 2 Mistwisps or Glimmertoad's 6 Flitters (6.3), and from region 9 on Rumblefoot's 4 Gnawlers, Squallwing's 4 Droppers or Old Midnight's 2 Fluffles (6.7).
 - Every creature in a release appears at the spot where the release began: where the Puffball fell, or where the boss stood when that batch began. The later ones appear at that same spot, even though the boss has moved on.
 - A release that has begun always finishes, even if the boss is defeated or gets through in the meantime.
-- A released walker first finishes the step its releaser was on, then takes the shortest open route from there (7.3). A released flyer flies straight from that spot to the base.
+- A released walker first finishes the step its releaser was on, then takes the shortest open route from there (7.3). A released flyer flies straight from that spot to the base, and a Weather Vane may bend its line as it appears (5.17).
 - A release that begins in a tunnel or during a stump step follows 3.6 and 3.9.
 - Released creatures belong to their releaser's wave and use its strength (6.4).
 
@@ -821,7 +970,7 @@ Wake (Hootling, Glimmertoad):
 
 ### 6.3 Bosses
 
-A boss always comes in the final wave of its level or run. A boss that reaches the base costs 20 lives, which loses any Normal game. That holds in runs too: lives never rise above the starting lives (4.4), so on Normal a run's boss must be beaten. On Relaxed, a player with more than 20 lives left survives it and can still win the level or run. That is intended: Relaxed exists so a player who is stuck can move on, and such a win earns star 1 only. Bosses can be slowed, with one exception: Glimmertoad, which no slow reaches (6.2, Wake). Its card says so. The Moon Moth is a flyer, so the flyer rule decides (6.5): a Night Bell slows it, in runs so does any Lullaby Bell with the Frost Chime card (14.6), and once a Moth Lantern lures it low, every Bell does (5.15).
+A boss always comes in the final wave of its level or run. A boss that reaches the base costs 20 lives, which loses any Normal game. That holds in runs too: lives never rise above the starting lives (4.4), so on Normal a run's boss must be beaten. On Relaxed, a player with more than 20 lives left survives it and can still win the level or run. That is intended: Relaxed exists so a player who is stuck can move on, and such a win earns star 1 only. Bosses can be slowed, with one exception: Glimmertoad, which no slow reaches (6.2, Wake). Its card says so. The eight bosses of regions 9 to 16 are in 6.7. The Moon Moth is a flyer, so the flyer rule decides (6.5), as it does for Squallwing: a Night Bell slows it, in runs so does any Lullaby Bell with the Frost Chime card (14.6), and once a Moth Lantern lures it low, every Bell does (5.15).
 
 | Boss | Id | Region | Health | Armor | Speed | Moves | Lives lost | Bounty | Special |
 |---|---|---|---|---|---|---|---|---|---|
@@ -851,7 +1000,7 @@ Exact boss rules:
 
 - Every wave has a strength, a whole percent. 100 means the numbers in 6.1 and 6.3.
 - Strength scales health, heal and regrow amounts, bounties, the wave clear bonus and risk card rewards. Each is the base number times strength / 100, rounded half up, at least 1.
-- Strength never changes armor, speed, tower damage or lives lost.
+- Strength never changes armor, speed, lives lost or the damage towers deal. From region 9 on, it never changes lends, drums, tower health or the damage creatures deal to towers either (8.9). It does scale a Pickpocket's take (6.7).
 - Campaign: each level has a strength (12.3). By default every wave in the level uses it. The level designer may give single waves their own strength.
 - Runs: waves 1 to 17 have strength 100 + 10 times (w minus 1). Wave 18, the boss wave, has the strength its boss pack sets (14.1, 14.3).
 - Puffs and boss summons use the strength of their wave.
@@ -864,10 +1013,11 @@ Example: a Shellback at strength 150 has 135 health, armor 4, speed 0.7, and pay
 - A flyer appears at its entrance and flies in a straight line to the center of the base at its speed. A flyer released by a boss starts from the spot where its release began (6.2).
 - Flyers ignore roads, gates and gate sockets. They never open or break a gate.
 - Only the Sling Post, the Firework Tower and the Moth Lantern, at every tier, can hit flyers. The Pumpkin Catapult, Longbow Loft, Bramble Cottage and Snow Fort cannot, until a Moth Lantern lures a flyer low: then every tower can hit it as if it were a walker (5.15).
+- From region 9 on, the Firefly Jar, Lighthouse, Dovecote, Kite Post and Treehouse hit flyers too, and so does the Fox Den's Leaping Fox path. The Woodpecker Post, Nettle Hut and the other Fox Dens do not. The Town Clock holds flyers, the Rooftop Library hushes them, and the Weather Vane bends their line (5.17).
 - Bells slow flyers only as a Night Bell, in runs with the Frost Chime card (14.6), or once a flyer is lured low. A Bell that slows flyers slows every flyer in its ring, bosses included. Scarecrows frighten flyers only as a Crow Keeper, or once a flyer is lured low (5.13).
 - A flyer that reaches the base costs lives like a walker.
-- Flyers appear from level 1-5 on, so gates are never a complete answer.
-- When the next wave has flyers, the map shows their straight line during the build phase (7.5).
+- Flyers appear from level 1-5 on, so gates are never a complete answer. Regions 9 to 16 add the Dropper, the Dartling and Squallwing (6.7).
+- When the next wave has flyers, the map shows their straight line during the build phase, bent where a Weather Vane would bend it (7.5).
 
 ### 6.6 One-line creature cards
 
@@ -902,6 +1052,56 @@ Example: a Shellback at strength 150 has 135 health, armor 4, speed 0.7, and pay
 | Glimmertoad | Hops ahead every 6 seconds. Can't be slowed. At half health, 6 Flitters fly out. |
 
 - Player-facing text says "pop" for a defeated creature, never "puff", because the Puff is a creature. That covers card lines, hints, messages, and Twist and card text.
+- The card lines of the creatures and bosses of regions 9 to 16 are in EXPANSION2 7.6.
+
+### 6.7 Creatures and bosses of regions 9 to 16
+
+Regions 9 to 16 bring 14 creatures and 8 bosses. EXPANSION2 7.1 and 7.3 give their numbers in the format of 6.1 and 6.3, with their ids. EXPANSION2 7.2 and 7.3 give their exact rules, 7.4 their statuses, 7.6 their card lines and 7.7 what each counters and rewards. All of it is part of this file. Strength scales their health, bounty and the Pickpocket's take. Armor, speed, lives, lends, drums and the damage they deal to towers never scale (6.4).
+
+| Creature | Id | Region | Moves | What it does |
+|---|---|---|---|---|
+| Gnawler | `gnawler` | 9 | Walks | Bites the nearest tower within 1.5: 5 every 2.0 s (8.9). |
+| Lobber | `lobber` | 10 | Walks | Throws at the nearest tower within 2.5: 8 every 3.0 s. |
+| Leafcloak | `leafcloak` | 10 | Walks | Cloaked: only towers within 2.0 can aim at it. |
+| Potlid | `potlid` | 11 | Walks | Lends 3 armor to other creatures within 1.5. |
+| Wobbler | `wobbler` | 11 | Walks | No hit takes more than 5% of its max health. |
+| Popthorn | `popthorn` | 12 | Walks | When popped, every tower within 1.5 takes 15. |
+| Drumkin | `drumkin` | 12 | Walks | Other creatures within 1.5 move 30% faster. |
+| Pickpocket | `pickpocket` | 12 | Walks | Costs no lives. Getting through, it takes 20 gold. |
+| Stiltwalker | `stiltwalker` | 13 | Walks | Climbs over closed gates on the gateless route. |
+| Dropper | `dropper` | 14 | Flies | Drops on the nearest tower within 1.5: 8 every 2.0 s. |
+| Dartling | `dartling` | 14 | Flies | Speed 2.0, the fastest creature in the game. |
+| Goldnose | `goldnose` | 15 | Walks | Bites the most costly tower within 2.0: 10 every 2.0 s. |
+| Slippet | `slippet` | 15 | Walks | Slippery: only aimed hits touch it. |
+| Fluffle | `fluffle` | 16 | Walks | After 3.0 s with no damage, back to full health. |
+
+| Boss | Id | Region | Moves | What it does |
+|---|---|---|---|---|
+| Rumblefoot | `rumblefoot` | 9 | Walks | Stomps towers within 1.5 every 5.0 s for 20. At half health, 4 Gnawlers come out. |
+| Cragback | `cragback` | 10 | Walks | Throws 25 at the nearest tower within 3.0 every 4.0 s. Cloaked beyond 2.5. |
+| Kettlehump | `kettlehump` | 11 | Walks | Lends 4 armor within 2.0. No hit takes more than 2% of its max health. |
+| Boomtum | `boomtum` | 12 | Walks | Drums creatures within 3.0. When popped, towers within 2.0 take 40. |
+| Highstep | `highstep` | 13 | Walks | Climbs closed gates and breaks each one behind it. |
+| Squallwing | `squallwing` | 14 | Flies | Drops on towers within 1.5 every 5.0 s for 20. At half health, 4 Droppers fly out. |
+| Grabblepaws | `grabblepaws` | 15 | Walks | Grabs the most costly tower within 2.5 every 3.0 s for 30. Slippery. |
+| Old Midnight | `old_midnight` | 16 | Walks | Stomps towers within 2.0 every 6.0 s for 25. Cloaks itself out of reach. Calls Fluffles. |
+
+Rules:
+
+- **Tower attacks and bursts:** 8.9.
+- **Cloak** (Leafcloak, Cragback): only a tower whose center is within 2.0 tiles of the creature's center, 2.5 for Cragback, can aim at it. A hilltop does not change this. Splash, pulses, lines, jumps, stings and rings reach it as usual. Cloaking is worked out with hiding, at the start of the towers step.
+- **Lend** (Potlid, Kettlehump): every other creature, walker or flyer, whose center is within 1.5 tiles of a Potlid's center has 3 more armor. Kettlehump lends 4 within 2.0. The best lend counts. Two Potlids lend to each other, and none lends to itself. A creature's armor is its own, plus the best lend, less its pecks (5.17), never below 0. A lender out of reach still lends, and a napping one lends nothing.
+- **Cap** (Wobbler, Kettlehump): after armor, fright and the Fox Den's pounce, no hit, sting tick or thorns takes more than 5% of its max health, 2% for Kettlehump, rounded half up, at least 1. Example: at strength 380 a Wobbler has 760 health, so no hit takes more than 38.
+- **Drum** (Drumkin, Boomtum): every other creature within 1.5 tiles of a Drumkin's center moves 30% faster, within 3.0 for Boomtum. The best drum counts, two Drumkins drum each other, and bosses can be drummed. A napping drummer drums nothing. Drums change speed only, never attack timers or gate breaking.
+- **Steal** (Pickpocket): it costs no lives. When it reaches the base it is removed and takes 20 gold times strength / 100, rounded half up, or all the gold held if that is less. The second star and "no lives lost" do not count it. The score counts the gold it takes (10.7).
+- **Climb** (Stiltwalker, Highstep): a climber walks the Gatecrasher's route, as if no gates were placed, with the same tie break (7.7). When its next tile holds a closed gate that is not sturdy, it walks over it at its usual speed, and the gate stays closed for everyone else. A Stiltwalker never breaks such a gate. Highstep breaks each gate it climbs as it walks on from the gate tile's center (7.6), so the walkers behind it can follow. A sturdy gate (5.17) cannot be climbed: a climber stops and breaks it as a Gatecrasher does, in 4.0 s for a Stiltwalker and 2.0 s for Highstep, times the Gatehouse's number. A climber breaking a gate that stops being sturdy stops breaking and climbs it.
+- **Slippery** (Slippet, Grabblepaws): only the hit on a tower's own target touches it. A splash's other victims, pulses, the rest of a line, jumps, sting ticks and thorns skip it, and an aimed hit leaves it no sting. Rings still work: Bells slow it, Scarecrows frighten it, clocks hold it, Libraries hush it, and a Rooster Coop can send a Slippet home.
+- **Fluff** (Fluffle): when 3.0 s pass with no damage, its health goes back to its max. The count starts when it appears, and any damage of 1 or more starts it again, sting ticks included. A bubble pop is not damage. Out of reach or napping it takes no damage, so the count runs.
+- **Releases and summons:** Rumblefoot's 4 Gnawlers and Squallwing's 4 Droppers come out at its spot, 0.3 s apart from the next tick, the first time its health falls to 50% or below, even if the same hit defeats it. A release, as Old Tusk's. Old Midnight's 2 Fluffles come every 8.0 s from 8.0 s after it appears, 0.3 s apart. A summon, as Grumblesack's.
+- **Old Midnight's cloak:** 8.0 s after it appears, and every 10.0 s after that, it wraps itself in night for 2.0 s and is out of reach (8.8), as Burrowbelly digs. It is a dig, so it runs with the digs in the timers step (8.1). It stomps neither while cloaked nor while hushed. While cloaked it is drawn as a dark night cloud with two pale eyes.
+- **Bosses:** each reaches the base for 20 lives (6.3). Bosses can be slowed, hushed and frightened. They can be held, and made to hover, for half the usual time. They are never sent home.
+- Each creature first comes alone, with its info card, as everywhere (9.2, 12.2). Starting boss wave strengths are in EXPANSION2 7.3, and the level designer tunes them with the bots.
+- Level guides: at most 80 creatures a wave on maps of 16 rows or fewer, and 100 on taller maps, counting splits. At most 6 Potlids, 6 Drumkins and 6 Leafcloaks a wave (EXPANSION2 7.8).
 
 ## 7. Gates and routes
 
@@ -922,7 +1122,7 @@ Example: a Shellback at strength 150 has 135 health, armor 4, speed 0.7, and pay
 
 Walkers always take the shortest open route to the base. Exactly:
 
-1. Road tiles are nodes. A bridge tile is two nodes: its north-south road and its east-west road (3.7). A walker on a bridge tile is on the node of the road it came in on.
+1. Road tiles are nodes, stepping stones included (3.11). A bridge tile is two nodes: its north-south road and its east-west road (3.7). A walker on a bridge tile is on the node of the road it came in on.
 2. A step joins two neighbor nodes, north, south, east or west. On a bridge, the north-south node joins only its north and south neighbors, and the east-west node only its east and west neighbors.
 3. An ice slide tile has one way out: the way its arrow points. No step goes onto an ice slide tile against its arrow, that is, from the tile its arrow points to (3.8).
 4. Twin hollow stumps are joined by one more step, both ways (3.9).
@@ -931,7 +1131,7 @@ Walkers always take the shortest open route to the base. Exactly:
 7. A walker decides only at tile centers. Between centers it keeps going to the node it picked.
 8. A walker's first step is from its entrance tile center.
 
-On maps with no map feature, every road tile is one node and every step joins two neighbor tiles, so these rules give the same routes as before the features. Gatecrashers and Old Tusk walk the same steps as if no gates were placed (7.7). A placement is refused when any entrance would have no open route (7.4). Gates never close during a wave, so a walker always keeps a route.
+On maps with no map feature, every road tile is one node and every step joins two neighbor tiles, so these rules give the same routes as before the features. Gatecrashers, Old Tusk and the climbers (Stiltwalker, Highstep) walk the same steps as if no gates were placed (7.7, 6.7). A placement is refused when any entrance would have no open route (7.4). Gates never close during a wave, so a walker always keeps a route.
 
 Players never need the tie break or these points in words. The route line (7.5) always shows the result.
 
@@ -945,7 +1145,8 @@ Players never need the tie break or these points in words. The route line (7.5) 
 - During every build phase, the map shows a solid route line from each entrance to the base. It follows exactly the route a walker appearing there would take (7.3).
 - While the player drags a gate over a socket, the lines show the result as if the gate were dropped there. Over a socket that would be refused, the crossed-out gate icon shows instead.
 - If the next wave has a Gatecrasher or Old Tusk, its route shows as a dashed line, with a crack icon on each closed gate it would break.
-- If the next wave has flyers, a dotted straight line runs from each entrance they use to the base.
+- From region 13 on, a wave with climbers shows the dashed line too, with a climb icon, an arched arrow hopping over the gate, on each closed gate a climber would climb, and a crack icon on each gate a climber would break: a sturdy gate, or any gate Highstep crosses. A gate that a climber and a breaker both reach shows the crack. A sturdy gate shows square stone pillars at the foot of its posts in every phase (5.17).
+- If the next wave has flyers, a dotted straight line runs from each entrance they use to the base. From region 14 on, a line that a Weather Vane would bend shows only bent, through the vane's center, with a small dotted ring at the bend when the vane makes flyers hover (5.17).
 - "The next wave" is the wave as it will really come, with the level's Twist and any waiting risk card. With Gateless Night waiting, the lines show every gate open (14.5).
 - Map features (3.5): a line runs under a tunnel's mound, into one mouth and out of the other. At a bridge it goes over the deck or under it, and under the deck it is cut by the bridge, so over and under read by shape. A route may cross itself at a bridge. On an ice slide the line's arrows agree with the slide's chevrons. At a hollow stump the line runs into the stump and starts again at its twin.
 - The lines are hidden during wave phases. The creatures show the way.
@@ -953,7 +1154,7 @@ Players never need the tie break or these points in words. The route line (7.5) 
 ### 7.6 Locked during waves, and broken gates
 
 - From the moment a wave starts until the next build phase begins, gates cannot be placed, moved or removed, even while paused. Tapping a gate then says "Gates are locked until the wave is over."
-- A gate broken by a Gatecrasher or Old Tusk is open to every walker until the next build phase begins. Then it mends by itself, closed, on the same socket.
+- A gate broken by a Gatecrasher, Old Tusk or a climber (6.7) is open to every walker until the next build phase begins. Then it mends by itself, closed, on the same socket.
 - In runs, the Iron Gate card locks placed gates for good each time a wave starts (14.6), and Gateless Night opens every gate from the start of its wave until the next build phase (14.5).
 
 ### 7.7 The Gatecrasher
@@ -966,13 +1167,16 @@ The same rules apply to Old Tusk, with 2.0 s instead of 4.0 s.
 - When the time is up, the gate is broken (7.6). The Gatecrasher walks on. If its route meets another closed gate, it breaks that one too.
 - If it is defeated while breaking, the gate stays closed and the breaking is lost.
 - Each Gatecrasher keeps its own timer. Two at one gate do not add up. The gate breaks when the first timer runs out.
+- A sturdy gate, one within a working Gatehouse's reach (5.17), takes the Gatehouse's number of times longer to break: at 2 times, a Gatecrasher's 4.0 s becomes 8.0 s, and slows still count. If the Gatehouse is knocked out or sold mid-break, the usual rate comes back at once and the progress so far stays.
+- A held creature's breaking stops while it is held (5.17). A hush never stops breaking. Drums and stones never speed it.
+- Climbers that meet a sturdy gate break it by these rules (6.7).
 
 ### 7.8 Walkers changing route during a wave
 
 - Gates never close during a wave. They can only break open.
 - When a gate breaks, distances are worked out again at once.
-- Every walker except Gatecrashers and Old Tusk uses the new distances from its next tile center. A walker may turn back if the new shortest route lies behind it, along the steps of 7.3 only, so never against an ice slide's arrow.
-- Gatecrashers and Old Tusk keep their own route, which never depends on gates.
+- Every walker except Gatecrashers, Old Tusk and climbers uses the new distances from its next tile center. A walker may turn back if the new shortest route lies behind it, along the steps of 7.3 only, so never against an ice slide's arrow.
+- Gatecrashers, Old Tusk and climbers keep their own route, which never depends on gates.
 
 ## 8. How combat resolves
 
@@ -980,19 +1184,19 @@ The same rules apply to Old Tusk, with 2.0 s instead of 4.0 s.
 
 The sim runs on a fixed timestep (docs/ARCHITECTURE.md). Each tick runs these steps in this order:
 
-1. Spawns. Creatures due this tick appear, in the order of their groups in the wave data, then Puffs and boss summons that are due. Every creature gets the next spawn number when it appears. Burrowbelly's Mistwisps come as summons, and Glimmertoad's Flitters as a release (6.3).
-2. Timers. Bubbles that are due come back. Slow timers run down and expire. Menders that are due heal. Breaking timers of Gatecrashers and Old Tusk run down, and a gate whose timer runs out breaks now; distances are worked out again. Then, in this order (6.2, 6.3): Mossbuds that are due regrow; naps that end (the creature wakes); digging that starts or ends; doze timers run down, then yawns that are due give new dozes; lure and fright timers run down. Last, wake: every creature in a Hootling's or Glimmertoad's reach is awake for this tick, and its slow ends.
-3. Rings. Every creature of the right kind in a Bell's ring gets that Bell's slow (8.5), except an awake creature. Every creature of the right kind in a Scarecrow's ring gets its fright (5.13).
-4. Movement. Creatures move, in id order. A creature whose blink or hop is due blinks first, then walks its usual step for the tick (6.2). Stump steps (3.9) and growth at tile centers (6.2) happen as it walks. A creature that reaches the base is removed and costs its lives. If lives are 0 or less, the game is lost at once.
-5. Towers. Hidden creatures are worked out first (6.2, Mist). Attacking towers act in spot order, row by row from the top (3.4). A dozing tower skips its turn. Each other tower runs down its reload timer, picks targets, dazzle included (6.2), fires, and its hits land at once (8.3, 8.4). Pulses, lines and lures land at once too, and a lure already counts for the towers that act after it (5.15). A creature at 0 health or less is down: it cannot be targeted or hit again this tick.
-6. Defeats and boss events. Every creature that is down is defeated, except a Sleepyhead or Old Hayrick that is down for the first time: its health is set to its wake value and its nap starts (6.2). Bounties are paid. Puffballs queue their Puffs, and the first appears on the next tick. Boss health events happen: Ironshell's speed rises from the next tick, and Old Tusk's moths and Glimmertoad's Flitters appear on the next tick.
-7. Wave checks. A wave runs from the moment it starts until it is cleared. A running wave with nothing left on the map and nothing left to spawn is cleared and pays its clear bonus. A napping or out of reach creature is on the map, so it keeps its wave running (8.8). Then, if no wave is still running, one of two things happens: if every wave has started and lives are above 0, the game is won (4.1); if not, the build phase begins. While any wave is still running, neither happens, even if the final wave is already cleared.
+1. Spawns. Creatures due this tick appear, in the order of their groups in the wave data, then Puffs and boss summons that are due. Every creature gets the next spawn number when it appears. Burrowbelly's Mistwisps come as summons, and Glimmertoad's Flitters as a release (6.3). From region 9 on, Rumblefoot's Gnawlers and Squallwing's Droppers come as releases and Old Midnight's Fluffles as summons (6.7). A flyer's line, with any bend and hover from a Weather Vane, is fixed as it appears (5.17).
+2. Timers. Bubbles that are due come back. Slow timers run down and expire. Menders that are due heal. Breaking timers of Gatecrashers, Old Tusk and climbers run down, and a gate whose timer runs out breaks now; distances are worked out again. A held creature's breaking timer stops, and a sturdy gate's runs slower (7.7). Then, in this order (6.2, 6.3): Mossbuds that are due regrow; naps that end (the creature wakes); digging that starts or ends, Old Midnight's cloak included (6.7); doze timers run down, and so does a Sweeping Lamp's keep time (5.17), then yawns that are due give new dozes; lure and fright timers run down. Then wake: every creature in a Hootling's or Glimmertoad's reach is awake for this tick, and its slow ends. From region 9 on, after the wake, in this order (6.7, 5.17, 8.9): lends and drums are worked out; hold, rest, hush and hover timers run down; Fluffles that have gone 3.0 s without damage go back to full health; and last, each creature that attacks towers, in id order, runs down its attack timer, and a due attack lands. A tower at 0 health is knocked out at once.
+3. Rings. Every creature of the right kind in a Bell's ring gets that Bell's slow (8.5), except an awake creature. Every creature of the right kind in a Scarecrow's ring gets its fright (5.13). Then Libraries hush, Cuckoo Clocks hold, Tinker's Sheds mend and Rooster Coops crow, each kind in spot order (5.17). A creature sent home leaves at once.
+4. Movement. Creatures move, in id order. Held and hovering creatures stay put. A creature whose blink or hop is due blinks first, then walks its usual step for the tick (6.2), at the speed of 8.5, drums and stones included. Climbers walk over closed gates that are not sturdy, and a gate Highstep walks on from breaks at once (6.7). Flyers fly their legs, and a hover starts when a flyer reaches its vane (5.17). Stump steps (3.9) and growth at tile centers (6.2) happen as it walks. A creature that reaches the base is removed and costs its lives. If lives are 0 or less, the game is lost at once.
+5. Towers. First, in creature id order, sting ticks that are due land, then thorns owed to Candy Cane Fences (5.17, 8.9). Then hidden and cloaked creatures are worked out (6.2, Mist; 6.7). Attacking towers act in spot order, row by row from the top (3.4). A dozing or knocked out tower skips its turn. Each other tower runs down its reload timer, picks targets, dazzle included (6.2), fires, and its hits land at once (8.3, 8.4). Pulses, lines and lures land at once too, and a lure already counts for the towers that act after it (5.15). A creature at 0 health or less is down: it cannot be targeted or hit again this tick.
+6. Defeats and boss events. Every creature that is down is defeated, except a Sleepyhead or Old Hayrick that is down for the first time: its health is set to its wake value and its nap starts (6.2). Bounties are paid, with any Wishing Well's extra gold (5.17), then bursts land on towers (8.9). Puffballs queue their Puffs, and the first appears on the next tick. Boss health events happen: Ironshell's speed rises from the next tick, and Old Tusk's moths, Glimmertoad's Flitters, Rumblefoot's Gnawlers and Squallwing's Droppers appear on the next tick.
+7. Wave checks. A wave runs from the moment it starts until it is cleared. A running wave with nothing left on the map and nothing left to spawn is cleared and pays its clear bonus, and every Treehouse grows (5.17). A napping or out of reach creature is on the map, so it keeps its wave running (8.8). Then, if no wave is still running, one of two things happens: if every wave has started and lives are above 0, the game is won (4.1); if not, the build phase begins. While any wave is still running, neither happens, even if the final wave is already cleared.
 
 Combat never uses randomness. The campaign uses no randomness at all. Runs use seeded randomness only to build the run and draw cards (14).
 
 ### 8.2 Targeting
 
-- Every attacking tower has a targeting mode, except the Bramble Cottage, which aims at nothing (5.12). The default is First. The player can change it at any time, even mid-wave. It stays through upgrades.
+- Every attacking tower has a targeting mode, except the Bramble Cottage, which aims at nothing (5.12). The support towers of 5.17 have none. The default is First. The player can change it at any time, even mid-wave. It stays through upgrades.
 - First: the creature nearest the base. For a walker this is its remaining route: the distance of the node it is walking to, plus the part of the current step it has left. On a bridge that is the node it is on (3.7), and a stump step counts as one step (3.9). A Gatecrasher's or Old Tusk's remaining route is measured on its own route. For a flyer, low or not, it is the straight-line distance to the base center.
 - Last: the creature farthest from the base, measured the same way.
 - Strong: the creature with the highest max health. Ties go by First.
@@ -1003,6 +1207,7 @@ Combat never uses randomness. The campaign uses no randomness at all. Runs use s
 - Triple Bow: picks up to 3 different creatures, in its mode's order.
 - Moth Lantern: aims at flyers that are not low first. The Lantern Garland picks up to 3 different flyers the same way (5.15).
 - Snow Fort: aims like any tower, and its line runs on through its target (5.14).
+- From region 9 on: a cloaked creature counts only for a tower within its cloak reach (6.7). The Woodpecker Post aims at creatures with armor first, the Nettle Hut at creatures with no sting first, and the Fox Den at slowed, held, hovering or frightened creatures first, each then in its mode's order. A Dovecote's range is the whole map. For a flyer whose line a vane bent, First measures the line it has left: to the vane, then to the base (5.17).
 
 ### 8.3 Damage, armor and bubbles
 
@@ -1015,17 +1220,27 @@ For each creature a hit reaches:
 5. The creature's health goes down by the damage taken. At 0 or less it is defeated, or it naps instead (6.2, 8.1).
 6. If the tower is a Jam Pot, the creature gets the Jam slow (8.5). If the tower is a Moth Lantern, the flyer is lured low (5.15).
 
+From region 9 on, these steps gain (5.17, 6.7):
+
+- Before step 1: a slippery creature takes only the hit on a tower's own target. Every other hit skips it.
+- Step 2: a Lighthouse adds its build up, and a Treehouse's damage includes its growth, before the Bakery bonus. A Fox Den's hit damage is three times as much against a creature that is slowed, held, hovering or frightened.
+- Step 3: armor is the creature's own, plus the best lend, less its pecks, never below 0.
+- After step 4: the cap of a Wobbler or Kettlehump. No hit takes more than its cap.
+- Step 6: a Woodpecker hit takes armor away, and a Nettle hit leaves a sting.
+- Sting ticks and thorns follow the same steps, except that no bubble blocks a sting tick. Thorns owed by one creature in one tick land as one hit of their sum, so armor and the cap count once (8.9).
+
 ### 8.4 Splash
 
 - A splash attack picks its target as usual.
 - Its hit reaches every creature of the kind it can hit whose center is within the splash radius of the target's center, the target included. Catapult splash reaches walkers and low flyers (5.15). Firework splash reaches flyers only, low or not.
 - Splash still hits hidden creatures (6.2). It skips creatures that are out of reach or napping (8.8).
 - Each creature takes the full hit separately, with its own armor, bubble and fright.
-- Bramble pulses (5.12) and Snow Fort lines (5.14) reach many creatures in the same way: each takes the full hit separately.
+- Bramble pulses (5.12) and Snow Fort lines (5.14) reach many creatures in the same way: each takes the full hit separately. So do Firefly Jar jumps, Kite Post lines and the Nettle Patch's splash (5.17). Slippery creatures skip all of these except the hit on the tower's own target (6.7).
 
 ### 8.5 Slows
 
-- A slow is a percent. A slowed creature moves at its speed times (1 minus the slow). Gate breaking also runs at (1 minus the slow).
+- A slow is a percent. A slowed creature moves at its speed times (1 minus the slow). Gate breaking also runs at (1 minus the slow), and so does a creature's attack timer (8.9).
+- From region 9 on, speed = base speed, times 1.3 if drummed, times 0.5 on stepping stones, times (1 minus the slow) (3.11, 6.7). Drums and stones never change gate breaking or attack timers. A hold is not a slow: it stops the creature, and it takes no slow slot (5.17).
 - A creature holds one slow at a time: a percent and a time left.
 - A new slow replaces the held one if its percent is higher. If the percent is equal, the time left becomes the longer of the two. If it is lower, nothing changes.
 - When the time left runs out, the creature is no longer slowed.
@@ -1036,10 +1251,10 @@ For each creature a hit reaches:
 
 ### 8.6 Bakery boosts
 
-- A Bakery boosts every attacking tower whose tile center is within its reach of its own: 1.5 tiles, or 2.5 with the Warm Ovens card (14.5). That includes the Bramble Cottage, the Snow Fort and the Moth Lantern. It never boosts Bells, Scarecrows, other Bakeries or itself (5.8).
+- A Bakery boosts every attacking tower whose tile center is within its reach of its own: 1.5 tiles, or 2.5 with the Warm Ovens card (14.5). That includes the Bramble Cottage, the Snow Fort and the Moth Lantern, and the eight attacking towers of 5.17. It never boosts Bells, Scarecrows, other Bakeries, the support towers of 5.17 or itself (5.8). A knocked out Bakery boosts nothing, and a knocked out tower gets no boost (8.9).
 - A rate boost makes the tower's reload timer run faster by that percent (5.2). A +25% boost means 1.25 times as many shots.
 - A tower takes only the best rate boost and the best damage bonus from all the Bakeries that reach it. Boosts of the same kind never add up. A tower next to a Grand Oven and a Spice Kitchen takes +40% rate from the first and +2 damage from the second.
-- Boosts change at once when a Bakery is built, upgraded or sold.
+- Boosts change at once when a Bakery is built, upgraded or sold, and when a tower is knocked out or repaired.
 
 ### 8.7 What stacks
 
@@ -1060,14 +1275,25 @@ For each creature a hit reaches:
 | Lures | No | One per flyer. A new lure keeps the longer time (5.15). |
 | Dozes | No | One per tower. A new doze keeps the longer time (6.2). |
 | Out of reach, hidden, awake | No | Each is on or off (8.8). |
+| Lends | No | The best one counts, on top of the creature's own armor (6.7). |
+| Pecks | Yes | They add up, down to 0 armor, and they cancel lent armor too (5.17). |
+| Drums | No | The best one counts. It multiplies with stones and slows (8.5). |
+| Stings | No | One sting per creature. The stronger wins, and an equal one keeps the longer time (5.17). |
+| Holds | No | One hold at a time, then 2.0 s of rest before the next (5.17). |
+| Hushes | No | On or off, lingering 1.0 s (5.17). |
+| Thorns | Yes | What one creature owes in a tick lands as one hit of the sum (8.9). |
+| Mends | Yes | Each Tinker's Shed mends on its own, up to max health (5.17). |
+| Wishing Wells | No | The best one counts (5.17). |
+| Gatehouses | No | The best one counts (5.17). |
 
 ### 8.8 Statuses
 
-Out of reach. Tunnels (3.6), stump steps (3.9) and Burrowbelly's digging (6.3) share one status:
+Out of reach. Tunnels (3.6), stump steps (3.9), Burrowbelly's digging (6.3) and Old Midnight's cloak (6.7) share one status:
 
 - A creature that is out of reach cannot be aimed at or hit by any tower. Splash, Bramble rings and Snow Fort lines skip it. Bells and Scarecrows do not reach it.
 - A slow or fright it already holds keeps running down as usual.
-- Creatures' own effects still work: a Mender still heals it, a Mossbud still regrows, a Mistwisp still hides the creatures on and beside its tile, and a Yawner still yawns.
+- Creatures' own effects still work: a Mender still heals it, a Mossbud still regrows, a Mistwisp still hides the creatures on and beside its tile, and a Yawner still yawns. A Potlid still lends, and a Drumkin still drums.
+- It does not attack towers: an attack that comes due while it is out of reach is lost (8.9). Jumps, stings, lines and rings skip it too, and a sting it holds runs down with no ticks landing.
 - It still costs lives at the base, and its wave is not cleared while it is on the map.
 - A flyer is never out of reach because of a map feature.
 - A nap (6.2) is not this status. It is its own, stricter status: a napping creature does not move, blink, regrow, yawn, break a gate, summon or release, and no heal reaches it.
@@ -1086,6 +1312,65 @@ Every status, and how it shows. Each one reads by shape, never by color alone (9
 | Awake | Near a Hootling or Glimmertoad (6.2) | A small open eye above it | On or off, worked out once a tick in the timers step |
 | Dozing | Attacking towers near a yawn (6.2) | One big "z" over the tower, unlike a slowed creature's smaller "z z" | One doze. The longest wins |
 
+The statuses of regions 9 to 16 are in EXPANSION2 7.4, with their marks: stung (three pins), pecked (a notched shield), held (a clock face, a hover too), hushed (a crossed out speech bubble), lent armor (a pot lid), drummed (two beat arcs), and the cloaked, slippery and capped creatures' own looks. The tower statuses, damaged and knocked out, are in 8.9.
+
+### 8.9 Tower damage
+
+From region 9 on, some creatures hurt towers: they bite, throw, drop, stomp, grab or burst. EXPANSION2 5 has the reasons, and EXPANSION2 5.2, 7.1 and 7.3 the numbers of each creature.
+
+When it happens:
+
+- A level has tower damage exactly when a creature its waves can bring hurts towers, counting what creatures summon, split into or release. EXPANSION2 8.3 puts it on every level from 9-4 on. Every Advanced run has it (14.10), and a custom map has it by the same rule (20). Regions 1 to 8, normal runs and the daily never have it.
+- Without tower damage, towers show no health and nothing in this section happens.
+
+Health:
+
+- Every tower has 100 health at every tier, tiers 4 to 6 included. The Gingerbread House is the one exception, because its job is to be hit: 300 at tier 1, 450 at tier 2, 800 as Gingerbread Manor and 450 as Candy Cane Fence, growing at tiers 4 to 6 (EXPANSION2 6.18).
+- A tower is built at full health. When its max health changes, by an upgrade or a card, the damage it has taken stays, but health never drops below 1 that way: a Gingerbread House at 200 of 300 upgraded to tier 2 has 350 of 450. A knocked out tower stays at 0 until it is repaired.
+- Nothing scales with strength here: a Gnawler's bite is 5 on every level, and tower health is the same everywhere. Harder waves bite more because their biters live longer.
+- Working means not knocked out. Health never goes below 0.
+
+Attacks:
+
+- Reach runs from the creature's center to the tower's tile center. A spot beside the road is 1.0 from the road tile next to it and 1.41 across a corner, so a reach of 1.5 hits towers right beside the road, 2.0 and 2.5 reach one tile further back, and 3.0 two tiles back.
+- Each attacker has a pick. The nearest: the working tower nearest the creature within reach, a tie to spot order. The most costly: the working tower within reach with the most gold paid into it, then the nearer, then spot order. Every tower in reach: each working tower within reach, in spot order.
+- Decoys first. An attack that picks one tower takes a working Gingerbread House within reach first, the nearest one, a tie to spot order. Stomps and bursts hit everything in reach, houses included.
+- The attack timer counts down from the moment the creature appears, so its first attack comes a full "every" later. A slow slows it by the same percent, as it slows gate breaking (7.7). It stops while the creature is held, hovering or napping. Drums and stones never speed it. Each time it runs out, it starts again and the creature attacks, at most once a tick. The timer never waits at 0. An attack that comes due while the creature is out of reach (8.8) or hushed (5.17) is lost. With no working tower in reach, the attack does nothing.
+- Bursts (Popthorn, Boomtum): when a tower pops the creature, every working tower within the burst's reach takes the burst damage. No burst when it reaches the base, goes home, naps or is popped while hushed.
+- Thorns: each attack that hits a Candy Cane Fence, the one that knocks it out included, makes the attacker owe the fence's thorns. What a creature owes in a tick lands at the start of that tick's towers step as one hit of the sum, with bubble, armor, fright and cap counting once. It is lost if the creature has left the map, cannot be hit, or is slippery. Bursts give no thorns.
+
+Knocked out:
+
+- At 0 health a tower is knocked out at once. It is never destroyed: it stays on its spot and still counts for every star rule, since it is still built.
+- It does nothing: no shot, ring, boost, mend, hold, hush, crow, vane bend, sturdy gate, decoy draw or Well bonus. It gets no boost and no mend, and no attack picks it. Its reload waits.
+- It loses what it built up: a Lighthouse's build up and a Treehouse's growth go back to 0.
+- It can be repaired in a build phase, sold at any time, and its targeting can change. It cannot be upgraded until it is repaired: "Repair it first."
+- Bakery boosts and sturdy gates are worked out again when a tower is knocked out or repaired. Flight lines a vane already bent stay as they are.
+
+Repairs:
+
+- Only in a build phase, never during a wave, even while paused, the same as gates (7.6). Nothing repairs by itself, and a build phase repairs nothing on its own.
+- A repair is instant and always to full.
+- Price = gold paid into the tower times `repair_pct` times (max health less health), over 100 times max health, rounded up. `repair_pct` is 40 (rules.json). Gold paid in counts every purchase on the tower, as refunds do (4.6). So a knocked out tower costs 40% of the gold in it, and one at half health 20%.
+- Examples: a Sling Post (100 paid) at 50 of 100 costs 20. A Giant Bow (590 paid) knocked out costs 236. A tier 6 Giant Bow (1920 paid) at 40 of 100 costs 461. A knocked out tier 1 Gingerbread House costs 36.
+- Repair all: one button repairs every damaged tower, knocked out ones included, for the sum of their prices. It is all or nothing: short of gold, it is off and says how much more is needed, and the player repairs towers one at a time from their panels.
+- A repair is not gold paid into the tower, so refunds do not change. It lowers the score by its price, as any gold spent does (10.7).
+- An early call skips a build phase, so it skips a chance to repair.
+- A Tinker's Shed mends damage during waves, but never a knocked out tower (5.17).
+
+Selling:
+
+- A damaged tower sells for its refund (4.6) less its repair price, never below 0: exactly what repairing and then selling would pay. Example: a Giant Bow bought in an earlier build phase (590) at 40 of 100 refunds 413, less a repair of 142, so it sells for 271. A knocked out tower bought in an earlier build phase sells for 30% of what was paid.
+
+On screen (EXPANSION2 5.9 has every string):
+
+- A damaged tower shows a short health bar above it, its length the health left, and a crack at half health or less. A knocked out tower is drawn dim, with a crack and a ring of stars over it. Neither relies on color.
+- The tower panel shows "Health" with "60 of 100", or "Knocked out" and "Knocked out. Repair it in the next build phase." In a build phase it has "Repair for 45". Its sell button shows the damaged value.
+- In a build phase with any tower damaged, "Repair all for 120" sits beside the call button. Too poor: the button is off with "Need 12 more gold." During a wave: "Repairs wait until the wave is over."
+- The creature panel shows "Tower damage" with "5 every 2.0 s" and "Tower reach" with "1.5". Its card line says which tower it picks.
+- The level card of a level with tower damage says "Creatures here can damage towers." How to play gains a page, "Repairs".
+- Sounds: a soft thud when a tower is hit, a deflating sigh when one is knocked out, and a hammer tap and chime on a repair. The hit sound is quiet and limited, as pops are.
+
 ## 9. Information on screen
 
 ### 9.1 Wave preview
@@ -1095,10 +1380,11 @@ Every status, and how it shows. Each one reads by shape, never by color alone (9
 - Folded, it is a strip one line tall: each group's silhouette, how many and the entrance letter, in spawn order. When the groups do not fit on that line, the strip shows as many as fit and a "+N" chip for the rest.
 - During waves the preview is folded.
 - In landscape it is always open in a build phase. In portrait a build phase starts with it open only when it fits in the room under the map. Otherwise the build phase starts with it folded, and the strip still shows what is coming, how many and from which entrance. On the Fold5 cover screen that happens on every 12 and 13 row map, and on shorter maps for some big or boss waves. Phones with shorter screens start it folded more often.
+- A map of 14 rows or more scrolls (3.1), so it never has room under it: in portrait every build phase starts with the preview folded.
 - One tap on the strip opens the preview over the map, and one tap on its header folds it again. That choice holds until the next build phase or the next change of layout.
 - A creature the player has never seen has a "New" tag, in the open list and in the strip, until the wave that brings it starts.
 - A boss row adds its one-line ability (6.6).
-- Tapping a row opens that creature's card with its numbers for that wave: health, heal amount and bounty at the wave's strength.
+- Tapping a row opens that creature's card with its numbers for that wave: health, heal amount, bounty and a Pickpocket's take at the wave's strength.
 - The preview shows the wave as it will really come, with the level's Twist and any waiting risk card.
 - In runs, a waiting risk card shows first: as a row at the top of the open list with its effect, and as a chip at the start of the strip. A group that a risk card adds comes after the wave's own groups.
 - During build phases the map also shows the route lines for the next wave (7.5).
@@ -1118,21 +1404,31 @@ Every status, and how it shows. Each one reads by shape, never by color alone (9
 | Lullaby Bell | Name, tier and path. Slow percent. Range. Linger 1.0 s. Affects walkers, or walkers and flyers. Total spent. Sell value. |
 | Scarecrow | Name, tier and path. Fright percent. Range. Linger 1.0 s. Affects walkers, or walkers and flyers. Total spent. Sell value. |
 | Bakery | Name, tier and path. Rate boost and damage bonus. Reach. How many towers it boosts right now. Total spent. Sell value. |
+| Support towers of 5.17 | Name, tier and path. The numbers of its tier table (EXPANSION2 6): how much a Tinker's Shed mends and how often, a Gingerbread House's health and thorns, a Well's extra gold, a clock's hold and how often, a Gatehouse's times, a vane's hover, or how many a Rooster Coop sends home and how often. Its ring or reach, and what it affects: walkers, or walkers and flyers. A Library also shows its linger, 1.0 s. Total spent. Sell value. |
+
+- From region 9 on, attacking towers also show their new numbers: jumps and jump reach, the build up now and at most, the armor each hit takes away, a sting's damage and length, "Whole map" as a Dovecote's range, a Kite Post's line width, the Fox Den's three times, and a Treehouse's "Growth" with "30% of 50%" (5.17).
+- On a hilltop, the range or ring row includes the hilltop, with the line "On a hilltop: reaches 0.5 tiles further." (3.10).
+- On a level with tower damage, every tower shows "Health" with "60 of 100", or "Knocked out", and in a build phase a "Repair for 45" button. Its sell value is the damaged one (8.9).
 
 ### 9.4 Tapping a creature
 
 Name. Health now and max. Armor. Speed now and base, in tiles per second to two decimals. Walks or flies. Its one line. Lives lost if it gets through. Gold when defeated. Status: slowed (percent and time left), bubble (up, or back in so many seconds), breaking a gate (time left), frightened (percent and time left), low (time left), hidden, out of reach, awake, and napping (time left). While it naps, its health shows the value it will wake with (6.2). A Snowroller's or Snowsnore's max health is the one it has grown to. Once it has grown, its status also says "Grown", with the max health it started with (6.2, Grow).
 
+From region 9 on (6.7, 8.9): a creature that hurts towers shows "Tower damage" with "5 every 2.0 s" and "Tower reach" with "1.5". Armor shows the armor now, with lends and pecks counted, and speed the speed now, with drums and stones. A Pickpocket shows the gold it takes. The statuses add stung (damage and time left), pecked, held or hovering (time left), hushed, lent armor, drummed and cloaked, and a slippery or capped creature says so.
+
 ### 9.5 Placing and upgrading
 
 - When the player picks a tower for a spot, its range ring shows before confirming. A Bell's ring is its slow zone, a Scarecrow's its fright zone, and a Bramble Cottage's the reach of its thorns. A Bakery shows the eight tiles it reaches and marks the towers it would boost.
 - An upgrade shows every number that changes as its before and after values side by side, with an arrow drawn between them, and the price, before confirming.
+- From tier 3 on, where tiers 4 to 6 exist, the next upgrade reads "Upgrade to tier 4", then the before and after numbers, then "Upgrade for 250". At the level's top tier: "Fully upgraded." Below it, at a cap: "At the tier cap. This level stops towers at tier 4." A knocked out tower's upgrade is off, with "Repair it first." (5.16, 8.9).
+- A Dovecote shows no range ring, because its range is the whole map. Every ring and range on a hilltop includes the hilltop (3.10).
 - At tier 3 both paths show side by side, each with its numbers. The screen says the choice is permanent for this tower.
 
 ### 9.6 Hints and highlights
 
 - Early levels, and any level that brings something new, have one one-line hint and one highlighted thing: a spot or a socket on the map, or the call button (12.4).
 - The hint shows at the start of the level the first time it is played, and always on the level card. It closes when the player taps it or the first wave starts.
+- On a map that scrolls (3.1), the hint never covers map rows: in portrait it shows at the top of the dock, above the folded preview. At the level's first start, the view scrolls once to bring the highlighted spot or socket into view.
 - When the highlight is the call button (level 2-1), the button wears a pulsing ring whenever it offers an early call, until the player first calls a wave early. It never glows in a build phase, where the same button starts the next wave.
 - There is no other tutorial text. The Info screen holds the full rules from this file.
 
@@ -1143,8 +1439,22 @@ Name. Health now and max. Armor. Speed now and base, in tiles per second to two 
 - A broken gate has a crack shape.
 - A slowed creature shows a sleepy "z z" mark. A bubble is a ring outline. "New" is a word.
 - Every other status has a mark of its own shape (8.8). A dozing tower shows one big "z", unlike a slowed creature's smaller "z z".
-- Map features read by shape: the tunnel's mound, the bridge's plank deck, the slide's chevrons and the stumps' carved symbols (3.5).
+- Map features read by shape: the tunnel's mound, the bridge's plank deck, the slide's chevrons and the stumps' carved symbols (3.5). So do hilltops, a raised knoll with a flat top, and stepping stones, round flat stones in water (3.10, 3.11).
+- Climbers walk the dashed line too. A climb icon, an arched arrow hopping over a gate, marks a gate a climber would climb, and the crack icon one it would break. A sturdy gate has square stone pillars at the foot of its posts. A flight line a Weather Vane would bend shows bent, with a small dotted ring where flyers hover (7.5).
+- A damaged tower's health bar reads by its length, with a crack at half health or less. A knocked out tower is dim, with a crack and a ring of stars (8.9). Tiers 4, 5 and 6 show one, two or three red pennants (5.16).
+- The statuses of regions 9 to 16 have marks of their own shape (8.8, EXPANSION2 7.4).
 - The art director owns the look. Every tower and creature must read by silhouette alone.
+
+### 9.8 Scoreboards
+
+Four boards of the player's own best results on this phone. They are read only, and nothing is ever sent anywhere. PROGRESSION 5 has every string.
+
+- One screen, "Scores", opened by a "Scores" button at the bottom of the Play screen. Tabs: "Campaign", "Roguelite", "Daily" and "My maps". The Roguelite and Daily tabs show once the roguelite is open, and My maps once the map maker is open, both at 12 stars (16). Under the tabs: "Your best results on this phone." A board with nothing on it yet says "No scores yet."
+- Campaign: "Total: 45,210. Stars: 96 of 288." The total adds every level's best score (10.7). Then one block per opened region, in campaign order, with its score and stars, and one row per opened level with its stars, in words too, and "Best: 4,500" or "No score yet". A level whose Twist is open has a second row for the Twist's best. Twist bests are not added to any total.
+- Roguelite: two lists of the 10 best results, "Runs" and "Advanced runs", the second once 9-6 is cleared. Best first: a win beats a loss; between wins, more lives left is better, with Relaxed lives counting half, rounded down; between losses, more waves cleared is better; a tie keeps the earlier result above. A row gives the result, the difficulty and the date the run ended. A result goes in when it ranks inside the 10, and the 11th drops off. The run end panel adds "New best run." for rank 1 and "Your 3rd best run." for ranks 2 to 10, and the same for Advanced runs. Runs played before this update are not on the board.
+- Daily: one row per day played, newest first, the last 30 days, each with that day's best (15), under the Daily card's streak line. Days are not ranked against each other.
+- My maps: one row per custom map, in the map list's order, with its best score or "No score yet". No total. Editing a map in a way that can change play clears its best, and undoing every change before leaving the editor brings it back. Deleting a map deletes its row (20).
+- Numbers of 1,000 and more use commas. Ranks and bests are in words or numbers, never color alone.
 
 ## 10. Stars
 
@@ -1154,7 +1464,7 @@ Win the level, on Normal or Relaxed. Card text: "Win the level."
 
 ### 10.2 Star 2
 
-Win on Normal with 15 or more lives left. The same rule on every level. Card text: "Keep 15 lives."
+Win on Normal with 15 or more lives left. The same rule on every level. Card text: "Keep 15 lives." A Pickpocket costs no lives, so it never touches this star or "Lose no lives." (6.7).
 
 ### 10.3 Star 3
 
@@ -1163,10 +1473,10 @@ Win on Normal while meeting the level's challenge. Each level uses one of these 
 | Type | Card text, for example | Met when |
 |---|---|---|
 | No lives lost | Lose no lives. | Lives at the win equal starting lives. |
-| Tower limit | Have at most 4 towers. | The number of towers on the map was never above N. Every tower counts, Bells, Scarecrows and Bakeries included. |
+| Tower limit | Have at most 4 towers. | The number of towers on the map was never above N. Every tower counts, Bells, Scarecrows, Bakeries, the support towers of 5.17 and knocked out towers included. |
 | Tower ban | Build no Sling Posts. | That tower was never built in the level. |
 | Gate limit | Use at most 1 gate. Or: Use no gates. | At the start of every wave, at most N gates were placed. |
-| Tier cap | Upgrade no towers. Or, with a cap of tier 2: No tower above tier 2. | No tower went above tier N (1 or 2) in the level, even one sold later. A cap of tier 1 always reads "Upgrade no towers." (Bart, hard stop B) |
+| Tier cap | Upgrade no towers. Or, with a cap of tier 2: No tower above tier 2. | No tower went above tier N in the level, even one sold later. N is 1 or 2 in regions 1 to 8, and 1 up to one below the level's top tier in regions 9 to 16 (5.16). A cap of tier 1 always reads "Upgrade no towers." (Bart, hard stop B) |
 | Early calls | Call 4 waves early. | At least N waves were called early (4.9). |
 | Kinds limit | Use at most 3 kinds of tower. | At most N different tower types were built in the level. |
 | Gates whole | Use every gate and keep them whole. | At the start of every wave all the level's gates were placed, and no gate was broken in the level. |
@@ -1183,6 +1493,8 @@ Rule for star 3 challenges: a challenge must always leave at least two kinds of 
 ### 10.5 The level card
 
 The level card shows the level name, number of waves, number of gates, the three star lines, which stars are earned, the hint, the Normal or Relaxed choice, and the Twist once it is unlocked.
+
+From region 9 on it also shows the level's towers (12.2), and on a level with tower damage the line "Creatures here can damage towers." (8.9). Once the level has a scored win, "Best score: 4,500" shows under the star lines, and once its Twist has one, "Twist best: 3,960" (10.7).
 
 ### 10.6 Stars during play
 
@@ -1201,20 +1513,42 @@ Only in a campaign level that is not a Twist. Twists, runs and the daily have no
 - Gates. When placing a gate puts more gates on the map than the rule allows, the gate message says "Start a wave with this gate and the third star is lost." Placing it loses nothing: the star is lost only if a wave starts with too many gates placed, so the player can still take one back.
 - There is no warning on Relaxed, once star 3 is earned, or once it is lost.
 
+### 10.7 Level score
+
+Every win of a campaign level or a Twist has a score, on Normal or Relaxed, and so does every win of a custom map (20). Runs and the daily have none: their boards rank results by win, lives and waves (9.8). A loss has no score, and Restart and Abandon record nothing. PROGRESSION 2 has the reasons and a worked example.
+
+Score = lives left times the life value, plus gold, plus tower value.
+
+| Part | What it is |
+|---|---|
+| Lives left | Lives at the win. |
+| Life value | The level's Normal starting gold (12.3) times `score_life_pct`, 20, over 100, rounded down. So 1-1's 200 gold makes a life worth 40, and 8-6's 1000 makes it 200. The same on Relaxed and in the level's Twist, whatever they do to the gold. |
+| Gold | The gold held at the win, the last wave's clear bonus included. |
+| Tower value | What selling every tower on the map would pay at the win (4.6). No build phase is open then, so that is 70% of everything paid, rounded down per tower. A damaged tower counts at its damaged sell value (8.9). |
+| Relaxed | The whole score times `score_relaxed_pct`, 50, over 100, rounded down. |
+
+- It is all whole numbers, so the same game always gives the same score. A score is never above 99,999,999 (`SCORE_MAX`).
+- Example, 3-6 on Normal: 14 lives at 130 each, 370 gold and 3300 paid for towers give 1820 + 370 + 2310 = 4500.
+- Selling everything at the end changes nothing, so there is no trick to learn. Every 100 gold spent on towers costs 30 points, each repair its price, each life its life value, and a Pickpocket's take its gold.
+- Bests. Each level keeps one best: the highest score of all its wins, Normal or Relaxed. Each Twist keeps its own. A best only goes up. Wins from before this update have no score, and a later tuning never changes a best. A saved best outside 0 to 99,999,999 is refused for that level, which then has no best.
+- On the end panel after a win, under "Lives left: 14": "Score: 4,500" and "14 lives at 130 each, plus 2,680 in gold and towers." On Relaxed the line ends ", halved on Relaxed." Then one of "New best.", "New best: 320 more than before.", "Same as your best." or "320 below your best of 4,820." The loss panel does not change, and no score shows during play.
+- Numbers of 1,000 and more are written with commas. The HUD's short form ("100K", 4.5) is never used for scores.
+
 ## 11. Relaxed difficulty
 
-Relaxed gives more lives and more starting gold. Nothing else changes: same maps, waves, creatures, towers, prices, bounties and rules.
+Relaxed gives more lives and more starting gold. Nothing else changes in play: same maps, waves, creatures, towers, prices, bounties and rules, tower damage and repairs included. Only results differ: a Relaxed win earns star 1 only, and its level score is halved (10.7).
 
 | | Normal | Relaxed |
 |---|---|---|
 | Lives, campaign and runs | 20 | 40 |
 | Starting gold, campaign | The level's value (12.3) | 1.5 times Normal, rounded up to a multiple of 10 (listed in 12.3) |
 | Starting gold, runs | 300 | 450 |
+| Starting gold, Advanced runs | 450 | 680 |
 
 - The player picks Normal or Relaxed before each level or run. Normal is the default.
 - Relaxed wins earn star 1 only (10.4). Star 1 is all that progress needs (16).
 - Twists: the Twist's change applies first, then Relaxed. Five Lives gives 5 lives on Normal and 10 on Relaxed. Thin Purse halves the gold first, then Relaxed adds half again.
-- The daily challenge is always Normal.
+- The daily challenge is always Normal, and so are custom maps (20).
 - After a Normal loss of a campaign level that is not a Twist, or of a normal run, the loss panel adds one line: "Stuck? Relaxed gives 40 lives and more gold." The number comes from the rules data.
 
 ## 12. Campaign
@@ -1233,6 +1567,8 @@ Relaxed gives more lives and more starting gold. Nothing else changes: same maps
 | 8 | Starglen | `starglen` | A glade of glowing toadstools and hollow stumps | Moth Lantern | Blinker, Hootling | Glimmertoad | Hollow stumps |
 
 Every region has its own ground colors and scenery (docs/art/EXPANSION_LOOK.md 3). Lantern Hill keeps the meadow. Bart gave regions 2 to 4 grounds of their own on 2026-10-27. That is art only: play is the same on every ground, and the region is never a game signal.
+
+Regions 9 to 16 are in EXPANSION2 8.1, in the format of the table above: Copper Gorge (`copper_gorge`), Saltwind Heights (`saltwind_heights`), Heatherfold (`heatherfold`), Fairmeadow (`fairmeadow`), Tenfords (`tenfords`), Breezy Downs (`breezy_downs`), Blossomvale (`blossomvale`) and Dawnreach (`dawnreach`). Each brings two towers, one to three creatures and a boss. Region 9 also brings tiers 4 to 6 and tower damage, region 10 hilltops and region 13 stepping stones. Each has its own ground (docs/art/EXPANSION2_LOOK.md 3), which is art only, as above.
 
 ### 12.2 Unlock order
 
@@ -1292,6 +1628,11 @@ Each line is one new thing, in the order the player meets it.
 - A level's towers are every tower brought up to and including that level. Replays use the same list. So a level offers 7 kinds of tower from 5-2, 8 from 6-2, 9 from 7-2 and all 10 from 8-2.
 - From region 5 on, each region's first level brings only its map feature and has one entrance, so the feature is its only new idea. Its hint and highlight teach it, as 1-2 taught gates.
 - Level 1-1 opens with two towers so that the brief's check, that no single tower type earns three stars alone, can pass on every level, the first one included (brief section 11).
+
+Regions 9 to 16:
+
+- EXPANSION2 8.2 gives the order, one new thing a level, in the format above. 9-1 brings tier 4 and the first map that scrolls, 9-3 tier 5, 9-4 the Gnawler with tower damage and repairs, and 9-6 Rumblefoot with tier 6. Tier 6 is a bigger number, not a new rule, so it may share 9-6 with the boss.
+- Towers offered. With 26 towers, the rule above that a level offers every tower brought so far stops at region 8. From region 9 on, each level offers at most 12 kinds, and its level card shows which (10.5). The level designer picks each list by the six rules of EXPANSION2 8.2: the region's new towers from the level that teaches each one; the Tinker's Shed and Gingerbread House only on levels with tower damage; the Gatehouse only where waves bring breakers or climbers; at least three towers that hit flyers when waves bring flyers; at least two answers to each new creature of the level; and every star 3 ban leaves at least two attacking kinds. EXPANSION2 8.2 has each region's starting list.
 
 ### 12.3 Levels
 
@@ -1393,6 +1734,8 @@ Regions 5 to 8 aim for 6 to 9 minutes a level at 1x. Their strength rises slowly
 
 From region 2 on, most waves set their own strength in the level file, often below the level's, which is the default for a wave that sets none. Pip waves stay at 115 or less where a tier 2 Catapult should pop a Pip in one hit, and from region 3 on a late Pip crowd may come at 160 to 210 (12.5). Boss waves set theirs too: Grumblesack at 50 on 1-6 (1000 health), Ironshell at 100 on 2-6 (2500 health) and the Moon Moth at 70 on 3-6 (1120 health). The boss waves of regions 5 to 8 start at: Burrowbelly at 80 on 5-6 (2560 health), Old Hayrick at 75 on 6-6 (1950, then 975 more after its nap), Snowsnore at 70 on 7-6 (2380, growing to 3570) and Glimmertoad at 50 on 8-6 (1800). The level designer tunes them with the bots. Glimmertoad starts lower than the others. Its hops carry it down the road about 2.4 times as fast as it walks, and no Bell slows it, so the same towers deal it less than half the damage they deal Old Tusk, which comes at 70 on 4-6 (E8.1a). The region 8 tuning raised it to 55 on 8-6 (1980 health). At 50 it never threatened the base: the plain mixed recipe won at every gate placement, and the boss wave cost none of them a life. At 55 the recipe wins only where its gates close the stump or the short road to the base, and in Double Trouble the second Glimmertoad comes 12.0 s after the first (12.5, docs/design/TUNING_R8.md).
 
+Regions 9 to 16 are in EXPANSION2 8.3, in this format plus rows, entrances, spots and the top tier (5.16). Every level has 12 waves, with the boss in wave 12 of each level 6, and every level from 9-4 on has tower damage. Lives are 20 on Normal and 40 on Relaxed, and Relaxed gold is 1.5 times Normal, rounded up to a multiple of 10 (11). Strength goes on from 8-6: 310 to 335 in region 9, rising to 520 to 550 in region 16 (EXPANSION2 2.9). The boss waves start at: Rumblefoot at 100 on 9-6 (3600 health), Cragback at 105 on 10-6, Kettlehump at 100 on 11-6 (4000 health), Boomtum at 115 on 12-6, Highstep at 115 on 13-6, Squallwing at 130 on 14-6 (3900 health), Grabblepaws at 125 on 15-6 and Old Midnight at 140 on 16-6 (7000 health) (EXPANSION2 7.3). The level designer tunes them with the bots.
+
 ### 12.4 Level cards: star 3, hint and highlight
 
 The number in each star 3 rule is a starting target. The level designer confirms it with the bots once the map exists.
@@ -1468,6 +1811,8 @@ Regions 5 and 8 after their balance pass (2026-10-30, docs/design/TUNING_R8.md).
 
 The final pass (2026-10-30, docs/design/TUNING_FINAL.md). On 3-5, under "No tower above tier 2.", one lone Sling Post search of four found 59 builds with all three stars in 6000: nine tier 2 Sling Posts that kept exactly 15 lives, every life lost to the 32 Pips of the last wave. A tower limit let the lone build earn the star far more often, "Upgrade no towers." left no three-star win for any search, and "Build no Sling Posts." would give 3-4, 3-5 and 3-6 one rule. So the third star stays, and the last wave brings 33 Pips. At strength 120 a Pip takes four tier 2 pebbles, while a tier 2 Catapult's splash takes the whole crowd. With one more Pip the lone builds kept 13 lives, and lone Sling Post searches on the seed that found them and on two new seeds found no three-star win. Searches of 3000 builds with every tower found no three-star build there, as the final pass's first search had found none before the change, and the hunts of 12.6 then found 1731 and 1568 in 6000 builds each. Every other third star held.
 
+Regions 9 to 16 are in EXPANSION2 8.4, in this format. Star 2 stays "Keep 15 lives." No two levels in a row share a star 3 kind, 8-6 and 9-1 included, and no level's Twist repeats its star 3. Every hint is at most 80 characters. The hints of 9-1, 9-3 and 9-6 mark the new tiers (5.16).
+
 ### 12.5 Building waves: a guide for the level designer
 
 - A wave is a list of groups. Each group: creature, count, entrance, start time (seconds after the wave starts) and gap (seconds between its creatures). A wave may also set its own strength (6.4).
@@ -1518,7 +1863,14 @@ The final pass (2026-10-30, docs/design/TUNING_FINAL.md). On 3-5, under "No towe
 - Hootlings and Mistwisps, from region 5 on and in run packs. Count them as the 120 bound counts creatures: with the level's Twist, or in a run with any one risk card, and without boss summons. A wave brings at most 6 Hootlings, so the wake checks stay cheap, and at most 6 Mistwisps, so the mist marks stay readable (docs/art/EXPANSION_LOOK.md 6). Measure the most crowded new wave on the phone before release (contract 9.4).
 - Groups per wave. The folded preview strip is one line (9.1), with room for about 4 groups on the cover screen. Prefer 4 groups or fewer a wave, so even a folded preview shows the whole wave. This is a guide, not a limit.
 - Map height: see 3.1. On a 13 row map the bottom row is scenery only. Ranges are long on a 7-wide map by design: a Longbow Loft in the middle column reaches both side lanes.
-- Level length: 5 to 10 minutes at 1x, measured as the sum of the wave phases with no early calls, plus 15 s for each build phase.
+- Level length: 5 to 10 minutes at 1x, and 8 to 12 in regions 9 to 16, measured as the sum of the wave phases with no early calls, plus 15 s for each build phase.
+- Regions 9 to 16 (EXPANSION2 3, 7.8, 12.3):
+  - Maps of 14 to 20 rows, built from stretches that each fit within 11 rows (3.1), with 1 to 3 entrances, at most 8 sockets and at most 32 spots.
+  - 12 waves a level: about 8 minutes at 1x in region 9, rising to about 12 in region 16.
+  - At most 80 creatures a wave on maps of 16 rows or fewer, and 100 on taller maps, counting splits. At most 6 Potlids, 6 Drumkins and 6 Leafcloaks a wave. At most 2 boss summoners on the map at once.
+  - From 9-4 on, a creature that hurts towers comes in at least one wave in four. Each map has spots beside the road, one tile back and two tiles back, so each attacker's reach decides which spots are safe.
+  - From region 10 on, 2 to 4 hilltops a map, each watching a fork or a bend that matters. From region 14 on, spots under each entrance's flight line, and spots where a vane can bend a line over towers that hit flyers and away from costly ones.
+  - The new creatures' gaps are in EXPANSION2 8.3, and the win targets in EXPANSION2 12.1: about 80% on region 9's first level, falling to about 45% on 16-6.
 - Every level must pass the balance checks in 12.6.
 
 ### 12.6 Balance checks
@@ -1572,6 +1924,8 @@ Every Twist: some strategy wins it on Normal (13). A search of 1500 builds comes
 Across the campaign: every tower type, the Lullaby Bell, the Scarecrow and the Bakery included, is part of some three-star win (brief section 11). The report also counts each tier 3 path in three-star wins. A path that never shows up is a flag for the game designer, not a failed check.
 
 And the same inputs always give the same result.
+
+Regions 9 to 16 add their checks (EXPANSION2 12.2, PROGRESSION 6): the plain mixed recipe with tiers 4 to 6 and repairs, whose bar eases from region to region; a hinted recipe that must win every level on Normal; gate placements that matter more in each region, the share that still wins falling from about 60% in region 9 to about 25% in region 16; tall and wide builds that both win; the share of gold spent on repairs, 3 to 8% in region 9 rising to 8 to 15% in region 16; each new tower in a three-star win in its region and the next; a new creature's first wave costing the plain recipe at most 2 lives; every Twist; and length. Their towers by level come from each level's list (12.2).
 
 ## 13. Twists
 
@@ -1639,6 +1993,7 @@ And the same inputs always give the same result.
 - Twice the Wings goes only on levels whose waves bring flyers, so it always changes something. The level designer keeps flyer groups in the waves of 6-3 and 8-4.
 - Double Trouble on 5-6 and 8-6: two Burrowbellies summon 4 Mistwisps at a time, and two Glimmertoads release 12 Flitters. On 8-6 the second Glimmertoad comes 12.0 s after the first, as the gap of the level's boss group sets (12.5).
 - Bubble Night: every creature starts with a bubble that works exactly like a Bubbler's (6.2). It blocks one whole hit, and it comes back 2.0 s after it pops, every time. So on this Twist every slow hitter needs a quick partner to pop bubbles for it. A Bubbler is unchanged.
+- The Twists of regions 9 to 16 are in EXPANSION2 10, in this format plus each one's effect. Each uses a change the game already has, with the tier cap now 1 to 5: "No tower can go above tier 4." A Twist plays its level's map, waves, top tier, tower list and tower damage with its one change.
 
 ## 14. Roguelite mode
 
@@ -1657,7 +2012,7 @@ And the same inputs always give the same result.
 | Cards | One draft after each of waves 1 to 17. |
 | End | The run is won like a level (4.1): when wave 18 has started and no wave is still running, with lives above 0. Clearing wave 18 is not enough while an older wave is still on the map. It is lost when lives reach 0. A boss that gets through costs 20 lives, so on Normal the boss must be beaten (6.3). |
 
-All core rules (4 to 9) apply in runs: phases, pause, speeds, early calls, selling, gates, the route line and the wave preview.
+All core rules (4 to 9) apply in runs: phases, pause, speeds, early calls, selling, gates, the route line and the wave preview. An Advanced run changes its strength, starting gold, top tier and content, and has tower damage (14.10).
 
 ### 14.2 Maps from segments
 
@@ -1669,9 +2024,9 @@ All core rules (4 to 9) apply in runs: phases, pause, speeds, early calls, selli
 - Every way of joining a top, a middle and a bottom segment that fit must give a valid map: 11 or 12 build spots, 2 to 5 gate sockets, and the same checks as a campaign map. Every top segment has at least one middle that fits under it, and every such middle has at least one bottom.
 - Every such map has a Bakery spot: a build spot with at least 3 other build spots among its eight neighbors, so a Bakery there reaches 3 towers (5.8).
 - Lanes that run side by side all the way to the base, where a gate can only move the creatures from one lane to the other, make walls (docs/design/TUNING_RUNS.md 1.5). Where a middle segment carries two lanes, join them, so the run's first gate can make a detour.
-- Map features (3.5). Each of regions 5 to 8 adds two or three middle segments with its feature, using the ports of the other segments, so every top and bottom still fits. A segment holds at most one feature, in its middle three rows, and its top and bottom rows stay plain road. A segment is eligible only when its tier is at most the run's tier (14.9).
+- Map features (3.5). Each of regions 5 to 8 adds two or three middle segments with its feature, using the ports of the other segments, so every top and bottom still fits. A segment holds at most one feature, in its middle three rows, and its top and bottom rows stay plain road. A segment is eligible only when its tier is at most the run's tier (14.9). For Advanced runs, tier 6 adds two or three middle segments with hilltops, and tier 9 two or three with stepping stones (EXPANSION2 11.3). A segment holds hilltops or one feature, never both.
 - Every stack, at every tier, still meets the rules above: 11 or 12 spots, 2 to 5 sockets and the Bakery spot. No tunnel tile is next to a socket on any stack, across the seams between segments too (3.6).
-- The ground of a run map. A run map takes the ground of the region whose feature it holds: Hollow Lanes for tunnels, Russet Orchards for bridges, Frostpine Ridge for ice slides, Starglen for hollow stumps. A map with no feature keeps Lantern Hill's meadow. Only middles hold features, one at most, so a map never has two. This is art only.
+- The ground of a run map. A run map takes the ground of the region whose feature it holds: Hollow Lanes for tunnels, Russet Orchards for bridges, Frostpine Ridge for ice slides, Starglen for hollow stumps, Saltwind Heights for hilltops and Tenfords for stepping stones. A map with no feature keeps Lantern Hill's meadow. Only middles hold features, one at most, so a map never has two. This is art only.
 - The level designer builds the segments. Tests check every way they can join, at every tier.
 
 ### 14.3 Waves in a run
@@ -1690,6 +2045,7 @@ All core rules (4 to 9) apply in runs: phases, pause, speeds, early calls, selli
 
 - The seed picks the run's boss from the eligible bosses: the four of regions 1 to 4, and one more for each tier the run has (14.9). Band 6 uses a pack made for that boss.
 - Each of regions 5 to 8 adds packs that use its creatures: at least one in each band from the first band where a pack can show one of its creatures as new up to band 5, plus two band 6 packs for its boss. That first band is band 3 for every region. A band 2 pack has no room, because its three waves already show Skitter, Flitter and Shellback as new and no wave shows two creatures as new (below). So the Mossbud and the Sleepyhead, which the table lists in band 2, first come in band 3 packs. Tier 1's packs start in band 3, and so do those of tiers 2 to 4.
+- Advanced runs only (14.10). The creatures of tiers 5 to 12 join bands 2 to 4: band 2 takes the Gnawler, Pickpocket and Dartling; band 3 the Lobber, Leafcloak, Popthorn, Stiltwalker, Dropper and Slippet; and band 4 the Potlid, Wobbler, Drumkin, Goldnose and Fluffle. As for the Mossbud and the Sleepyhead, the band 2 creatures first come in band 3 packs. Each region of 9 to 16 adds packs that use its creatures, at least one in each band from their first band on, plus two band 6 packs for its boss (EXPANSION2 11.3). Every Advanced run of tier 5 or more draws its band 3 pack from the band 3 packs whose creatures or boss hurt towers (14.10).
 - Each band 6 pack sets the strength of its third wave, the boss wave, as a campaign boss wave does (12.3). Every other pack wave takes the strength of 14.1. The level designer tunes each boss wave to the target in 14.8. Starting values:
 
 | Band 6 pack | Boss | Boss wave strength | Boss health |
@@ -1714,7 +2070,7 @@ All core rules (4 to 9) apply in runs: phases, pause, speeds, early calls, selli
 - Every boss of the game now has its band 6 packs in this table. Glimmertoad's two joined in the region 8 tuning at 50, the lowest strength a band 6 pack may set, down from 80 and 70 (docs/design/TUNING_R8.md). The final pass read them again with the tower cards of tier 4 settled, and both stay at 50: on the second reading of 14.8, 75.4% and 67.6% of the runs that start wave 18 win, the first at the ceiling within noise (docs/design/TUNING_FINAL.md).
 - Packs name entrance A or B. On a map with one entrance, B means A.
 - A creature a run has not shown yet comes in its own group, first in its wave, and no group of that wave starts before it. No wave brings two such creatures. Risk cards are the only exception, and their card says what they add.
-- Creatures of tiers 1 to 4 in packs. Every pack shows each tier 1 to 4 creature it uses as if it were new. That creature comes in the first group of the first wave of the pack that has it, no group of that wave starts before it, and a wave shows at most one such creature. The rule above for creatures the run has not shown yet still holds, and no wave shows two creatures as new, counting both kinds. Tests check every choice of packs at every tier. Why: the player has met these creatures in the campaign, but a run can bring them in any band, so each pack brings them in gently, at the front, where the player sees them first.
+- Creatures of tiers 1 to 12 in packs. Every pack shows each tier 1 to 12 creature it uses as if it were new. That creature comes in the first group of the first wave of the pack that has it, no group of that wave starts before it, and a wave shows at most one such creature. The rule above for creatures the run has not shown yet still holds, and no wave shows two creatures as new, counting both kinds. Tests check every choice of packs at every tier. Why: the player has met these creatures in the campaign, but a run can bring them in any band, so each pack brings them in gently, at the front, where the player sees them first.
 - Room for them. Every pack of bands 1 to 5 shows the tier 0 creatures its band adds as new, one a wave. So a band 3 or band 4 pack has one wave left and uses at most one tier creature. A band 5 pack has two waves left, and a band 6 pack the two before its boss wave. Region 6's band 3 and band 4 packs each use the Gleamer or the Sleepyhead, not both. Region 7's band 3 packs can use only the Snowroller, since the Yawner joins in band 4, and its band 4 packs use the Yawner or the Snowroller, not both. Region 8's band 3 and band 4 packs can use only the Blinker, since the Hootling joins in band 5.
 - Yawners come a few to a wave, in band 4 or later: every run map has a Bakery spot with 3 neighbors (14.2), exactly what a Yawner punishes.
 - No pack has a group of Puffs. Puffs only come from Puffballs.
@@ -1744,7 +2100,7 @@ All core rules (4 to 9) apply in runs: phases, pause, speeds, early calls, selli
 
 ### 14.5 Base cards
 
-Every player has these from the start. The cards of the towers of regions 5 to 8 join a run only once their tier is in it (14.9). Gold rewards on risk cards are base numbers, scaled by the strength of the wave they change and rounded half up.
+Every player has these from the start. The cards of the towers of regions 5 to 8 join a run only once their tier is in it (14.9). The sixteen tower cards and sixteen base perks of the towers of regions 9 to 16 join Advanced runs only, by tier in the same way. EXPANSION2 11.2 lists them, and they are base cards like these. Gold rewards on risk cards are base numbers, scaled by the strength of the wave they change and rounded half up.
 
 Tower cards (5, and 4 more by tier). Each adds one tower to the run: Pumpkin Catapult, Lullaby Bell, Longbow Loft, Firework Tower, Bakery. From tier 1 on the Bramble Cottage, from tier 2 the Scarecrow, from tier 3 the Snow Fort and from tier 4 the Moth Lantern.
 
@@ -1823,13 +2179,13 @@ Risk (5). Each changes the next wave only.
 - Frost Chime changes every tier and path of the Lullaby Bell, like every tower perk. Its Bells slow every flyer in their ring, the Moon Moth included (6.3), so a Hush Bell with Frost Chime slows the Moon Moth by 60%. A Night Bell already slows flyers, so for it the card only shortens the ring.
 - Unlock progress is kept in these counters: `best_run_wave` (the highest wave number started in any run or daily; it only goes up), `runs_won`, `runs_won_normal`, `dailies_finished` and `risky_wins` (runs won after taking 3 or more risk cards in them). Stars and Twist clears come from the level records (16).
 - "Reach wave N" means wave N has started, an early call included. The counters change when a run ends: won, lost or abandoned.
-- Card changes to a tower's numbers apply in order: added amounts first, then percents, then Bakery boosts on top (8.7). No card takes a number below its floor: a price of 10, a reload of 0.05 s, damage 1, 1 target, a slow from 1% to 90%, a range above 0, and no boost below 0. Nothing caps them from above, so Volley gives a Triple Bow 4 targets.
+- Card changes to a tower's numbers apply in order: added amounts first, then percents, then Bakery boosts on top (8.7). No card takes a number below its floor: a price of 10, a reload of 0.05 s, damage 1, 1 target, a slow from 1% to 90%, a range above 0, no boost below 0, and health 1 on a tower that has health. Nothing caps them from above, so Volley gives a Triple Bow 4 targets.
 - Iron Gate locks nothing at the moment it is taken. In that build phase every gate can still be placed, moved and removed, so a mistaken drop can be fixed. From then on, each time a wave starts, every gate on a socket locks there for the rest of the run and can never be moved or removed again. That includes gates placed before the card was taken. Gates still in the tray stay free until they are placed and a wave starts. A locked gate can still be broken by a Gatecrasher or Old Tusk, and it mends on its socket as usual (7.6).
 
 ### 14.7 Leaving, losing and results
 
 - A run can be left at any time and resumed later at the exact moment it was left, from the Continue card or its own mode button (4.10).
-- A run ends when lives reach 0, when the player abandons it from Pause after a confirm, or when the player starts a new run of the same mode over it (4.10). An abandoned run counts as a loss at its current wave, and so does a run that was started over.
+- A run ends when lives reach 0, when the player abandons it from Pause after a confirm, or when the player starts a new run of the same mode over it (4.10). An abandoned run counts as a loss at its current wave, and so does a run that was started over. Normal and Advanced runs count as one mode here: they share one saved game (4.10, 14.10).
 - A run's result is: won or lost, waves cleared, and lives left.
 - Runs carry nothing over except progress toward unlocks (14.6).
 
@@ -1853,12 +2209,14 @@ Reading the bars from tier 2 on. From tier 2 on, the bars on how often runs are 
 | Length | Won runs average about 12 to 16 minutes at 1x, counted as for levels (12.5). |
 | Same seed, same run | The same seed, tier and picks always play the same, also across a save and load in the middle of a wave or with a draft open. A tier 0 run plays exactly as it did before regions 5 to 8 joined (14.9). |
 
+Advanced runs have their own bars, in PROGRESSION 6.3, read at tiers 5, 8 and 12. The bars above stay for normal runs and the daily, which never see tiers 5 to 12.
+
 ### 14.9 Content tiers
 
-The towers, creatures, bosses and map features of regions 5 to 8 join runs and the daily once the player has met them in the campaign, one region at a time (Bart, 2026-10-27).
+The towers, creatures, bosses and map features of regions 5 to 8 join runs and the daily once the player has met them in the campaign, one region at a time (Bart, 2026-10-27). Those of regions 9 to 16 join the Advanced run the same way, as tiers 5 to 12 (14.10).
 
 - A region's content joins when its boss level is cleared, on Normal or Relaxed.
-- The player's tier is the number of these boss levels cleared, 0 to 4. It comes from the level records, so nothing new is saved for it.
+- The player's tier is the number of these boss levels cleared, 5-6 to 16-6, so 0 to 12. It comes from the level records, so nothing new is saved for it.
 
 | Tier | Boss level cleared | Towers | Creatures | Bosses | Map feature |
 |---|---|---|---|---|---|
@@ -1868,11 +2226,46 @@ The towers, creatures, bosses and map features of regions 5 to 8 join runs and t
 | 3 | 7-6 | Snow Fort | Snowroller, Yawner | Snowsnore | Ice slides |
 | 4 | 8-6 | Moth Lantern | Blinker, Hootling | Glimmertoad | Hollow stumps |
 
+Tiers 5 to 12 come from the boss levels 9-6 to 16-6, one each. EXPANSION2 11.1 lists them in this table's format, with hilltops at tier 6 and stepping stones at tier 9. Only Advanced runs use them.
+
 - Everything else takes its tier from this table. A card's tier is its tower's tier, and a card with no tower is tier 0. A pack's tier is the highest tier among its creatures and its boss, counting the creatures they summon, split into or release. A segment's tier is the highest tier of the map features it holds. Anything not in the table is tier 0.
 - A run uses only things whose tier is at most the run's tier: cards (14.4, 14.5), segments (14.2), packs and bosses (14.3).
-- A normal run's tier is the player's tier when it starts. The run keeps that tier to its end, saved with the run. The daily's tier is set by 15.
-- A tier 0 run is exactly the run of regions 1 to 4. Things of tiers 1 to 4 are left out of every list before any pick, and the picks walk the lists in file order, as they always have (contract 3.4). So the same seed gives the same boss, map, packs, waves and offers as before regions 5 to 8 joined, and a tier 0 daily is the same daily as before on every date. Tests pin this.
+- A normal run's tier is the player's tier when it starts, but never above 4. The run keeps that tier to its end, saved with the run. The daily's tier is set by 15.
+- A tier 0 run is exactly the run of regions 1 to 4. Things of tiers 1 to 4 are left out of every list before any pick, and the picks walk the lists in file order, as they always have (contract 3.4). So the same seed gives the same boss, map, packs, waves and offers as before regions 5 to 8 joined, and a tier 0 daily is the same daily as before on every date. Tests pin this. In the same way, things of tiers 5 to 12 never reach normal runs or the daily, so those play exactly as before regions 9 to 16 joined.
 - Why per region and not per level: packs and segments are hand-built, and each mixes several new things. Joining per level would give the bots 21 states to check instead of 5. A player who has met a tower in the campaign waits at most four levels to see it in runs.
+
+### 14.10 Advanced run
+
+From region 9 on, a harder run with towers up to tier 6 and the content of regions 9 to 16. PROGRESSION 3 has the reasons and every string.
+
+When it is offered:
+
+- Once 9-6 is cleared, on Normal or Relaxed, the Roguelite run card offers it for 60 minutes after the end of the last run that counts. Before 9-6, nothing about it shows.
+- A run counts when it ends, won, lost, abandoned from Pause, restarted or started over (14.7), after clearing at least 3 waves. Normal and Advanced runs both count. A daily run does not.
+- The time is the phone's own clock, read when a counted run ends and when the run card opens, and kept as whole seconds since 1970, valid from 0 to 7,258,118,400. Missing or out of range means no offer. The offer is open while now minus that time is from minus 600 to 3600 seconds, so a clock that steps back up to 10 minutes is forgiven. A clock moved back further, or jumped ahead, closes it until the next counted run writes the time again. The card checks once, when it opens, and the offer holds until the player leaves the card.
+- A saved Advanced run resumes at any time, offer or not. Normal and Advanced runs share the roguelite's one saved game (4.10). Restart from Pause starts a new Advanced run on the same difficulty, even if the offer has closed: Restart repeats the game it ends.
+
+What is different. Everything else in 14 holds.
+
+| | Normal run | Advanced run |
+|---|---|---|
+| Content | The player's tier, at most 4: regions 1 to 8 | The player's tier: everything of tier 4, plus each region of 9 to 16 whose boss level is cleared (tiers 5 to 12) |
+| Top tier | 3 | 6, for every tower (5.16) |
+| Strength | 14.1 and 14.3 | 1.5 times every wave's strength, boss waves included, rounded half up |
+| Starting gold | 300, Relaxed 450 | 450, Relaxed 680 |
+| Lives, gates, waves, drafts | 14 | Same |
+| Cards | 14.4 to 14.6 | The same pool, plus the tower cards and base perks of the new towers in its content (14.5) |
+| Packs and segments | Tiers 0 to 4 | Also those of tiers 5 to 12, up to the run's tier (14.2, 14.3) |
+| Tower damage | Never | Always: every Advanced run's content holds the Gnawler (8.9) |
+
+- So wave 1 comes at strength 150 and wave 17 at 390. Health, bounties, clear bonuses and risk card rewards all follow strength.
+- Starting gold is 1.5 times a normal run's, so wave 1 asks the same. Relaxed is 1.5 times that, rounded up to a multiple of 10, as in 11.
+- Its tier is the player's when it starts and is kept to its end, as a normal run's is.
+- A pack with tower damage. Every Advanced run of tier 5 or more draws its band 3 pack from the band 3 packs whose creatures or boss hurt towers, so its waves always bring one, and the Tinker's Shed and Gingerbread House cards are never dead (EXPANSION2 11.1). Tier 5's band 3 packs include at least one with the Gnawler. Contract 15.24 puts this pack in band 2; a band 2 pack has no room to show a new creature (14.3), so a change to band 3 is requested.
+- On the run card: with the offer open and no saved run, "Start the run" and "Start an Advanced run", under "Advanced run: towers up to tier 6, the new towers and creatures, and bigger waves. Open for 42 more minutes." The minutes are counted when the card opens, rounded up, from 1 to 60, and "1 more minute" is singular. With the offer open and a saved run: "Resume", then "Start over" and "Start over as Advanced". With the offer closed, one quiet line: "Clear 3 waves in a run, then start the next within an hour to play an Advanced run."
+- The Continue card names it "Advanced run. Wave 3 of 18." The run end panel's heading is "Advanced run won" or "Advanced run lost".
+- Results are as for any run (14.7). Advanced runs keep their own list on the roguelite board (9.8), and they count toward the card unlocks of 14.6 like any run.
+- The bars are PROGRESSION 6.3's, at tiers 5, 8 and 12 (14.8).
 
 ## 15. Daily challenge
 
@@ -1882,8 +2275,9 @@ The towers, creatures, bosses and map features of regions 5 to 8 join runs and t
   - Uses every card of its tier (14.9), unlocked or not, so every player at that tier draws from the same pool.
   - Opens together with the roguelite mode (16).
 - Its tier (Bart chose this on 2026-10-27). The daily uses only things whose tier is at most its tier (14.9), so every player at the same stage shares the same daily.
-  - The daily's tier is the player's tier when they start that day's first daily. It holds for the whole day: the day's record keeps it with the day's best, and a daily in progress keeps it in its save. A tier earned later that day joins tomorrow's daily, so the day's best always compares the same run.
+  - The daily's tier is the player's tier, but never above 4, when they start that day's first daily. It holds for the whole day: the day's record keeps it with the day's best, and a daily in progress keeps it in its save. A tier earned later that day joins tomorrow's daily, so the day's best always compares the same run.
   - A tier 0 daily is exactly the daily of regions 1 to 4 for that date (14.9).
+  - Nothing of regions 9 to 16 enters the daily: its top tier stays 3 and it never has tower damage. A player who has finished region 16 gets a tier 4 daily, like every player who has finished region 8 (EXPANSION2 11.4).
   - The Daily button names the regions the daily covers, for example "Regions 1 to 6", so two friends can see why their runs differ.
 - The player may try as often as they like. Each finished try is compared with the day's best.
 - Best result: a win beats a loss. Between wins, more lives left is better. Between losses, more waves cleared is better. A tie keeps the earlier result.
@@ -1911,23 +2305,31 @@ The towers, creatures, bosses and map features of regions 5 to 8 join runs and t
 | Region 6 | Level 5-6 cleared and 30 stars. |
 | Region 7 | Level 6-6 cleared and 36 stars. |
 | Region 8 | Level 7-6 cleared and 42 stars. |
+| Regions 9 to 16 | Level 6 of the region before cleared, and 48, 54, 60, 66, 72, 78, 84 and 90 stars: region 9 needs 8-6 cleared and 48 stars, and region 16 needs 15-6 cleared and 90 (EXPANSION2 9). |
 | Roguelite mode and daily challenge | 12 stars. |
-| A content tier for runs and the daily | Each boss level of regions 5 to 8 cleared, on Normal or Relaxed, adds one tier (14.9). |
+| Map maker | 12 stars, with the roguelite (20). |
+| The Advanced run | Level 9-6 cleared, on Normal or Relaxed, and a run that counts ended within the hour (14.10). |
+| A content tier | Each boss level of regions 5 to 16 cleared, on Normal or Relaxed, adds one tier: tiers 1 to 4 for runs and the daily, tiers 5 to 12 for the Advanced run (14.9). |
 | A level's Twist | 3 stars on that level. |
-| Towers in the campaign | Reaching the level that brings them (12.2). |
+| Towers in the campaign | Reaching the level that brings them (12.2). From region 9 on, each level offers its own list. |
+| Tiers 4 to 6 | The levels whose top tier allows them (5.16). |
+| Scores | The Campaign board always. The Roguelite and Daily boards with the roguelite, and My maps with the map maker (9.8). |
 | Unlockable cards | Their conditions (14.6). |
 
 Why a player at one or two stars per level still reaches the end:
 
 - Every cleared level gives at least 1 star, on Normal or Relaxed.
-- Levels open in order. Clearing every level of a region once gives exactly 6 stars for that region. That meets every region's star count: 6, 12, 18, 24, 30, 36 and 42.
+- Levels open in order. Clearing every level of a region once gives exactly 6 stars for that region. That meets every region's star count: 6, 12, 18, 24, 30, 36 and 42, and then 48 to 90 for regions 9 to 16.
 - Relaxed is always available, and a Relaxed win is enough to move on.
-- Content tiers need only the boss levels cleared, so a one-star player earns every tier on the way.
+- Content tiers need only the boss levels cleared, so a one-star player earns every tier on the way, and opens the Advanced run at 9-6.
+- Tiers 4 to 6 come with the levels of region 9, not with stars, and the map maker opens at 12 stars.
 - Second and third stars open only Twists and some roguelite cards. Both are variety, never needed to finish.
 - A player with two stars per level reaches 12 stars after region 1 and can open the roguelite early. A one-star player opens it after region 2.
-- The campaign holds 144 stars. The card unlocks at 24, 36, 48, 60 and 72 stars stay where they were, so they come earlier in the whole journey. They add variety, never power (14.6).
+- The campaign holds 288 stars, 144 of them in regions 1 to 8. The card unlocks at 24, 36, 48, 60 and 72 stars stay where they were, so they come earlier in the whole journey. They add variety, never power (14.6).
 
 ## 17. Answers to the architecture assumptions
+
+### 17.1 The first draft
 
 The first draft of docs/ARCHITECTURE.md was written before this file and lists 19 assumptions in its section 11. One row per item. Where this file already decided, its rule stands.
 
@@ -1969,6 +2371,20 @@ On the contract's open question 2, map width. Yes, 7 columns by up to 13 rows is
 - I would not trade touch size for width. 8 or 9 columns drop below 48 dp on the cover screen.
 - On old 16:9 phones 13 rows give about 39 dp (contract 7.4). If that matters, the fix should be a slimmer portrait HUD, not fewer rows. The puzzles would still work at 12 rows if it comes to that.
 
+### 17.2 Answers to contract block A13
+
+Contract block A13 (docs/ARCHITECTURE.md 15) builds the second expansion, and A13c (15.19 to 15.25) settles it against EXPANSION2 14.1. The fold of the second expansion into this file (G11, which contract 15.18 calls G12) checked the assumptions of 15.2 and 15.5 to 15.8. One row per section. A difference is a contract change request through the DM.
+
+| Contract | What it assumes | Answer | RULES.md |
+|---|---|---|---|
+| 15.2 Six tiers | `high_tiers` on both paths or neither, and on every tower; `top_tier` 3 to 6 in the level file, default 3: 4 on 9-1 and 9-2, 5 on 9-3 to 9-5, 6 from 9-6 on; the refusals `top_tier`, then `tier_cap`; a star 3 tier cap of 1 up to one below the top tier; a Twist `tier_cap` of 1 to 5 | Confirmed | 5.16, 10.3, 13 |
+| 15.5 Tower damage | The switch through `Catalog.hurts_towers()`; `health` 1 to 100,000 on every block; `tower_attack` and `burst`; damage kept through a change of max health, at least 1; nothing scales; reach and the three picks; decoys first; the attack timer; knock-outs; repairs, Repair all and their refusals; damaged sell values; bursts; `repair_pct` | Confirmed | 8.9 |
+| 15.6 The score | The rule, `score_life_pct` and `score_relaxed_pct`, `SCORE_MAX`, who scores, and the parts of the result | Confirmed | 10.7 |
+| 15.7 The Advanced run | The `advanced` key and its values; the offer and the clock; tiers 5 to 12 only in Advanced runs; a normal run and the daily at most tier 4; Restart starts a new Advanced run | Confirmed, except the pack with tower damage: a band 3 pack, not band 2, as in 15.24 and MapAssembler's comment. A band 2 pack has no room to show a new creature (14.3). | 14.3, 14.10 |
+| 15.8 Scores | scores.json and the four boards | Confirmed. The "Advanced runs" list shows once 9-6 is cleared (PROGRESSION 5.3), which is what "once Advanced runs exist" should say. | 9.8 |
+
+A13c's other answers (15.19) agree with this file: tier 6 first on 9-6; both growth exceptions; the thorns a creature owes in a tick land as one hit of their sum; Old Midnight's cloak runs with the digs, early in the timers step (8.1); a climber that breaks gates breaks each as it walks on from its center, and a climber breaking a gate that stops being sturdy climbs it instead (6.7); `H` and `S` are not offered in the map maker yet (20); and every stretch of a tall map fits within 11 rows (3.1). Two small differences go to the DM: contract 15.4 gives tall map cells of 49 dp on a 16:9 phone, where the DM's note gives about 47 dp, and 3.1 keeps the lower number as the accepted limit; and 15.19's line "renames the Drumkin to the Drumkin" should say only that the creature is now the Drumkin.
+
 ## 18. Brief section 3 coverage
 
 | Brief item | Covered in |
@@ -1979,11 +2395,11 @@ On the contract's open question 2, map width. Yes, 7 columns by up to 13 rows is
 | 3.1 Speeds 1x, 2x, 3x | 4.8 |
 | 3.1 Early call bonus | 4.9 |
 | 3.1 Gold from kills and clears; full refund in the same build phase, part after | 4.5, 4.6 |
-| 3.2 Six towers with one job each, from the six archetypes | 5.1 to 5.8. Bart added four more for regions 5 to 8 on 2026-10-27: 5.12 to 5.15. |
-| 3.2 Three tiers, a permanent pick of two at tier 3 | 4.6, 5.3 to 5.8, 5.12 to 5.15, 9.5 |
+| 3.2 Six towers with one job each, from the six archetypes | 5.1 to 5.8. Bart added four more for regions 5 to 8 on 2026-10-27: 5.12 to 5.15. Sixteen more for regions 9 to 16 followed his request of 2026-12-02: 5.17. |
+| 3.2 Three tiers, a permanent pick of two at tier 3 | 4.6, 5.3 to 5.8, 5.12 to 5.15, 9.5. Tiers 4 to 6 from region 9 on (Bart, 2026-12-02): 5.16. |
 | 3.2 No tower best everywhere; each right somewhere | 5.1, 5.10, 5.11, 10.3, 12.5, 12.6 |
 | 3.2 Build spots; limited spots are part of the puzzle | 3.4, 12.5 |
-| 3.3 About ten creatures plus one boss per region, from the starting set | 6.1 to 6.3. Regions 5 to 8 add eight creatures and four bosses (Bart, 2026-10-27). |
+| 3.3 About ten creatures plus one boss per region, from the starting set | 6.1 to 6.3. Regions 5 to 8 add eight creatures and four bosses (Bart, 2026-10-27). Regions 9 to 16 add 14 creatures and 8 bosses (Bart, 2026-12-02): 6.7. |
 | 3.3 Flyers ignore roads and gates | 6.5, 7.5 |
 | 3.3 New creature alone first with an info card; never two new things per wave | 9.2, 12.2, 12.3, 12.5, 14.3 |
 | 3.4 Hand-built forks; some road cells are gate sockets | 3.2, 3.3, 7.1 |
@@ -1997,8 +2413,8 @@ On the contract's open question 2, map width. Yes, 7 columns by up to 13 rows is
 | 3.5 Range shown on placing; before and after on upgrades | 9.5 |
 | 3.5 Color never the only signal; silhouettes | 9.7. The art director owns silhouettes. |
 | 3.5 Touch only, one thumb, 48 dp | 3.1 sizes the grid for 48 dp. The UI engineer owns controls. |
-| 3.6 About 24 levels in 4 regions of 6; each region brings 1 or 2 towers and 2 or 3 creatures and ends with a boss | 12.1, 12.2, 12.3. Bart made it 48 levels in 8 regions on 2026-10-27. Regions 5 to 8 each bring one tower, two creatures, a boss and a map feature. |
-| 3.6 Levels take 5 to 10 minutes at 1x | 12.3, 12.5 |
+| 3.6 About 24 levels in 4 regions of 6; each region brings 1 or 2 towers and 2 or 3 creatures and ends with a boss | 12.1, 12.2, 12.3. Bart made it 48 levels in 8 regions on 2026-10-27. Regions 5 to 8 each bring one tower, two creatures, a boss and a map feature. Bart asked for 96 levels in 16 regions on 2026-12-02: 12.1 to 12.6, with the tables of EXPANSION2 8. |
+| 3.6 Levels take 5 to 10 minutes at 1x | 12.3, 12.5. Regions 9 to 16 take 8 to 12. |
 | 3.6 Three stars; one for winning; second and third defined and shown on the level card | 10, 12.4. Shown in Pause during play: 10.6 |
 | 3.6 First levels teach one idea with a one-line hint and a highlighted spot; Info holds the full rules | 9.6, 12.3, 12.4 |
 | 3.6 Twist after three stars; the Twist list | 13 |
@@ -2017,6 +2433,8 @@ On the contract's open question 2, map width. Yes, 7 columns by up to 13 rows is
 | 3.9a The daily is always Normal | 11, 15 |
 | 3.10 Resuming after leaving | 4.10, 14.7. Bart chose the exact moment at hard stop A. |
 | 3.11 Plain classes, fixed timestep, seeded randomness | 5.2, 8.1, 14.4, 15. No randomness in combat. |
+
+Bart's requests of 2026-12-02, beyond brief section 3: eight more regions with longer maps (3.1, 12), tiers 4 to 6 (5.16), sixteen towers (5.17), new creatures and bosses (6.7), tower damage and repairs (8.9), scoreboards (9.8), the level score (10.7), the Advanced run (14.10) and the map maker (20).
 
 ## 19. For Bart at hard stop A
 
@@ -2047,3 +2465,33 @@ Nothing in this section is a rule. Engineers do not build from it.
 1. Mid-wave gate switch. I propose not adding one to the campaign. The campaign's pleasure is solving the map in the calm build phase and then watching the plan work. A mid-wave switch turns that into reflex play under time pressure on a one-thumb phone screen. Players would also pause to switch, which makes it a chore rather than a skill. It would weaken the Gatecrasher, whose threat is that gates hold only until it arrives. If Bart wants to try the idea, the smallest safe version is one unlockable roguelite card, "Swing Gate": once per wave, move one gate during the wave; the new socket closes 2.0 s after the drop, and the move is refused if any walker on the map would be left with no route. It stays optional, adds variety, and costs little to build and test.
 2. Remember the speed setting between levels instead of starting each level at 1x.
 3. Show "damage dealt this level" when a tower is tapped, so players can see which towers carry their defense.
+
+## 20. Map maker
+
+From 12 stars, players make their own maps and play them. docs/design/CUSTOM_MAPS.md designs the screens, the editor, every check and every string, and contract 15.9 builds it. Those tables are rules. This section holds the rules of play.
+
+- Opening: a "Map maker" button on the Play screen, under Daily, opens with the roguelite at 12 stars (16). Before that it shows the roguelite's locked line.
+- Where maps live: on this phone only, at most 50. Nothing is sent anywhere, and there is no import, export or sharing.
+- A map has a name of 1 to 24 characters, unique among the player's maps ignoring case; a grid of 7 columns and 8 to 13 rows, so it never scrolls; 1 to 40 waves; the towers it allows; a top tier; starting gold; and 0 to 3 gates. Every hard map rule of 3.2 to 3.9 holds, and a map that breaks one cannot be played until it is fixed (CUSTOM_MAPS 5). The level design guides do not apply.
+- The editor offers road, build spots, sockets, entrances A to D, the village, and each map feature of regions 5 to 8 once it is unlocked. Hilltops and stepping stones are not offered yet, because a new map character needs a new custom map format (contract 15.20).
+- Waves play as campaign waves do (12.5). A wave has a strength from 50% to 1000% and 1 to 8 groups. A group is one creature, 1 to 120 of them or 1 or 2 bosses, with an entrance, a start and a gap from the lists of CUSTOM_MAPS 3.5. Limits for one wave, counting its own groups and not what bosses release or summon:
+
+| What | At most in one wave |
+|---|---|
+| Creatures, each Puffball counting as 4 | 120 |
+| Bosses | 2 |
+| Menders | 20 |
+| Hootlings | 6 |
+| Mistwisps | 6 |
+| Potlids | 6 |
+| Drumkins | 6 |
+
+- With these limits, two waves together stay inside every limit the game checks: 4 bosses, 40 healers, 16 creatures that wake others, and 24 that lend armor or drum. The check tries Menders, Hootlings, Mistwisps, Potlids and Drumkins in that order and names the first one broken (CUSTOM_MAPS 5.2). The campaign's limit of 6 Leafcloaks a wave is a level guide for readability, not a limit here.
+- What is unlocked: a tower, creature, boss or map feature once the player has cleared a campaign level that has it, and towers up to tier 4, 5 or 6 once they have cleared 9-1, 9-3 or 9-6. Twists unlock nothing. The Puff is never offered.
+- Copy a level makes a new map from any cleared campaign level of 13 rows or fewer, so from any level of regions 1 to 8. It copies the grid, the waves with their strengths, the towers, the starting gold, the gates and the top tier, but not the hint, the star rules or the Twist.
+- Play: every rule of play is the campaign's, from build phases to the numbers shown on a tap. Always Normal, with 20 lives and the map's starting gold. No stars, no hint and no Twist. Info cards work as always. The ground follows the map's first feature, as on run maps.
+- Towers go up to the map's top tier, 3 to 6. There is no cap below tier 3.
+- Tower damage has no switch: a map has it exactly when its waves bring a creature that hurts towers, counting what creatures summon, split into or release (8.9).
+- One custom game is saved, beside the saved campaign level, run and daily (4.10). Starting any map while one is saved asks first, and confirming ends it and records nothing. Editing or deleting the map of the saved game asks first. Restart and Abandon record nothing.
+- Score: a win scores by 10.7, with the map's starting gold as its Normal starting gold, so 300 gold makes a life worth 60. Each map keeps one best, which only goes up. Any edit that can change play clears it, and undoing every change before leaving the editor brings it back. Deleting a map deletes its best.
+- Fair play: a custom map counts for nothing else: not stars, not unlocks of any kind, not the daily, the Advanced run offer or the other boards. Only its own best.

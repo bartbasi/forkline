@@ -2685,7 +2685,7 @@ var advanced: Dictionary                               # the run.json key as che
 static func assemble(run_seed: int, data: RunData, catalog: Catalog, tier: int = 0, advanced: bool = false) -> LevelData
     # The same plan as a normal run's. Advanced: every strength times strength_pct (rounded half up), start_gold from
     # the key, "top_tier": 6, and "tower_damage": true when a creature or boss of the run's tiers 0 to tier hurts towers
-    # (Catalog.hurts_towers()); from tier 5, band 2 draws only packs that hurt towers (A13c, 15.24)
+    # (Catalog.hurts_towers()); from tier 5, band 3 draws only packs that hurt towers (A13c, 15.24; band 3 per RULES 14.3)
 # RunSession
 static func start(run_seed: int, day: String, relaxed: bool, pool: Array[StringName], data: RunData, catalog: Catalog, tier: int = 0, advanced: bool = false) -> RunSession
     # also null for an Advanced run with a day or without data.advanced, and for a normal run or daily above NORMAL_TIERS
@@ -2749,7 +2749,7 @@ func save_scores(scores: Scores) -> bool
 **The four boards** are one ScoreScreen (ui-engineer, internal to src/ui/), opened by Scores on the mode screen, with the tabs, lines and strings of PROGRESSION 5:
 
 - Campaign: the total and stars; each opened region with its score and stars; each opened level's best, and its Twist's best under it. Twists are not added to any total.
-- Roguelite: "Runs" and "Advanced runs", the second once Advanced runs exist. The tab shows once runs are open.
+- Roguelite: "Runs" and "Advanced runs", the second once 9-6 is cleared (PROGRESSION 5.3, RULES 9.8). The tab shows once runs are open.
 - Daily: `days`, and the streak from daily.json (`Daily.shown_streak`).
 - My maps: each custom map's name and best, in the order of the map list (15.9), once the map maker is open (`runs_open`, CUSTOM_MAPS 1.1). No total.
 
@@ -3145,7 +3145,7 @@ Engine steps:
 | **V6** | render-engineer | M | 15.4 and 15.13 for taller maps and the tier looks | S13, A4 | tests/render/; screenshots of a 20 row fixture scrolled to the middle, on both screens |
 | **U11** | ui-engineer | M | 15.4: MapScroll, scrolling in BattleScreen, the dock and hint on maps that scroll. The DM integrates it with V6. | S13, U10 | its tests/ui/ rows; screenshots at the top, middle and bottom, at both Fold5 sizes |
 | **S14** | sim-engineer | L | 15.5 as A13c settled it, except bursts (S19) and decoys and thorns (S17): health, the three picks, the attack timer, knock-outs, `repair_tower`, `repair_all` and their prices and refusals, selling, the events, queries and save keys; `Catalog.hurts_towers()`; 15.6, the score; and the perf case (15.15). The DM lands it with three rules.json keys in one step, `repair_pct` 40, `score_life_pct` 20 and `score_relaxed_pct` 50, written by the game designer or granted in S14's brief. | S13 | its tests/sim/ and tests/save/ rows |
-| **G12** | game-designer | M | RULES.md with EXPANSION2.md, PROGRESSION.md and tower damage folded in, as section 15 settles them, with the requests of EXPANSION2_LOOK 14 to the designer (the knocked out wording, the marks, the vane, the acorns, and the Drumkin if Bart takes it) | G8, G9, this amendment | The DM checks RULES.md against section 15. Any difference is a contract change request. |
+| **G12** (done 2026-12-03 as the DM's task G11) | game-designer | M | RULES.md with EXPANSION2.md, PROGRESSION.md and tower damage folded in, as section 15 settles them, with the requests of EXPANSION2_LOOK 14 to the designer (the knocked out wording, the marks, the vane, the acorns, and the Drumkin if Bart takes it) | G8, G9, this amendment | The DM checks RULES.md against section 15. Any difference is a contract change request. |
 | **S15** | sim-engineer | L | 15.8 to 15.10 in src/save/: Scores; CustomMap as A13b and A13c settled it (the load check with `CHARS`, `problems()` with its cases and details, `unlocked()`, `new_map`, `from_level`, `matches`, `level_data(catalog)`); the map store; SavedGame `custom` at top tiers 3 to 6; GameData with 16 regions. In src/sim/: MapShape and `LevelData.of_grid`, and `Battle.create`'s at once rule (15.9). With S14 in, `level_data()` sets `tower_damage` through `hurts_towers()`; otherwise S14 adds that. The DM may split MapShape, `of_grid` and `problems()` off as S15b. | S13; G10 | the tests/save/ rows, and the tests/sim/ rows for MapShape and `of_grid` |
 | **U13** | ui-engineer | M | ScoreScreen (15.8), read only, on fixture scores | S15 | its tests/ui/ rows; screenshots |
 | **G10** | game-designer (done, 6f6676e) | S | docs/design/CUSTOM_MAPS.md. A13b settles its contract requests (15.9). | a free slot | the DM checked it; A13b answered section 10 |
@@ -3267,7 +3267,7 @@ The requests of docs/art/EXPANSION2_LOOK.md 14 to the contract (the art director
 | L3 | A Treehouse growth overlay | Accepted: `Silhouettes.draw_growth()`, 0 to 3 acorns (15.25) |
 | L4 | `H` and `S` in the grid characters and in MapArt | Accepted (15.20) |
 
-**Names.** EXPANSION2_LOOK 6 renames the Drumkin to the Drumkin, id `drumkin` (DM, 2026-12-03, provisional until Bart sees the names). No data held the old id, so this contract writes `drumkin` throughout.
+**Names.** EXPANSION2_LOOK 6 renames this creature to the Drumkin, id `drumkin` (DM, 2026-12-03, provisional until Bart sees the names). No data held the old id, so this contract writes `drumkin` throughout.
 
 ### 15.20 Hilltops and stepping stones (2.3, 3.1, 14.2)
 
@@ -3469,7 +3469,7 @@ roguelite-engineer:
 
 - run.json's tiers 5 to 12 are EXPANSION2 11.1's, one at each E{r}.1. A tier's `grid` takes 0 to 10 characters of `RunData.TIER_FEATURES`: tier 6 `"H"`, tier 9 `"S"`.
 - `RunData.check` refuses a creature or boss of tiers 0 to `NORMAL_TIERS` that hurts towers (15.5), and MapAssembler sets `tower_damage` when one of the run's tiers 0 to its tier holds one (15.7). Both ask `Catalog.hurts_towers()`.
-- **A pack with tower damage** (EXPANSION2 11.1). An Advanced run of tier 5 or more draws its band 2 pack only from the band 2 packs whose creatures or boss hurt towers **(architect: the simplest rule that guarantees one; the roguelite engineer may propose another through the DM)**. `RunData.check` makes sure tier 5 has one, the Gnawler's, so every higher tier does too. Normal runs and the daily do not change, so the golden test holds.
+- **A pack with tower damage** (EXPANSION2 11.1). An Advanced run of tier 5 or more draws its band 3 pack only from the band 3 packs whose creatures or boss hurt towers (DM: band 3, not 2, because a band 2 pack already shows three new creatures and RULES 14.3 allows one new creature a wave) **(architect: the simplest rule that guarantees one; the roguelite engineer may propose another through the DM)**. `RunData.check` makes sure tier 5 has one, the Gnawler's, so every higher tier does too. Normal runs and the daily do not change, so the golden test holds.
 - Cards: the 16 tower cards and 16 perks of EXPANSION2 11.2, with today's effect types and `tower_add` `health` (15.21). No new effect type.
 - The daily does not change (EXPANSION2 11.4).
 
@@ -3526,7 +3526,7 @@ static func draw_growth(canvas: CanvasItem, center: Vector2, size: float, steps:
 | tests/sim/ | sim-engineer | Every rule of 15.5 and 15.22 at its edges: the picks and decoys; the attack timer under slows, holds, hovers and naps; lost attacks; knock-outs and both repairs with each refusal; bursts and hushes; thorns summed and lost; jumps; mends; build ups with and without a keep; pecks to `MAX_PECKS`; sting ticks; Wells; holds and rests; sturdy rates mid-break; the whole map; bends (none, one, two vanes in reach, a tie, a leg of 0) and hovers; crows; pounces; growth; steals; cloaks; lends and drums with `MAX_AURAS`; caps; climbs (over, break, sturdy, sturdy lost mid-break); slippery; fluff; speeds; hilltops, stones and MapShape's new codes; the tick order; the events; the queries; `hurts_towers()` through releases; hostile saves for every key of 15.23; games saved mid-wave and played on equal, with each region's towers and creatures; the perf case |
 | tests/save/ | sim-engineer | `CustomMap.CHARS` refuses `H` and `S`; the new `WAVE_LIMITS` rows; `Battle.create` refusing a map past `MAX_AURAS`; real levels and runs far below `MAX_AURAS`, as for `MAX_WAKERS` |
 | tests/levels/ | level-designer | EXPANSION2 3.3, 4.4 to 4.7, 7.8 and 8.2 on regions 9 to 16: rows, tower lists, `tower_damage` through `hurts_towers()`, hilltops and stones through MapShape with the guides, and the wave limits |
-| tests/run/ | roguelite-engineer | Tiers 5 to 12; `TIER_FEATURES`; `H` as a spot in segments; the band 2 pack rule from tier 5; the golden test |
+| tests/run/ | roguelite-engineer | Tiers 5 to 12; `TIER_FEATURES`; `H` as a spot in segments; the band 3 pack rule from tier 5; the golden test |
 | tests/theme/ | art-director | Each region's cast and marks; `H` and `S`; `ground_of`; `draw_sturdy` across and side on; `draw_growth` at 0, 1, 3 and 1,000 steps |
 | tests/render/ | render-engineer | Each region's shots, marks and effects; one stomp ring for a stomp on many towers; `night` for Old Midnight while dug; sturdy gates, the climb icon and bent flight lines with the hover ring; no node leak |
 | tests/ui/ | ui-engineer | The damage panels, Repair and Repair all with each refusal line; each region's rows; the hilltop line; "Whole map"; the level card's tower list |

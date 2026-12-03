@@ -9,7 +9,7 @@ This file gives the player-facing rules of the map maker. It keeps the DM's call
 - The My maps board uses the level score of docs/design/PROGRESSION.md, section 2.
 - Editing a map clears its best (PROGRESSION open question 15).
 
-The data shape, storage and load checks are in docs/ARCHITECTURE.md, change block A13, section 15.9. Where this file needs that section to change, the request is in section 10. Where Bart's words left a choice open, the choice made here is marked **Provisional** and listed again in section 9 with a recommendation. Every number is a starting target. This file changes nothing in docs/design/RULES.md until Bart approves it. Then RULES.md gets a short section with the limits (sections 2.5, 3.5, 3.6 and 4.1) and the unlock rule (4.7), pointing here.
+The data shape, storage and load checks are in docs/ARCHITECTURE.md, change block A13, section 15.9. Where this file needs that section to change, the request is in section 10. Where Bart's words left a choice open, the choice made here is marked **Provisional** and listed again in section 9 with a recommendation. Every number is a starting target. Folded into RULES.md, 2026-12-03 (task G11). The DM accepted this file for the build, provisional until Bart sees it. RULES 20 now holds the map maker's rules of play, its limits and its unlock rule, and points here for the screens, the editor, the checks and the strings. Everyone builds from RULES.md. Where the two differ, RULES.md wins. Changed here in G11: the `limits` and `crowded` lines take creature names from the data (3.3, 5.2, and 5.2's notes); the Potlid and the Drumkin get per-wave limits, as contract block A13c sets them (3.6, 5.2); hilltops and stepping stones are not offered yet, as A13c decided (4.7); no level of regions 9 to 16 can be copied (1.4); tower damage counts creatures that burst (1.3, 4.1, 4.6, 8); and sections 9 and 10 are answered by contract blocks A13b and A13c.
 
 ## Contents
 
@@ -51,7 +51,7 @@ A sheet over the list, like a level card.
 - "11 rows. 3 entrances. 12 waves."
 - "650 gold. 2 gates. Towers up to tier 3."
 - The allowed towers, by silhouette.
-- When its waves bring a creature that attacks towers (4.6): "Towers can be damaged on this map."
+- When its waves bring a creature that hurts towers (4.6): "Towers can be damaged on this map."
 - "Best score: 4,500" or "No score yet".
 - Buttons: "Play" (the main button), "Edit", "Copy" and "Delete".
 - A map that is not ready says "Not ready to play. Edit it to see what to fix." Play is turned off and Edit is the main button.
@@ -78,7 +78,7 @@ A sheet over the list, like a level card.
 - It copies the grid, the waves, the towers, the starting gold, the gates and the top tier. Each wave's strength is written out on the wave: the wave's own strength, or else the level's.
 - It does not copy the hint, the star rules or the Twist. Twists are not offered.
 - The name is the level's name, numbered if taken (1.5).
-- Only levels of 13 rows or fewer, whose features the map maker offers (2.2, 4.7). Every level of regions 1 to 8 qualifies.
+- Only levels of 13 rows or fewer, whose features the map maker offers (2.2, 4.7). Every level of regions 1 to 8 qualifies. No level of regions 9 to 16 does: each has 14 rows or more (EXPANSION2 3.1).
 - A copied level is ready to play at once, since every campaign level passes the checks of section 5.
 
 **Copy**, on a map card, makes a copy with the next free name (1.5) and no best, and opens the copy in the editor.
@@ -231,7 +231,7 @@ A map has 1 to 40 waves. A wave has a strength and 1 to 8 groups. A group is one
 
 - Title: "Wave 3".
 - "Strength", with minus and plus buttons, shown as "120%". Under it: "Creatures have 120% of their usual health and gold." At 100%: "Creatures have their usual health and gold." Strength works as RULES 6.4 says: it scales health, heal and regrow amounts, bounties and the clear bonus, and never armor or speed.
-- "Creatures: 46 of at most 120." The number counts each Puffball as 4. When the wave has Puffballs, the line adds "Each Puffball counts as 4."
+- "Creatures: 46 of at most 120." The number counts a creature that splits as itself and what it splits into, so each Puffball counts as 4. For each such creature in the wave, the line adds a sentence built from the data: its name and 1 plus its split count, as in "Each Puffball counts as 4."
 - The groups, in order. Each row: silhouette, the creature's name, and "12 from entrance A. Starts at 6 s, 1.5 s apart." A tap opens the group (3.4).
 - "Add a group" adds the default group (3.7). At 8 groups it says "A wave has at most 8 groups."
 - "Copy wave" puts a copy right after this wave, with the same strength.
@@ -279,10 +279,12 @@ Each minus and plus button moves along a list. Holding one repeats it. A value t
 | Menders | 20 | Two waves can run at once, and a game holds at most 40 healers on the map (contract 5.6) |
 | Hootlings | 6 | As in the campaign, so the wake checks stay cheap (RULES 12.5) |
 | Mistwisps | 6 | As in the campaign, so the mist stays readable (RULES 12.5) |
+| Potlids | 6 | As in the campaign, so two waves stay inside the game's limit of 40 creatures that lend armor or drum (EXPANSION2 7.8, contract 15.23) |
+| Drumkins | 6 | As for Potlids |
 
 - As in the campaign, these count the wave's own groups, not what a boss drops or sends out.
-- With these limits, two waves together stay inside every limit the game checks when it saves (contract 5.6 and 14.7): at most 4 bosses, 40 healers and 16 creatures that wake others.
-- EXPANSION2.md adds a row here for each new creature that needs one, such as one that heals or calls others.
+- With these limits, two waves together stay inside every limit the game checks when it saves (contract 5.6, 14.7 and 15.23): at most 4 bosses, 40 healers, 16 creatures that wake others, and 24 that lend armor or drum.
+- EXPANSION2.md and contract block A13c added the last two rows (G11, contract 15.24). No other new creature needs one: no new creature heals or wakes others, and Old Midnight's Fluffles are a boss's summons, which the boss limit covers. The campaign's limit of 6 Leafcloaks a wave is a level guide for readability, which a custom map does not need.
 - **Provisional:** a boss can come in any wave. The campaign keeps bosses for its last waves. A custom map is the player's to shape.
 - Each limit is a check (section 5), not a stop on a button, except a boss group's 1 or 2.
 
@@ -311,7 +313,7 @@ Each minus and plus button moves along a list. Holding one repeats it. A value t
 - Under Gates: "Each gate needs a socket on the map."
 - Under Lives: "Every map starts with 20 lives."
 - Under the Towers heading: "Pick the towers you can build on this map." Each tower shows its silhouette, its name and a check box whose tick is a shape. They come in the campaign's order.
-- When the waves bring a creature that attacks towers (4.6): "Towers can be damaged on this map, because its waves bring creatures that attack towers."
+- When the waves bring a creature that hurts towers (4.6): "Towers can be damaged on this map, because its waves bring creatures that hurt towers."
 - A starting gold that is not on the list, such as one from a file, is kept, as in 3.5.
 
 ### 4.2 Towers
@@ -335,23 +337,23 @@ Each minus and plus button moves along a list. Holding one repeats it. A value t
 
 ### 4.6 Tower damage
 
-There is no switch. As everywhere (A13 15.5), towers can be damaged on a map exactly when its waves bring a creature that attacks towers. Those creatures come in regions 9 to 16 (EXPANSION2.md), so a player can only use them after clearing a level there. Damage, repairs and damaged sell values then work as in those regions.
+There is no switch. As everywhere (RULES 8.9), towers can be damaged on a map exactly when its waves bring a creature that hurts towers: one that attacks towers or bursts when popped, counting what creatures summon, split into or release. Those creatures come in regions 9 to 16 (EXPANSION2.md), so a player can only use them after clearing a level there. Damage, repairs and damaged sell values then work as in those regions.
 
 ### 4.7 What is unlocked
 
 A tower, creature, boss or map feature can be used once the player has cleared a campaign level that has it. Cleared means won at least once, on Normal or Relaxed. Twists open nothing. The pickers and the tools show only what is unlocked.
 
-| What | Unlocked by clearing | In regions 1 to 8 |
+| What | Unlocked by clearing | In the campaign |
 |---|---|---|
 | Road, build spots, sockets, entrances A to D, the village, and gates 0 to 3 | Nothing: always unlocked | |
-| A tower | The first level that offers it | 1-1 Sling Post and Pumpkin Catapult, 2-2 Lullaby Bell, 2-3 Longbow Loft, 3-1 Firework Tower, 4-1 Bakery, 5-2 Bramble Cottage, 6-2 Scarecrow, 7-2 Snow Fort, 8-2 Moth Lantern |
-| A creature or boss | The first level whose waves bring it | As RULES 12.2 lists them |
+| A tower | The first level that offers it | 1-1 Sling Post and Pumpkin Catapult, 2-2 Lullaby Bell, 2-3 Longbow Loft, 3-1 Firework Tower, 4-1 Bakery, 5-2 Bramble Cottage, 6-2 Scarecrow, 7-2 Snow Fort, 8-2 Moth Lantern, and each tower of regions 9 to 16 at the level that brings it (EXPANSION2 8.2) |
+| A creature or boss | The first level whose waves bring it | As RULES 12.2 and EXPANSION2 8.2 list them |
 | A map feature, whole | The first level whose map has it | 5-1 tunnels, 6-1 bridges, 7-1 ice slides, 8-1 stumps |
-| Towers up to tier 4, 5 or 6 | The first level with that top tier | 9-1, 9-3 and 9-5 (PROGRESSION 1.2) |
+| Towers up to tier 4, 5 or 6 | The first level with that top tier | 9-1, 9-3 and 9-6 (RULES 5.16) |
 
 - A feature unlocks whole. Ice slides unlock in all four directions, though no campaign map has a slide pointing north. Stumps unlock with both pairs, though 8-1 has only the crescent pair.
 - Entrance D is always there, though no campaign level has four entrances.
-- Regions 9 to 16 follow the same rule. EXPANSION2.md says which of its new map features the map maker offers, each with a tool rule as plain as those in 2.4. A feature that does not fit a simple tool is left out, and so are the levels that have it, from Copy a level.
+- Regions 9 to 16 follow the same rule for towers, creatures, bosses and tiers. Their map features, hilltops and stepping stones, are not offered yet: a new map character needs a new custom map format (contract 15.20, EXPANSION2 4.8). Their levels have 14 rows or more, so none can be copied (1.4).
 
 ## 5. Checks
 
@@ -402,17 +404,15 @@ A tower, creature, boss or map feature can be used once the player has cleared a
 | 15 | `creatures` | A creature or boss that is not unlocked | "Wave 5 brings a creature you have not unlocked: Gleamer." | Opens wave 5 |
 | 16 | `features` | A map feature that is not unlocked | "This map has a feature you have not unlocked: Ice slide." | Its tiles |
 | 17 | `limits` | Too many bosses | "Wave 4 brings 3 bosses. A wave brings at most 2." | Opens wave 4 |
-| 17 | `limits` | Too many Menders | "Wave 4 brings 22 Menders. A wave brings at most 20." | Opens wave 4 |
-| 17 | `limits` | Too many Hootlings | "Wave 4 brings 8 Hootlings. A wave brings at most 6." | Opens wave 4 |
-| 17 | `limits` | Too many Mistwisps | "Wave 4 brings 8 Mistwisps. A wave brings at most 6." | Opens wave 4 |
-| 18 | `crowded` | More than 120 creatures in a wave | "Wave 4 brings 132 creatures. A wave brings at most 120, and each Puffball counts as 4." | Opens wave 4 |
-| 18 | `crowded` | The game refuses the waves as too crowded to save (contract 5.6, 14.7) | "These waves are too crowded to play. Bring fewer creatures." | None |
+| 17 | `limits` | Too many of one creature that 3.6 limits: Menders, Hootlings, Mistwisps, Potlids or Drumkins, tried in that order | "Mender: wave 4 brings 22. A wave brings at most 20." The creature's name comes from the data. | Opens wave 4 |
+| 18 | `crowded` | More than 120 creatures in a wave | "Wave 4 brings 132 creatures. A wave brings at most 120." Then, for each creature in the wave that splits, a sentence built from the data, as in 3.3: "Each Puffball counts as 4." | Opens wave 4 |
+| 18 | `crowded` | The game refuses the waves as too crowded to save (contract 5.6, 14.7, 15.23) | "These waves are too crowded to play. Bring fewer creatures." | None |
 | 19 | `invalid` | Anything else the level check finds. A bug. | "This map cannot be played because of a fault in Forkline. Please report it with Send feedback in About." | None |
 
 - Inside one code, the cases are tried in the order of the table, and the first that applies gives the message.
 - Plurals: "1 socket", "2 sockets", "has no socket". Entrance lists: "A and C", "A, B and C".
-- The names in the messages are the singular names of towers, creatures and features (data/stats/, and "Tunnel", "Bridge", "Ice slide" and "Hollow stumps" from the Info screen). The plural words in the `limits` lines are fixed text.
-- With the limits of 3.6, the second `crowded` case cannot happen with today's creatures. It stays for safety, and for creatures EXPANSION2.md adds.
+- The names in the messages are the singular names of towers, creatures and features (data/stats/, and "Tunnel", "Bridge", "Ice slide" and "Hollow stumps" from the Info screen). No creature's plural is fixed text: the `limits` and `crowded` lines take the creature's name from the data (A13 15.9). The words "bosses" and "creatures" are fixed text.
+- With the limits of 3.6, the second `crowded` case cannot happen with any creature of regions 1 to 16: two waves bring at most 24 Potlids and Drumkins and 4 bosses, inside the game's limit of 40 creatures that lend armor or drum. It stays for safety, and for creatures a later file adds.
 
 ## 6. Playing a custom map
 
@@ -507,13 +507,13 @@ Numbers of 1,000 and more are written with commas, as everywhere. Sample values 
 | Hint: Stumps | "Tap two tiles, not side by side, for a pair of twin stumps." |
 | Painting refusals | The 14 messages of 2.5 |
 | Waves tab | "Wave 3", "Strength 120%", "Add a wave", "A map has at most 40 waves." |
-| One wave | "Wave 3", "Strength", "120%", "Creatures have 120% of their usual health and gold." "Creatures have their usual health and gold." "Creatures: 46 of at most 120." "Each Puffball counts as 4." |
+| One wave | "Wave 3", "Strength", "120%", "Creatures have 120% of their usual health and gold." "Creatures have their usual health and gold." "Creatures: 46 of at most 120." "Each Puffball counts as 4." (built from the data, 3.3) |
 | One wave, groups | "12 from entrance A. Starts at 6 s, 1.5 s apart." |
 | One wave, buttons | "Add a group", "Copy wave", "Delete wave", "A wave has at most 8 groups." |
 | Group sheet | "Group", "Creature", "How many", "Entrance", "Starts", "Gap", "6 s into the wave", "1.5 s apart", "The last one comes at 13.5 s.", "Delete group", "Done" |
 | Creature picker | "Pick a creature", "Flies", "Bosses" |
 | Setup rows | "Rows", "Starting gold", "Gates", "Towers up to tier", "Lives", "Towers" |
-| Setup lines | "Rows are added and taken away at the bottom." "Each gate needs a socket on the map." "Every map starts with 20 lives." "Pick the towers you can build on this map." "Towers can be damaged on this map, because its waves bring creatures that attack towers." |
+| Setup lines | "Rows are added and taken away at the bottom." "Each gate needs a socket on the map." "Every map starts with 20 lives." "Pick the towers you can build on this map." "Towers can be damaged on this map, because its waves bring creatures that hurt towers." |
 | Checks | The messages of 5.2 |
 | Continue card | "Map: Twin Forks. Wave 3 of 10." or "Map: Twin Forks. Ready to start." |
 | Start over question | "Start a new game?" "Your saved game on the map Twin Forks ends. Nothing from it is recorded." Buttons "Start new game", "Keep saved game" (the existing question and buttons) |
@@ -531,7 +531,7 @@ The 12 comes from rules.json `run_stars`, as the Info screen's other star counts
 
 ## 9. Open questions
 
-Each has the answer this file uses. Bart decides.
+Each has the answer this file uses. Bart decides. Until he does, the DM accepted every recommendation below for the build (2026-12-03), and contract block A13b follows each (docs/ARCHITECTURE.md 15.9). RULES 20 holds the rules that follow.
 
 1. The map maker opens with the roguelite, at 12 stars (1.1)? **Recommend yes.** One bar for every extra mode, and by then there is enough to build with.
 2. Custom maps are 8 to 13 rows and never scroll, so a drag paints roads (2.2, 2.3)? A13 15.9 instead lets the editor go to 20 rows with scrolling, where a drag scrolls and only a tap paints. **Recommend 8 to 13 rows with drag painting.** Painting a road with one drag is the natural way to draw one, and the whole map stays in view while it is made. Taller custom maps can come later (suggestion S1).
@@ -549,8 +549,8 @@ Each has the answer this file uses. Bart decides.
 14. Starting gold up to 50,000 (4.1)? **Recommend yes.** Tier 6 towers cost about 1,500 each in all (PROGRESSION 1.3), so filling all 32 build spots at tier 6 costs about 48,000. A sandbox map can afford it.
 15. A new map's top tier is the highest the player has unlocked (4.3)? **Recommend yes.** A player who has reached tier 6 expects to use it.
 16. The hard shape rules of tunnels, bridges and slides are checked, but the level design guides are not (5.1)? **Recommend yes.** RULES 3.6 to 3.8 state them as rules of the map, every map the player has met keeps them, and the socket rule keeps a gate breaker from working out of reach inside a tunnel. The map art already draws any grid safely (docs/art/EXPANSION2_LOOK.md), so this is about maps that read right, not about crashes. The guides are about campaign puzzles.
-17. Levels taller than 13 rows cannot be copied (1.4)? **Recommend yes** while custom maps stop at 13 rows. EXPANSION2.md decides how many of its levels that leaves out.
-18. PROGRESSION 5.5's provisional line, "a test play inside the map maker records nothing", no longer applies, since there is no test play. **Recommend** dropping that line when Bart approves this file.
+17. Levels taller than 13 rows cannot be copied (1.4)? **Recommend yes** while custom maps stop at 13 rows. That leaves out all 48 levels of regions 9 to 16, which have 14 to 20 rows (EXPANSION2 3.1).
+18. PROGRESSION 5.5's provisional line, "a test play inside the map maker records nothing", no longer applies, since there is no test play. **Recommend** dropping that line when Bart approves this file. Dropped in G11, on the DM's call.
 
 ### Suggestions for Bart, outside this file's rules
 
@@ -563,6 +563,8 @@ Each has the answer this file uses. Bart decides.
 ## 10. What the contract needs
 
 For the architect's A13 15.9. Each is a change request through the DM.
+
+Answered by A13b on 2026-12-03 (docs/ARCHITECTURE.md 15.9): all sixteen accepted, with two fixes of the architect's own: `level_data()` takes the catalog, and a group's entrance loads as 1 to 4. Contract block A13c (15.24) adds `potlid` 6 and `drumkin` 6 to `WAVE_LIMITS`, after `mistwisp`, and keeps `H` and `S` out of custom maps (`CustomMap.CHARS`). G11 rewords the `limits` and `crowded` lines of 5.2 within contract 2.1, as A13b invited. No request is left open here.
 
 1. **Rows and input.** Custom maps are 8 to 13 rows. Please make `CustomMap.from_data` accept 8 to 13 rows for format 1, so the editor never needs to scroll. A taller custom map would come with a later map format, as 15.9 already plans. The editor then needs no MapScroll, and a drag paints (2.3) instead of scrolling.
 2. **No Save button.** The editor writes the map when it closes, at Play, on focus loss and on app pause, as 15.9 says, but there is no Save button.

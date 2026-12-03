@@ -2,7 +2,16 @@
 
 Owner: game designer. 2026-12-03. Draft for Bart.
 
-Status: complete draft, not yet approved. Every name and every number in this file is provisional until Bart has seen it. The calls I made while Bart was asleep are in 15, each with my recommendation. Numbers are starting targets for the balance bots, as the first numbers of RULES.md and EXPANSION.md were.
+Status: complete draft, not yet approved by Bart. Every name and every number in this file is provisional until Bart has seen it. The calls I made while Bart was asleep are in 15, each with my recommendation. Numbers are starting targets for the balance bots, as the first numbers of RULES.md and EXPANSION.md were.
+
+Folded into RULES.md, 2026-12-03 (task G11). The DM accepted this file for the build, provisional until Bart sees it, and docs/design/RULES.md now holds its rules: sections 3.10, 3.11, 5.17, 6.7 and 8.9, and lines added across the rest, among them 3.1, 3.4, 3.5, 7, 8.1 to 8.8, 12, 13, 14.2, 14.3 and 14.9. Everyone builds from RULES.md. Where the two differ, RULES.md wins. This file keeps the long tables RULES.md points to (6, 7, 8, 10, 11) and the reasons. Changed here in G11:
+
+- The creature this file first named otherwise is now the Drumkin, id `drumkin`, everywhere (art director, DM), because its first name belongs to a character in a children's book series.
+- Tier 6 first comes on 9-6, as 8.2 already planned (DM, 15 question 11). PROGRESSION.md now agrees.
+- Both growth exceptions of 6.18 are accepted (DM, 15 question 12): the Wells grow slower, and the Tall Vane's reach grows past 0.5 tiles. The Tall Vane's fallback is gone.
+- The looks follow docs/art/EXPANSION2_LOOK.md (art director, DM): knocked out towers sit dim, cracked and seeing stars (2, 5.9, 7.4); the Weather Vane has a swallowtail arrow and no crescent (6.11); a hovering creature shows the held mark, a peck shows a notched shield and a hush a crossed out speech bubble (6.5, 6.13, 7.4); acorns appear in a Treehouse's crown, one per growth step (6.16, 7.4); a Lighthouse's beam grows wider with its build up (6.3); sturdy gates have stone pillars, and climbers show a climb icon (6.9, 7.2).
+- Contract block A13c (docs/ARCHITECTURE.md 15.19 to 15.25) answered every request of 14.1 and every question of 15 that touches the contract. This file now agrees with it: thorns owed in one tick land as one hit of their sum (6.4); Old Midnight's cloak runs with the digs in tick step 2(b) (7.5); the map maker does not offer hilltops or stepping stones yet (4.8); the Wishing Well's extra gold rounds down, an exception RULES 2 now lists (6.7); and the dead card question needs no rule of its own (11.2, 15 question 14).
+- My own calls while folding, each listed in the G11 report: 4.6 now says which maps may hold two feature kinds; the Gnawler, Pickpocket and Dartling first come in band 3 packs, since a band 2 pack has no room to show one as new (11.3), so the pack with tower damage that A13c 15.24 puts in band 2 must come in band 3, a contract change request (11.1); the check of 12.2 points to RULES 12.6.
 
 Bart's request, 2026-12-02: "add another 8 Regions in addition to the 8 regions we have (doubling the size of the campaign). In the additional 8 regions each region should introduce 2 new tower types, longer maps, new enemies, and each progressive region should be more difficult requiring a more logical strategy." He also asked that in regions 9 to 16 every tower can upgrade through 6 tiers instead of 3, and that towers can be damaged there: a damaged tower needs gold to repair, and sells for less.
 
@@ -43,7 +52,7 @@ Regions 1 to 8, normal roguelite runs and the daily do not change at all.
 | 9 | Copper Gorge | None. Tiers 4 to 6 and tower damage are the new things | Firefly Jar: its hit jumps from creature to creature. Tinker's Shed: mends nearby towers | Gnawler (bites towers) | Rumblefoot |
 | 10 | Saltwind Heights | Hilltops: a tower on one reaches 0.5 tiles further | Lighthouse: hits harder the longer it shines on one creature. Gingerbread House: draws creature attacks to itself | Lobber (throws at towers from afar), Leafcloak (can only be aimed at from close by) | Cragback |
 | 11 | Heatherfold | None | Woodpecker Post: every hit takes armor away for good. Nettle Hut: stings that hurt over time | Potlid (lends armor to its neighbors), Wobbler (no single hit takes much off it) | Kettlehump |
-| 12 | Fairmeadow | None | Wishing Well: pops in its ring pay more gold. Cuckoo Clock: holds walkers in place on a beat | Popthorn (scratches towers when popped), Tumtum (drums its neighbors faster), Pickpocket (takes gold, not lives) | Boomtum |
+| 12 | Fairmeadow | None | Wishing Well: pops in its ring pay more gold. Cuckoo Clock: holds walkers in place on a beat | Popthorn (scratches towers when popped), Drumkin (drums its neighbors faster), Pickpocket (takes gold, not lives) | Boomtum |
 | 13 | Tenfords | Stepping stones: walkers cross them at half speed | Gatehouse: gates near it are much harder to break or climb. Dovecote: reaches the whole map | Stiltwalker (climbs over closed gates) | Highstep |
 | 14 | Breezy Downs | None | Weather Vane: bends the flight of flyers that pass near it. Kite Post: hits every flyer in a line | Dropper (a flyer that drops stones on towers), Dartling (a very fast flyer) | Squallwing |
 | 15 | Blossomvale | Earlier features meet: two kinds on one map | Library: creatures in its ring cannot hurt towers. Fox Den: hits three times as hard on slowed, held or frightened creatures | Goldnose (bites the most costly tower), Slippet (only aimed hits touch it) | Grabblepaws |
@@ -65,7 +74,7 @@ Goals:
 
 ## 2. Regions 9 to 16
 
-All eight stay in the cozy storybook dusk of the village and the country around it. Creatures are mischievous night creatures that pop into sparkles. Towers that are knocked out sit dark and dented, never broken apart or burning. No blood, nothing scary beyond a gentle storybook shiver, rating Everyone. Each region gets its own ground and scenery so it reads at a glance. The theme's rules hold: warm is ours, cool is theirs, ink outlines on everything that matters (docs/art/THEME.md). The looks below are starting ideas. The art director picks the colors and shapes, keeping each region clear of the grounds already in use.
+All eight stay in the cozy storybook dusk of the village and the country around it. Creatures are mischievous night creatures that pop into sparkles. Towers that are knocked out sit dim, cracked and seeing stars, never broken apart or burning. No blood, nothing scary beyond a gentle storybook shiver, rating Everyone. Each region gets its own ground and scenery so it reads at a glance. The theme's rules hold: warm is ours, cool is theirs, ink outlines on everything that matters (docs/art/THEME.md). The looks below are starting ideas. The art director picks the colors and shapes, keeping each region clear of the grounds already in use.
 
 ### 2.1 Region 9: Copper Gorge (`copper_gorge`)
 
@@ -97,7 +106,7 @@ All eight stay in the cozy storybook dusk of the village and the country around 
 - Look idea: trampled gold and green fairground grass, striped tents and bunting in the backdrop, paper lanterns.
 - Teaches: the Wishing Well and the Cuckoo Clock.
 - New decision: timing and gold. Where creatures pop matters: Popthorns scratch towers near where they pop, and Wells pay more for pops in their ring. When to call early matters more: an early call skips a build phase, and repairs happen only in build phases. Pickpockets cost gold, not lives, so letting one through is a real choice.
-- Difficulty: two entrances, two gates. Tumtums make crowds faster, so slows and holds are needed, not optional.
+- Difficulty: two entrances, two gates. Drumkins make crowds faster, so slows and holds are needed, not optional.
 
 ### 2.5 Region 13: Tenfords (`tenfords`)
 
@@ -170,7 +179,7 @@ Why these numbers:
 
 ### 3.2 What the player must see at once
 
-The architect decides how a tall map fits the screen (A13 15.4: cells stay at least 48 dp and the map scrolls up and down, with about 12 rows in view in portrait on the Fold5 cover). This design does not depend on how. It needs only this:
+The architect decides how a tall map fits the screen (A13 15.4: cells stay at least 48 dp, except about 47 dp on a 16:9 phone, a known limit the DM accepted on 2026-12-03, and the map scrolls up and down, with about 12 rows in view in portrait on the Fold5 cover). This design does not depend on how. It needs only this:
 
 - A map is built from stretches. A stretch is one fork with both its branches until they meet again, reach the base or reach the next fork, every gate socket on those branches, and the spots that watch both branches.
 - Every stretch fits within 11 consecutive rows. So the whole of one decision is on screen at once on the smallest screen, with a row to spare. If the architect's view shows fewer rows on some screen, the level designer takes the new number from the architect.
@@ -218,13 +227,13 @@ Tunnels, stump steps, Burrowbelly's digging and Old Midnight's cloak (7.3) share
 - A sting it holds keeps running down, but its ticks do no damage while it is out of reach.
 - No ring reaches it: Library hush, Cuckoo hold and the Rooster Coop.
 - It does not attack towers. Its attack timer keeps running, and an attack that comes due while it is out of reach is lost (5.2).
-- Its own auras still work: a Potlid out of reach still lends armor and a Tumtum still drums, as a Mistwisp out of reach still hides.
+- Its own auras still work: a Potlid out of reach still lends armor and a Drumkin still drums, as a Mistwisp out of reach still hides.
 - Camouflage (the Leafcloak) is not this status. Splash, pulses, lines, chains and rings still reach a Leafcloak.
 - A flyer is never out of reach because of a map feature.
 
 ### 4.4 Region 10: hilltops
 
-- **Map.** New tile `H`: a build spot on a rocky knoll. It is a spot in every way (RULES 3), plus the hilltop rule. At most 4 hilltops per map, and never more than a quarter of its spots.
+- **Map.** New tile `H`: a build spot on a rocky knoll. It is a spot in every way (RULES 3), plus the hilltop rule. At most 4 hilltops per map, and never more than a quarter of its spots (A13c 15.20 checks both).
 - **The rule.** A tower on a hilltop has 0.5 tiles (50) more on each of its reach numbers: range, ring, boost reach, mend reach, vane reach, Gatehouse reach and Kite line length. Not the Dovecote, whose range is the whole map. A Gingerbread House's draw depends on the attacker's reach, not the house's, so a hilltop does not change it.
 - **Tower damage.** A hilltop gives no shelter. A tower on it is hurt like any other.
 - **On screen.** The knoll stands higher than the spots around it, with a flat top, so it reads by shape. The tower panel's range row shows the reach with the hilltop included, and one line under it: "On a hilltop: reaches 0.5 tiles further." Tapping an empty hilltop shows the same line on the build sheet. Range rings are drawn with the bonus.
@@ -244,7 +253,7 @@ Tunnels, stump steps, Burrowbelly's digging and Old Midnight's cloak (7.3) share
 
 ### 4.6 Region 15: two features on one map
 
-Region 15 is the first where one map may use two feature kinds, never three. Every limit of each feature holds (EXPANSION 3.4 to 3.7, and 4.4, 4.5 here). Feature tiles of different kinds are never next to each other, so each reads on its own. Region 15's maps use two kinds on 15-1, 15-3, 15-5 and 15-6.
+Region 15 is the first region with no feature of its own whose maps may use two earlier feature kinds, never three. (Levels 5 and 6 of regions 6 to 8 and 13 may already pair the region's own feature with one earlier kind, as 13-5 does. Hilltops are not a kind, 4.7.) Every limit of each feature holds (EXPANSION 3.4 to 3.7, and 4.4, 4.5 here). Feature tiles of different kinds are never next to each other, so each reads on its own. Region 15's maps use two kinds on 15-1, 15-3, 15-5 and 15-6.
 
 ### 4.7 Features after their region
 
@@ -252,6 +261,10 @@ Region 15 is the first where one map may use two feature kinds, never three. Eve
 - Regions 10 and 13 use their own feature on every level. Their levels 5 and 6 may add one earlier feature.
 - Regions 15 and 16 may use two kinds on one map.
 - Hilltops do not count as a feature kind, because they change no road. Any map from region 10 on may have them.
+
+### 4.8 In the map maker
+
+CUSTOM_MAPS 4.7 asks this file which new features the map maker offers. None yet: contract block A13c keeps `H` and `S` out of custom maps (15.19 answer 21, 15.20), because a new map character needs a new custom map format. Both would fit a tool as plain as those of CUSTOM_MAPS 2.4, so offering them later is a suggestion for Bart (16). No level of regions 9 to 16 can be copied in the map maker either, because all have 14 rows or more (CUSTOM_MAPS 1.4). Their towers, creatures and bosses unlock for custom maps as any others do (CUSTOM_MAPS 4.7).
 
 ## 5. Tower damage
 
@@ -262,7 +275,7 @@ Regions 1 to 8, normal roguelite runs and the daily never have it (A13 15.5). Th
 ### 5.1 In short
 
 - Some creatures hurt towers: they bite, throw, drop, stomp or burst.
-- A tower has 100 health at every tier. At 0 it is knocked out: it stays on its spot, dark, and does nothing until repaired.
+- A tower has 100 health at every tier. At 0 it is knocked out: it stays on its spot, dim, and does nothing until repaired.
 - Repairs cost gold, happen only in build phases, are instant, and always mend fully. One tap repairs one tower, or all of them.
 - A damaged tower sells for its usual refund less the price of its repair.
 - The Tinker's Shed mends, the Gingerbread House draws attacks, and the Library stops them.
@@ -283,7 +296,7 @@ Regions 1 to 8, normal roguelite runs and the daily never have it (A13 15.5). Th
 | Grabblepaws (15 boss) | Grab | 30 | 2.5 | 3.0 s | The most costly |
 | Old Midnight (16 boss) | Stomp | 25 | 2.0 | 6.0 s | Every tower in reach |
 
-No other creature hurts towers. The new creatures not in this table (Leafcloak, Potlid, Wobbler, Tumtum, Pickpocket, Stiltwalker, Dartling, Slippet, Fluffle) and the bosses Kettlehump and Highstep do not.
+No other creature hurts towers. The new creatures not in this table (Leafcloak, Potlid, Wobbler, Drumkin, Pickpocket, Stiltwalker, Dartling, Slippet, Fluffle) and the bosses Kettlehump and Highstep do not.
 
 Rules:
 
@@ -294,7 +307,7 @@ Rules:
 - **Decoys first.** An attack that picks one tower (the nearest or the most costly) takes a working Gingerbread House in its reach first, the nearest one if there are more (6.4). Stomps and bursts hit everything in reach, houses included.
 - **Damage is the same at every wave strength.** A Gnawler bite is 5 on 9-4 and 5 on 16-6. Tower health does not scale either, so the player can learn what a bite means. Strength still scales how long biters live, so harder waves still bite more. This changes A13's assumption, which scaled damage by strength (14.1).
 - **Working** means not knocked out. A knocked out tower is never picked and takes no more damage. Health never goes below 0.
-- **The attack timer** counts down from the creature's appearance, so the first attack comes a full "every" after it appears. It runs as gate breaking does (RULES 7.7): a slow slows it by the same percent, and it stops while the creature is held (6.8, Cuckoo Clock), hovering (6.11, Whirling Vane) or napping. When it reaches 0 it starts again, and the creature attacks if it can. It cannot attack while out of reach (4.3) or hushed (6.13, Library): then that attack is lost. This changes A13's fixed beat (14.1). Why: with a fixed beat, a Bell near your towers would make biters bite more of them, since a slow creature stays in reach longer. With this timer, a slow is neutral on bites per tile walked, which is what a player expects.
+- **The attack timer** counts down from the creature's appearance, so the first attack comes a full "every" after it appears. It runs as gate breaking does (RULES 7.7): a slow slows it by the same percent, and it stops while the creature is held (6.8, Cuckoo Clock), hovering (6.11, Whirling Vane) or napping. When it reaches 0 it starts again, and the creature attacks if it can. It cannot attack while out of reach (4.3) or hushed (6.13, Library), or when no working tower is in its reach: then that attack is lost. The timer never waits at 0. This changes A13's fixed beat (14.1). Why: with a fixed beat, a Bell near your towers would make biters bite more of them, since a slow creature stays in reach longer. With this timer, a slow is neutral on bites per tile walked, which is what a player expects.
 - **Bursts** happen when the creature is popped by a tower (defeated), never when it reaches the base, is sent home by a Rooster Coop, or is popped while hushed.
 
 ### 5.3 Tower health
@@ -313,7 +326,7 @@ At 0 health a tower is knocked out, not destroyed (A13's assumption, confirmed).
 - It loses what it built up: a Lighthouse's build up and a Treehouse's growth go back to 0.
 - It can be repaired in a build phase, sold at any time, and its targeting can change. It cannot be upgraded until it is repaired.
 - Flight lines already bent by a Weather Vane stay as they are. A flyer's line is fixed when it appears (6.11).
-- Why knocked out and not destroyed: losing a tower and its spot in one moment feels harsh and makes one bad wave snowball. A dark tower is a clear, fair signal, and mending it costs less than building again.
+- Why knocked out and not destroyed: losing a tower and its spot in one moment feels harsh and makes one bad wave snowball. A dim tower that sees stars is a clear, fair signal, and mending it costs less than building again.
 
 ### 5.5 Repair
 
@@ -361,7 +374,7 @@ Health always shows by more than color (RULES 9.7).
 | Where | What it shows |
 |---|---|
 | Map, damaged tower | A short health bar above the tower. Its filled length is the health left, so it reads without color. A crack mark on the tower at half health or less. No bar at full health |
-| Map, knocked out tower | The tower drawn dim and slumped, with the knocked out mark (the art director's shape, for example a small cloud of dizzy stars). No bar |
+| Map, knocked out tower | Drawn dim, with a crack and a ring of stars over it (the knocked out mark). No bar |
 | Tower panel, row | "Health" with "60 of 100", or "Knocked out" |
 | Tower panel, line when knocked out | "Knocked out. Repair it in the next build phase." |
 | Tower panel, button in a build phase | "Repair for 45" |
@@ -390,7 +403,7 @@ Sixteen towers, two per region. Each has one job no other tower has. Prices and 
 | Woodpecker Post | `woodpecker_post` | Every hit takes armor away for good | Walkers | Potlids, Kettlehump, armored bosses, and every tower aiming at the same creature | Flyers, Wobblers, crowds without armor |
 | Nettle Hut | `nettle_hut` | Stings that hurt a walker over 3 s | Walkers | Wobblers, Fluffles, crowds that walk a long road | Armor, flyers, Slippets |
 | Wishing Well | `wishing_well` | Pops in its ring pay more gold | Nothing | The killing ground of a long level | Short levels, leaks, spots where biters reach it |
-| Cuckoo Clock | `cuckoo_clock` | Holds walkers in place on a beat | Nothing | Tumtums, Hootlings (a hold is not a slow), gate breakers, bunching walkers for splash | Spread-out walkers, flyers (except Town Clock) |
+| Cuckoo Clock | `cuckoo_clock` | Holds walkers in place on a beat | Nothing | Drumkins, Hootlings (a hold is not a slow), gate breakers, bunching walkers for splash | Spread-out walkers, flyers (except Town Clock) |
 | Gatehouse | `gatehouse` | Gates near it are hard to break and cannot be climbed | Nothing | Gatecrashers, Old Tusk, Stiltwalkers, Highstep | Levels without breakers or climbers |
 | Dovecote | `dovecote` | Reaches the whole map | Walkers and flyers | Leaks near the base, long maps, a safe spot no creature can reach | Its low damage for the gold, Leafcloaks |
 | Weather Vane | `weather_vane` | Bends the flight of flyers that pass near it | Nothing | Routing flocks over your anti-air and away from costly towers | Walkers, flyers whose line passes far from it |
@@ -453,7 +466,7 @@ A short lighthouse with a warm lamp. Its beam hits harder every time it hits the
 - A knock-out sets the build up to 0.
 - Storm Lamp: a huge build up for long fights. Sweeping Lamp: stays bright from one creature to the next, for a stream of big walkers.
 - The Giant Bow keeps the boss column (6.20): the Storm Lamp's top hit loses more to armor and takes 6.5 s to build.
-- Look idea: a short white and warm-red lighthouse on a rock, its lamp glowing. A taller tower with a storm glass as Storm Lamp, a turning lamp with two beams as Sweeping Lamp. The beam brightens as the build up grows.
+- Look idea: a short white and warm-red lighthouse on a rock, its lamp glowing. A taller tower with a storm glass as Storm Lamp, a turning lamp with two beams as Sweeping Lamp. The beam grows wider as the build up grows, and may brighten too, so it reads by shape.
 
 ### 6.4 Gingerbread House
 
@@ -467,7 +480,7 @@ A gingerbread cottage with sugar icing. Creatures that pick one tower to hurt go
 | 3 | Candy Cane Fence | `candy_cane_fence` | 170 | 350 | 450 | 20 |
 
 - Decoy: an attack that picks one tower (the nearest or the most costly, 5.2) takes a working Gingerbread House in its reach first, the nearest one if there are more. A tie goes to spot order. Stomps and bursts hit everything in reach, houses included.
-- Thorns: each time an attack hits a Candy Cane Fence, the attacker takes 20 damage, as a hit (bubble, armor and fright count). It lands at the start of the next towers step (7.5). It is not an attacking tower: no Bakery boost, no targeting.
+- Thorns: each time an attack hits a Candy Cane Fence, the hit that knocks it out included, the attacker owes 20 damage. What one attacker owes in a tick lands at the start of that tick's towers step (7.5) as one hit of the sum, so a bubble, armor, fright and the cap count once. It is lost if the attacker has left the map, cannot be hit, or is slippery (A13c 15.22). It is not an attacking tower: no Bakery boost, no targeting.
 - It is cheap to repair, because repairs follow the gold in it: a knocked out tier 1 house costs 36.
 - Offered only on levels with tower damage (8.2).
 - Gingerbread Manor: soaks far more. Candy Cane Fence: makes every bite cost the biter.
@@ -488,7 +501,7 @@ A tall post with a birdhouse and a busy woodpecker. Each peck takes armor away f
 - A creature's armor = its own armor, plus a Potlid's or Kettlehump's lend (7.2), less all pecks taken, never below 0. So pecks also cancel lent armor.
 - It aims at walkers with armor left first, in its mode's order. With none in range, it aims by its mode.
 - Ironbeak: strips armor twice as fast, for Kettlehump. Twin Beaks: strips two walkers at once, for a Potlid's crowd.
-- Look idea: a tall wooden post with a round birdhouse near the top and a woodpecker clinging to it. A metal-capped beak as Ironbeak, two birds as Twin Beaks. Small wood chips fly on each peck, and the pecked creature shows a dented shell mark.
+- Look idea: a tall wooden post with a round birdhouse near the top and a woodpecker clinging to it. A metal-capped beak as Ironbeak, two birds as Twin Beaks. Small wood chips fly on each peck, and the pecked creature shows a notched shield mark.
 
 ### 6.6 Nettle Hut
 
@@ -507,7 +520,7 @@ A low hut thatched with nettles. Its hit leaves a sting that hurts over 3 s. Can
 - Nettle Patch: every walker within 1.0 of the target takes the hit and the sting, as splash (RULES 8.4).
 - The Bakery's damage bonus adds to the hit, not to the ticks. A rate boost makes it fire more often.
 - Great Nettle: a much stronger sting for Wobblers and Fluffles. Nettle Patch: stings a crowd.
-- Look idea: a low round hut whose thatch is broad, toothed nettle leaves, with a little smoke curl. A tall nettle crown as Great Nettle, a ring of nettle clumps as Nettle Patch. It must not read as a Bramble Cottage: broad soft leaves, no thorny tangle. A stung creature shows small pin marks.
+- Look idea: a low round hut whose thatch is broad, toothed nettle leaves, with two round puffs of smoke. A tall nettle crown as Great Nettle, a ring of nettle clumps as Nettle Patch. It must not read as a Bramble Cottage: broad soft leaves, no thorny tangle. A stung creature shows small pin marks.
 
 ### 6.7 Wishing Well
 
@@ -520,7 +533,7 @@ A stone well with a little roof. Creatures popped in its ring pay more gold. Dea
 | 3 | Golden Well | `golden_well` | 190 | 390 | 50% | 2.5 |
 | 3 | Deep Well | `deep_well` | 190 | 390 | 30% | 3.5 |
 
-- When a tower pops a creature whose center is within a working Well's ring, the bounty paid grows by the Well's percent, rounded down. Wells never add up: the best one counts.
+- When a tower pops a creature whose center is within a working Well's ring, the bounty paid grows by the Well's percent of it, rounded down. That is an exception to RULES 2, which rounds other percent changes to gold half up: a Well never pays extra gold that its percent does not earn. Wells never add up: the best one counts.
 - Only pops pay. A creature that reaches the base, or is sent home by a Rooster Coop, pays nothing.
 - The Well counts the bounty after run cards (Fat Bounties).
 - Golden Well: the most gold for the busiest spot. Deep Well: a wide ring for a long stretch.
@@ -560,7 +573,7 @@ A small stone gatehouse. Gates near it are much harder to break, and climbers ca
 - A closed gate whose socket center is within a working Gatehouse's reach is sturdy. Breaking it takes the time in the table times the usual: a Gatecrasher's 4.0 s becomes 8.0 s at 2 times. Sturdy gates never add up: the best Gatehouse counts.
 - Climbers (Stiltwalker, Highstep, 7.2) cannot climb a sturdy gate. They break it instead, as a Gatecrasher does (RULES 7.7), in 4.0 s times the Gatehouse's number for a Stiltwalker and 2.0 s times it for Highstep.
 - Breaking runs at the usual rate divided by the number, and slows still apply (RULES 7.7). If the Gatehouse is knocked out or sold mid-break, the rate goes back to usual at once, and the progress so far stays.
-- The route lines show sturdy gates with a stone band. The dashed line of breakers and climbers shows a crack icon on a gate they will break (RULES 7.5) and a step icon on a gate they will climb.
+- A sturdy gate shows square stone pillars at the foot of both gate posts, on the map in every phase. The dashed line of breakers and climbers shows a crack icon on a gate they will break (RULES 7.5) and a climb icon, an arched arrow hopping over the gate, on a gate they will climb.
 - Offered only on levels whose waves bring breakers or climbers (8.2).
 - Stone Gatehouse: the toughest gate. Barbican: guards gates far apart.
 - Look idea: a small stone gatehouse with an arched door and a flag. Thick buttressed walls as Stone Gatehouse, twin round towers as Barbican.
@@ -601,7 +614,7 @@ A tall pole with a turning arrow. Flyers whose straight line passes near it turn
 - Lured flyers (Moth Lantern) keep their line and fly it low.
 - In every build phase, the dotted flyer lines (RULES 7.5) show the bends of the vanes already built.
 - Tall Vane: catches flight lines from far away. Whirling Vane: holds flyers over a killing ground.
-- Look idea: a tall pole with a turning arrow and a crescent-moon tail, never a rooster (the Rooster Coop has the rooster). A taller pole as Tall Vane, a spinning pinwheel as Whirling Vane.
+- Look idea: a tall pole with a turning arrow with a swallowtail tail. Never a rooster (the Rooster Coop has the rooster) and never a crescent (the Lullaby Bell, the stumps and the napping mark have it). A taller pole as Tall Vane, a spinning pinwheel as Whirling Vane.
 
 ### 6.12 Kite Post
 
@@ -635,7 +648,7 @@ A small stone library with a book over the door. The librarian hushes every crea
 - Hushing does nothing else. Hushed creatures still move, break gates, heal and summon. Why: a hush that stopped gate breaking could leave a creature waiting at a gate forever.
 - Bosses are hushed too.
 - Archive: a long quiet stretch. Rooftop Library: hushes Droppers and Squallwing too.
-- Look idea: a small stone library with tall windows and a book carved over the door. A wider building with stacked book towers as Archive, a reading balcony on the roof as Rooftop Library. A hushed creature shows a small "shh" mark: a finger to the lips, or a crossed speech curl.
+- Look idea: a small stone library with tall windows and a book carved over the door. A wider building with stacked book towers as Archive, a reading balcony on the roof as Rooftop Library. A hushed creature shows a crossed out speech bubble, with no letters.
 
 ### 6.14 Fox Den
 
@@ -689,7 +702,7 @@ A treehouse in a young oak. It throws acorns, and it grows stronger after every 
 - On a level or run with no tower damage, it grows after every wave.
 - The tower panel shows a row "Growth" with "30% of 50%".
 - Mighty Oak: grows twice as far. Acorn Storm: three times the throws.
-- Look idea: a small plank treehouse with a rope ladder in a young oak. A great broad oak as Mighty Oak, baskets of acorns on every branch as Acorn Storm. The tree's crown grows a little fuller with each step of growth.
+- Look idea: a small plank treehouse with a rope ladder in a young oak. A great broad oak as Mighty Oak, baskets of acorns on every branch as Acorn Storm. Acorns appear in the crown, one per growth step.
 
 ### 6.17 Rules for all sixteen
 
@@ -720,7 +733,7 @@ PROGRESSION 4.1: tier 4 costs 1.25 times the path's tier 3 price, tier 5 1.5 tim
 | Twin Beaks | 280, 330, 440 | Damage | Damage, 5 to about 7, 10, 13. A third target at tier 5 |
 | Great Nettle | 290, 350, 460 | Sting | Sting per tick, 7 to about 10, 13, 18 |
 | Nettle Patch | 290, 350, 460 | Sting | Sting per tick, 3 to about 4, 6, 8. Splash 1.5 at tier 5 |
-| Golden Well | 240, 290, 380 | Extra gold | Extra gold, 50% to 55%, 60%, 70%. Slower than a support, because gold compounds (provisional exception to PROGRESSION 4.1) |
+| Golden Well | 240, 290, 380 | Extra gold | Extra gold, 50% to 55%, 60%, 70%. Slower than a support, because gold compounds (an exception to PROGRESSION 4.1 step 4, accepted by the DM on 2026-12-03) |
 | Deep Well | 240, 290, 380 | Extra gold | Extra gold, 30% to 35%, 40%, 45%. Ring 4.0 at tier 5 |
 | Grandfather Clock | 250, 300, 400 | Hold | Hold, 1.25 s to about 1.55, 1.9, 2.2 s |
 | Town Clock | 250, 300, 400 | Hold | Hold, 0.75 s to about 0.95, 1.1, 1.3 s. Ring 3.5 at tier 5 |
@@ -728,7 +741,7 @@ PROGRESSION 4.1: tier 4 costs 1.25 times the path's tier 3 price, tier 5 1.5 tim
 | Barbican | 240, 290, 380 | Break time | 3 times to about 3.75, 4.5, 5.25 times. Reach 4.0 at tier 5 |
 | Royal Dovecote | 330, 390, 520 | Damage | Damage, 90 to about 130, 170, 225 |
 | Dove Flock | 330, 390, 520 | Damage | Damage, 32 to about 46, 61, 80. Targets stay 3, the limit (PROGRESSION 4.4) |
-| Tall Vane | 240, 290, 380 | Reach | Reach, 3.5 to 4.0, 4.5, 5.0. Reach is this path's whole job, so it grows past PROGRESSION's 0.5 (provisional exception, for the DM to approve, PROGRESSION 4.1 step 8). If the limit holds: reach 4.0 at tier 5, and a short hover of 0.5, 0.75 and 1.0 s at tiers 4 to 6 |
+| Tall Vane | 240, 290, 380 | Reach | Reach, 3.5 to 4.0, 4.5, 5.0. Reach is this path's whole job, so it grows past PROGRESSION's 0.5 (an exception to PROGRESSION 4.1 step 6, accepted by the DM on 2026-12-03) |
 | Whirling Vane | 240, 290, 380 | Hover | Hover, 1.5 s to about 1.9, 2.25, 2.6 s |
 | Box Kite | 300, 360, 480 | Damage | Damage, 45 to about 65, 86, 113 |
 | Kite Train | 300, 360, 480 | Damage | Damage, 16 to about 23, 30, 40 |
@@ -864,7 +877,7 @@ Numbers at strength 100. Strength scales health, bounty and the Pickpocket's tak
 | Potlid | `potlid` | 11 | 120 | 3 | 0.7 | Walks | 2 | 14 | Lends 3 armor to other creatures within 1.5 (7.2). |
 | Wobbler | `wobbler` | 11 | 200 | 0 | 0.8 | Walks | 2 | 18 | No hit takes more than 5% of its max health (7.2). |
 | Popthorn | `popthorn` | 12 | 100 | 0 | 1.0 | Walks | 1 | 12 | When popped, every tower within 1.5 takes 15 (5.2). |
-| Tumtum | `tumtum` | 12 | 110 | 1 | 0.8 | Walks | 1 | 14 | Other creatures within 1.5 move 30% faster (7.2). |
+| Drumkin | `drumkin` | 12 | 110 | 1 | 0.8 | Walks | 1 | 14 | Other creatures within 1.5 move 30% faster (7.2). |
 | Pickpocket | `pickpocket` | 12 | 60 | 0 | 1.3 | Walks | 0 | 15 | Costs no lives. Getting through, it takes 20 gold (7.2). |
 | Stiltwalker | `stiltwalker` | 13 | 130 | 1 | 0.8 | Walks | 1 | 14 | Climbs over closed gates on the gateless route (7.2). |
 | Dropper | `dropper` | 14 | 80 | 1 | 0.9 | Flies | 1 | 12 | Drops on the nearest tower within 1.5: 8 every 2.0 s (5.2). |
@@ -879,7 +892,7 @@ That makes 32 creature types and 16 bosses, plus the Puff. No two share a job:
 - The Leafcloak hides from far towers, where the Mistwisp hides others from all aim.
 - The Potlid protects others with armor, where the Shellback only has its own.
 - The Wobbler beats big hits, where armor beats small ones.
-- The Tumtum speeds others, the Pickpocket steals gold, the Stiltwalker climbs gates, the Dartling is pure speed in the air, the Slippet beats area damage, and the Fluffle beats gaps in coverage.
+- The Drumkin speeds others, the Pickpocket steals gold, the Stiltwalker climbs gates, the Dartling is pure speed in the air, the Slippet beats area damage, and the Fluffle beats gaps in coverage.
 
 Armor is set with tier 4 to 6 hits in mind (PROGRESSION 4.3). A Potlid has 3 armor and lends 3 to every creature beside it: two Potlids walking together have 6 each, and a Shellback beside one has 7. Light hits stop working there, so the armor towers and the Woodpecker Post stay the answer.
 
@@ -908,9 +921,9 @@ Flyers: the Dropper and the Dartling are the first new flyer types since the Dus
 
 **Burst (Popthorn, Boomtum).** 5.2. In the defeats step, every working tower in its burst reach takes its burst damage. A creature that is hushed when it is popped does not burst (6.13).
 
-**Drum (Tumtum, Boomtum).**
-- Every other creature whose center is within 1.5 tiles of a Tumtum's center moves 30% faster: speed times 1.3. Boomtum drums within 3.0. Bosses can be drummed.
-- Drums never add up. Two Tumtums drum each other.
+**Drum (Drumkin, Boomtum).**
+- Every other creature whose center is within 1.5 tiles of a Drumkin's center moves 30% faster: speed times 1.3. Boomtum drums within 3.0. Bosses can be drummed.
+- Drums never add up. Two Drumkins drum each other.
 - Worked out once a tick in the timers step. Drums change speed only: attack timers and gate breaking do not speed up.
 - Speed = base speed, times 1.3 if drummed, times 0.5 on stepping stones (4.5), times (1 minus the slow).
 
@@ -925,7 +938,7 @@ Flyers: the Dropper and the Dartling are the first new flyer types since the Dus
 - When the next tile on its route has a closed gate, it walks over the gate at its usual speed, as if the gate were open. The gate stays closed for everyone else. A Stiltwalker never breaks a gate.
 - Highstep: when it steps off a gate's tile, that gate breaks (RULES 7.6), so the walkers behind it can follow.
 - A sturdy gate (6.9) cannot be climbed. A climber stops before it and breaks it as a Gatecrasher does (RULES 7.7): a Stiltwalker in 4.0 s times the Gatehouse's number, Highstep in 2.0 s times it.
-- Route line: a wave with climbers shows the dashed line (RULES 7.5), with a step icon on each closed gate it would climb, and a crack icon on each gate it would break. A gate that a climber and a breaker both reach shows the crack.
+- Route line: a wave with climbers shows the dashed line (RULES 7.5), with a climb icon (an arched arrow hopping over the gate) on each closed gate it would climb, and a crack icon on each gate it would break. A gate that a climber and a breaker both reach shows the crack.
 
 **Slippery (Slippet, Grabblepaws).**
 - Only aimed hits touch it: the hit on a tower's own target. Splash on others, Bramble pulses, the rest of a Snow Fort or Kite line, chain jumps, sting ticks and Candy Cane thorns skip it.
@@ -971,23 +984,23 @@ Starting boss wave strengths. Players face these bosses with tiers 4 to 6, so th
 | Status | Who | Shown as, never by color alone | Stacks? |
 |---|---|---|---|
 | Damaged | Towers | A health bar above it, its length the health left. A crack at half health or less | Health only goes down by attacks and up by mends and repairs |
-| Knocked out | Towers at 0 health | Drawn dim and slumped, with the knocked out mark | On or off |
+| Knocked out | Towers at 0 health | Drawn dim, with a crack and a ring of stars over it (the knocked out mark) | On or off |
 | Stung | Hit by a Nettle Hut | Small pin marks | One sting. The stronger wins, an equal one keeps the longer time |
-| Pecked | Hit by a Woodpecker Post | A small dent mark on its shell. The panel's armor row shows the armor now | Pecks add up, to its armor |
-| Held | Cuckoo Clock, Whirling Vane | A small clock face mark (a curl of wind for a hover) | One hold, then 2.0 s of rest |
-| Hushed | In a Library's ring | A small "shh" mark | On or off, lingers 1.0 s |
+| Pecked | Hit by a Woodpecker Post | A notched shield mark. The panel's armor row shows the armor now | Pecks add up, to its armor |
+| Held | Cuckoo Clock, Whirling Vane | A small clock face mark, for a hover too | One hold, then 2.0 s of rest |
+| Hushed | In a Library's ring | A crossed out speech bubble, with no letters | On or off, lingers 1.0 s |
 | Lent armor | Near a Potlid or Kettlehump | A small pot lid shield mark | The best lend counts |
-| Drummed | Near a Tumtum or Boomtum | Small beat lines behind it | The best drum counts. Multiplies with stones and slows |
+| Drummed | Near a Drumkin or Boomtum | Two beat arcs behind it | The best drum counts. Multiplies with stones and slows |
 | Cloaked | Leafcloak, Cragback | Its own look: a leafy cloak | Always |
 | Slippery | Slippet, Grabblepaws | Its own look: a glossy body | Always |
 | Capped | Wobbler, Kettlehump | Its own look: a jelly wobble | Always |
 
-Tower states that build up: a Lighthouse's beam brightens with its build up, and a Treehouse's crown fills out with its growth. A sturdy gate shows a stone band. The marks are the art director's.
+Tower states that build up: a Lighthouse's beam grows wider with its build up, and acorns appear in a Treehouse's crown, one per growth step. A sturdy gate shows stone pillars at the foot of its posts. Old Midnight, while cloaked, is drawn as a dark night cloud with two pale eyes. The marks and looks are the art director's (docs/art/EXPANSION2_LOOK.md 7.5, 9, 10 and 12).
 
 ### 7.5 Tick order additions (RULES 8.1)
 
 1. **Spawns.** A flyer's line is fixed as it appears, bends included (6.11). Rumblefoot's Gnawlers and Squallwing's Droppers come as releases, Old Midnight's Fluffles as summons.
-2. **Timers.** Everything RULES 8.1 and A13 list, plus, in this order: lends and drums are worked out; hold, hush and hover timers run down; Old Midnight's cloak starts or ends; Fluffles that have gone 3.0 s without damage go back to full; then, last, after the wake: attack timers run down and due attacks land (5.2). A tower at 0 health is knocked out at once.
+2. **Timers.** Everything RULES 8.1 and A13 list, plus, in this order: lends and drums are worked out; hold, hush and hover timers run down; Fluffles that have gone 3.0 s without damage go back to full; then, last, after the wake: attack timers run down and due attacks land (5.2). A tower at 0 health is knocked out at once. Old Midnight's cloak is a dig, so it starts or ends with Burrowbelly's digging, earlier in this step (A13c 15.22, step 2(b)). RULES 8.1 holds the full order.
 3. **Rings.** Bells and Scarecrows as before, then Libraries hush, Cuckoo Clocks hold, Tinker's Sheds mend, and Rooster Coops crow. Each kind in spot order. A creature sent home leaves at once.
 4. **Movement.** Held and hovering creatures stay put. Speed is base, drum, stones and slow (7.2). Climbers walk over closed gates that are not sturdy, and a gate Highstep steps off breaks. Flyers fly their legs, and a Whirling Vane's hover starts when the flyer reaches its center.
 5. **Towers.** First, in creature id order: sting ticks that are due, then thorns owed by Candy Cane Fences. Then hidden and cloaked creatures are worked out. Then towers act in spot order, with build ups, chains, pecks, stings, the Fox Den's triple damage and the Treehouse's growth. For each creature a hit reaches, slippery is checked first and the cap comes last. A creature at 0 health or less is down, as today.
@@ -1004,7 +1017,7 @@ Tower states that build up: a Lighthouse's beam brightens with its build up, and
 | Potlid | Creatures beside it get 3 more armor. Strip it with pecks or big hits. |
 | Wobbler | No single hit takes more than 5% of its health. Many small hits beat it. |
 | Popthorn | When popped, it scratches every tower within 1.5 tiles. |
-| Tumtum | Its drum makes creatures beside it 30% faster. |
+| Drumkin | Its drum makes creatures beside it 30% faster. |
 | Pickpocket | Costs no lives. If it gets through, it takes some of your gold. |
 | Stiltwalker | Steps over closed gates and walks the dashed route. A Gatehouse stops that. |
 | Dropper | A flyer that drops stones on the nearest tower below it. |
@@ -1031,7 +1044,7 @@ Tower states that build up: a Lighthouse's beam brightens with its build up, and
 | Potlid | Many small hits | Woodpecker Posts, big hits, popping the Potlid first |
 | Wobbler | Big single hits | Quickshots, chains, stings, Lighthouse build ups, Rooster Coops |
 | Popthorn | Popping crowds beside your best towers | Killing grounds away from costly towers, Libraries |
-| Tumtum | Builds that rely on time in range | Bells, Cuckoo Clocks, popping the drummer first |
+| Drumkin | Builds that rely on time in range | Bells, Cuckoo Clocks, popping the drummer first |
 | Pickpocket | Leaks, a full purse | Fast towers near the base, Dovecotes |
 | Stiltwalker | Trusting gates alone | Gatehouses, towers on the dashed route |
 | Dropper | Costly towers under flight lines | Weather Vanes, Rooftop Libraries, Kite Posts |
@@ -1052,7 +1065,7 @@ Tower states that build up: a Lighthouse's beam brightens with its build up, and
 
 - New bodies: Rumblefoot's 4 Gnawlers and Squallwing's 4 Droppers, once each, and Old Midnight's 2 Fluffles every 8 s. No regular creature adds bodies.
 - Per tick, the new work is local and bounded. Lends, drums and cloaks check the creatures within 1.5 to 3.0 tiles of each lender, drummer or cloaked creature, with the sim's per-cell buckets. A tower attack loops over at most 32 towers (A13). Chains check jump reach from each creature hit. Rings check one tower's reach.
-- Limits for the level designer: at most 80 creatures per wave on maps of 16 rows or fewer, and at most 100 on maps of 17 rows or more (A13 allows 120). At most 6 Potlids, 6 Tumtums and 6 Leafcloaks in any wave. At most 2 boss summoners on the map at once, as today.
+- Limits for the level designer: at most 80 creatures per wave on maps of 16 rows or fewer, and at most 100 on maps of 17 rows or more (A13 allows 120). At most 6 Potlids, 6 Drumkins and 6 Leafcloaks in any wave. At most 2 boss summoners on the map at once, as today.
 - Two waves at once (RULES 4.9) on a 20 row map can mean about 200 creatures, below A13's peak of 240. Measure the most crowded wave of each region on the Fold5 before release, as EXPANSION 5.8 asked.
 - Shots: chain jumps draw as one zigzag shot, a Kite sweep and a dove as one shot each, so the 96 shot cap holds.
 - Saves: holds, hushes, stings, pecks, Fluffle counts, attack timers, Lighthouse build ups and Treehouse growth are new saved fields. 14.1 lists them.
@@ -1066,7 +1079,7 @@ Tower states that build up: a Lighthouse's beam brightens with its build up, and
 | 9 | Copper Gorge | `copper_gorge` | A long gorge of warm red rock with a firefly stream | Firefly Jar, Tinker's Shed | Gnawler | Rumblefoot | None (tiers 4 to 6, tower damage) |
 | 10 | Saltwind Heights | `saltwind_heights` | Sea cliffs and rocky knolls above a harbor | Lighthouse, Gingerbread House | Lobber, Leafcloak | Cragback | Hilltops |
 | 11 | Heatherfold | `heatherfold` | A heather moor with stone walls and a tinkers' camp | Woodpecker Post, Nettle Hut | Potlid, Wobbler | Kettlehump | None |
-| 12 | Fairmeadow | `fairmeadow` | A harvest fair at night outside a market town | Wishing Well, Cuckoo Clock | Popthorn, Tumtum, Pickpocket | Boomtum | None |
+| 12 | Fairmeadow | `fairmeadow` | A harvest fair at night outside a market town | Wishing Well, Cuckoo Clock | Popthorn, Drumkin, Pickpocket | Boomtum | None |
 | 13 | Tenfords | `tenfords` | Water meadows, streams, stepping stones and a walled hamlet | Gatehouse, Dovecote | Stiltwalker | Highstep | Stepping stones |
 | 14 | Breezy Downs | `breezy_downs` | Chalk downs with windmills and kites | Weather Vane, Kite Post | Dropper, Dartling | Squallwing | None |
 | 15 | Blossomvale | `blossomvale` | A blossom vale around an old abbey library | Library, Fox Den | Goldnose, Slippet | Grabblepaws | Two earlier features per map |
@@ -1099,7 +1112,7 @@ Each line is one new thing, in the order the player meets it.
 | 12-1 | Wishing Well |
 | 12-2 | Popthorn |
 | 12-3 | Cuckoo Clock |
-| 12-4 | Tumtum |
+| 12-4 | Drumkin |
 | 12-5 | Pickpocket |
 | 12-6 | Boomtum |
 | 13-1 | Stepping stones |
@@ -1197,7 +1210,7 @@ Region 12, Fairmeadow:
 | 12-1 | Wishing Green | Where creatures pop decides your gold. | Wishing Well | none | 16 | 2 | 2 (4) | 14 | 6 | 400 | 1500 | 2250 |
 | 12-2 | Thistle Fair | Some creatures hurt towers when popped. Pop them away. | Popthorn | 2 | 16 | 2 | 2 (5) | 15 | 6 | 405 | 1550 | 2330 |
 | 12-3 | Cuckoo Corner | A clock stops walkers on a beat. Splash loves a crowd. | Cuckoo Clock | none | 17 | 2 | 2 (5) | 15 | 6 | 410 | 1550 | 2330 |
-| 12-4 | Drum Parade | A drummer speeds its crowd. Pop the drummer first. | Tumtum | 3 | 17 | 2 | 2 (5) | 16 | 6 | 415 | 1600 | 2400 |
+| 12-4 | Drum Parade | A drummer speeds its crowd. Pop the drummer first. | Drumkin | 3 | 17 | 2 | 2 (5) | 16 | 6 | 415 | 1600 | 2400 |
 | 12-5 | Pickpocket Alley | Some leaks cost gold, not lives. Choose what to stop. | Pickpocket | 2 | 17 | 3 | 2 (5) | 16 | 6 | 420 | 1600 | 2400 |
 | 12-6 | Boomtum | A boss that drums its crowd and bursts when popped. | Boomtum | 12 | 17 | 2 | 2 (5) | 17 | 6 | 425 | 1650 | 2480 |
 
@@ -1272,7 +1285,7 @@ Typical gaps for the new creatures (RULES 12.5 additions):
 | Potlid | 2.0 to 3.0, as a group that starts inside another group's time, so the lids walk among them |
 | Wobbler | 1.5 to 2.5 |
 | Popthorn | 0.8 to 1.2 |
-| Tumtum | 2.0 to 4.0, inside another group's time, like the Potlid |
+| Drumkin | 2.0 to 4.0, inside another group's time, like the Potlid |
 | Pickpocket | 1.0 to 2.0 |
 | Stiltwalker | 1.5 to 2.5 |
 | Dropper | 1.0 to 1.5 |
@@ -1308,7 +1321,7 @@ Star 2 stays "Keep 15 lives." on every level. Each star 3 is a starting target t
 | 12-1 | Have at most 10 towers. | Pops near a Wishing Well pay more gold. Build it where most pops happen. | A spot beside the killing ground |
 | 12-2 | No tower above tier 5. | Popthorns scratch towers near where they pop. Pop them away from your best. | A spot well back from the road |
 | 12-3 | Build no Lullaby Bells. | Every 4 s, a Cuckoo Clock holds walkers in its ring for a moment. | A spot whose ring covers a bend |
-| 12-4 | Use at most 1 gate. | Tumtums drum creatures near them faster. Pop the drummer first. | A spot near the entrance |
+| 12-4 | Use at most 1 gate. | Drumkins drum creatures near them faster. Pop the drummer first. | A spot near the entrance |
 | 12-5 | Call 6 waves early. | Pickpockets cost no lives, but each one that gets through takes gold. | A spot near the base |
 | 12-6 | Have at most 11 towers. | Boomtum drums its crowd faster and hurts towers near it when popped. | A spot two tiles from its road |
 | 13-1 | No tower above tier 5. | Walkers cross stepping stones at half speed. Send them over with a gate. | The socket that sends walkers over the stones |
@@ -1447,15 +1460,15 @@ Each region of 9 to 16 joins the Advanced run when its boss level is cleared, as
 | 5 | `r9_l6` | `firefly_jar`, `tinkers_shed` | `gnawler` | `rumblefoot` | none |
 | 6 | `r10_l6` | `lighthouse`, `gingerbread_house` | `lobber`, `leafcloak` | `cragback` | `H` |
 | 7 | `r11_l6` | `woodpecker_post`, `nettle_hut` | `potlid`, `wobbler` | `kettlehump` | none |
-| 8 | `r12_l6` | `wishing_well`, `cuckoo_clock` | `popthorn`, `tumtum`, `pickpocket` | `boomtum` | none |
+| 8 | `r12_l6` | `wishing_well`, `cuckoo_clock` | `popthorn`, `drumkin`, `pickpocket` | `boomtum` | none |
 | 9 | `r13_l6` | `gatehouse`, `dovecote` | `stiltwalker` | `highstep` | `S` |
 | 10 | `r14_l6` | `weather_vane`, `kite_post` | `dropper`, `dartling` | `squallwing` | none |
 | 11 | `r15_l6` | `library`, `fox_den` | `goldnose`, `slippet` | `grabblepaws` | none |
 | 12 | `r16_l6` | `rooster_coop`, `treehouse` | `fluffle` | `old_midnight` | none |
 
 - `RunData.check` already refuses tower attacks on anything of tiers 0 to 4 (A13 15.5), so normal runs and the daily can never get tower damage.
-- Tower damage in the Advanced run: yes, as PROGRESSION 3.4 recommends. Every Advanced run of tier 5 or more includes the Gnawler in its content, so it has tower damage, with repairs at the campaign's prices.
-- Recommended (provisional): every Advanced run of tier 5 or more picks at least one pack with a creature that hurts towers, so the Tinker's Shed and Gingerbread House cards are never dead and the tower damage card stays true. The roguelite engineer sets how.
+- Tower damage in the Advanced run: yes, as PROGRESSION 3.4 recommends. Every Advanced run of tier 5 or more includes the Gnawler in its content, so it has tower damage, with repairs at the campaign's prices (A13c 15.24).
+- Every Advanced run of tier 5 or more draws its band 3 pack from the band 3 packs with a creature or boss that hurts towers, so its waves always bring one and the Tinker's Shed and Gingerbread House cards are never dead. Tier 5's band 3 packs include at least one with the Gnawler. A13c 15.24 puts this pack in band 2, but a band 2 pack has no room to show a new creature (11.3, RULES 14.3), so G11 asks the DM to change the contract to band 3.
 
 ### 11.2 Cards
 
@@ -1481,12 +1494,12 @@ Each region of 9 to 16 joins the Advanced run when its boss level is cleared, as
 | Early Bird | Rooster Coop | Its ring reaches 0.5 tiles further. | `tower_add` reach 50 |
 | Deep Roots | Treehouse | Deals 4 more damage per hit. | `tower_add` damage 4 |
 
-- Recommended (provisional): the Tinker's Shed and Gingerbread House cards join only runs with tower damage, and the Gatehouse card only runs whose content has breakers or climbers. A card that can do nothing would be a dead pick.
+- No eligibility rule is needed for the Tinker's Shed, Gingerbread House and Gatehouse cards (A13c 15.19, question 14). They are tiers 5, 6 and 9, so only Advanced runs at those tiers hold them. Such a run always has tower damage (11.1), and every band 5 pack shows the Gatecrasher (RULES 14.3). The pack rule of 11.1 keeps the first two useful in every run.
 - No new gate, economy or risk cards.
 
 ### 11.3 Waves and maps
 
-- New creatures join these run bands: Gnawler, Pickpocket and Dartling in band 2; Lobber, Leafcloak, Popthorn, Stiltwalker, Dropper and Slippet in band 3; Potlid, Wobbler, Tumtum, Goldnose and Fluffle in band 4.
+- New creatures join these run bands: Gnawler, Pickpocket and Dartling in band 2; Lobber, Leafcloak, Popthorn, Stiltwalker, Dropper and Slippet in band 3; Potlid, Wobbler, Drumkin, Goldnose and Fluffle in band 4. A band 2 pack has no room to show another creature as new (RULES 14.3), so the three band 2 creatures first come in band 3 packs, as the Mossbud and the Sleepyhead do.
 - Each region adds packs that use its creatures, at least one in each band from its creatures' bands on, plus two band 6 packs for its boss, as EXPANSION 9.3. A pack is eligible only when its tier is at most the run's tier, and only in Advanced runs.
 - New creatures in packs show as new, exactly as EXPANSION 9.3 says.
 - Run maps keep their heights (A13 15.3). Tier 6 adds two or three middle segments with hilltops, and tier 9 two or three with stepping stones, using today's ports. A segment holds at most one feature kind. A hilltop segment takes Saltwind Heights' ground and a stones segment Tenfords'.
@@ -1528,7 +1541,7 @@ RULES 12.6 and PROGRESSION 6.1 hold, with these additions. Together they show th
 |---|---|---|
 | Plain recipe | RULES 12.6, with tiers 4 to 6 (PROGRESSION 6.1) and repairs: at the start of each build phase, "Repair all" if it can pay, otherwise repair towers in spot order while gold lasts. Then build and upgrade as before | Regions 9 and 10: 15 lives on levels 1 and 2, a win on the rest (RULES 12.6). Regions 11 and 12: a win on levels 1 and 2. Regions 13 to 16: no bar. The report gives how far it gets |
 | Hinted recipe | The plain recipe, but its first tower goes on the highlighted spot: the tower the hint names, or for a creature or feature hint, the first tower in 7.7's "It rewards" that the level offers. The region's new towers join its rotation, and it tries every gate placement | Wins every level on Normal |
-| Best search | As RULES 12.6 | A three-star win on Normal on every level. No single tower kind earns three stars alone (RULES 19.1) |
+| Best search | As RULES 12.6 | A three-star win on Normal on every level. No single tower kind earns three stars alone (RULES 12.6, No super tower) |
 | Gates matter | With the best search's towers, the share of gate placements that still win | Falls from region to region: about 60% in region 9, about 25% in region 16 |
 | Tall and wide | PROGRESSION 6.1 | Both win on every level with a top tier of 5 or 6 |
 | Tower damage | What the plain recipe and the best search spend on repairs, as a share of all gold the level gives | Plain recipe: 3 to 8% in region 9, rising to 8 to 15% in region 16. Above 20% on any level, tower damage is too strong there. Below 2% from region 10 on, too weak |
@@ -1601,7 +1614,7 @@ Notes:
 | 9 | Gnawler | `gnawler` | Rumblefoot | `rumblefoot` |
 | 10 | Lobber, Leafcloak | `lobber`, `leafcloak` | Cragback | `cragback` |
 | 11 | Potlid, Wobbler | `potlid`, `wobbler` | Kettlehump | `kettlehump` |
-| 12 | Popthorn, Tumtum, Pickpocket | `popthorn`, `tumtum`, `pickpocket` | Boomtum | `boomtum` |
+| 12 | Popthorn, Drumkin, Pickpocket | `popthorn`, `drumkin`, `pickpocket` | Boomtum | `boomtum` |
 | 13 | Stiltwalker | `stiltwalker` | Highstep | `highstep` |
 | 14 | Dropper, Dartling | `dropper`, `dartling` | Squallwing | `squallwing` |
 | 15 | Goldnose, Slippet | `goldnose`, `slippet` | Grabblepaws | `grabblepaws` |
@@ -1609,7 +1622,7 @@ Notes:
 
 Notes:
 
-- Tumtum and Boomtum share "tum" on purpose: the boss is the big drummer of the parade the Tumtums march in.
+- Drumkin and Boomtum go together on purpose: the boss is the big drummer of the parade the Drumkins march in. Drumkin replaced my first name, which belongs to a character in a children's book series (art director, DM, 2026-12-03).
 - "Old Midnight" joins Old Tusk and Old Hayrick as an "Old" boss. It is the final boss, and the name says what it is: the last of the night.
 - Names I set aside: Flinger (too close to Flitter), Burrbag (too close to Burrowbelly), Pilferer (too close to Pickpocket), Huffer (it sat badly next to the Puffball), and several "-ling" names (Hootling already has one).
 
@@ -1617,7 +1630,7 @@ Notes:
 
 ### 14.1 Contract changes (architect)
 
-A13 already plans six tiers, maps of 20 rows, 32 spots, 32 tower kinds, 16 region thresholds, 12 run tiers and the tower damage engine. These are the changes this design asks for. Each region's new abilities can come as their own amendment (E9.1 to E16.1), as A13 15.11 plans.
+A13 already plans six tiers, maps of 20 rows, 32 spots, 32 tower kinds, 16 region thresholds, 12 run tiers and the tower damage engine. These are the changes this design asks for. Each region's new abilities can come as their own amendment (E9.1 to E16.1), as A13 15.11 plans. Contract block A13c answered every one (docs/ARCHITECTURE.md 15.19 to 15.25), and RULES.md 17.2 lists where the rules now stand.
 
 Tower damage (A13 15.5):
 
@@ -1636,7 +1649,7 @@ Creatures (7):
 
 11. `lives` 0 (the Pickpocket) and a gold take that scales with strength (7.2, Steal).
 12. Cloak reach (Leafcloak, Cragback), worked out with hiding.
-13. Lend armor (Potlid, Kettlehump) and drum speed (Tumtum, Boomtum), each with an amount and a reach, worked out once a tick.
+13. Lend armor (Potlid, Kettlehump) and drum speed (Drumkin, Boomtum), each with an amount and a reach, worked out once a tick.
 14. A hit cap in percent of max health (Wobbler, Kettlehump), applied last.
 15. Climbing (Stiltwalker, Highstep) on the breaker route, Highstep breaking the gates it climbs, and sturdy gates stopping climbs.
 16. Slippery (Slippet, Grabblepaws).
@@ -1646,7 +1659,7 @@ Creatures (7):
 Towers (6):
 
 19. Sixteen new tower kinds and their fields: chain jumps and jump reach; mends; build up step, most and keep; decoy; thorns; pecks; stings; the Well's percent; holds; the Gatehouse's factor and reach; whole-map range; vanes and hovers; flyer lines; hushes; the Fox Den's multiplier; crowing; growth.
-20. **A per-level tower list,** at most 12 kinds, replacing RULES 12.2's "every tower brought so far" for regions 9 to 16, and the level card shows the list (8.2). If LevelData has no tower list today, this is a new key.
+20. **A per-level tower list,** at most 12 kinds, replacing RULES 12.2's "every tower brought so far" for regions 9 to 16, and the level card shows the list (8.2). LevelData already holds a `towers` list (contract 2.4), so no new key is needed: tests/levels/ checks the limit of 12.
 
 Map and movement:
 
@@ -1660,6 +1673,7 @@ Statuses, ticks and saves:
 25. The tick order of 7.5.
 26. Save fields and far ceilings for all of the above, the A13 way. Nothing in regions 1 to 8 changes, so every save from before A13 loads as today.
 
+
 ### 14.2 Per area
 
 | Area | Work |
@@ -1668,7 +1682,7 @@ Statuses, ticks and saves:
 | sim-engineer | Every rule of 5, 6 and 7, the tick order of 7.5, saves |
 | level-designer | 48 levels, campaign.json, tests/levels/ for the new map rules (4.4, 4.5, 4.6), tower lists (8.2) and the tower damage switch |
 | ui-engineer | Repair and Repair all, the health row, the knocked out line, the hilltop line, the Growth row, "Whole map", the tower list on the level card, the How to play page (5.9). Tower panel rows for each new number in 6, with before and after values on upgrades (RULES 9.5): jumps, build up, mends, health, thorns, pecks, sting, extra gold, hold, break time, hover, growth |
-| render-engineer | Health bars, cracks, knocked out towers, hilltops, stepping stones, bent dotted flight lines, sturdy gates, the step icon, new shots (chain, beam, sweep, dove, acorn) and status marks |
+| render-engineer | Health bars, cracks, knocked out towers, hilltops, stepping stones, bent dotted flight lines, sturdy gates, the climb icon, new shots (chain, beam, sweep, dove, acorn) and status marks |
 | art-director | 8 grounds, 16 tower silhouettes with 6 tier marks each, 14 creatures, 8 bosses, status marks, the knocked out mark, names check (13) |
 | audio-engineer | Tower hit, knock-out and repair sounds, a crow, a cuckoo, a chime for holds, bursts, a "shh" |
 | roguelite-engineer | Run tiers 5 to 12, 16 tower cards and 16 perks, packs and segments, the dead card rules of 11.2 |
@@ -1688,14 +1702,14 @@ Each has my recommendation. Bart is asleep, so I made each call and marked it pr
 8. **Repair price 40% of the gold in the tower when knocked out.** Recommended: 40, tuned in region 9's balance pass against the repair share targets of 12.2.
 9. **Repair all is all or nothing.** Recommended: yes (5.5).
 10. **At most 12 towers per level, hand-picked.** Recommended: yes, replacing RULES 12.2 for regions 9 to 16, with the list on the level card (8.2).
-11. **Tier 6 on 9-6, one level after PROGRESSION's 9-5.** Recommended: 9-6, so 9-5 teaches only the Tinker's Shed (8.2).
-12. **Two exceptions to PROGRESSION's growth:** Wells grow slower, because gold compounds, and the Tall Vane's reach grows past 0.5, because reach is its whole job (6.18). Recommended: yes. The other designer should agree.
+11. **Tier 6 on 9-6, one level after PROGRESSION's 9-5.** Recommended: 9-6, so 9-5 teaches only the Tinker's Shed (8.2). Decided by the DM on 2026-12-03, provisional for Bart. PROGRESSION 1.2 now agrees.
+12. **Two exceptions to PROGRESSION's growth:** Wells grow slower, because gold compounds, and the Tall Vane's reach grows past 0.5, because reach is its whole job (6.18). Recommended: yes. Decided by the DM on 2026-12-03, provisional for Bart.
 13. **The daily never gets regions 9 to 16.** Recommended: yes, as the DM's task says. A finished player's daily stays tier 4.
-14. **Dead cards in Advanced runs.** Recommended: the Tinker's Shed, Gingerbread House and Gatehouse cards join only runs where they can work (11.2).
-15. **Rows in view.** The 11 row stretch rule assumes about 12 rows show on the Fold5 cover. Recommended: the architect confirms the number for every screen of A13 15.4.
-16. **Hush does not stop gate breaking.** Recommended: right, because a hushed breaker waiting at a gate could keep a wave running forever (6.13).
-17. **Stepping stones are not a slow.** Recommended: right, so they never fight the slow slot, a wake or the Fox Den (4.5).
-18. **Treehouse growth needs full health at the wave's end.** Recommended: yes, it ties the tower to tower damage, and a Tinker's Shed can mend it in time (6.16).
+14. **Dead cards in Advanced runs.** Answered by A13c 15.19: no rule is needed, because only Advanced runs at tiers 5 to 9 hold these cards, and those always have tower damage and a gate breaker. The pack rule of 11.1 keeps the first two useful (11.2).
+15. **Rows in view.** The 11 row stretch rule assumes about 12 rows show on the Fold5 cover. Recommended: the architect confirms the number for every screen of A13 15.4. Answered by A13c 15.19: 12 full rows on the Fold5 cover (13 in immersive mode), 13 on the inner screen, and 10 on 20:9 and 16:9 phones. The Fold5 is the design target, so stretches stay within 11 rows, and on other phones a stretch may need a short scroll (RULES 3.1).
+16. **Hush does not stop gate breaking.** Recommended: right, because a hushed breaker waiting at a gate could keep a wave running forever (6.13). A13c 15.19: as recommended.
+17. **Stepping stones are not a slow.** Recommended: right, so they never fight the slow slot, a wake or the Fox Den (4.5). A13c 15.19: as recommended.
+18. **Treehouse growth needs full health at the wave's end.** Recommended: yes, it ties the tower to tower damage, and a Tinker's Shed can mend it in time (6.16). A13c 15.19: as recommended.
 19. **Level length of 8 to 12 minutes at 1x.** Recommended: keep, with saves that resume at the exact moment.
 
 ## 16. Suggestions beyond the task
@@ -1707,3 +1721,4 @@ These go beyond Bart's request, so none is in the plan above.
 - **A small mark in the wave preview for creatures that hurt towers.** Useful, but it goes beyond brief 3.5, like the "packed" mark Bart was not asked about.
 - **Fewer new tower cards per Advanced run.** If tier 12 dilutes the draft, an Advanced run could draw its new tower cards from its three newest tiers only.
 - **Showing a creature's attack reach when it is tapped,** as a dashed ring, like a tower's range ring.
+- **Hilltops and stepping stones in the map maker.** Each fits a tool as plain as those of CUSTOM_MAPS 2.4: a Hilltop tool that paints spots on knolls (at most 4, within a quarter of the spots) and a Stones tool that paints stone road (runs of 1 to 3, at most 8, never beside another feature). They need a new custom map format (A13c 15.20), so they wait for Bart.
