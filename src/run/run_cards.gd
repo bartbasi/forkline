@@ -175,15 +175,18 @@ static func _check_perk_effect(effect: Dictionary, tower: StringName, path: Stri
 		chk.fail(DataCheck.join(path, "stat"), "%s has no %s" % [tower, effect["stat"]])
 
 
-## True when the tower's kind has the stat (2.11): reach for any tower; damage and reload_ms
-## for an attacking tower; splash for an attacking tower without pulse, line, jumps or lure_ms and
-## targets for one without pulse, line or jumps (14.8, 15.7); slow_pct for a Bell or an attacking tower
+## True when the tower's kind has the stat (2.11): reach for a tower whose blocks hold it (15.21),
+## health for one whose blocks hold it; damage and reload_ms
+## for an attacking tower; splash for an attacking tower without pulse, line, jumps, build_step or
+## lure_ms and targets for one without pulse, line, jumps or build_step (14.8, 15.7, 15.21); slow_pct for a Bell or an attacking tower
 ## with a slow on some tier or path; boost_pct and boost_damage for a Bakery. Every tier of every
 ## path counts, tiers 4 to 6 too.
 static func has_stat(tower: TowerType, stat: String) -> bool:
 	match stat:
 		"reach":
-			return true
+			return _any_block(tower, &"reach")
+		"health":
+			return _any_block(tower, &"health")
 		"damage", "reload_ms":
 			return tower.kind == &"attack"
 		"splash":
@@ -204,6 +207,16 @@ static func has_stat(tower: TowerType, stat: String) -> bool:
 	return false
 
 
+## True when some stat block of the tower holds the field above 0: a decoy holds no reach, a
+## whole map tower holds none, and a tower of regions 1 to 8 may hold no health.
+static func _any_block(tower: TowerType, field: StringName) -> bool:
+	for block: TowerStats in _blocks(tower):
+		var value: Variant = block.get(field)
+		if typeof(value) == TYPE_INT and value > 0:
+			return true
+	return false
+
+
 ## Every stat block of a tower: tiers 1 and 2, then each path's tier 3 and, from region 9, its
 ## tiers 4 to 6.
 static func _blocks(tower: TowerType) -> Array[TowerStats]:
@@ -220,11 +233,15 @@ static func _blocks(tower: TowerType) -> Array[TowerStats]:
 	return out
 
 
-## True when some stat block of the tower has `pulse`, `line` or `jumps` (14.4, 15.7), or, with
-## `area_only` false, also `lure_ms` (a lure tower has no splash).
+## True when some stat block of the tower has `pulse`, `line`, `jumps` or `build_step` (14.4, 15.7,
+## 15.21: a build up belongs to one hit on one creature), or, with `area_only` false, also `lure_ms`
+## (a lure tower has no splash).
 static func _has_block(tower: TowerType, area_only: bool) -> bool:
 	for block: TowerStats in _blocks(tower):
 		if is_area_block(block):
+			return true
+		var build: Variant = block.get(&"build_step")
+		if typeof(build) == TYPE_INT and build > 0:
 			return true
 		if not area_only:
 			var lure: Variant = block.get(&"lure_ms")

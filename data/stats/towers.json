@@ -345,5 +345,62 @@
         {"cost": 290, "reach": 250, "reload_ms": 1000, "mend": 4, "mend_all": true, "health": 100},
         {"cost": 380, "reach": 250, "reload_ms": 1000, "mend": 5, "mend_all": true, "health": 100}
       ]}
+   ]},
+  {"id": "lighthouse", "name": "Lighthouse", "plural": "Lighthouses",
+   "info": "Hits harder each time it hits the same creature. Hits walkers and flyers.",
+   "kind": "attack",
+   "tiers": [
+     {"cost": 150, "reach": 300, "hits": "both", "damage": 3, "reload_ms": 500, "build_step": 1,
+      "build_max": 7, "health": 100},
+     {"cost": 160, "reach": 350, "hits": "both", "damage": 4, "reload_ms": 500, "build_step": 1,
+      "build_max": 10, "health": 100}
+   ],
+   "specs": [
+     {"id": "storm_lamp", "name": "Storm Lamp", "info": "Builds up much bigger hits on one creature.",
+      "cost": 280, "reach": 350, "hits": "both", "damage": 5, "reload_ms": 500, "build_step": 2,
+      "build_max": 25, "health": 100,
+      "high_tiers": [
+        {"cost": 350, "reach": 350, "hits": "both", "damage": 6, "reload_ms": 500, "build_step": 3,
+         "build_max": 37, "health": 100},
+        {"cost": 420, "reach": 400, "hits": "both", "damage": 7, "reload_ms": 500, "build_step": 4,
+         "build_max": 49, "health": 100},
+        {"cost": 560, "reach": 400, "hits": "both", "damage": 8, "reload_ms": 500, "build_step": 5,
+         "build_max": 67, "health": 100}
+      ]},
+     {"id": "sweeping_lamp", "name": "Sweeping Lamp",
+      "info": "Keeps its build up when it turns to the next creature.",
+      "cost": 280, "reach": 350, "hits": "both", "damage": 5, "reload_ms": 500, "build_step": 1,
+      "build_max": 15, "build_keep_ms": 2000, "health": 100,
+      "high_tiers": [
+        {"cost": 350, "reach": 350, "hits": "both", "damage": 6, "reload_ms": 500, "build_step": 2,
+         "build_max": 23, "build_keep_ms": 2000, "health": 100},
+        {"cost": 420, "reach": 400, "hits": "both", "damage": 7, "reload_ms": 500, "build_step": 2,
+         "build_max": 31, "build_keep_ms": 2000, "health": 100},
+        {"cost": 560, "reach": 400, "hits": "both", "damage": 8, "reload_ms": 500, "build_step": 3,
+         "build_max": 42, "build_keep_ms": 2000, "health": 100}
+      ]}
+   ]},
+  {"id": "gingerbread_house", "name": "Gingerbread House", "plural": "Gingerbread Houses",
+   "info": "Creatures that pick one tower to hurt go for it first. Deals no damage.",
+   "kind": "decoy",
+   "tiers": [
+     {"cost": 90, "health": 300},
+     {"cost": 90, "health": 450}
+   ],
+   "specs": [
+     {"id": "gingerbread_manor", "name": "Gingerbread Manor", "info": "A much tougher house.",
+      "cost": 170, "health": 800,
+      "high_tiers": [
+        {"cost": 210, "health": 1000},
+        {"cost": 260, "health": 1200},
+        {"cost": 340, "health": 1400}
+      ]},
+     {"id": "candy_cane_fence", "name": "Candy Cane Fence", "info": "Pokes every creature that attacks it.",
+      "cost": 170, "health": 450, "thorns": 20,
+      "high_tiers": [
+        {"cost": 210, "health": 560, "thorns": 29},
+        {"cost": 260, "health": 680, "thorns": 38},
+        {"cost": 340, "health": 790, "thorns": 50}
+      ]}
    ]}
 ]}

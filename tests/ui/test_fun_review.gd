@@ -641,7 +641,9 @@ func _check_rows(panel: TowerPanel, b: Battle, cell: Vector2i, where: String) ->
 			assert_eq(_stat_value(panel, row[0]), row[1], where)
 		assert_eq(_stat_value(panel, "Damage"), "<missing Damage>", where)
 	else:
-		assert_eq(_stat_value(panel, "Damage"), str(int(numbers["damage"])), where)
+		# A tower whose hits build up (the Lighthouse) names its damage "First hit".
+		var damage_label: String = "First hit" if int(numbers.get("build_step", 0)) > 0 else "Damage"
+		assert_eq(_stat_value(panel, damage_label), str(int(numbers["damage"])), where)
 		assert_eq(_stat_value(panel, "Rate"), "%s/s" % BattleText.rate(int(numbers["reload_ms"])), where)
 		# A pulse tower (the Bramble Cottage) names its reach "Ring"; every other attack says "Range".
 		assert_eq(_stat_value(panel, BattleText.range_label(bool(numbers.get("pulse", false)))), reach, where)

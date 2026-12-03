@@ -15,6 +15,8 @@ Folded into RULES.md, 2026-12-03 (task G11). The DM accepted this file for the b
 
 Changed in E9.1, when region 9's numbers went into data/stats/ (2026-12-03): the Patch Crew's tiers 4 to 6 mend 4, 4 and 5, not 4, 5 and 5, so tier 6 changes a number (6.18).
 
+Changed in E10.1, when region 10's numbers went into data/stats/ (2026-12-03): the Storm Lamp's tier 5 top hit is 56, not about 57, so the Giant Bow keeps the boss column at every tier (6.3, 6.18).
+
 Changed after Bart's decisions of 2026-12-03: he approved every name in 13, so 13 and question 1 of 15 no longer call them provisional.
 
 Bart's request, 2026-12-02: "add another 8 Regions in addition to the 8 regions we have (doubling the size of the campaign). In the additional 8 regions each region should introduce 2 new tower types, longer maps, new enemies, and each progressive region should be more difficult requiring a more logical strategy." He also asked that in regions 9 to 16 every tower can upgrade through 6 tiers instead of 3, and that towers can be damaged there: a damaged tower needs gold to repair, and sells for less.
@@ -729,8 +731,8 @@ PROGRESSION 4.1: tier 4 costs 1.25 times the path's tier 3 price, tier 5 1.5 tim
 | Far Flicker | 290, 350, 460 | Damage | Damage, 18 to about 26, 34, 45. Jump reach 3.0 at tier 5 |
 | Master Tinker | 240, 290, 380 | Mends | Mends, 10 to about 12, 15, 18 a second |
 | Patch Crew | 240, 290, 380 | Mends | Mends for each tower, 3 to 4, 4, 5. Reach 2.5 at tier 5. Corrected in E9.1 from 4, 5, 5, which left tier 6 changing no number for 380 gold. Tier 5 now takes the reach step alone, and tier 6 ends where it did |
-| Storm Lamp | 350, 420, 560 | Top hit | Top hit, 30 to about 43, 57, 75, through a bigger step and most |
-| Sweeping Lamp | 350, 420, 560 | Top hit | Top hit, 20 to about 29, 38, 50 |
+| Storm Lamp | 350, 420, 560 | Top hit | Top hit, 30 to 43, 56, 75, through a bigger step and most: first hit 6, 7, 8; step 3, 4, 5; most 37, 49, 67. Set in E10.1 at 56, not 57: two hits a second of 57 pass the tier 5 Giant Bow (114 against 113 damage a second), and the Giant Bow keeps the boss column (6.3). Tier 6 ties it on a boss with no armor, as tier 3 does |
+| Sweeping Lamp | 350, 420, 560 | Top hit | Top hit, 20 to 29, 38, 50: first hit 6, 7, 8; step 2, 2, 3; most 23, 31, 42. Keep time 2.0 s at every tier |
 | Gingerbread Manor | 210, 260, 340 | Health | Health, 800 to 1000, 1200, 1400 |
 | Candy Cane Fence | 210, 260, 340 | Thorns | Thorns grow like an attacker, 20 to about 29, 38, 50. Health like a support, 450 to about 560, 680, 790 |
 | Ironbeak | 280, 330, 440 | Damage | Damage, 8 to about 12, 15, 20. Takes 3 armor a hit at tier 5 |

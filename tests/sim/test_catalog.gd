@@ -42,8 +42,8 @@ func test_the_real_stat_files_load() -> void:
 	assert_eq(problems.size(), 0, "problems: %s" % "; ".join(problems))
 	var catalog: Catalog = Catalog.from_data(files[0], files[1], files[2])
 	assert_not_null(catalog)
-	assert_eq(catalog.tower_ids(), [&"sling_post", &"pumpkin_catapult", &"lullaby_bell", &"longbow_loft", &"firework_tower", &"bakery", &"bramble_cottage", &"scarecrow", &"snow_fort", &"moth_lantern", &"firefly_jar", &"tinkers_shed"])
-	assert_eq(catalog.enemy_ids().size(), 29)
+	assert_eq(catalog.tower_ids(), [&"sling_post", &"pumpkin_catapult", &"lullaby_bell", &"longbow_loft", &"firework_tower", &"bakery", &"bramble_cottage", &"scarecrow", &"snow_fort", &"moth_lantern", &"firefly_jar", &"tinkers_shed", &"lighthouse", &"gingerbread_house"])
+	assert_eq(catalog.enemy_ids().size(), 32)
 	assert_null(catalog.tower(&"nope"))
 	assert_null(catalog.enemy(&"nope"))
 
@@ -63,7 +63,7 @@ func _stat_values(stats: TowerStats) -> Array:
 func _raw_values(raw: Dictionary) -> Array:
 	var hits: String = String(raw.get("hits", ""))
 	return [
-		["cost", int(raw["cost"])], ["reach", int(raw["reach"])],
+		["cost", int(raw["cost"])], ["reach", int(raw.get("reach", 0))],
 		["hits_ground", hits == "ground" or hits == "both"], ["hits_air", hits == "air" or hits == "both"],
 		["damage", int(raw.get("damage", 0))], ["reload_ms", int(raw.get("reload_ms", 0))],
 		["splash", int(raw.get("splash", 0))], ["targets", int(raw.get("targets", 1))],

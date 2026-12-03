@@ -39,7 +39,7 @@ func test_the_real_files_pass_the_check_with_tier_5_and_the_block() -> void:
 
 
 func test_the_real_tier_5_in_run_json() -> void:
-	assert_eq(data.tiers.size(), 5)
+	assert_true(data.tiers.size() >= 5, "tier 5 is in run.json")
 	assert_eq(data.tiers[4]["level"], &"r9_l6")
 	assert_eq(data.tiers[4]["towers"], [&"firefly_jar", &"tinkers_shed"])
 	assert_eq(data.tiers[4]["creatures"], [&"gnawler"])
@@ -48,7 +48,7 @@ func test_the_real_tier_5_in_run_json() -> void:
 	assert_true(data.bands[1].has(&"gnawler"), "band 2 lists the Gnawler (RULES 14.3)")
 	for b: int in [0, 2, 3, 4, 5]:
 		assert_false(data.bands[b].has(&"gnawler"), "band %d adds no Gnawler" % (b + 1))
-	assert_eq(data.run_tier(12, true), 5, "a player of tier 12 gets the tiers the run has")
+	assert_eq(data.run_tier(12, true), data.tiers.size(), "a player of tier 12 gets the tiers the run has")
 	assert_eq(data.run_tier(12, false), RunData.NORMAL_TIERS, "a normal run stops at tier 4")
 
 
@@ -65,9 +65,10 @@ func test_the_real_advanced_block_is_the_contracts() -> void:
 func test_the_creatures_that_hurt_towers_sit_above_tier_4() -> void:
 	for id: StringName in [&"gnawler", &"rumblefoot"]:
 		assert_true(catalog.hurts_towers(id), "%s hurts towers" % id)
+	var hurting: Array[StringName] = [&"gnawler", &"rumblefoot", &"lobber", &"cragback"]
 	for id: StringName in catalog.enemy_ids():
 		if catalog.hurts_towers(id):
-			assert_true(id == &"gnawler" or id == &"rumblefoot", "only region 9 hurts towers so far, not %s" % id)
+			assert_true(hurting.has(id), "only regions 9 and 10 hurt towers so far, not %s" % id)
 	assert_false(data.content_hurts_towers(catalog, 4), "tiers 0 to 4 have no tower damage")
 	assert_true(data.content_hurts_towers(catalog, 5), "tier 5 brings the Gnawler")
 
@@ -279,7 +280,7 @@ func test_an_advanced_run_of_tier_5_starts_and_its_pool_has_the_cards() -> void:
 
 func test_a_run_below_tier_5_cannot_hold_a_tier_5_card() -> void:
 	assert_null(RunSession.start(7, "", false, _pool(5), data, catalog, 4, true), "a tier 5 pool at tier 4")
-	assert_null(RunSession.start(7, "", false, _pool(5), data, catalog, 6, true), "only 5 tiers exist")
+	assert_null(RunSession.start(7, "", false, _pool(5), data, catalog, data.tiers.size() + 1, true), "a tier past the last one does not exist")
 
 
 func _midway(run_seed: int, run_data: RunData, tier: int) -> RunSession:
@@ -321,12 +322,12 @@ func test_an_advanced_run_of_tier_5_saves_and_plays_on_equal() -> void:
 	assert_eq(Player.fingerprint(back), Player.fingerprint(s))
 
 
-## The tier cap is 12 (RunData.MAX_TIERS). The real files list 5 tiers, so this pads run.json with
-## seven empty tiers for regions 10 to 16, to prove an Advanced run at tier 12 starts, saves and loads.
+## The tier cap is 12 (RunData.MAX_TIERS). The real files list fewer, so this pads run.json with
+## empty tiers up to 12 for the regions not built yet, to prove an Advanced run at tier 12 starts, saves and loads.
 func test_an_advanced_run_at_tier_12_starts_saves_and_loads() -> void:
 	var padded: Dictionary = files.duplicate(true)
 	var tier_list: Array = padded["runs/run.json"]["tiers"]
-	for region: int in range(10, 17):
+	for region: int in range(tier_list.size() + 5, 17):
 		tier_list.append({"level": "r%d_l6" % region, "towers": [], "creatures": [], "bosses": [], "grid": ""})
 	var wide: RunData = RunData.from_data(padded, catalog)
 	assert_not_null(wide, "\n".join(RunData.check(padded, catalog)))
@@ -346,7 +347,7 @@ func test_an_advanced_run_at_tier_12_starts_saves_and_loads() -> void:
 	assert_eq(back.to_data(), saved)
 	assert_null(RunSession.start(13, "", false, wide.pool({}, 12), wide, catalog, 13, true), "tier 13 does not exist")
 	assert_null(RunSession.start(13, "", false, wide.pool({}, 12), wide, catalog, 12, false), "a normal run stops at tier 4")
-	assert_null(_round_trip(s, data), "a save of tier 12 is refused by data with 5 tiers")
+	assert_null(_round_trip(s, data), "a save of tier 12 is refused by data with fewer tiers")
 
 
 func test_an_advanced_run_is_refused_without_the_block() -> void:

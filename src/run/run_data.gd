@@ -15,7 +15,7 @@ const MAX_TIERS: int = 12
 ## The most a normal run or the daily uses. Tiers above it reach only the Advanced run (15.7).
 const NORMAL_TIERS: int = 4
 ## The map feature characters a tier may list (14.2).
-const TIER_FEATURES: String = "TX^v<>PQ"
+const TIER_FEATURES: String = "TX^v<>PQH"
 const TIER_KEYS: PackedStringArray = ["level", "towers", "creatures", "bosses", "grid"]
 const RUN_FILE: String = "runs/run.json"
 const CARDS_FILE: String = "cards/cards.json"

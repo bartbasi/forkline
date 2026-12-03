@@ -38,8 +38,8 @@ const CAPPED_MOST: int = 6
 ## pack can show them, plus two band 6 packs for its boss. A band 2 pack already shows its three new
 ## creatures, one a wave, so no wave is left to show a tier creature as if new: the packs of every tier
 ## start in band 3, the Mossbud and the Sleepyhead of band 2 included. Tier 5's Gnawler, a band 2 creature,
-## first comes in band 3 packs too (EXPANSION2 11.3).
-const TIER_FIRST_BAND: Dictionary = {1: 3, 2: 3, 3: 3, 4: 3, 5: 3}
+## first comes in band 3 packs too (EXPANSION2 11.3). Tier 6's Lobber and Leafcloak are band 3 creatures.
+const TIER_FIRST_BAND: Dictionary = {1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3}
 ## RULES 14.2: which feature each map character belongs to.
 const FEATURE_KINDS: Dictionary = {"T": "tunnel", "X": "bridge", "^": "slide", "v": "slide", "<": "slide", ">": "slide", "P": "stump", "Q": "stump"}
 ## TUNING_R5.md 1.6: on a tunnel stack the best first gate adds at least this many steps outside tunnels.
@@ -639,6 +639,35 @@ func test_every_stack_keeps_the_bridge_rules() -> void:
 		var off: Array[Vector2i] = Rules.bridges_off_every_route(level, data.gates)
 		assert_true(off.is_empty(), "%s / %s / %s: the bridges %s lie on no route" % [stack[0], stack[1], stack[2], off])
 	assert_true(bridged >= 1, "some stack has a bridge, so the rules are exercised")
+
+
+## EXPANSION2 4.4 and 11.3 on every stack at every tier: hilltops sit only in middle segments, at most one segment's
+## worth a map, keep MapShape's rules (at most 4, at most a quarter of the spots) across the whole map, and each one
+## watches a fork, a join or a bend within 2 tiles, as on the campaign maps.
+const HILLTOP_WATCH: int = 200
+
+
+func test_every_stack_keeps_the_hilltop_rules() -> void:
+	var hilled: int = 0
+	for id: String in _listed():
+		var segment: Dictionary = data.segment(StringName(id))
+		var held: bool = false
+		for line: String in segment["grid"]:
+			if line.contains("H"):
+				held = true
+		if held:
+			assert_eq(segment["kind"], &"middle", "%s: only middle segments hold hilltops" % id)
+	for stack: Array in _stacks():
+		var level: LevelData = _build(stack)
+		if level == null:
+			fail("%s / %s / %s does not build" % stack)
+			continue
+		if not level.hilltops.is_empty():
+			hilled += 1
+		assert_eq(Rules.shape_lines(level, MapShape.HILLTOPS), PackedStringArray(), "%s / %s / %s keeps the hilltop rules" % stack)
+		var idle: Array[Vector2i] = Rules.hilltops_watching_nothing(level, HILLTOP_WATCH)
+		assert_true(idle.is_empty(), "%s / %s / %s: the hilltops %s watch no fork, join or bend" % [stack[0], stack[1], stack[2], idle])
+	assert_true(hilled >= 1, "some stack has a hilltop, so the rules are exercised")
 
 
 ## RULES 3.8 and 14.2 on every stack at every tier: slides are straight runs of 2 or more tiles with every arrow

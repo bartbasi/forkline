@@ -43,11 +43,15 @@ static func add_copied_towers(towers: Array) -> void:
 
 
 ## The damage fixture's catalog with the towers of COPIED_TOWERS and two creatures that throw: the Lobber and
-## Cragback (a boss), copies of the test biter with a reach of 4 and 5 tiles. data/stats/ has none of them yet.
+## Cragback (a boss), copies of the test biter with a reach of 4 and 5 tiles. They replace the real ones, so
+## the checks keep their own numbers.
 static func catalog() -> Catalog:
 	var files: Array = Dx.stats_files()
 	add_copied_towers(files[0]["towers"])
 	var enemies: Array = files[1]["enemies"]
+	for i: int in range(enemies.size() - 1, -1, -1):
+		if (enemies[i] as Dictionary)["id"] in ["lobber", "cragback"]:
+			enemies.remove_at(i)
 	for item: Dictionary in enemies.duplicate():
 		if item["id"] == "test_biter":
 			for id: String in ["lobber", "cragback"]:

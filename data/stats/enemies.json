@@ -106,5 +106,16 @@
    "info": "Stomps towers near it every 5 seconds. At half health, 4 Gnawlers come out.",
    "health": 3600, "armor": 2, "speed": 35, "lives": 20, "bounty": 400, "boss": true,
    "tower_attack": {"damage": 20, "reach": 150, "every_ms": 5000, "pick": "all"},
-   "release": {"at_pct": 50, "enemy": "gnawler", "count": 4, "gap_ms": 300}}
+   "release": {"at_pct": 50, "enemy": "gnawler", "count": 4, "gap_ms": 300}},
+  {"id": "lobber", "name": "Lobber",
+   "info": "Throws pebbles at the nearest tower up to 2.5 tiles away.",
+   "health": 90, "armor": 0, "speed": 80, "lives": 1, "bounty": 12,
+   "tower_attack": {"damage": 8, "reach": 250, "every_ms": 3000, "pick": "nearest"}},
+  {"id": "leafcloak", "name": "Leafcloak",
+   "info": "Only towers within 2 tiles can aim at it. Splash and rings still hit it.",
+   "health": 110, "armor": 1, "speed": 85, "lives": 1, "bounty": 12, "cloak": 200},
+  {"id": "cragback", "name": "Cragback",
+   "info": "Throws rocks at towers. Only towers within 2.5 tiles can aim at it.",
+   "health": 3600, "armor": 3, "speed": 35, "lives": 20, "bounty": 400, "boss": true,
+   "tower_attack": {"damage": 25, "reach": 300, "every_ms": 4000, "pick": "nearest"}, "cloak": 250}
 ]}

@@ -327,7 +327,11 @@ func test_the_level_card_lists_the_towers_of_a_level_that_goes_above_tier_3() ->
 
 func test_the_guide_has_no_hilltop_line_until_a_level_has_one() -> void:
 	var content: InfoContent = InfoContent.from_game(Bx.game())
-	assert_false(content.features.has(&"hilltop"), "no real level has a hilltop yet")
+	var any_hill: bool = false
+	for level: LevelData in Bx.game().levels.values():
+		for row: String in level.to_data()["grid"]:
+			any_hill = any_hill or row.contains("H")
+	assert_eq(content.features.has(&"hilltop"), any_hill, "the guide lists hilltops exactly when a real level has one")
 	var with_hill: InfoContent = InfoContent.new()
 	with_hill.features.append(&"hilltop")
 	var info: InfoScreen = _keep(InfoScreen.new({}, {}, with_hill)) as InfoScreen

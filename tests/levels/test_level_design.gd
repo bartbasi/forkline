@@ -67,6 +67,12 @@ const PLAN: Dictionary = {
 	"r9_l4": {"gates": 2, "sockets": 4, "waves": 12, "strength": 325, "gold": 1150, "star3": ["towers_at_most", 8], "highlight": "spot"},
 	"r9_l5": {"gates": 2, "sockets": 5, "waves": 12, "strength": 330, "gold": 1200, "star3": ["gates_at_most", 1], "highlight": "spot"},
 	"r9_l6": {"gates": 2, "sockets": 5, "waves": 12, "strength": 335, "gold": 1250, "star3": ["no_lives_lost", 0], "highlight": "spot"},
+	"r10_l1": {"gates": 2, "sockets": 3, "waves": 12, "strength": 340, "gold": 1250, "star3": ["tier_at_most", 5], "highlight": "spot"},
+	"r10_l2": {"gates": 2, "sockets": 4, "waves": 12, "strength": 345, "gold": 1300, "star3": ["tower_ban", "longbow_loft"], "highlight": "spot"},
+	"r10_l3": {"gates": 2, "sockets": 4, "waves": 12, "strength": 350, "gold": 1300, "star3": ["towers_at_most", 9], "highlight": "spot"},
+	"r10_l4": {"gates": 2, "sockets": 5, "waves": 12, "strength": 355, "gold": 1350, "star3": ["kinds_at_most", 4], "highlight": "spot"},
+	"r10_l5": {"gates": 2, "sockets": 5, "waves": 12, "strength": 360, "gold": 1350, "star3": ["tier_at_most", 4], "highlight": "spot"},
+	"r10_l6": {"gates": 2, "sockets": 5, "waves": 12, "strength": 365, "gold": 1400, "star3": ["towers_at_most", 10], "highlight": "spot"},
 }
 
 ## EXPANSION2 8.3 and RULES 5.16: from region 9 on, each level's rows, build spots and top tier. Every other level
@@ -78,6 +84,12 @@ const A13_PLAN: Dictionary = {
 	"r9_l4": {"rows": 15, "spots": 14, "top_tier": 5},
 	"r9_l5": {"rows": 15, "spots": 14, "top_tier": 5},
 	"r9_l6": {"rows": 15, "spots": 15, "top_tier": 6},
+	"r10_l1": {"rows": 15, "spots": 13, "top_tier": 6},
+	"r10_l2": {"rows": 15, "spots": 14, "top_tier": 6},
+	"r10_l3": {"rows": 16, "spots": 14, "top_tier": 6},
+	"r10_l4": {"rows": 16, "spots": 15, "top_tier": 6},
+	"r10_l5": {"rows": 16, "spots": 15, "top_tier": 6},
+	"r10_l6": {"rows": 16, "spots": 16, "top_tier": 6},
 }
 
 ## docs/ARCHITECTURE.md 2.8 and RULES 13: each level's Twist as effects. The level designer picks
@@ -138,6 +150,12 @@ const TWISTS: Dictionary = {
 	"r9_l4": [{"type": "no_selling"}],
 	"r9_l5": [{"type": "tier_cap", "tier": 4}],
 	"r9_l6": [{"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
+	"r10_l1": [{"type": "fixed_gates", "cells": [[5, 2], [3, 9]]}],
+	"r10_l2": [{"type": "speed_pct", "pct": 120}],
+	"r10_l3": [{"type": "armor_add", "amount": 2}],
+	"r10_l4": [{"type": "ban_tower", "tower": "lullaby_bell"}],
+	"r10_l5": [{"type": "set_lives", "lives": 5}],
+	"r10_l6": [{"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
 }
 
 ## RULES 12.2: the towers each level brings.
@@ -153,7 +171,21 @@ const NEW_TOWERS: Dictionary = {
 	"r8_l2": ["moth_lantern"],
 	"r9_l2": ["firefly_jar"],
 	"r9_l5": ["tinkers_shed"],
+	"r10_l2": ["lighthouse"],
+	"r10_l4": ["gingerbread_house"],
 }
+
+## EXPANSION2 8.2: from region 10 on a level offers a list of at most 12 towers, not every tower brought so far. The
+## region's starting list, with the Lighthouse in place of the Moth Lantern from 10-2 and the Gingerbread House in
+## place of the Snow Fort from 10-4.
+const R10_FIRST: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery",
+	"bramble_cottage", "scarecrow", "snow_fort", "firefly_jar", "tinkers_shed", "moth_lantern"]
+const R10_LIGHT: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery",
+	"bramble_cottage", "scarecrow", "snow_fort", "firefly_jar", "tinkers_shed", "lighthouse"]
+const R10_HOUSE: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery",
+	"bramble_cottage", "scarecrow", "gingerbread_house", "firefly_jar", "tinkers_shed", "lighthouse"]
+const TOWER_LISTS: Dictionary = {"r10_l1": R10_FIRST, "r10_l2": R10_LIGHT, "r10_l3": R10_LIGHT, "r10_l4": R10_HOUSE,
+	"r10_l5": R10_HOUSE, "r10_l6": R10_HOUSE}
 
 ## RULES 12.2 and 12.3: the creature each level brings and its first wave, 1 based.
 const NEW_CREATURES: Dictionary = {
@@ -185,14 +217,18 @@ const NEW_CREATURES: Dictionary = {
 	"r8_l6": ["glimmertoad", 12],
 	"r9_l4": ["gnawler", 3],
 	"r9_l6": ["rumblefoot", 12],
+	"r10_l3": ["lobber", 2],
+	"r10_l5": ["leafcloak", 3],
+	"r10_l6": ["cragback", 12],
 }
 
 ## RULES 3.5 and 12.1: the kind of map feature each region brings (map_rules.gd FEATURE_KINDS). Regions 1 to 4 have none.
 const REGION_FEATURES: Dictionary = {"lantern_hill": "", "millbrook": "", "willow_fen": "", "moonspire_keep": "", "hollow_lanes": "tunnel",
 	"russet_orchards": "bridge", "frostpine_ridge": "slide", "starglen": "stump",
-	"copper_gorge": ""}
+	"copper_gorge": "", "saltwind_heights": ""}
 ## RULES 3.5 and 12.3: levels 5 and 6 of regions 6 to 8 may add one earlier feature, never two. 7-5 adds tunnels, 8-5 a bridge.
-const EXTRA_FEATURES: Dictionary = {"r7_l5": "tunnel", "r8_l5": "bridge"}
+## EXPANSION2 4.7 and 8.3: 10-5 adds a bridge. Region 10's hilltops are not a feature kind, since they change no road.
+const EXTRA_FEATURES: Dictionary = {"r7_l5": "tunnel", "r8_l5": "bridge", "r10_l5": "bridge"}
 ## RULES 12.2: the level where each feature first appears, as that region's first level.
 const NEW_FEATURES: Dictionary = {"tunnel": "r5_l1", "bridge": "r6_l1", "slide": "r7_l1", "stump": "r8_l1"}
 ## RULES 12.5: at most 6 of each of these creatures in one wave, with the level's Twist, boss summons not counted.
@@ -201,20 +237,22 @@ const CAPPED_CREATURES: Array[StringName] = [&"mistwisp", &"hootling", &"potlid"
 const CAPPED_MOST: int = 6
 
 ## RULES 3.1 and 3.4: map rows and build spots per region, and entrances per region (12.3).
-## Region 9 follows EXPANSION2 2.9.
+## Regions 9 and 10 follow EXPANSION2 2.9.
 const REGION_ROWS: Dictionary = {"lantern_hill": [8, 11], "millbrook": [10, 13], "willow_fen": [10, 13], "moonspire_keep": [10, 13], "hollow_lanes": [10, 13], "russet_orchards": [10, 13],
-	"frostpine_ridge": [10, 13], "starglen": [10, 13], "copper_gorge": [14, 15]}
+	"frostpine_ridge": [10, 13], "starglen": [10, 13], "copper_gorge": [14, 15], "saltwind_heights": [15, 16]}
 const REGION_SPOTS: Dictionary = {"lantern_hill": [5, 7], "millbrook": [7, 9], "willow_fen": [8, 10], "moonspire_keep": [9, 11], "hollow_lanes": [9, 11], "russet_orchards": [10, 12],
-	"frostpine_ridge": [10, 12], "starglen": [11, 12], "copper_gorge": [12, 15]}
+	"frostpine_ridge": [10, 12], "starglen": [11, 12], "copper_gorge": [12, 15], "saltwind_heights": [13, 16]}
 const REGION_ENTRANCES: Dictionary = {"lantern_hill": [1, 1], "millbrook": [1, 2], "willow_fen": [1, 2], "moonspire_keep": [2, 3], "hollow_lanes": [1, 2], "russet_orchards": [1, 2],
-	"frostpine_ridge": [1, 2], "starglen": [1, 3], "copper_gorge": [1, 2]}
+	"frostpine_ridge": [1, 2], "starglen": [1, 3], "copper_gorge": [1, 2], "saltwind_heights": [1, 2]}
 ## RULES 12.3: region 5 has one entrance, then two from 5-5. Regions 6 and 7 have one on their first level, then two.
-## Region 8 has one on 8-1, then two, and three on 8-5. Region 9 has one on 9-1 and 9-2, then two (EXPANSION2 8.3).
+## Region 8 has one on 8-1, then two, and three on 8-5. Region 9 has one on 9-1 and 9-2, then two, and region 10 one on
+## 10-1, then two (EXPANSION2 8.3).
 const LEVEL_ENTRANCES: Dictionary = {"r5_l1": 1, "r5_l2": 1, "r5_l3": 1, "r5_l4": 1, "r5_l5": 2, "r5_l6": 2,
 	"r6_l1": 1, "r6_l2": 2, "r6_l3": 2, "r6_l4": 2, "r6_l5": 2, "r6_l6": 2,
 	"r7_l1": 1, "r7_l2": 2, "r7_l3": 2, "r7_l4": 2, "r7_l5": 2, "r7_l6": 2,
 	"r8_l1": 1, "r8_l2": 2, "r8_l3": 2, "r8_l4": 2, "r8_l5": 3, "r8_l6": 2,
-	"r9_l1": 1, "r9_l2": 1, "r9_l3": 2, "r9_l4": 2, "r9_l5": 2, "r9_l6": 2}
+	"r9_l1": 1, "r9_l2": 1, "r9_l3": 2, "r9_l4": 2, "r9_l5": 2, "r9_l6": 2,
+	"r10_l1": 1, "r10_l2": 2, "r10_l3": 2, "r10_l4": 2, "r10_l5": 2, "r10_l6": 2}
 
 ## RULES 12.5: a new creature's first wave holds 3 to 5 of it. A boss comes alone.
 const FIRST_WAVE_COUNT: Array[int] = [3, 5]
@@ -313,6 +351,8 @@ func test_map_size_spots_and_entrances_by_region() -> void:
 			assert_true(level.entrances.size() >= int(entrances[0]) and level.entrances.size() <= int(entrances[1]), "%s: %d entrances" % [id, level.entrances.size()])
 
 
+## RULES 12.2: a level offers every tower brought by then. From region 10 on, EXPANSION2 8.2's list instead (TOWER_LISTS):
+## only towers brought by then, the level's own new tower among them.
 func test_towers_are_every_tower_brought_by_then() -> void:
 	var brought: Array[StringName] = []
 	for id: String in order:
@@ -325,8 +365,18 @@ func test_towers_are_every_tower_brought_by_then() -> void:
 		var offered: Array[StringName] = level.towers.duplicate()
 		offered.sort()
 		var expected: Array[StringName] = brought.duplicate()
+		if TOWER_LISTS.has(id):
+			expected.clear()
+			for tower: String in TOWER_LISTS[id]:
+				expected.append(StringName(tower))
+			for tower: StringName in expected:
+				assert_true(brought.has(tower), "%s offers %s, brought by then" % [id, tower])
+			for tower: String in NEW_TOWERS.get(id, []):
+				assert_true(expected.has(StringName(tower)), "%s offers the %s it brings" % [id, tower])
+		else:
+			assert_true(_region_number(id) < 10, "%s has a planned tower list (EXPANSION2 8.2)" % id)
 		expected.sort()
-		assert_eq(offered, expected, "%s offers exactly the towers brought by then (RULES 12.2)" % id)
+		assert_eq(offered, expected, "%s offers the planned towers (RULES 12.2, EXPANSION2 8.2)" % id)
 
 
 func test_only_creatures_brought_by_then() -> void:
@@ -1115,8 +1165,9 @@ func test_the_set_back_highlight_is_out_of_yawn_reach() -> void:
 
 
 ## RULES 12.4, 7-3 and 7-6: "A spot near the entrance." The highlighted spot is within a tier 1 Sling Post's
-## reach of an entrance, where Snowrollers and Snowsnore are still small.
-const NEAR_ENTRANCE_HIGHLIGHT: Array[String] = ["r7_l3", "r7_l6"]
+## reach of an entrance, where Snowrollers and Snowsnore are still small. EXPANSION2 8.4, 10-3: where Lobbers can be
+## popped before they throw at much.
+const NEAR_ENTRANCE_HIGHLIGHT: Array[String] = ["r7_l3", "r7_l6", "r10_l3"]
 
 
 func test_the_near_entrance_highlights_are_near_an_entrance() -> void:
@@ -1528,3 +1579,149 @@ func _road_seen(level: LevelData, cell: Vector2i) -> int:
 			if level.is_road(Vector2i(c, r)) and dx * dx + dy * dy <= SEEN_REACH * SEEN_REACH:
 				seen += 1
 	return seen
+
+
+## EXPANSION2 4.4 and 12.3: hilltops come from region 10 on, 2 to 4 a map there, and keep MapShape's hard rules (at most 4,
+## at most a quarter of the spots). Each one watches a fork, a join or a bend: a road cell with three or more road
+## neighbors, or with two that turn a corner, lies within 2 tiles of it, so the best seat looks over a choice.
+const HILLTOP_REGION: int = 10
+const HILLTOPS_PER_MAP: Array[int] = [2, 4]
+const HILLTOP_WATCH: int = 200
+
+
+func test_hilltops_watch_a_fork_or_a_bend() -> void:
+	var checked: int = 0
+	for id: String in order:
+		var level: LevelData = _level(id)
+		if level == null:
+			continue
+		if _region_number(id) < HILLTOP_REGION:
+			assert_eq(level.hilltops.size(), 0, "%s: no hilltops before region 10" % id)
+			continue
+		if _region_number(id) == HILLTOP_REGION:
+			assert_true(level.hilltops.size() >= HILLTOPS_PER_MAP[0] and level.hilltops.size() <= HILLTOPS_PER_MAP[1], "%s has %d hilltops, region 10 asks 2 to 4" % [id, level.hilltops.size()])
+		assert_eq(Rules.shape_lines(level, MapShape.HILLTOPS), PackedStringArray(), "%s keeps the hilltop rules" % id)
+		checked += level.hilltops.size()
+		var idle: Array[Vector2i] = Rules.hilltops_watching_nothing(level, HILLTOP_WATCH)
+		assert_true(idle.is_empty(), "%s: the hilltops %s watch no fork, join or bend" % [id, idle])
+	assert_true(checked >= 1, "some level has hilltops, so the rule is exercised")
+
+
+## The road cells every entrance walks with no gate placed.
+func _open_walk(level: LevelData) -> Array[Vector2i]:
+	var map: RoadMap = RoadMap.new(level)
+	var none: Array[Vector2i] = []
+	var dist: PackedInt32Array = map.distances(none)
+	var walked: Array[Vector2i] = []
+	for entrance: Vector2i in level.entrances:
+		walked.append_array(map.route(entrance, dist))
+	return walked
+
+
+## EXPANSION2 8.4, 10-1 and 10-6: "The hilltop that watches the fork." and "A hilltop beside its road." On 10-1 the
+## highlighted cell is a hilltop beside a fork the walkers reach with no gate placed; on 10-6 it is a hilltop beside the
+## boss's road from its entrance with no gate placed.
+const HILLTOP_HIGHLIGHT: Dictionary = {"r10_l1": "fork", "r10_l6": "boss"}
+
+
+func test_the_hilltop_highlights_watch_the_fork_or_the_boss_road() -> void:
+	for id: String in HILLTOP_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		var cell: Vector2i = level.hint_cell
+		assert_true(level.is_hilltop(cell), "%s highlights a hilltop" % id)
+		var road: Array[Vector2i] = []
+		if HILLTOP_HIGHLIGHT[id] == "fork":
+			for step: Vector2i in _open_walk(level):
+				var near: int = 0
+				for side: Vector2i in Rules.SIDES:
+					if level.is_road(step + side):
+						near += 1
+				if near >= 3:
+					road.append(step)
+		else:
+			var last: WaveData = level.waves[level.waves.size() - 1]
+			var boss: WaveGroup = last.groups[0]
+			assert_true(catalog.enemy(boss.enemy) != null and catalog.enemy(boss.enemy).boss, "%s: the final wave leads with its boss" % id)
+			var map: RoadMap = RoadMap.new(level)
+			var none: Array[Vector2i] = []
+			road = map.route(level.entrances[boss.entrance], map.distances(none))
+		var beside: bool = false
+		for step: Vector2i in road:
+			if absi(step.x - cell.x) <= 1 and absi(step.y - cell.y) <= 1:
+				beside = true
+		assert_true(beside, "%s: the highlighted hilltop %s sits beside the %s" % [id, cell, HILLTOP_HIGHLIGHT[id]])
+
+
+## EXPANSION2 8.4, 10-2: "A spot beside a long straight road." The highlighted spot is right beside a road cell the
+## walkers take with no gate, on a straight run of at least LONG_STRAIGHT of those cells along the spot's side, so a
+## Lighthouse there keeps its beam on one creature.
+const LONG_STRAIGHT_HIGHLIGHT: Array[String] = ["r10_l2"]
+const LONG_STRAIGHT: int = 6
+
+
+func test_the_lighthouse_highlight_sits_beside_a_long_straight_road() -> void:
+	for id: String in LONG_STRAIGHT_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		var cell: Vector2i = level.hint_cell
+		assert_eq(level.kind_at(cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		var walked: Array[Vector2i] = _open_walk(level)
+		var longest: int = 0
+		for side: Vector2i in Rules.SIDES:
+			var start: Vector2i = cell + side
+			if not walked.has(start):
+				continue
+			var along: Vector2i = Vector2i(side.y, side.x)
+			var run: int = 1
+			for way: Vector2i in [along, -along]:
+				var next: Vector2i = start + way
+				while walked.has(next):
+					run += 1
+					next += way
+			longest = maxi(longest, run)
+		assert_true(longest >= LONG_STRAIGHT, "%s: the highlighted spot %s sits beside a straight run of %d road cells, at least %d" % [id, cell, longest, LONG_STRAIGHT])
+
+
+## EXPANSION2 8.4, 10-4 and 10-5: "A spot beside the road, in front of the best spots." and "A spot right beside the road."
+## The highlighted spot is right beside a road cell the walkers take with no gate. On 10-4 at least two other spots within
+## 1.5 tiles of it stand further back from the road, so a Gingerbread House there shields them.
+const BESIDE_HIGHLIGHT: Dictionary = {"r10_l4": 2, "r10_l5": 0}
+
+
+func test_the_beside_highlights_sit_right_beside_the_road() -> void:
+	for id: String in BESIDE_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		var cell: Vector2i = level.hint_cell
+		assert_eq(level.kind_at(cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		var walked: Array[Vector2i] = _open_walk(level)
+		var beside: bool = false
+		for side: Vector2i in Rules.SIDES:
+			if walked.has(cell + side):
+				beside = true
+		assert_true(beside, "%s: the highlighted spot %s is right beside the open road" % [id, cell])
+		var near: int = _nearest_road(level, cell)
+		var behind: int = 0
+		for spot: Vector2i in level.spots:
+			if spot != cell and absi(spot.x - cell.x) <= 1 and absi(spot.y - cell.y) <= 1 and _nearest_road(level, spot) > near:
+				behind += 1
+		assert_true(behind >= int(BESIDE_HIGHLIGHT[id]), "%s: %d spots stand behind the highlighted spot %s" % [id, behind, cell])
+
+
+## EXPANSION2 8.4: every hint is at most 80 characters, from region 9 on.
+const HINT_MOST: int = 80
+
+
+func test_hints_are_at_most_80_characters_from_region_9() -> void:
+	for id: String in order:
+		var level: LevelData = _level(id)
+		if level == null or _region_number(id) < SECOND_EXPANSION_REGION:
+			continue
+		assert_true(level.hint_text.length() <= HINT_MOST, "%s: the hint has %d characters" % [id, level.hint_text.length()])

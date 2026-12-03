@@ -319,3 +319,32 @@ static func gate_sets(sockets: Array[Vector2i], left: int, start: int, current: 
 		var next: Array = current.duplicate()
 		next.append(sockets[i])
 		gate_sets(sockets, left - 1, i + 1, next, out)
+
+
+## EXPANSION2 4.4 level guide: a hilltop watches a fork, a join or a bend. A road cell with three or four road neighbors,
+## or with two that are not across from each other, lies within `reach` hundredths of a tile of it. The hilltops that
+## watch none, in cell order. Empty when every hilltop watches one.
+static func hilltops_watching_nothing(level: LevelData, reach: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var tiles: int = reach / 100
+	for hill: Vector2i in level.hilltops:
+		var watches: bool = false
+		for r: int in range(hill.y - tiles, hill.y + tiles + 1):
+			for c: int in range(hill.x - tiles, hill.x + tiles + 1):
+				var cell: Vector2i = Vector2i(c, r)
+				var dx: int = (c - hill.x) * 100
+				var dy: int = (r - hill.y) * 100
+				if dx * dx + dy * dy <= reach * reach and level.is_road(cell) and is_turn(level, cell):
+					watches = true
+		if not watches:
+			out.append(hill)
+	return out
+
+
+## A road cell with three or four road neighbors, or two that are not across from each other.
+static func is_turn(level: LevelData, cell: Vector2i) -> bool:
+	var near: Array[Vector2i] = []
+	for side: Vector2i in SIDES:
+		if level.is_road(cell + side):
+			near.append(side)
+	return near.size() >= 3 or (near.size() == 2 and near[0] + near[1] != Vector2i.ZERO)

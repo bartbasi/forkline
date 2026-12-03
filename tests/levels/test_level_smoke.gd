@@ -254,3 +254,66 @@ func test_the_plain_mixed_recipe_wins_every_level_in_5_to_10_minutes() -> void:
 		print("    %s: %s with gates %s, %d lives left, %d of %d waves cleared, %.1f min at 1x with %d s per build phase" % [
 			id, "won" if bool(best["won"]) else "lost", best_gates, int(best["lives"]), int(best["cleared"]),
 			int(best["waves"]), minutes, BUILD_SECONDS])
+
+
+## RULES 12.4 and EXPANSION2 8.4: star 3 can be earned. From region 10 on, the plain mixed recipe bent to the level's star 3
+## wins on Normal with star 3 at its best gate placement: a tier cap stops its upgrades at the cap, a tower count keeps its
+## first towers, a ban leaves the tower out, and a kinds limit keeps the Sling Post, the Pumpkin Catapult, the Longbow Loft and
+## the Lullaby Bell, in that order, up to the limit. This shows the star is in reach; the balance bots judge how hard it is.
+const STAR3_FROM_REGION: int = 10
+const STAR3_KINDS: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"longbow_loft", &"lullaby_bell"]
+const STAR3_BIT: int = 4
+
+
+func test_a_star3_recipe_earns_star_3_from_region_10() -> void:
+	var regions: Dictionary = Files.region_of()
+	var region_names: Array[String] = []
+	var checked: int = 0
+	for id: String in Files.campaign_order():
+		if not region_names.has(str(regions.get(id, ""))):
+			region_names.append(str(regions.get(id, "")))
+		if region_names.find(str(regions.get(id, ""))) + 1 < STAR3_FROM_REGION:
+			continue
+		var level: LevelData = Files.level(id, catalog)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		checked += 1
+		var star: Dictionary = level.star3
+		var kind: StringName = star["kind"]
+		if kind == &"tower_ban":
+			level.towers.erase(star["tower"])
+		elif kind == &"kinds_at_most":
+			var kept: Array[StringName] = []
+			for tower: StringName in STAR3_KINDS.slice(0, int(star["value"])):
+				if level.towers.has(tower):
+					kept.append(tower)
+			level.towers = kept
+		var plan: Array[Dictionary] = _recipe(level, false)
+		if kind == &"tier_at_most":
+			for item: Dictionary in plan:
+				item["top"] = mini(int(item["top"]), int(star["value"]))
+		elif kind == &"towers_at_most":
+			plan.resize(mini(plan.size(), int(star["value"])))
+		assert_true([&"tier_at_most", &"towers_at_most", &"tower_ban", &"kinds_at_most"].has(kind), "%s: the recipe knows star 3 kind %s" % [id, kind])
+		var earned: bool = false
+		for gates: Array in _placements(level):
+			var battle: Battle = Battle.create(level, catalog, false, [])
+			if battle == null:
+				continue
+			battle.record_events = false
+			for cell: Vector2i in gates:
+				battle.place_gate(cell)
+			var cursor: Array[int] = [0]
+			while battle.phase == Battle.Phase.BUILD and battle.tick < TICK_CAP:
+				_repair(battle)
+				_buy(battle, plan, cursor)
+				if battle.start_next_wave() != Battle.DONE:
+					break
+				while battle.phase == Battle.Phase.WAVE and battle.tick < TICK_CAP:
+					battle.step()
+			if int(battle.result()["stars"]) & STAR3_BIT != 0:
+				earned = true
+				break
+		assert_true(earned, "%s: the star 3 recipe earns star 3 on Normal" % id)
+	assert_true(checked >= 6, "region 10's levels were played, so the rule is exercised")

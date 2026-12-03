@@ -254,6 +254,23 @@ static func add_tier_5_packs(parsed: Dictionary) -> void:
 	packs.insert(1, rumble)
 
 
+## Puts the packs the real tier 6 needs into parsed fixture files (E10.1c): a band 3 pack with the
+## Lobber and the Leafcloak and a band 6 pack for Cragback. Call it after add_tier_5_packs. For tests
+## that pair the real run.json, which lists tier 6, with fixture segments and packs.
+static func add_tier_6_packs(parsed: Dictionary) -> void:
+	var packs: Array = parsed["segments/packs.json"]["packs"]
+	var throw: Dictionary = (_find_pack(packs, "band3_pack0")).duplicate(true)
+	throw["id"] = "band3_lobber"
+	throw["waves"][1]["groups"][0]["enemy"] = "lobber"
+	throw["waves"][2]["groups"][0]["enemy"] = "leafcloak"
+	packs.insert(2, throw)
+	var crag: Dictionary = (_find_pack(packs, "band6_pack0")).duplicate(true)
+	crag["id"] = "band6_cragback"
+	crag["boss"] = "cragback"
+	crag["waves"][2]["groups"][0]["enemy"] = "cragback"
+	packs.insert(3, crag)
+
+
 static func _find_pack(packs: Array, id: String) -> Dictionary:
 	for item: Variant in packs:
 		if (item as Dictionary)["id"] == id:

@@ -58,7 +58,7 @@ static func high_block(spec: Dictionary, h: int) -> Dictionary:
 		block["boost_pct"] = int(spec["boost_pct"]) + 5 * (h + 1)
 	if block.has("fright_pct"):
 		block["fright_pct"] = mini(int(spec["fright_pct"]) + 5 * (h + 1), 70)
-	if h >= 1:
+	if h >= 1 and spec.has("reach"):
 		block["reach"] = int(spec["reach"]) + 50
 	return block
 

@@ -263,17 +263,26 @@ func test_hostile_tier_grids_are_refused() -> void:
 	_expect("a character in two tiers", func(f: Dictionary) -> void: _tiers(f)[1]["grid"] = "T", "more than one tier")
 	_expect("grid is a number", func(f: Dictionary) -> void: _tiers(f)[0]["grid"] = 7, "grid")
 	_expect("grid is a list", func(f: Dictionary) -> void: _tiers(f)[0]["grid"] = ["T"], "grid")
-	_expect("nine characters", func(f: Dictionary) -> void: _tiers(f)[0]["grid"] = "TX^v<>PQT", "grid")
+	_expect("ten characters", func(f: Dictionary) -> void: _tiers(f)[0]["grid"] = "TX^v<>PQHT", "grid")
 
 
-func test_all_eight_feature_characters_are_accepted() -> void:
+func test_all_nine_feature_characters_are_accepted() -> void:
 	var files: Dictionary = Tx.files()
 	_tiers(files)[0]["grid"] = "T^<P"
-	_tiers(files)[1]["grid"] = "Xv>Q"
+	_tiers(files)[1]["grid"] = "Xv>QH"
 	_tiers(files)[2]["grid"] = ""
 	_tiers(files)[3]["grid"] = ""
 	assert_eq(RunData.check(files, catalog), PackedStringArray())
-	assert_eq(RunData.TIER_FEATURES, "TX^v<>PQ")
+	assert_eq(RunData.TIER_FEATURES, "TX^v<>PQH")
+
+
+func test_the_hilltop_character_is_in_one_tier_only() -> void:
+	var files: Dictionary = Tx.files()
+	_tiers(files)[0]["grid"] = "TH"
+	_tiers(files)[1]["grid"] = "XH"
+	var found: String = "
+".join(RunData.check(files, catalog))
+	assert_true(found.contains("H is in more than one tier"), found)
 
 
 func test_a_broken_run_json_does_not_hide_the_other_files_checks() -> void:
