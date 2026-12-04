@@ -11,5 +11,6 @@
   {"id": "saltwind_heights", "name": "Saltwind Heights", "levels": ["r10_l1", "r10_l2", "r10_l3", "r10_l4", "r10_l5", "r10_l6"]},
   {"id": "heatherfold", "name": "Heatherfold", "levels": ["r11_l1", "r11_l2", "r11_l3", "r11_l4", "r11_l5", "r11_l6"]},
   {"id": "fairmeadow", "name": "Fairmeadow", "levels": ["r12_l1", "r12_l2", "r12_l3", "r12_l4", "r12_l5", "r12_l6"]},
-  {"id": "tenfords", "name": "Tenfords", "levels": ["r13_l1", "r13_l2", "r13_l3", "r13_l4", "r13_l5", "r13_l6"]}
+  {"id": "tenfords", "name": "Tenfords", "levels": ["r13_l1", "r13_l2", "r13_l3", "r13_l4", "r13_l5", "r13_l6"]},
+  {"id": "breezy_downs", "name": "Breezy Downs", "levels": ["r14_l1", "r14_l2", "r14_l3", "r14_l4", "r14_l5", "r14_l6"]}
 ]}

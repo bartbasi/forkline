@@ -151,5 +151,17 @@
   {"id": "highstep", "name": "Highstep",
    "info": "Steps over closed gates and breaks each one behind it.",
    "health": 4000, "armor": 3, "speed": 30, "lives": 20, "bounty": 500, "boss": true,
-   "climb": "break", "break_ms": 2000}
+   "climb": "break", "break_ms": 2000},
+  {"id": "dropper", "name": "Dropper",
+   "info": "A flyer that drops stones on the nearest tower below it.",
+   "health": 80, "armor": 1, "speed": 90, "lives": 1, "bounty": 12, "flying": true,
+   "tower_attack": {"damage": 8, "reach": 150, "every_ms": 2000, "pick": "nearest"}},
+  {"id": "dartling", "name": "Dartling",
+   "info": "A tiny flyer, faster than anything else.",
+   "health": 50, "armor": 0, "speed": 220, "lives": 1, "bounty": 8, "flying": true},
+  {"id": "squallwing", "name": "Squallwing",
+   "info": "Drops on towers below it. At half health, 4 Droppers fly out.",
+   "health": 3000, "armor": 3, "speed": 30, "lives": 20, "bounty": 500, "flying": true, "boss": true,
+   "tower_attack": {"damage": 20, "reach": 150, "every_ms": 5000, "pick": "all"},
+   "release": {"at_pct": 50, "enemy": "dropper", "count": 4, "gap_ms": 300}}
 ]}

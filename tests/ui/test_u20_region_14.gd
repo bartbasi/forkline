@@ -206,7 +206,8 @@ func test_towers_and_creatures_of_regions_1_to_13_show_no_new_row() -> void:
 	var b: Battle = Bx.all_towers_battle(&"r1_l1")
 	for id: StringName in b.catalog.tower_ids():
 		var type: TowerType = b.catalog.tower(id)
-		assert_ne(type.kind, &"vane", "no real tower is a vane yet")
+		if type.kind == &"vane":
+			continue # The real Weather Vane shows its own rows, tested above.
 		for row: PackedStringArray in BattleText.tower_rows(type.stats(1, -1).numbers(), type.kind, true):
 			assert_false(NEW_LABELS.has(row[0]), "%s shows no new row (%s)" % [id, row[0]])
 	for id: StringName in b.catalog.enemy_ids():
@@ -398,10 +399,10 @@ func test_the_guide_says_how_flight_lines_bend_once_the_catalog_has_a_vane() -> 
 	var texts: PackedStringArray = _texts(info)
 	for paragraph: String in InfoScreen.VANES_TEXT:
 		assert_true(texts.has(paragraph), paragraph)
-	var old: InfoScreen = _keep(InfoScreen.new({}, {}, InfoContent.from_game(Bx.game()))) as InfoScreen
+	var real: InfoScreen = _keep(InfoScreen.new({}, {}, InfoContent.from_game(Bx.game()))) as InfoScreen
 	for paragraph: String in InfoScreen.VANES_TEXT:
-		assert_false(_texts(old).has(paragraph), "regions 1 to 13 read as before")
-	assert_false(InfoContent.from_game(Bx.game()).vanes)
+		assert_true(_texts(real).has(paragraph), "the real data has the Weather Vane from region 14")
+	assert_true(InfoContent.from_game(Bx.game()).vanes)
 	assert_false(InfoContent.new().vanes, "no content, no paragraph")
 	# The fixed text names no tower or creature (contract 2.1).
 	for word: String in ["Weather", "Vane", "Whirling", "Kite", "Dropper", "Dartling", "Squallwing"]:

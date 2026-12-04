@@ -1085,7 +1085,7 @@ Regions 9 to 16 bring 14 creatures and 8 bosses. EXPANSION2 7.1 and 7.3 give the
 | Pickpocket | `pickpocket` | 12 | Walks | Costs no lives. Getting through, it takes 20 gold. |
 | Stiltwalker | `stiltwalker` | 13 | Walks | Climbs over closed gates on the gateless route. |
 | Dropper | `dropper` | 14 | Flies | Drops on the nearest tower within 1.5: 8 every 2.0 s. |
-| Dartling | `dartling` | 14 | Flies | Speed 2.0, the fastest creature in the game. |
+| Dartling | `dartling` | 14 | Flies | Speed 2.2, the fastest creature in the game. The Skitter's 2.0 comes next. |
 | Goldnose | `goldnose` | 15 | Walks | Bites the most costly tower within 2.0: 10 every 2.0 s. |
 | Slippet | `slippet` | 15 | Walks | Slippery: only aimed hits touch it. |
 | Fluffle | `fluffle` | 16 | Walks | After 3.0 s with no damage, back to full health. |

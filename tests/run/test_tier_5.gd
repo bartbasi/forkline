@@ -64,10 +64,10 @@ func test_the_real_advanced_block_is_the_contracts() -> void:
 func test_the_creatures_that_hurt_towers_sit_above_tier_4() -> void:
 	for id: StringName in [&"gnawler", &"rumblefoot"]:
 		assert_true(catalog.hurts_towers(id), "%s hurts towers" % id)
-	var hurting: Array[StringName] = [&"gnawler", &"rumblefoot", &"lobber", &"cragback", &"popthorn", &"boomtum"]
+	var hurting: Array[StringName] = [&"gnawler", &"rumblefoot", &"lobber", &"cragback", &"popthorn", &"boomtum", &"dropper", &"squallwing"]
 	for id: StringName in catalog.enemy_ids():
 		if catalog.hurts_towers(id):
-			assert_true(hurting.has(id), "only regions 9, 10 and 12 hurt towers so far, not %s" % id)
+			assert_true(hurting.has(id), "only regions 9, 10, 12 and 14 hurt towers so far, not %s" % id)
 	assert_false(data.content_hurts_towers(catalog, 4), "tiers 0 to 4 have no tower damage")
 	assert_true(data.content_hurts_towers(catalog, 5), "tier 5 brings the Gnawler")
 

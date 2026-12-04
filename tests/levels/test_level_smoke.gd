@@ -262,14 +262,17 @@ func test_the_plain_mixed_recipe_wins_every_level_in_5_to_10_minutes() -> void:
 ## RULES 12.4 and EXPANSION2 8.4: star 3 can be earned. From region 10 on, the plain mixed recipe bent to the level's star 3
 ## wins on Normal with star 3 at its best gate placement: a tier cap stops its upgrades at the cap, a tower count keeps its
 ## first towers, a ban leaves the tower out, and a kinds limit keeps the Sling Post, the Pumpkin Catapult, the Longbow Loft and
-## the Lullaby Bell, in that order, up to the limit. A gates limit tries only the placements with at most that many
-## gates. A goal of keeping every gate whole places every gate and builds a Gatehouse first, on the highlighted spot,
+## the Lullaby Bell, in that order, up to the limit (a level may name its own kinds, STAR3_LEVEL_KINDS). A gates limit
+## tries only the placements with at most that many gates. A goal of keeping every gate whole places every gate and builds a Gatehouse first, on the highlighted spot,
 ## as 13-2's hint says. An early calls goal calls the next wave once a wave has at most
 ## CALL_LEFT creatures left on the map, once per wave, until the goal is met. A no lives lost goal plays the written build
 ## in FLAWLESS, since a recipe that leaks nothing must know the map. This shows the star is in reach; the balance bots
 ## judge how hard it is.
 const STAR3_FROM_REGION: int = 10
 const STAR3_KINDS: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"longbow_loft", &"lullaby_bell"]
+## A level whose waves the four kinds above cannot meet keeps its own kinds, in order. 14-4 brings Dartlings in numbers, and
+## of those four only the Sling Post hits flyers, so its recipe keeps the Firework Tower in place of the Longbow Loft.
+const STAR3_LEVEL_KINDS: Dictionary = {"r14_l4": [&"sling_post", &"pumpkin_catapult", &"firework_tower", &"lullaby_bell"]}
 const STAR3_BIT: int = 4
 const CALL_LEFT: int = 3
 ## A build that loses no lives, per level: its gates, then [x, y, tower, tier 3 path, top tier] in build order, bought
@@ -312,7 +315,7 @@ func test_a_star3_recipe_earns_star_3_from_region_10() -> void:
 			level.towers.erase(star["tower"])
 		elif kind == &"kinds_at_most":
 			var kept: Array[StringName] = []
-			for tower: StringName in STAR3_KINDS.slice(0, int(star["value"])):
+			for tower: StringName in _star3_kinds(id).slice(0, int(star["value"])):
 				if level.towers.has(tower):
 					kept.append(tower)
 			level.towers = kept
@@ -370,6 +373,14 @@ func test_a_star3_recipe_earns_star_3_from_region_10() -> void:
 				break
 		assert_true(earned, "%s: the star 3 recipe earns star 3 on Normal" % id)
 	assert_true(checked >= 6, "region 10's levels were played, so the rule is exercised")
+
+
+## The kinds a kinds limit keeps on level `id`, in order (STAR3_KINDS, or the level's own in STAR3_LEVEL_KINDS).
+func _star3_kinds(id: String) -> Array[StringName]:
+	var out: Array[StringName] = STAR3_KINDS.duplicate()
+	if STAR3_LEVEL_KINDS.has(id):
+		out.assign(STAR3_LEVEL_KINDS[id])
+	return out
 
 
 ## A written build as recipe items.

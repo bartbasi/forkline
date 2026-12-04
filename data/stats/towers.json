@@ -566,5 +566,62 @@
         {"cost": 520, "hits": "both", "damage": 80, "reload_ms": 2000, "targets": 3, "whole_map": true,
          "health": 100}
       ]}
+   ]},
+  {"id": "weather_vane", "name": "Weather Vane", "plural": "Weather Vanes",
+   "info": "Flyers that pass near it turn to fly over it. Deals no damage.",
+   "kind": "vane",
+   "tiers": [
+     {"cost": 100, "reach": 200, "health": 100},
+     {"cost": 100, "reach": 250, "health": 100}
+   ],
+   "specs": [
+     {"id": "tall_vane", "name": "Tall Vane", "info": "Catches flyers from much further away.",
+      "cost": 190, "reach": 350, "health": 100,
+      "high_tiers": [
+        {"cost": 240, "reach": 400, "health": 100},
+        {"cost": 290, "reach": 450, "health": 100},
+        {"cost": 380, "reach": 500, "health": 100}
+      ]},
+     {"id": "whirling_vane", "name": "Whirling Vane",
+      "info": "Flyers circle over it for a moment before flying on.",
+      "cost": 190, "reach": 250, "hover_ms": 1500, "health": 100,
+      "high_tiers": [
+        {"cost": 240, "reach": 250, "hover_ms": 1900, "health": 100},
+        {"cost": 290, "reach": 250, "hover_ms": 2250, "health": 100},
+        {"cost": 380, "reach": 250, "hover_ms": 2600, "health": 100}
+      ]}
+   ]},
+  {"id": "kite_post", "name": "Kite Post", "plural": "Kite Posts",
+   "info": "Its kite sweeps a straight line. Every flyer in it is hit. Can't hit walkers.",
+   "kind": "attack",
+   "tiers": [
+     {"cost": 120, "reach": 300, "hits": "air", "damage": 10, "reload_ms": 2000, "line": 80,
+      "health": 100},
+     {"cost": 130, "reach": 350, "hits": "air", "damage": 18, "reload_ms": 2000, "line": 80,
+      "health": 100}
+   ],
+   "specs": [
+     {"id": "box_kite", "name": "Box Kite", "info": "One big, wide sweep.",
+      "cost": 240, "reach": 400, "hits": "air", "damage": 45, "reload_ms": 2500, "line": 100,
+      "health": 100,
+      "high_tiers": [
+        {"cost": 300, "reach": 400, "hits": "air", "damage": 65, "reload_ms": 2500, "line": 100,
+         "health": 100},
+        {"cost": 360, "reach": 450, "hits": "air", "damage": 86, "reload_ms": 2500, "line": 100,
+         "health": 100},
+        {"cost": 480, "reach": 450, "hits": "air", "damage": 113, "reload_ms": 2500, "line": 100,
+         "health": 100}
+      ]},
+     {"id": "kite_train", "name": "Kite Train", "info": "Quick sweeps, twice as often.",
+      "cost": 240, "reach": 350, "hits": "air", "damage": 16, "reload_ms": 1000, "line": 80,
+      "health": 100,
+      "high_tiers": [
+        {"cost": 300, "reach": 350, "hits": "air", "damage": 23, "reload_ms": 1000, "line": 80,
+         "health": 100},
+        {"cost": 360, "reach": 400, "hits": "air", "damage": 30, "reload_ms": 1000, "line": 80,
+         "health": 100},
+        {"cost": 480, "reach": 400, "hits": "air", "damage": 40, "reload_ms": 1000, "line": 80,
+         "health": 100}
+      ]}
    ]}
 ]}

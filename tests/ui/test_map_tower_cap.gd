@@ -28,7 +28,7 @@ func after_each() -> void:
 	Fx.wipe(TAG)
 
 
-## The real catalog plus 12 copies of the Sling Post: 22 tower types (the real ones come first).
+## The real catalog plus copies of the Sling Post up to 22 tower types (the real ones come first).
 func _wide_game() -> GameData:
 	var files: Array = SimFx.stats_files()
 	var source: Dictionary = {}
@@ -36,7 +36,9 @@ func _wide_game() -> GameData:
 		if item["id"] == "sling_post":
 			source = item
 	var letters: String = "ABCDEFGHIJKL"
-	for n: int in 12:
+	# Enough copies to reach 22 tower types, however many real towers there are.
+	var count: int = clampi(22 - (files[0]["towers"] as Array).size(), 0, letters.length())
+	for n: int in count:
 		var copy: Dictionary = source.duplicate(true)
 		copy["id"] = "test_post_%d" % (n + 1)
 		copy["name"] = "Test Post %s" % letters[n]

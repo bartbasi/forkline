@@ -41,8 +41,9 @@ const CAPPED_MOST: int = 6
 ## start in band 3, the Mossbud and the Sleepyhead of band 2 included. Tier 5's Gnawler, a band 2 creature,
 ## first comes in band 3 packs too (EXPANSION2 11.3). Tier 6's Lobber and Leafcloak are band 3 creatures. Tier 7's
 ## Potlid and Wobbler are band 4 creatures, so its packs start in band 4. Tier 8's Popthorn is a band 3 creature and its
-## Pickpocket a band 2 one, so its packs start in band 3. Tier 9's Stiltwalker is a band 3 creature.
-const TIER_FIRST_BAND: Dictionary = {1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 4, 8: 3, 9: 3}
+## Pickpocket a band 2 one, so its packs start in band 3. Tier 9's Stiltwalker is a band 3 creature. Tier 10's Dropper is a
+## band 3 creature and its Dartling a band 2 one, so its packs start in band 3.
+const TIER_FIRST_BAND: Dictionary = {1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 4, 8: 3, 9: 3, 10: 3}
 ## RULES 14.2: which feature each map character belongs to.
 const FEATURE_KINDS: Dictionary = {"T": "tunnel", "X": "bridge", "^": "slide", "v": "slide", "<": "slide", ">": "slide", "P": "stump", "Q": "stump", "S": "stones"}
 ## TUNING_R5.md 1.6: on a tunnel stack the best first gate adds at least this many steps outside tunnels.

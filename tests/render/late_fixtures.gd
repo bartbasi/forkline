@@ -39,6 +39,13 @@ static func catalog() -> Catalog:
 					copy.erase("tower_attack")
 				made.append(copy)
 				break
+	# Drop real creatures that share a copy's id, so the catalog keeps every id once as regions land.
+	var copied: Array = []
+	for row: Array in COPIES:
+		copied.append(row[0])
+	for i: int in range(enemies.size() - 1, -1, -1):
+		if (enemies[i] as Dictionary)["id"] in copied:
+			enemies.remove_at(i)
 	enemies.append_array(made)
 	return Catalog.from_data(files[0], files[1], files[2])
 

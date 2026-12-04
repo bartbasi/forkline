@@ -49,7 +49,9 @@ func _wide_game() -> GameData:
 		if item["id"] == "sling_post":
 			source = item
 	var letters: String = "ABCDEFGHIJKL"
-	for n: int in 12:
+	# Enough copies to reach 22 tower types, however many real towers there are.
+	var count: int = clampi(22 - (files[0]["towers"] as Array).size(), 0, letters.length())
+	for n: int in count:
 		var copy: Dictionary = source.duplicate(true)
 		copy["id"] = "test_post_%d" % (n + 1)
 		copy["name"] = "Test Post %s" % letters[n]

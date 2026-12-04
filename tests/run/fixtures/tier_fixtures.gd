@@ -332,6 +332,27 @@ static func add_tier_9_packs(parsed: Dictionary) -> void:
 	packs.insert(12, high)
 
 
+## Puts the packs the real tier 10 needs into parsed fixture files (E14.1c): band 3 packs with the
+## Dropper and the Dartling (EXPANSION2 11.3: a band 2 creature first shows in a band 3 pack) and a
+## band 6 pack for Squallwing. Call it after add_tier_9_packs. For tests that pair the real
+## run.json, which lists tier 10, with fixture segments and packs.
+static func add_tier_10_packs(parsed: Dictionary) -> void:
+	var packs: Array = parsed["segments/packs.json"]["packs"]
+	var drop: Dictionary = (_find_pack(packs, "band3_pack0")).duplicate(true)
+	drop["id"] = "band3_dropper"
+	drop["waves"][1]["groups"][0]["enemy"] = "dropper"
+	packs.insert(13, drop)
+	var dart: Dictionary = (_find_pack(packs, "band3_pack1")).duplicate(true)
+	dart["id"] = "band3_dartling"
+	dart["waves"][1]["groups"][0]["enemy"] = "dartling"
+	packs.insert(14, dart)
+	var squall: Dictionary = (_find_pack(packs, "band6_pack0")).duplicate(true)
+	squall["id"] = "band6_squallwing"
+	squall["boss"] = "squallwing"
+	squall["waves"][2]["groups"][0]["enemy"] = "squallwing"
+	packs.insert(15, squall)
+
+
 static func _find_pack(packs: Array, id: String) -> Dictionary:
 	for item: Variant in packs:
 		if (item as Dictionary)["id"] == id:

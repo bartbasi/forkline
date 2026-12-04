@@ -199,7 +199,7 @@ func test_info_content_reads_every_tower_creature_and_boss_from_the_catalog() ->
 	var game: GameData = _fixture_game([] as Array[Array])
 	var content: InfoContent = InfoContent.from_game(game)
 	assert_eq(content.towers, game.catalog.tower_ids())
-	assert_eq(content.towers.size(), 20, "the six, the four new towers, and two from each of regions 9 to 13")
+	assert_eq(content.towers.size(), 22, "the six, the four new towers, and two from each of regions 9 to 14")
 	for id: StringName in [&"firefly_jar", &"tinkers_shed"]:
 		assert_true(content.towers.has(id), "%s is a tower" % id)
 	assert_true(content.creatures.has(&"gnawler"), "gnawler is a creature")
@@ -252,9 +252,9 @@ func test_info_draws_the_new_towers_creatures_bosses_and_features() -> void:
 	var info: InfoScreen = _keep(InfoScreen.new({}, names, InfoContent.from_game(game))) as InfoScreen
 	var arts: Dictionary = _arts(info)
 	var towers: InfoArt = arts[&"towers"]
-	assert_eq(towers.ids.size(), 20)
+	assert_eq(towers.ids.size(), 22)
 	assert_true(towers.ids.has(&"moth_lantern") and towers.ids.has(&"firefly_jar") and towers.ids.has(&"tinkers_shed"))
-	assert_eq(towers.captions.size(), 20)
+	assert_eq(towers.captions.size(), 22)
 	assert_true(towers.captions.has("Scarecrow"))
 	var creatures: InfoArt = arts[&"creatures"]
 	assert_eq(creatures.ids.size(), game.catalog.enemy_ids().size())
@@ -458,7 +458,7 @@ func test_the_regions_line_with_the_real_tier_1() -> void:
 	assert_true(region > 1, "tier 1's level is in the campaign, past region 1")
 	assert_eq(RunCard.regions_last(real, 0), region - 1)
 	assert_eq(RunCard.regions_last(real, 1), region)
-	assert_eq(RunCard.regions_last(real, 9), RunCard.regions_last(real, real.run.tiers.size()), "never above the tiers there are")
+	assert_eq(RunCard.regions_last(real, real.run.tiers.size() + 5), RunCard.regions_last(real, real.run.tiers.size()), "never above the tiers there are")
 	if level == &"r5_l6":
 		assert_eq(RunCard.regions_text(RunCard.regions_last(real, 0)), "Regions 1 to 4")
 		assert_eq(RunCard.regions_text(RunCard.regions_last(real, 1)), "Regions 1 to 5")

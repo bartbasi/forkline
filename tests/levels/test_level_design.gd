@@ -91,6 +91,12 @@ const PLAN: Dictionary = {
 	"r13_l4": {"gates": 3, "sockets": 7, "waves": 12, "strength": 445, "gold": 1700, "star3": ["kinds_at_most", 4], "highlight": "spot"},
 	"r13_l5": {"gates": 3, "sockets": 7, "waves": 12, "strength": 450, "gold": 1700, "star3": ["gates_at_most", 2], "highlight": "none"},
 	"r13_l6": {"gates": 3, "sockets": 7, "waves": 12, "strength": 455, "gold": 1750, "star3": ["no_lives_lost", 0], "highlight": "spot"},
+	"r14_l1": {"gates": 2, "sockets": 5, "waves": 12, "strength": 460, "gold": 1700, "star3": ["tower_ban", "firework_tower"], "highlight": "spot"},
+	"r14_l2": {"gates": 2, "sockets": 5, "waves": 12, "strength": 465, "gold": 1750, "star3": ["towers_at_most", 10], "highlight": "spot"},
+	"r14_l3": {"gates": 3, "sockets": 6, "waves": 12, "strength": 470, "gold": 1750, "star3": ["tier_at_most", 5], "highlight": "spot"},
+	"r14_l4": {"gates": 3, "sockets": 6, "waves": 12, "strength": 475, "gold": 1800, "star3": ["kinds_at_most", 4], "highlight": "spot"},
+	"r14_l5": {"gates": 3, "sockets": 7, "waves": 12, "strength": 480, "gold": 1800, "star3": ["early_calls_at_least", 6], "highlight": "none"},
+	"r14_l6": {"gates": 3, "sockets": 7, "waves": 12, "strength": 485, "gold": 1850, "star3": ["towers_at_most", 11], "highlight": "spot"},
 }
 
 ## EXPANSION2 8.3 and RULES 5.16: from region 9 on, each level's rows, build spots and top tier. Every other level
@@ -126,6 +132,12 @@ const A13_PLAN: Dictionary = {
 	"r13_l4": {"rows": 18, "spots": 17, "top_tier": 6},
 	"r13_l5": {"rows": 18, "spots": 18, "top_tier": 6},
 	"r13_l6": {"rows": 18, "spots": 18, "top_tier": 6},
+	"r14_l1": {"rows": 17, "spots": 16, "top_tier": 6},
+	"r14_l2": {"rows": 17, "spots": 16, "top_tier": 6},
+	"r14_l3": {"rows": 18, "spots": 17, "top_tier": 6},
+	"r14_l4": {"rows": 18, "spots": 17, "top_tier": 6},
+	"r14_l5": {"rows": 18, "spots": 18, "top_tier": 6},
+	"r14_l6": {"rows": 18, "spots": 18, "top_tier": 6},
 }
 
 ## docs/ARCHITECTURE.md 2.8 and RULES 13: each level's Twist as effects. The level designer picks
@@ -210,6 +222,12 @@ const TWISTS: Dictionary = {
 	"r13_l4": [{"type": "ban_tower", "tower": "longbow_loft"}],
 	"r13_l5": [{"type": "all_bubbles"}],
 	"r13_l6": [{"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
+	"r14_l1": [{"type": "count_pct", "pct": 200, "flyers": true, "last_wave": false}],
+	"r14_l2": [{"type": "ban_tower", "tower": "firework_tower"}],
+	"r14_l3": [{"type": "speed_pct", "pct": 120}],
+	"r14_l4": [{"type": "armor_add", "amount": 2}],
+	"r14_l5": [{"type": "set_lives", "lives": 5}],
+	"r14_l6": [{"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
 }
 
 ## RULES 12.2: the towers each level brings.
@@ -233,6 +251,8 @@ const NEW_TOWERS: Dictionary = {
 	"r12_l3": ["cuckoo_clock"],
 	"r13_l2": ["gatehouse"],
 	"r13_l4": ["dovecote"],
+	"r14_l1": ["weather_vane"],
+	"r14_l3": ["kite_post"],
 }
 
 ## EXPANSION2 8.2: from region 10 on a level offers a list of at most 12 towers, not every tower brought so far. The
@@ -266,11 +286,18 @@ const R13_GATE: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell
 	"snow_fort", "firefly_jar", "tinkers_shed", "gingerbread_house", "cuckoo_clock", "gatehouse"]
 const R13_DOVE: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "dovecote", "bakery",
 	"snow_fort", "firefly_jar", "tinkers_shed", "gingerbread_house", "cuckoo_clock", "gatehouse"]
+## Region 14 (EXPANSION2 8.2): the region's list brings the Moth Lantern and the Lighthouse back for its flyers, with the
+## Weather Vane, and the Kite Post takes the Lighthouse's place from 14-3.
+const R14_FIRST: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery",
+	"moth_lantern", "firefly_jar", "tinkers_shed", "gingerbread_house", "lighthouse", "weather_vane"]
+const R14_KITE: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery",
+	"moth_lantern", "firefly_jar", "tinkers_shed", "gingerbread_house", "kite_post", "weather_vane"]
 const TOWER_LISTS: Dictionary = {"r10_l1": R10_FIRST, "r10_l2": R10_LIGHT, "r10_l3": R10_LIGHT, "r10_l4": R10_HOUSE,
 	"r10_l5": R10_HOUSE, "r10_l6": R10_HOUSE, "r11_l1": R11_FIRST, "r11_l2": R11_FIRST, "r11_l3": R11_NETTLE,
 	"r11_l4": R11_NETTLE, "r11_l5": R11_NETTLE, "r11_l6": R11_NETTLE, "r12_l1": R12_FIRST, "r12_l2": R12_FIRST,
 	"r12_l3": R12_CLOCK, "r12_l4": R12_CLOCK, "r12_l5": R12_CLOCK, "r12_l6": R12_CLOCK, "r13_l1": R13_FIRST,
-	"r13_l2": R13_GATE, "r13_l3": R13_GATE, "r13_l4": R13_DOVE, "r13_l5": R13_DOVE, "r13_l6": R13_DOVE}
+	"r13_l2": R13_GATE, "r13_l3": R13_GATE, "r13_l4": R13_DOVE, "r13_l5": R13_DOVE, "r13_l6": R13_DOVE,
+	"r14_l1": R14_FIRST, "r14_l2": R14_FIRST, "r14_l3": R14_KITE, "r14_l4": R14_KITE, "r14_l5": R14_KITE, "r14_l6": R14_KITE}
 
 ## RULES 12.2 and 12.3: the creature each level brings and its first wave, 1 based.
 const NEW_CREATURES: Dictionary = {
@@ -314,16 +341,20 @@ const NEW_CREATURES: Dictionary = {
 	"r12_l6": ["boomtum", 12],
 	"r13_l3": ["stiltwalker", 2],
 	"r13_l6": ["highstep", 12],
+	"r14_l2": ["dropper", 2],
+	"r14_l4": ["dartling", 3],
+	"r14_l6": ["squallwing", 12],
 }
 
 ## RULES 3.5 and 12.1: the kind of map feature each region brings (map_rules.gd FEATURE_KINDS). Regions 1 to 4 have none.
 const REGION_FEATURES: Dictionary = {"lantern_hill": "", "millbrook": "", "willow_fen": "", "moonspire_keep": "", "hollow_lanes": "tunnel",
 	"russet_orchards": "bridge", "frostpine_ridge": "slide", "starglen": "stump",
-	"copper_gorge": "", "saltwind_heights": "", "heatherfold": "", "fairmeadow": "", "tenfords": "stones"}
+	"copper_gorge": "", "saltwind_heights": "", "heatherfold": "", "fairmeadow": "", "tenfords": "stones", "breezy_downs": ""}
 ## RULES 3.5 and 12.3: levels 5 and 6 of regions 6 to 8 may add one earlier feature, never two. 7-5 adds tunnels, 8-5 a bridge.
-## EXPANSION2 4.7 and 8.3: 10-5 adds a bridge, 11-5 ice slides and 12-5 hollow stumps. Region 10's hilltops are not a feature kind, since
-## they change no road.
-const EXTRA_FEATURES: Dictionary = {"r7_l5": "tunnel", "r8_l5": "bridge", "r10_l5": "bridge", "r11_l5": "slide", "r12_l5": "stump", "r13_l5": "tunnel"}
+## EXPANSION2 4.7 and 8.3: 10-5 adds a bridge, 11-5 ice slides, 12-5 hollow stumps, 13-5 a tunnel and 14-5 a bridge. Region 10's
+## hilltops are not a feature kind, since they change no road.
+const EXTRA_FEATURES: Dictionary = {"r7_l5": "tunnel", "r8_l5": "bridge", "r10_l5": "bridge", "r11_l5": "slide", "r12_l5": "stump", "r13_l5": "tunnel",
+	"r14_l5": "bridge"}
 ## RULES 12.2: the level where each feature first appears, as that region's first level.
 const NEW_FEATURES: Dictionary = {"tunnel": "r5_l1", "bridge": "r6_l1", "slide": "r7_l1", "stump": "r8_l1", "stones": "r13_l1"}
 ## RULES 12.5: at most 6 of each of these creatures in one wave, with the level's Twist, boss summons not counted.
@@ -332,17 +363,20 @@ const CAPPED_CREATURES: Array[StringName] = [&"mistwisp", &"hootling", &"potlid"
 const CAPPED_MOST: int = 6
 
 ## RULES 3.1 and 3.4: map rows and build spots per region, and entrances per region (12.3).
-## Regions 9 to 12 follow EXPANSION2 2.9.
+## From region 9 on they follow EXPANSION2 2.9.
 const REGION_ROWS: Dictionary = {"lantern_hill": [8, 11], "millbrook": [10, 13], "willow_fen": [10, 13], "moonspire_keep": [10, 13], "hollow_lanes": [10, 13], "russet_orchards": [10, 13],
-	"frostpine_ridge": [10, 13], "starglen": [10, 13], "copper_gorge": [14, 15], "saltwind_heights": [15, 16], "heatherfold": [15, 16], "fairmeadow": [16, 17], "tenfords": [16, 18]}
+	"frostpine_ridge": [10, 13], "starglen": [10, 13], "copper_gorge": [14, 15], "saltwind_heights": [15, 16], "heatherfold": [15, 16], "fairmeadow": [16, 17], "tenfords": [16, 18],
+	"breezy_downs": [17, 18]}
 const REGION_SPOTS: Dictionary = {"lantern_hill": [5, 7], "millbrook": [7, 9], "willow_fen": [8, 10], "moonspire_keep": [9, 11], "hollow_lanes": [9, 11], "russet_orchards": [10, 12],
-	"frostpine_ridge": [10, 12], "starglen": [11, 12], "copper_gorge": [12, 15], "saltwind_heights": [13, 16], "heatherfold": [14, 16], "fairmeadow": [14, 17], "tenfords": [15, 18]}
+	"frostpine_ridge": [10, 12], "starglen": [11, 12], "copper_gorge": [12, 15], "saltwind_heights": [13, 16], "heatherfold": [14, 16], "fairmeadow": [14, 17], "tenfords": [15, 18],
+	"breezy_downs": [16, 19]}
 const REGION_ENTRANCES: Dictionary = {"lantern_hill": [1, 1], "millbrook": [1, 2], "willow_fen": [1, 2], "moonspire_keep": [2, 3], "hollow_lanes": [1, 2], "russet_orchards": [1, 2],
-	"frostpine_ridge": [1, 2], "starglen": [1, 3], "copper_gorge": [1, 2], "saltwind_heights": [1, 2], "heatherfold": [2, 3], "fairmeadow": [2, 3], "tenfords": [1, 3]}
+	"frostpine_ridge": [1, 2], "starglen": [1, 3], "copper_gorge": [1, 2], "saltwind_heights": [1, 2], "heatherfold": [2, 3], "fairmeadow": [2, 3], "tenfords": [1, 3],
+	"breezy_downs": [2, 3]}
 ## RULES 12.3: region 5 has one entrance, then two from 5-5. Regions 6 and 7 have one on their first level, then two.
 ## Region 8 has one on 8-1, then two, and three on 8-5. Region 9 has one on 9-1 and 9-2, then two, and region 10 one on
 ## 10-1, then two. Regions 11 and 12 have two, and three on 11-5 and 12-5 (EXPANSION2 8.3). Region 13 has one on 13-1,
-## its stepping stone level, two on 13-2 and 13-3, then three.
+## its stepping stone level, two on 13-2 and 13-3, then three. Region 14 has two on 14-1 and 14-2, then three.
 const LEVEL_ENTRANCES: Dictionary = {"r5_l1": 1, "r5_l2": 1, "r5_l3": 1, "r5_l4": 1, "r5_l5": 2, "r5_l6": 2,
 	"r6_l1": 1, "r6_l2": 2, "r6_l3": 2, "r6_l4": 2, "r6_l5": 2, "r6_l6": 2,
 	"r7_l1": 1, "r7_l2": 2, "r7_l3": 2, "r7_l4": 2, "r7_l5": 2, "r7_l6": 2,
@@ -351,7 +385,8 @@ const LEVEL_ENTRANCES: Dictionary = {"r5_l1": 1, "r5_l2": 1, "r5_l3": 1, "r5_l4"
 	"r10_l1": 1, "r10_l2": 2, "r10_l3": 2, "r10_l4": 2, "r10_l5": 2, "r10_l6": 2,
 	"r11_l1": 2, "r11_l2": 2, "r11_l3": 2, "r11_l4": 2, "r11_l5": 3, "r11_l6": 2,
 	"r12_l1": 2, "r12_l2": 2, "r12_l3": 2, "r12_l4": 2, "r12_l5": 3, "r12_l6": 2,
-	"r13_l1": 1, "r13_l2": 2, "r13_l3": 2, "r13_l4": 3, "r13_l5": 3, "r13_l6": 3}
+	"r13_l1": 1, "r13_l2": 2, "r13_l3": 2, "r13_l4": 3, "r13_l5": 3, "r13_l6": 3,
+	"r14_l1": 2, "r14_l2": 2, "r14_l3": 3, "r14_l4": 3, "r14_l5": 3, "r14_l6": 3}
 
 ## RULES 12.5: a new creature's first wave holds 3 to 5 of it. A boss comes alone.
 const FIRST_WAVE_COUNT: Array[int] = [3, 5]
@@ -2216,3 +2251,138 @@ func test_the_boss_gate_highlight_is_beside_the_first_socket_on_the_boss_road() 
 		var dx: int = (first.x - level.hint_cell.x) * 100
 		var dy: int = (first.y - level.hint_cell.y) * 100
 		assert_true(dx * dx + dy * dy <= 150 * 150, "%s: the highlighted spot %s is beside the first socket %s on the boss road" % [id, level.hint_cell, first])
+
+
+## EXPANSION2 8.4, 14-1, 14-2 and 14-6: the highlighted spot is a spot for a Weather Vane. A tier 1 vane there bends the flight
+## line of the entrance named (6.11): on 14-1 an entrance's flyers, on 14-2 the entrance the first Droppers come from, on 14-6
+## the boss's entrance. On 14-1 ("beside the flight line, near the anti-air spots") the spot stands at least VANE_OFF tiles off
+## that straight line, so the bend moves the flock, with at least two build spots beside it for the towers that hit flyers. On
+## 14-2 ("away from the costly spots") no other build spot stands beside it.
+const VANE_HIGHLIGHT: Dictionary = {"r14_l1": "near", "r14_l2": "alone", "r14_l6": "boss"}
+const VANE_OFF: float = 1.0
+const VANE_NEIGHBORS: int = 2
+
+
+func test_the_vane_highlights_bend_the_flight_line() -> void:
+	for id: String in VANE_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		var cell: Vector2i = level.hint_cell
+		assert_eq(level.kind_at(cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		# The entrances whose flyers the hint means: every entrance flyers come from on 14-1, the first Droppers' on 14-2 and
+		# the boss's on 14-6.
+		var kind: String = VANE_HIGHLIGHT[id]
+		var named: Array[int] = []
+		for wave: WaveData in level.waves:
+			for group: WaveGroup in wave.groups:
+				var enemy: EnemyType = catalog.enemy(group.enemy)
+				if enemy == null or not enemy.flying or named.has(group.entrance):
+					continue
+				if kind == "near" or (kind == "alone" and group.enemy == &"dropper" and named.is_empty()) or (kind == "boss" and enemy.boss):
+					named.append(group.entrance)
+		assert_false(named.is_empty(), "%s: the flyers the hint names come" % id)
+		var battle: Battle = Battle.create(level, catalog, false, [])
+		assert_eq(battle.place_tower(cell, &"weather_vane"), Battle.DONE, "%s: a vane is built on %s" % [id, cell])
+		var none: Array[Vector2i] = []
+		var lines: Array[Dictionary] = battle.routes(none)
+		var entrance: int = -1
+		for i: int in named:
+			if lines[i]["fly_via"] == cell and entrance < 0:
+				entrance = i
+		assert_true(entrance >= 0, "%s: a tier 1 vane on %s bends the flyers from entrance %s" % [id, cell, named])
+		if entrance < 0:
+			continue
+		var near: int = 0
+		for spot: Vector2i in level.spots:
+			if spot != cell and absi(spot.x - cell.x) <= 1 and absi(spot.y - cell.y) <= 1:
+				near += 1
+		if kind == "near":
+			var off: float = _distance_to_line(Vector2(cell), Vector2(level.entrances[entrance]), Vector2(level.base))
+			assert_true(off >= VANE_OFF, "%s: the highlighted spot %s is %.2f tiles off the flight line" % [id, cell, off])
+			assert_true(near >= VANE_NEIGHBORS, "%s: %d build spots stand beside the highlighted spot %s" % [id, near, cell])
+		elif kind == "alone":
+			assert_eq(near, 0, "%s: no build spot stands beside the highlighted spot %s" % [id, cell])
+
+
+## EXPANSION2 8.4, 14-3: "A spot at the end of a long flight leg." The highlighted spot lies within half a tile of an entrance's
+## straight flight line, at least KITE_LEG tiles from that entrance, so a Kite Post there sweeps down the line the flock flies.
+const KITE_HIGHLIGHT: Array[String] = ["r14_l3"]
+const KITE_LEG: float = 6.0
+
+
+func test_the_kite_highlight_sits_at_the_end_of_a_long_flight_leg() -> void:
+	for id: String in KITE_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		var cell: Vector2i = level.hint_cell
+		assert_eq(level.kind_at(cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		var found: bool = false
+		for entrance: Vector2i in level.entrances:
+			var off: float = _distance_to_line(Vector2(cell), Vector2(entrance), Vector2(level.base))
+			if off <= FLIGHT_NEAR and Vector2(cell - entrance).length() >= KITE_LEG:
+				found = true
+		assert_true(found, "%s: the highlighted spot %s ends no straight flight leg of %.0f tiles" % [id, cell, KITE_LEG])
+
+
+## EXPANSION2 8.4, 14-4: "A spot near the flyer entrance." The highlighted spot is within a tier 1 Sling Post's reach of the
+## entrance the creature named first comes from, where Dartlings can be hit early.
+const FLYER_ENTRANCE_HIGHLIGHT: Dictionary = {"r14_l4": &"dartling"}
+
+
+func test_the_flyer_entrance_highlight_is_near_the_flyers_entrance() -> void:
+	var reach: int = catalog.tower(&"sling_post").stats(1, -1).reach
+	for id: String in FLYER_ENTRANCE_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		assert_eq(level.kind_at(level.hint_cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		var entrance: int = -1
+		for wave: WaveData in level.waves:
+			for group: WaveGroup in wave.groups:
+				if group.enemy == FLYER_ENTRANCE_HIGHLIGHT[id] and entrance < 0:
+					entrance = group.entrance
+		assert_true(entrance >= 0, "%s: the %s comes" % [id, FLYER_ENTRANCE_HIGHLIGHT[id]])
+		if entrance < 0:
+			continue
+		var dx: int = (level.entrances[entrance].x - level.hint_cell.x) * 100
+		var dy: int = (level.entrances[entrance].y - level.hint_cell.y) * 100
+		assert_true(dx * dx + dy * dy <= reach * reach, "%s: the highlighted spot %s is within %d hundredths of a tile of entrance %d" % [id, level.hint_cell, reach, entrance + 1])
+
+
+## EXPANSION2 2.6 and 12.3, flight lines from region 14 on: every entrance that sends flyers has build spots under its straight
+## flight line (within FLIGHT_NEAR tiles), and some build spot off every such line (more than FLIGHT_NEAR, within a tier 1 vane's
+## reach) where a vane can bend it.
+const FLIGHT_REGION: int = 14
+
+
+func test_flight_lines_have_spots_under_them_and_spots_for_a_vane() -> void:
+	var vane: int = catalog.tower(&"weather_vane").stats(1, -1).reach
+	var checked: int = 0
+	for id: String in order:
+		var level: LevelData = _level(id)
+		if level == null or _region_number(id) < FLIGHT_REGION:
+			continue
+		var flyers: Array[int] = []
+		for wave: WaveData in level.waves:
+			for group: WaveGroup in wave.groups:
+				var enemy: EnemyType = catalog.enemy(group.enemy)
+				if enemy != null and enemy.flying and not flyers.has(group.entrance):
+					flyers.append(group.entrance)
+		for entrance: int in flyers:
+			checked += 1
+			var under: int = 0
+			var beside: int = 0
+			for spot: Vector2i in level.spots:
+				var off: float = _distance_to_line(Vector2(spot), Vector2(level.entrances[entrance]), Vector2(level.base))
+				if off <= FLIGHT_NEAR:
+					under += 1
+				elif off <= vane / 100.0:
+					beside += 1
+			assert_true(under >= 1, "%s: some build spot sits under the flight line from entrance %d" % [id, entrance + 1])
+			assert_true(beside >= 1, "%s: some build spot beside the flight line from entrance %d can hold a vane" % [id, entrance + 1])
+	assert_true(checked >= 1, "some level is in region 14 or later, so the rule is exercised")

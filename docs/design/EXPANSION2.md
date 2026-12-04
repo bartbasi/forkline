@@ -21,6 +21,8 @@ Changed in E9.3, the region 9 balance pass (2026-12-03, docs/design/TUNING_R9.md
 
 Changed after Bart's decisions of 2026-12-03: he approved every name in 13, so 13 and question 1 of 15 no longer call them provisional.
 
+Changed in E14.1, when region 14's numbers went into data/stats/ (2026-12-04): the Dartling flies at 2.2 tiles a second, not 2.0 (7.1). The Skitter already walks at 2.0, so a Dartling at 2.0 would only tie it, and 7.1 and its card line (7.6) say it is faster than anything else. The card line stays as written.
+
 Bart's request, 2026-12-02: "add another 8 Regions in addition to the 8 regions we have (doubling the size of the campaign). In the additional 8 regions each region should introduce 2 new tower types, longer maps, new enemies, and each progressive region should be more difficult requiring a more logical strategy." He also asked that in regions 9 to 16 every tower can upgrade through 6 tiers instead of 3, and that towers can be damaged there: a damaged tower needs gold to repair, and sells for less.
 
 The work is split in two files:
@@ -890,7 +892,7 @@ Numbers at strength 100. Strength scales health, bounty and the Pickpocket's tak
 | Pickpocket | `pickpocket` | 12 | 60 | 0 | 1.3 | Walks | 0 | 15 | Costs no lives. Getting through, it takes 20 gold (7.2). |
 | Stiltwalker | `stiltwalker` | 13 | 130 | 1 | 0.8 | Walks | 1 | 14 | Climbs over closed gates on the gateless route (7.2). |
 | Dropper | `dropper` | 14 | 80 | 1 | 0.9 | Flies | 1 | 12 | Drops on the nearest tower within 1.5: 8 every 2.0 s (5.2). |
-| Dartling | `dartling` | 14 | 50 | 0 | 2.0 | Flies | 1 | 8 | The fastest creature in the game. |
+| Dartling | `dartling` | 14 | 50 | 0 | 2.2 | Flies | 1 | 8 | The fastest creature in the game. |
 | Goldnose | `goldnose` | 15 | 120 | 2 | 0.9 | Walks | 1 | 15 | Bites the most costly tower within 2.0: 10 every 2.0 s (5.2). |
 | Slippet | `slippet` | 15 | 100 | 0 | 1.0 | Walks | 1 | 12 | Slippery: only aimed hits touch it (7.2). |
 | Fluffle | `fluffle` | 16 | 150 | 1 | 0.8 | Walks | 1 | 15 | After 3.0 s with no damage, back to full health (7.2). |
