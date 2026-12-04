@@ -21,6 +21,7 @@ const PLAY_ORDER: Array = [
 	["copper_gorge", ["r9_l1", "r9_l2", "r9_l3", "r9_l4", "r9_l5", "r9_l6"]],
 	["saltwind_heights", ["r10_l1", "r10_l2", "r10_l3", "r10_l4", "r10_l5", "r10_l6"]],
 	["heatherfold", ["r11_l1", "r11_l2", "r11_l3", "r11_l4", "r11_l5", "r11_l6"]],
+	["fairmeadow", ["r12_l1", "r12_l2", "r12_l3", "r12_l4", "r12_l5", "r12_l6"]],
 ]
 
 var catalog: Catalog = null
@@ -37,7 +38,7 @@ func test_stats_load_with_no_problems() -> void:
 
 
 func test_there_are_level_files() -> void:
-	assert_eq(Files.level_file_ids().size(), 66, "level files in data/levels/")
+	assert_eq(Files.level_file_ids().size(), 72, "level files in data/levels/")
 
 
 func test_game_data_loads_every_file_with_no_problems() -> void:

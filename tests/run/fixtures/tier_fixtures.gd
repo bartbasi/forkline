@@ -291,6 +291,31 @@ static func add_tier_7_packs(parsed: Dictionary) -> void:
 	packs.insert(6, kettle)
 
 
+## Puts the packs the real tier 8 needs into parsed fixture files (E12.1c): band 3 packs with the
+## Pickpocket and the Popthorn (EXPANSION2 11.3: a band 2 creature first shows in a band 3 pack), a
+## band 4 pack with the Drumkin and a band 6 pack for Boomtum. Call it after add_tier_7_packs. For
+## tests that pair the real run.json, which lists tier 8, with fixture segments and packs.
+static func add_tier_8_packs(parsed: Dictionary) -> void:
+	var packs: Array = parsed["segments/packs.json"]["packs"]
+	var pick: Dictionary = (_find_pack(packs, "band3_pack0")).duplicate(true)
+	pick["id"] = "band3_pickpocket"
+	pick["waves"][1]["groups"][0]["enemy"] = "pickpocket"
+	packs.insert(7, pick)
+	var thorn: Dictionary = (_find_pack(packs, "band3_pack1")).duplicate(true)
+	thorn["id"] = "band3_popthorn"
+	thorn["waves"][1]["groups"][0]["enemy"] = "popthorn"
+	packs.insert(8, thorn)
+	var drum: Dictionary = (_find_pack(packs, "band4_pack0")).duplicate(true)
+	drum["id"] = "band4_drumkin"
+	drum["waves"][1]["groups"][0]["enemy"] = "drumkin"
+	packs.insert(9, drum)
+	var boom: Dictionary = (_find_pack(packs, "band6_pack0")).duplicate(true)
+	boom["id"] = "band6_boomtum"
+	boom["boss"] = "boomtum"
+	boom["waves"][2]["groups"][0]["enemy"] = "boomtum"
+	packs.insert(10, boom)
+
+
 static func _find_pack(packs: Array, id: String) -> Dictionary:
 	for item: Variant in packs:
 		if (item as Dictionary)["id"] == id:

@@ -9,5 +9,6 @@
   {"id": "starglen", "name": "Starglen", "levels": ["r8_l1", "r8_l2", "r8_l3", "r8_l4", "r8_l5", "r8_l6"]},
   {"id": "copper_gorge", "name": "Copper Gorge", "levels": ["r9_l1", "r9_l2", "r9_l3", "r9_l4", "r9_l5", "r9_l6"]},
   {"id": "saltwind_heights", "name": "Saltwind Heights", "levels": ["r10_l1", "r10_l2", "r10_l3", "r10_l4", "r10_l5", "r10_l6"]},
-  {"id": "heatherfold", "name": "Heatherfold", "levels": ["r11_l1", "r11_l2", "r11_l3", "r11_l4", "r11_l5", "r11_l6"]}
+  {"id": "heatherfold", "name": "Heatherfold", "levels": ["r11_l1", "r11_l2", "r11_l3", "r11_l4", "r11_l5", "r11_l6"]},
+  {"id": "fairmeadow", "name": "Fairmeadow", "levels": ["r12_l1", "r12_l2", "r12_l3", "r12_l4", "r12_l5", "r12_l6"]}
 ]}

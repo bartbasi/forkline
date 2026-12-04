@@ -259,7 +259,8 @@ func test_the_plain_mixed_recipe_wins_every_level_in_5_to_10_minutes() -> void:
 ## RULES 12.4 and EXPANSION2 8.4: star 3 can be earned. From region 10 on, the plain mixed recipe bent to the level's star 3
 ## wins on Normal with star 3 at its best gate placement: a tier cap stops its upgrades at the cap, a tower count keeps its
 ## first towers, a ban leaves the tower out, and a kinds limit keeps the Sling Post, the Pumpkin Catapult, the Longbow Loft and
-## the Lullaby Bell, in that order, up to the limit. An early calls goal calls the next wave once a wave has at most
+## the Lullaby Bell, in that order, up to the limit. A gates limit tries only the placements with at most that many
+## gates. An early calls goal calls the next wave once a wave has at most
 ## CALL_LEFT creatures left on the map, once per wave, until the goal is met. A no lives lost goal plays the written build
 ## in FLAWLESS, since a recipe that leaks nothing must know the map. This shows the star is in reach; the balance bots
 ## judge how hard it is.
@@ -310,6 +311,12 @@ func test_a_star3_recipe_earns_star_3_from_region_10() -> void:
 		elif kind == &"towers_at_most":
 			plan.resize(mini(plan.size(), int(star["value"])))
 		var placements: Array[Array] = _placements(level)
+		if kind == &"gates_at_most":
+			var few: Array[Array] = []
+			for gates: Array in placements:
+				if gates.size() <= int(star["value"]):
+					few.append(gates)
+			placements = few
 		var calls: int = int(star["value"]) if kind == &"early_calls_at_least" else 0
 		if kind == &"no_lives_lost":
 			assert_true(FLAWLESS.has(id), "%s: a written build for no lives lost" % id)
@@ -317,7 +324,7 @@ func test_a_star3_recipe_earns_star_3_from_region_10() -> void:
 				continue
 			plan = _written(FLAWLESS[id]["build"])
 			placements = [_cells(FLAWLESS[id]["gates"])]
-		assert_true([&"tier_at_most", &"towers_at_most", &"tower_ban", &"kinds_at_most", &"early_calls_at_least", &"no_lives_lost"].has(kind), "%s: the recipe knows star 3 kind %s" % [id, kind])
+		assert_true([&"tier_at_most", &"towers_at_most", &"tower_ban", &"kinds_at_most", &"gates_at_most", &"early_calls_at_least", &"no_lives_lost"].has(kind), "%s: the recipe knows star 3 kind %s" % [id, kind])
 		var earned: bool = false
 		for gates: Array in placements:
 			var battle: Battle = Battle.create(level, catalog, false, [])

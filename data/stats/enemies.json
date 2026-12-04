@@ -128,5 +128,20 @@
   {"id": "kettlehump", "name": "Kettlehump",
    "info": "Creatures near it get 4 more armor. No hit takes more than 2% of its health.",
    "health": 4000, "armor": 6, "speed": 30, "lives": 20, "bounty": 450, "boss": true,
-   "lend": {"armor": 4, "reach": 200}, "cap_pct": 2}
+   "lend": {"armor": 4, "reach": 200}, "cap_pct": 2},
+  {"id": "popthorn", "name": "Popthorn",
+   "info": "When popped, it scratches every tower within 1.5 tiles.",
+   "health": 100, "armor": 0, "speed": 100, "lives": 1, "bounty": 12,
+   "burst": {"damage": 15, "reach": 150}},
+  {"id": "drumkin", "name": "Drumkin",
+   "info": "Its drum makes creatures beside it 30% faster.",
+   "health": 110, "armor": 1, "speed": 80, "lives": 1, "bounty": 14,
+   "drum": {"pct": 30, "reach": 150}},
+  {"id": "pickpocket", "name": "Pickpocket",
+   "info": "Costs no lives. If it gets through, it takes some of your gold.",
+   "health": 60, "armor": 0, "speed": 130, "lives": 0, "bounty": 15, "steal": 20},
+  {"id": "boomtum", "name": "Boomtum",
+   "info": "Drums creatures near it faster. When popped, it hurts towers near it.",
+   "health": 3600, "armor": 2, "speed": 35, "lives": 20, "bounty": 450, "boss": true,
+   "drum": {"pct": 30, "reach": 300}, "burst": {"damage": 40, "reach": 200}}
 ]}

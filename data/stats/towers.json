@@ -468,5 +468,52 @@
         {"cost": 460, "reach": 350, "hits": "ground", "damage": 4, "reload_ms": 1000, "splash": 150,
          "sting": 8, "sting_ms": 3000, "health": 100}
       ]}
+   ]},
+  {"id": "wishing_well", "name": "Wishing Well", "plural": "Wishing Wells",
+   "info": "Creatures popped in its ring pay 20% more gold. Deals no damage.",
+   "kind": "well",
+   "tiers": [
+     {"cost": 100, "reach": 200, "well_pct": 20, "health": 100},
+     {"cost": 100, "reach": 250, "well_pct": 30, "health": 100}
+   ],
+   "specs": [
+     {"id": "golden_well", "name": "Golden Well", "info": "Pops in its ring pay 50% more gold.",
+      "cost": 190, "reach": 250, "well_pct": 50, "health": 100,
+      "high_tiers": [
+        {"cost": 240, "reach": 250, "well_pct": 55, "health": 100},
+        {"cost": 290, "reach": 250, "well_pct": 60, "health": 100},
+        {"cost": 380, "reach": 250, "well_pct": 70, "health": 100}
+      ]},
+     {"id": "deep_well", "name": "Deep Well", "info": "A much wider ring.",
+      "cost": 190, "reach": 350, "well_pct": 30, "health": 100,
+      "high_tiers": [
+        {"cost": 240, "reach": 350, "well_pct": 35, "health": 100},
+        {"cost": 290, "reach": 400, "well_pct": 40, "health": 100},
+        {"cost": 380, "reach": 400, "well_pct": 45, "health": 100}
+      ]}
+   ]},
+  {"id": "cuckoo_clock", "name": "Cuckoo Clock", "plural": "Cuckoo Clocks",
+   "info": "Every 4 s, walkers in its ring stand still for a moment. Deals no damage.",
+   "kind": "hold",
+   "tiers": [
+     {"cost": 110, "reach": 200, "hits": "ground", "reload_ms": 4000, "hold_ms": 500, "health": 100},
+     {"cost": 110, "reach": 250, "hits": "ground", "reload_ms": 4000, "hold_ms": 750, "health": 100}
+   ],
+   "specs": [
+     {"id": "grandfather_clock", "name": "Grandfather Clock", "info": "Holds walkers much longer.",
+      "cost": 200, "reach": 250, "hits": "ground", "reload_ms": 5000, "hold_ms": 1250, "health": 100,
+      "high_tiers": [
+        {"cost": 250, "reach": 250, "hits": "ground", "reload_ms": 5000, "hold_ms": 1550, "health": 100},
+        {"cost": 300, "reach": 250, "hits": "ground", "reload_ms": 5000, "hold_ms": 1900, "health": 100},
+        {"cost": 400, "reach": 250, "hits": "ground", "reload_ms": 5000, "hold_ms": 2200, "health": 100}
+      ]},
+     {"id": "town_clock", "name": "Town Clock",
+      "info": "Chimes more often over a wider ring, and holds flyers too.",
+      "cost": 200, "reach": 300, "hits": "both", "reload_ms": 3000, "hold_ms": 750, "health": 100,
+      "high_tiers": [
+        {"cost": 250, "reach": 300, "hits": "both", "reload_ms": 3000, "hold_ms": 950, "health": 100},
+        {"cost": 300, "reach": 350, "hits": "both", "reload_ms": 3000, "hold_ms": 1100, "health": 100},
+        {"cost": 400, "reach": 350, "hits": "both", "reload_ms": 3000, "hold_ms": 1300, "health": 100}
+      ]}
    ]}
 ]}

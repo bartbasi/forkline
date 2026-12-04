@@ -26,6 +26,7 @@ func before_each() -> void:
 	var enemies: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	for item: Variant in enemies["enemies"]:
 		(item as Dictionary).erase("tower_attack")
+		(item as Dictionary).erase("burst")
 	_put("stats/enemies.json", JSON.stringify(enemies))
 
 
