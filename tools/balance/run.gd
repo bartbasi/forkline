@@ -407,6 +407,13 @@ func _search(ctx: Dictionary, seed_value: int, evals: int, allowed: Array[String
 		spot_cap = int(cap_text)
 	var tier_cap: int = int(_args.get("max_tier", "0"))
 	var budget_ms: int = int(_args.get("budget_s", "0")) * 1000
+	# E10.2: plain_seed=1 starts the search from the plain recipe (cut to the caps), when every tower it builds is allowed. A tall or wide search of a
+	# few hundred builds from random starts finds no win on the hard levels (10-5, 10-6 with 150 builds), though the plain recipe is itself a wide win there.
+	var plain_seed: bool = String(_args.get("plain_seed", "0")) == "1"
+	if plain_seed:
+		for step: Dictionary in (Bot.plain_recipe(ctx)["towers"] as Array):
+			if not allowed.has(step["type"]):
+				plain_seed = false
 	var stopped_budget: bool = false
 	var best_score: int = 0                                 # B8: the highest score of any win, and of any three-star win
 	var best_three_score: int = 0
@@ -419,7 +426,9 @@ func _search(ctx: Dictionary, seed_value: int, evals: int, allowed: Array[String
 			break
 		attempts += 1
 		var strat: Dictionary
-		if played < start_count or pool.is_empty() or rng.randf() < 0.1:
+		if played == 0 and plain_seed:
+			strat = Bot.plain_recipe(ctx)                   # E10.2: the first build of the search is the plain recipe (plain_seed=1)
+		elif played < start_count or pool.is_empty() or rng.randf() < 0.1:
 			var style: StringName = &"typical" if rng.randf() < 0.4 else &"skilled"
 			strat = Bot.random_strategy(ctx, rng, style, allowed)
 		else:
@@ -850,7 +859,7 @@ func _replay(ctx: Dictionary) -> Dictionary:
 			row["saved"] = {"won": saved["won"], "stars": saved["stars"], "lives": saved["lives"], "cleared": saved["cleared"]}
 		# B6: what the expansion's towers and creature rules did. Only where it is new: a level that offers an expansion tower, and
 		# a creature rule that fired. Regions 1 to 4 give rows exactly as before.
-		var expansion: bool = false
+		var expansion: bool = int(ctx["region"]) >= 5       # E10.2: was "offers one of the four", which region 12 does not
 		for tower_id: StringName in ctx["offered"]:
 			expansion = expansion or Bot.EXPANSION_TOWERS.has(tower_id)
 		if expansion:
@@ -858,6 +867,8 @@ func _replay(ctx: Dictionary) -> Dictionary:
 			row["hits"] = watch.get("hits", {})
 		if not (watch.get("rule_events", {}) as Dictionary).is_empty():
 			row["rule_events"] = watch["rule_events"]
+		if not (watch.get("stolen", {}) as Dictionary).is_empty():
+			row["stolen"] = watch["stolen"]
 		rows.append(row)
 	return {"rows": rows, "pick": pick}
 

@@ -1018,7 +1018,7 @@ func _pass_size() -> void:
 
 func _pass_twists() -> void:
 	print("\n### Twists: some strategy wins on Normal\n")
-	print("Plain: the plain recipe with the Twist, over every placement the Twist leaves. Search: 1500 builds with every tower the Twist leaves.\n")
+	print("Plain: the plain recipe with the Twist, over every placement the Twist leaves. Search: the builds the search played (the column says how many) with every tower the Twist leaves.\n")
 	_head(["Level", "Twist", "Plain: placements", "Plain: wins", "Plain: best result", "Plain: no gates", "Search seed", "Search: builds", "Search: wins", "Search: best win", "Random play under the Twist: won on Normal", "Normal win found"])
 	var game: GameData = _game
 	for id: String in _pass_levels:
@@ -1446,7 +1446,7 @@ func _pass_margins() -> void:
 			all += int(sp["styles"][style]["normal"]["n"])
 		_row([_label(id), "%d of %d" % [wins.size(), tried], ", ".join(shown) if not shown.is_empty() else "none", "%s / %s" % [_cell_of(rel["none"], _wave_count(id)), _cell_of(rel["best"], _wave_count(id))],
 			"%d / %s" % [int(se["three_star_found"]), str(best_lives)], "%d of %d (%s)" % [keep, all, _pct(keep, all)]])
-	print("\nTwists flagged as thin, plain recipe over every placement the Twist leaves, and the 1500 build search:\n")
+	print("\nTwists flagged as thin, plain recipe over every placement the Twist leaves, and the search:\n")
 	_head(["Level", "Twist", "Plain: placements won of tried", "Lives of the winning placements", "Search: builds that won", "Search: best win", "Random play under the Twist"])
 	for id: String in ["r1_l6", "r2_l5", "r3_l2", "r4_l1", "r4_l5", "r4_l6"]:
 		var pt: Dictionary = _read(id + "_plain_twist.json")

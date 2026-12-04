@@ -103,30 +103,58 @@ func _best_plain(data: Dictionary) -> Dictionary:
 func _waves() -> void:
 	print("\n### Lives lost in each wave: the plain recipe's best Normal placement\n")
 	_head(["Level", "Best placement", "Result", "Lives lost by wave (1 to 12)", "New creature's first wave", "Lives lost there", "Bar (at most 2)"])
-	var first_sight: Dictionary = {"r9_l4": [3, "Gnawler"], "r9_l6": [12, "Rumblefoot (boss wave)"]}
+	var first_sight: Dictionary = _first_sights()
 	for id: String in _levels:
 		var data: Dictionary = _read("a/%s_plain.json" % id)
 		if data.is_empty():
 			continue
 		var best: Dictionary = _best_plain(data)
+		# E10.2 fix: `lives_at` holds the lives when each wave STARTS (the first entry is the lives before wave 1), so wave w cost lives_at[w - 1]
+		# less the next entry, and the last wave cost the entry less the lives at the end. E9.2 read it one wave late and left the last wave out.
 		var lost: Array = []
-		var before: int = 20
-		for lives: Variant in best.get("lives_at", []):
-			lost.append(before - int(lives))
-			before = int(lives)
-		var sight: String = "-"
-		var cost: String = "-"
+		var starts: Array = best.get("lives_at", [])
+		for i: int in starts.size():
+			var after: int = int(starts[i + 1]) if i + 1 < starts.size() else int(best.get("lives", 0))
+			lost.append(int(starts[i]) - after)
+		var sight: PackedStringArray = PackedStringArray()
+		var cost: PackedStringArray = PackedStringArray()
 		var met: String = "-"
-		if first_sight.has(id) and lost.size() >= int(first_sight[id][0]):
-			sight = "wave %d, %s" % [int(first_sight[id][0]), first_sight[id][1]]
-			cost = str(int(lost[int(first_sight[id][0]) - 1]))
-			met = "yes" if int(lost[int(first_sight[id][0]) - 1]) <= 2 else "**NO**"
+		for entry: Array in first_sight.get(id, []):
+			var wave: int = int(entry[0])
+			if lost.size() >= wave:
+				sight.append("wave %d, %s" % [wave, entry[1]])
+				cost.append(str(int(lost[wave - 1])))
+				if met != "**NO**":
+					met = "yes" if int(lost[wave - 1]) <= 2 else "**NO**"
 		_row([_label(id), best.get("gate", "?"), "won, %d lives" % int(best["lives"]) if bool(best["won"]) else "lost in wave %d" % (int(best["cleared"]) + 1),
-			", ".join(PackedStringArray(lost.map(func(v: Variant) -> String: return str(v)))), sight, cost, met])
+			", ".join(PackedStringArray(lost.map(func(v: Variant) -> String: return str(v)))), "; ".join(sight) if not sight.is_empty() else "-",
+			"; ".join(cost) if not cost.is_empty() else "-", met])
+
+
+## E10.2: for each listed level, the creatures that no earlier level of the campaign has, with the first wave (1 based) each shows up in.
+func _first_sights() -> Dictionary:
+	var seen: Dictionary = {}
+	var out: Dictionary = {}
+	for region: Dictionary in _game.campaign:
+		for id: StringName in region["levels"]:
+			var level: LevelData = _game.levels[id]
+			var first_wave: Dictionary = {}
+			for w: int in level.waves.size():
+				for group: WaveGroup in level.waves[w].groups:
+					if not first_wave.has(group.enemy):
+						first_wave[group.enemy] = w + 1
+			var found: Array = []
+			for enemy: StringName in first_wave:
+				if not seen.has(enemy):
+					found.append([int(first_wave[enemy]), String(enemy)])
+					seen[enemy] = true
+			found.sort()
+			out[String(id)] = found
+	return out
 
 
 func _repairs() -> void:
-	print("\n### Repair gold as a share of all gold (bar: 3 to 8% for the plain recipe in region 9; over 20% is too strong)\n")
+	print("\n### Repair gold as a share of all gold (EXPANSION2 12.2 gives 3 to 8% in region 9 and 8 to 15% in region 16; a straight line puts the band at 3.7 to 9% in region 10, 4.4 to 10% in 11, 5.1 to 11% in 12 and 5.9 to 12% in 13; over 20% is too strong, below 2% too weak)\n")
 	_head(["Level", "Plain best: repairs / gold in", "Plain best share", "Plain, every winning placement: share (min, max)", "Any-tower search: best win share",
 		"Three-star builds of the search: mean share (builds)", "Top gold into tiers 4 to 6, plain best"])
 	for id: String in _levels:
@@ -164,12 +192,12 @@ func _repairs() -> void:
 
 func _use() -> void:
 	print("
-### Towers in three-star builds of the any-tower searches: the share of builds (the first 400 the search kept) with at least one tower of the kind
+### Towers in three-star builds of the any-tower searches: the share of all the three-star builds the search found that hold at least one tower of the kind
 ")
 	var ids: Array = []
 	for id: StringName in _game.catalog.tower_ids():
 		ids.append(String(id))
-	var head: Array = ["Level", "Builds kept (of found)"]
+	var head: Array = ["Level", "Three-star builds found"]
 	head.append_array(ids)
 	_head(head)
 	var totals: Dictionary = {}
@@ -178,19 +206,18 @@ func _use() -> void:
 		var search: Dictionary = _read("s/%s_search_any.json" % level)
 		if search.is_empty():
 			continue
-		var kept: Array = search.get("three_star_all", [])
+		# E10.2: the count of ALL the three-star builds the search found (`three_star_builds_using`, each tower and path counted once a build), not only
+		# the first 400 it kept. A tower counts in a build when the build holds the tower or one of its paths.
+		var found: int = int(search.get("three_star_found", 0))
+		var using: Dictionary = search.get("three_star_builds_using", {})
 		var with_tower: Dictionary = {}
-		for item: Dictionary in kept:
-			var owners: Dictionary = {}
-			for key: String in (item["inventory"] as Dictionary):
-				if _owner.has(key):
-					owners[_owner[key]] = true
-			for id: String in owners:
-				with_tower[id] = int(with_tower.get(id, 0)) + 1
-		var cells: Array = [_label(level), "%d (%d)" % [kept.size(), int(search.get("three_star_found", 0))]]
-		kept_all += kept.size()
+		for key: String in using:
+			if _owner.has(key) and key == _owner[key]:
+				with_tower[key] = int(using[key])
+		var cells: Array = [_label(level), "%d" % found]
+		kept_all += found
 		for id: String in ids:
-			cells.append("%.0f%%" % (100.0 * int(with_tower.get(id, 0)) / maxf(kept.size(), 1.0)))
+			cells.append("%.0f%%" % (100.0 * int(with_tower.get(id, 0)) / maxf(found, 1.0)))
 			totals[id] = int(totals.get(id, 0)) + int(with_tower.get(id, 0))
 		_row(cells)
 	var cells_total: Array = ["All levels", kept_all]
@@ -261,7 +288,7 @@ func _tiers() -> void:
 
 func _gates() -> void:
 	print("\n### Gates matter: the three-star builds of the searches played at every gate placement that seals no entrance (Normal)\n")
-	_head(["Level", "Search", "Builds replayed", "Placements each", "Plays", "Wins", "Share won", "Three stars", "Share three stars", "Builds that win at no gates", "Bar (about 60% in region 9)"])
+	_head(["Level", "Search", "Builds replayed", "Placements each", "Plays", "Wins", "Share won", "Three stars", "Share three stars", "Builds that win at no gates", "Bar (60% in region 9 to 25% in region 16: 55% in region 10, 50% in 11, 45% in 12, 40% in 13)"])
 	var total_plays: int = 0
 	var total_wins: int = 0
 	for level: String in _levels:
@@ -309,10 +336,10 @@ func _tallwide() -> void:
 
 
 func _solo() -> void:
-	print("\n### Lone attacker searches: no three-star win is a pass (Sling Post or Firefly Jar plus the level's support towers)\n")
+	print("\n### Lone attacker searches: no three-star win is a pass (Sling Post, Firefly Jar, Lighthouse or Dovecote, one at a time, plus the level's support towers)\n")
 	_head(["Level", "Attacker", "Seed", "Builds tried", "Lost / 1 / 2 / 3 stars", "Wins that met the star 3 rule", "Best lives in such a win", "Three-star wins", "Best result"])
 	for level: String in _levels:
-		for tower: String in ["sling_post", "firefly_jar"]:
+		for tower: String in ["sling_post", "firefly_jar", "lighthouse", "dovecote"]:
 			for suffix: String in ["a", "b"]:
 				var d: Dictionary = _read("l/%s_solo_%s_%s.json" % [level, tower, suffix])
 				if d.is_empty():

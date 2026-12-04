@@ -159,7 +159,46 @@ func _power(step: Dictionary) -> float:
 		shots = 1.0 + float(int(step["jumps"]))
 	if step.has("targets"):
 		shots = float(int(step["targets"]))
-	return float(int(step["damage"])) * shots / (float(int(step["reload_ms"])) / 1000.0)
+	var reload_s: float = float(int(step["reload_ms"])) / 1000.0
+	return (_hit_avg(step, 0) * shots + _sting_dps(step, 0) * reload_s) / reload_s
+
+
+## E10.2: the average damage of one hit on a creature that stays in reach for HITS hits, before armor. A Lighthouse's build up adds `build_step` a hit
+## up to `build_max` (a path that keeps its build up, `build_keep_ms`, goes on across creatures, so it is counted over twice the hits). The other
+## towers hit for their `damage`.
+const HITS: int = 12
+
+
+func _build_bonus(step: Dictionary) -> float:
+	if not step.has("build_step"):
+		return 0.0
+	var count: int = HITS * (2 if step.has("build_keep_ms") else 1)
+	var sum: float = 0.0
+	for k: int in count:
+		sum += minf(float(k * int(step["build_step"])), float(int(step["build_max"])))
+	return sum / float(count)
+
+
+## The average useful damage of one hit against `armor`: the Lighthouse's build up included, and a Woodpecker's pecks taking armor away hit by hit.
+func _hit_avg(step: Dictionary, armor: int) -> float:
+	var bonus: float = _build_bonus(step)
+	var base: float = float(int(step["damage"]))
+	if step.has("pierce"):
+		return base + bonus
+	var peck: int = int(step.get("peck", 0))
+	var sum: float = 0.0
+	for k: int in HITS:
+		var left: int = maxi(armor - peck * k, 0)
+		sum += maxf(base + bonus - float(left), 1.0)
+	return sum / float(HITS)
+
+
+## A Nettle Hut's sting: it lands every 0.5 s for `sting_ms` and each hit renews it, so a creature that is hit again within `sting_ms` takes
+## `sting` less armor (at least 1) twice a second, for as long as the tower keeps hitting it (the rule of src/sim/battle.gd, _sting_ticks).
+func _sting_dps(step: Dictionary, armor: int) -> float:
+	if not step.has("sting"):
+		return 0.0
+	return 2.0 * float(maxi(int(step["sting"]) - armor, 1))
 
 
 func _cum(steps: Array, tier: int) -> int:
@@ -187,11 +226,11 @@ func _value(steps: Array, tier: int, col: Array) -> float:
 	for strength: int in STRENGTHS:
 		var health: float = float(int(col[1])) * float(strength) / 100.0
 		var armor: int = int(col[2])
-		var hit: int = int(step["damage"]) if ignores else maxi(int(step["damage"]) - armor, 1)
-		var useful: float = float(hit)
+		var hit: float = _hit_avg(step, armor) if not ignores else float(int(step["damage"]))
+		var useful: float = hit
 		if not bool(col[3]):
-			var needed: int = int(ceil(health / float(hit)))
+			var needed: int = int(ceil(health / hit))
 			useful = health / float(needed)             # useful damage of one hit on average, overkill taken out
-		total += useful * shots / reload_s
+		total += useful * shots / reload_s + _sting_dps(step, armor)
 	var dps: float = total / float(STRENGTHS.size())
 	return dps / float(_cum(steps, tier)) * 100.0

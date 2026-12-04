@@ -621,7 +621,7 @@ const RULE_EVENTS: Array[StringName] = [&"napped", &"woke", &"burrowed", &"surfa
 ## `watch["leaks_wave"]`: the same by the wave (1 based) the creature came from. `watch["kills"]`: creatures
 ## defeated, by type. `watch["bosses"]`: for each flying boss, its health when it was a quarter, a half and
 ## three quarters of the way along its line (-1 before), and where and how it ended. B6 adds `watch["shots"]` and
-## `watch["hits"]` (shots fired and creatures hit, by tower id) and `watch["rule_events"]` (how often each creature rule of
+## `watch["hits"]` (shots fired and creatures hit, by tower id), E10.2 `watch["stolen"]` (creatures with a steal that got through, and the gold they took, by type) and `watch["rule_events"]` (how often each creature rule of
 ## regions 5 to 8 fired: nap, wake, dig, surface, blink, yawn). `replay` reports them only where they say something new.
 static func _watch_tick(b: Battle, ctx: Dictionary, watch: Dictionary) -> void:
 	if not watch.has("leaks"):
@@ -633,6 +633,7 @@ static func _watch_tick(b: Battle, ctx: Dictionary, watch: Dictionary) -> void:
 		watch["shots"] = {}
 		watch["hits"] = {}
 		watch["rule_events"] = {}
+		watch["stolen"] = {}
 	var catalog: Catalog = ctx["catalog"]
 	var wave_of: Dictionary = watch["wave_of"]
 	for enemy: EnemyState in b.enemies:
@@ -660,6 +661,11 @@ static func _watch_tick(b: Battle, ctx: Dictionary, watch: Dictionary) -> void:
 			var lost: int = int(event["lives"])
 			var leaks: Dictionary = watch["leaks"]
 			leaks[type_key] = int(leaks.get(type_key, 0)) + lost
+			if int(event.get("gold", 0)) > 0 or (event.has("gold") and lost == 0):
+				# E10.2: a Pickpocket's take. `stolen[type]` = [creatures that got through, gold they took].
+				var stolen: Dictionary = watch["stolen"]
+				var row_s: Array = stolen.get(type_key, [0, 0])
+				stolen[type_key] = [int(row_s[0]) + 1, int(row_s[1]) + int(event["gold"])]
 			var wave_key: String = str(int(wave_of.get(event["id"], 0)))
 			var by_wave: Dictionary = watch["leaks_wave"]
 			if not by_wave.has(wave_key):
@@ -739,6 +745,18 @@ const ATTACK_ORDER: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"l
 const EXPANSION_TOWERS: Array[StringName] = [&"bramble_cottage", &"scarecrow", &"snow_fort", &"moth_lantern"]
 ## Towers that can only hit flyers, and so join the turn only on a level with flyers.
 const FLYER_ONLY: Array[StringName] = [&"firework_tower", &"moth_lantern"]
+## E10.2, the hinted recipe that follows each level's own hint (hinted=5 and 6, TUNING_R9 section 7): the tower the hint names, or for a creature or
+## feature hint the first tower of EXPANSION2 7.7's "It rewards" that the level offers. It goes on the hint's cell, first. A level that is not
+## listed has a hint about a feature or a rule (hilltops, stepping stones, stiltwalkers' gates, drums, pops) with no tower to name, or no hint:
+## the highlighted spot goes first with the recipe's own first tower.
+const HINT_TOWERS: Dictionary = {
+	&"r10_l2": &"lighthouse", &"r10_l4": &"gingerbread_house", &"r10_l6": &"gingerbread_house",
+	&"r11_l1": &"woodpecker_post", &"r11_l2": &"woodpecker_post", &"r11_l3": &"nettle_hut", &"r11_l4": &"sling_post", &"r11_l6": &"woodpecker_post",
+	&"r12_l1": &"wishing_well", &"r12_l3": &"cuckoo_clock", &"r12_l4": &"lullaby_bell",
+	&"r13_l2": &"gatehouse", &"r13_l3": &"gatehouse", &"r13_l4": &"dovecote", &"r13_l6": &"gatehouse",
+}
+## hinted=6 also puts the attacking towers a region brings into the attackers' turn (the region's "new towers join its rotation", EXPANSION2 12.2).
+const REGION_NEW_ATTACKERS: Dictionary = {10: [&"lighthouse"], 11: [&"woodpecker_post", &"nettle_hut"], 12: [], 13: [&"dovecote"]}
 
 
 ## The plain mixed recipe as a strategy with no gates, no early calls and no buying during waves.
@@ -759,7 +777,14 @@ static func plain_recipe(ctx: Dictionary) -> Dictionary:
 	# E9.2, the hinted recipe (EXPANSION2 12.2): with ctx "hinted" the highlighted spot (the hint's cell) goes first, the Firefly Jar joins the
 	# attackers' turn and the Tinker's Shed takes the seventh spot (the sixth when the Bakery, Bell or Scarecrow has it).
 	var hint_mode: int = int(ctx.get("hinted", 0))                  # 1 the spot only, 2 and the Firefly Jar, 3 and the Shed, 4 all
+	# E10.2: 5 the tower the hint names on its cell (HINT_TOWERS) and, when it attacks, in the turn; 6 and the region's new attackers in the turn;
+	# 7 the hint's tower once, on its cell, and never in the turn (the Woodpecker Post is a support in a mix, so a turn of them is no fair model).
 	var hinted: bool = hint_mode > 0
+	var hint_tower: StringName = &""
+	if hint_mode >= 5:
+		var named: StringName = HINT_TOWERS.get(level.id, &"")
+		if named != &"" and offered.has(named):
+			hint_tower = named
 	if hinted and ranked.has(level.hint_cell):
 		ranked.erase(level.hint_cell)
 		ranked.push_front(level.hint_cell)
@@ -781,6 +806,8 @@ static func plain_recipe(ctx: Dictionary) -> Dictionary:
 		var want: int = 3 if bakery_at == 2 else 2
 		if want < ranked.size():
 			bell_at = want
+		if hint_tower == &"lullaby_bell" and ranked.size() > 0 and bakery_at != 0:
+			bell_at = 0
 	# 3. The Scarecrow: the fifth spot, or the sixth when the Bakery has the fifth.
 	var scarecrow_at: int = -1
 	if offered.has(&"scarecrow"):
@@ -794,6 +821,12 @@ static func plain_recipe(ctx: Dictionary) -> Dictionary:
 			attackers.append(id)
 	if (hint_mode == 2 or hint_mode == 4) and offered.has(&"firefly_jar"):
 		attackers.append(&"firefly_jar")
+	if (hint_mode == 5 or hint_mode == 6) and hint_tower != &"" and catalog.tower(hint_tower).kind == &"attack" and not attackers.has(hint_tower):
+		attackers.append(hint_tower)
+	if hint_mode == 6:
+		for id: StringName in REGION_NEW_ATTACKERS.get(int(ctx["region"]), []):
+			if offered.has(id) and not attackers.has(id):
+				attackers.append(id)
 	var shed_at: int = -1
 	if (hint_mode == 3 or hint_mode == 4) and offered.has(&"tinkers_shed"):
 		shed_at = 6
@@ -811,7 +844,13 @@ static func plain_recipe(ctx: Dictionary) -> Dictionary:
 	for r: int in ranked.size():
 		var type: StringName
 		var depth: int = 1
-		if r == bakery_at:
+		if r == 0 and hint_tower != &"" and hint_tower != &"lullaby_bell" and catalog.tower(hint_tower).kind != &"attack":
+			type = hint_tower                         # E10.2: a support tower the hint names takes the highlighted spot, tier 2
+		elif r == 0 and hint_tower != &"" and catalog.tower(hint_tower).kind == &"attack":
+			type = hint_tower
+			depth = depth_cap(ctx, type) if int(ctx["top_tier"]) > 3 else (2 if int(ctx["region"]) >= 2 else 1)
+			grown.append(r)
+		elif r == bakery_at:
 			type = &"bakery"
 		elif r == bell_at:
 			type = &"lullaby_bell"
