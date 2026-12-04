@@ -143,5 +143,13 @@
   {"id": "boomtum", "name": "Boomtum",
    "info": "Drums creatures near it faster. When popped, it hurts towers near it.",
    "health": 3600, "armor": 2, "speed": 35, "lives": 20, "bounty": 450, "boss": true,
-   "drum": {"pct": 30, "reach": 300}, "burst": {"damage": 40, "reach": 200}}
+   "drum": {"pct": 30, "reach": 300}, "burst": {"damage": 40, "reach": 200}},
+  {"id": "stiltwalker", "name": "Stiltwalker",
+   "info": "Steps over closed gates and walks the dashed route. A Gatehouse stops that.",
+   "health": 130, "armor": 1, "speed": 80, "lives": 1, "bounty": 14,
+   "climb": "over", "break_ms": 4000},
+  {"id": "highstep", "name": "Highstep",
+   "info": "Steps over closed gates and breaks each one behind it.",
+   "health": 4000, "armor": 3, "speed": 30, "lives": 20, "bounty": 500, "boss": true,
+   "climb": "break", "break_ms": 2000}
 ]}

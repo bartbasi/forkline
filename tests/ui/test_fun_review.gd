@@ -618,7 +618,7 @@ func _build_all(b: Battle, type: StringName, cell: Vector2i) -> void:
 func _check_rows(panel: TowerPanel, b: Battle, cell: Vector2i, where: String) -> void:
 	var numbers: Dictionary = b.tower_numbers(cell)
 	var kind: StringName = b.catalog.tower(b.tower_at(cell).type).kind
-	var reach: String = BattleText.tiles_text(int(numbers["reach"]))
+	var reach: String = BattleText.reach_text(numbers)
 	if kind == &"slow":
 		assert_eq(_stat_value(panel, "Slow"), "%d%%" % int(numbers["slow_pct"]), where)
 		assert_eq(_stat_value(panel, "Range"), reach, where)

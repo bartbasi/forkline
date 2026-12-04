@@ -578,6 +578,16 @@ static func _support_changes(out: Array[Dictionary], before: Dictionary, after: 
 			_change(out, "Bosses hover", _hover_or_none(boss_hover_ms(was) if was > 0 else 0), _hover_or_none(boss_hover_ms(now) if now > 0 else 0))
 
 
+## The name of the tower that makes gates sturdy, read from the data (no display name is written here).
+static func _guard_name(catalog: Catalog) -> String:
+	if catalog != null:
+		for id: StringName in catalog.tower_ids():
+			var tower: TowerType = catalog.tower(id)
+			if tower.kind == &"guard":
+				return tower.name
+	return "gate guard"
+
+
 static func _hover_or_none(ms: int) -> String:
 	return time_text(ms) if ms > 0 else "none"
 
@@ -653,7 +663,7 @@ static func creature_rows(type: EnemyType, max_health: int, steal: int, tower_da
 	elif type.climb == &"break":
 		rows.append(PackedStringArray(["Climbs", "Over closed gates, then breaks each one"]))
 	if type.climb != &"":
-		rows.append(PackedStringArray(["Sturdy gates", "Breaks them in %s times the Gatehouse's number" % time_text(type.break_ms)]))
+		rows.append(PackedStringArray(["Sturdy gates", "Breaks them in %s times the %s's number" % [time_text(type.break_ms), _guard_name(catalog)]]))
 	if type.fluff_ms > 0:
 		rows.append(PackedStringArray(["Fluffs", "Back to full health after %s with no damage" % time_text(type.fluff_ms)]))
 	if type.id == NIGHT_BOSS:

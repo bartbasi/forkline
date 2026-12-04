@@ -9,7 +9,7 @@ extends RefCounted
 ## RULES 3.6 level guide: tunnels hold at most a quarter of the steps of any entrance's shortest route with no gates.
 const TUNNEL_SHARE_DIVISOR: int = 4
 ## RULES 3.5: the feature each grid character belongs to.
-const FEATURE_KINDS: Dictionary = {"T": "tunnel", "X": "bridge", "^": "slide", "v": "slide", "<": "slide", ">": "slide", "P": "stump", "Q": "stump"}
+const FEATURE_KINDS: Dictionary = {"T": "tunnel", "X": "bridge", "^": "slide", "v": "slide", "<": "slide", ">": "slide", "P": "stump", "Q": "stump", "S": "stones"}
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 
@@ -288,7 +288,7 @@ static func stump_pairs_off_every_route(level: LevelData, gates: int) -> Array[V
 	return out
 
 
-## The kinds of feature a map holds ("tunnel", "bridge", "slide", "stump"), each once, in reading order.
+## The kinds of feature a map holds ("tunnel", "bridge", "slide", "stump", "stones"), each once, in reading order.
 static func feature_kinds(grid: PackedStringArray) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	var chars: String = feature_chars(grid)
@@ -305,7 +305,7 @@ static func feature_chars(grid: PackedStringArray) -> String:
 	for line: String in grid:
 		for i: int in line.length():
 			var ch: String = line[i]
-			if "TX^v<>PQ".contains(ch) and not out.contains(ch):
+			if "TX^v<>PQS".contains(ch) and not out.contains(ch):
 				out += ch
 	return out
 
@@ -348,3 +348,75 @@ static func is_turn(level: LevelData, cell: Vector2i) -> bool:
 		if level.is_road(cell + side):
 			near.append(side)
 	return near.size() >= 3 or (near.size() == 2 and near[0] + near[1] != Vector2i.ZERO)
+
+
+## EXPANSION2 4.5: the stepping stone tiles, in cell order.
+static func stone_tiles(level: LevelData) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for r: int in level.rows:
+		for c: int in Sim.MAP_COLUMNS:
+			if level.feature_at(Vector2i(c, r)) == LevelData.Feature.STONES:
+				out.append(Vector2i(c, r))
+	return out
+
+
+## The runs of stepping stones: tiles joined north, south, east or west, each run in cell order, runs by their first tile.
+static func stone_runs(level: LevelData) -> Array[Array]:
+	var tiles: Array[Vector2i] = stone_tiles(level)
+	var out: Array[Array] = []
+	var done: Dictionary = {}
+	for tile: Vector2i in tiles:
+		if done.has(tile):
+			continue
+		var run: Array[Vector2i] = [tile]
+		done[tile] = true
+		var i: int = 0
+		while i < run.size():
+			for side: Vector2i in SIDES:
+				var next: Vector2i = run[i] + side
+				if tiles.has(next) and not done.has(next):
+					done[next] = true
+					run.append(next)
+			i += 1
+		run.sort()
+		out.append(run)
+	return out
+
+
+## The stones on the shortest route of some entrance, for the placement `closed`.
+static func stones_walked(level: LevelData, map: RoadMap, closed: Array[Vector2i]) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var dist: PackedInt32Array = map.distances(closed)
+	for entrance: Vector2i in level.entrances:
+		for cell: Vector2i in map.route(entrance, dist):
+			if level.feature_at(cell) == LevelData.Feature.STONES and not out.has(cell):
+				out.append(cell)
+	return out
+
+
+## EXPANSION2 4.5 level guide: the stone runs that no entrance's shortest route crosses, for any placement of up to `gates`
+## gates that seals nothing. Each run is given by its first tile. Empty when every run lies on some route.
+static func stone_runs_off_every_route(level: LevelData, gates: int) -> Array[Vector2i]:
+	var runs: Array[Array] = stone_runs(level)
+	var out: Array[Vector2i] = []
+	if runs.is_empty():
+		return out
+	var map: RoadMap = RoadMap.new(level)
+	var sets: Array[Array] = []
+	gate_sets(level.sockets, gates, 0, [], sets)
+	var walked: Dictionary = {}
+	for placed: Array in sets:
+		var closed: Array[Vector2i] = []
+		closed.assign(placed)
+		if map.seals(closed):
+			continue
+		for cell: Vector2i in stones_walked(level, map, closed):
+			walked[cell] = true
+	for run: Array in runs:
+		var on: bool = false
+		for cell: Vector2i in run:
+			if walked.has(cell):
+				on = true
+		if not on:
+			out.append(run[0])
+	return out

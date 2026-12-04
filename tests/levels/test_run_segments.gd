@@ -5,7 +5,7 @@ extends "res://tests/base_test.gd"
 ## RULES 14.2, 14.3, 14.9). Every file is listed, the files pass RunData.check, every stack of
 ## segments that fit, at every content tier, is a valid run map with a gate worth placing, a Bakery
 ## spot, tunnels that keep RULES 3.6 across the seams and a first gate that takes walkers out of them, every bottom segment keeps its last row
-## scenery, features sit only in middle segments, bridges keep RULES 3.7, slides RULES 3.8 and stumps RULES 3.9 on every stack, a first
+## scenery, features sit only in middle segments, bridges keep RULES 3.7, slides RULES 3.8, stumps RULES 3.9 and stepping stones EXPANSION2 4.5 on every stack, a first
 ## gate closes the way into every stump, every choice of packs at
 ## every tier keeps the new creature rule and shows each tier creature as if new, and only boss waves set their own strength.
 
@@ -41,10 +41,10 @@ const CAPPED_MOST: int = 6
 ## start in band 3, the Mossbud and the Sleepyhead of band 2 included. Tier 5's Gnawler, a band 2 creature,
 ## first comes in band 3 packs too (EXPANSION2 11.3). Tier 6's Lobber and Leafcloak are band 3 creatures. Tier 7's
 ## Potlid and Wobbler are band 4 creatures, so its packs start in band 4. Tier 8's Popthorn is a band 3 creature and its
-## Pickpocket a band 2 one, so its packs start in band 3.
-const TIER_FIRST_BAND: Dictionary = {1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 4, 8: 3}
+## Pickpocket a band 2 one, so its packs start in band 3. Tier 9's Stiltwalker is a band 3 creature.
+const TIER_FIRST_BAND: Dictionary = {1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 4, 8: 3, 9: 3}
 ## RULES 14.2: which feature each map character belongs to.
-const FEATURE_KINDS: Dictionary = {"T": "tunnel", "X": "bridge", "^": "slide", "v": "slide", "<": "slide", ">": "slide", "P": "stump", "Q": "stump"}
+const FEATURE_KINDS: Dictionary = {"T": "tunnel", "X": "bridge", "^": "slide", "v": "slide", "<": "slide", ">": "slide", "P": "stump", "Q": "stump", "S": "stones"}
 ## TUNING_R5.md 1.6: on a tunnel stack the best first gate adds at least this many steps outside tunnels.
 const TUNNEL_DETOUR_MIN: int = 2
 ## RULES 14.2, TUNING_R5.md 1.6 for stumps: on a stump stack the best first gate adds at least this many steps in reach.
@@ -505,8 +505,8 @@ static func _campaign_levels() -> PackedStringArray:
 # Map features (RULES 3.5, 3.6, 14.2)
 
 ## RULES 14.2 and docs/ARCHITECTURE.md 14.13: features only in middle segments, never in their top or
-## bottom row, and at most one feature a segment: one tunnel run, one bridge, one slide run or one pair
-## of stumps.
+## bottom row, and at most one feature a segment: one tunnel run, one bridge, one slide run, one pair
+## of stumps or one run of stepping stones (EXPANSION2 11.3).
 func test_features_only_in_the_middle_rows_of_middle_segments() -> void:
 	if data == null:
 		fail("the run files do not load")
@@ -531,8 +531,8 @@ func test_features_only_in_the_middle_rows_of_middle_segments() -> void:
 		with_features += 1
 		assert_eq(segment["kind"], &"middle", "%s: only middle segments hold features" % id)
 		assert_eq(kinds.size(), 1, "%s holds one kind of feature, got %s" % [id, kinds.keys()])
-		if kinds.has("tunnel") or kinds.has("slide"):
-			assert_true(_connected(cells), "%s: its tunnel or slide is one run" % id)
+		if kinds.has("tunnel") or kinds.has("slide") or kinds.has("stones"):
+			assert_true(_connected(cells), "%s: its tunnel, slide or stones are one run" % id)
 		if kinds.has("bridge"):
 			assert_eq(cells.size(), 1, "%s holds one bridge" % id)
 		if kinds.has("stump"):
@@ -871,3 +871,22 @@ func test_at_most_6_mistwisps_and_hootlings_a_pack_wave() -> void:
 							total += int(effect["count"])
 					assert_true(total <= CAPPED_MOST, "%s wave %d brings %d %s with %s, at most %d" % [pack["id"], w + 1, total, capped, effects, CAPPED_MOST])
 	assert_true(checked >= 1, "some pack brings Mistwisps, so the cap is exercised")
+
+
+## EXPANSION2 4.5 and 11.3 on every stack at every tier: stepping stones keep MapShape's rules across the whole map
+## (straight runs of 1 to 3, at most 8, never beside a tunnel, bridge, slide or stump tile), and each run lies on the
+## shortest route of some placement of the run's starting gates, so a gate can send walkers over it.
+func test_every_stack_keeps_the_stone_rules() -> void:
+	var stoned: int = 0
+	for stack: Array in _stacks():
+		var level: LevelData = _build(stack)
+		if level == null:
+			fail("%s / %s / %s does not build" % stack)
+			continue
+		if Rules.stone_tiles(level).is_empty():
+			continue
+		stoned += 1
+		assert_eq(Rules.shape_lines(level, MapShape.STONES), PackedStringArray(), "%s / %s / %s keeps the stone rules" % stack)
+		var off: Array[Vector2i] = Rules.stone_runs_off_every_route(level, data.gates)
+		assert_true(off.is_empty(), "%s / %s / %s: the stone runs at %s lie on no route" % [stack[0], stack[1], stack[2], off])
+	assert_true(stoned >= 1, "some stack has stepping stones, so the rules are exercised")

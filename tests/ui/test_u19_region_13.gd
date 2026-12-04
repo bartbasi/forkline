@@ -155,11 +155,11 @@ func test_the_gatehouse_upgrade_changes_before_and_after() -> void:
 func test_a_climbers_rows() -> void:
 	var b: Battle = _battle()
 	var stilt: EnemyType = b.catalog.enemy(&"stiltwalker")
-	var rows: Array[PackedStringArray] = BattleText.creature_rows(stilt, stilt.health, 0, false)
+	var rows: Array[PackedStringArray] = BattleText.creature_rows(stilt, stilt.health, 0, false, b.catalog)
 	assert_eq(_value(rows, "Climbs"), "Over closed gates")
 	assert_eq(_value(rows, "Sturdy gates"), "Breaks them in 4.0 s times the Gatehouse's number")
 	var high: EnemyType = b.catalog.enemy(&"highstep")
-	var big: Array[PackedStringArray] = BattleText.creature_rows(high, high.health, 0, true)
+	var big: Array[PackedStringArray] = BattleText.creature_rows(high, high.health, 0, true, b.catalog)
 	assert_eq(_value(big, "Climbs"), "Over closed gates, then breaks each one")
 	assert_eq(_value(big, "Sturdy gates"), "Breaks them in 2.0 s times the Gatehouse's number")
 	assert_eq(BattleText.creature_rows(b.catalog.enemy(&"scamp"), 10, 0, true).size(), 0, "a walker that does not climb says nothing")
@@ -386,7 +386,7 @@ func _fixture_game(grids: Array[Array]) -> GameData:
 
 
 func test_the_guide_has_no_stones_page_until_a_level_has_stones() -> void:
-	assert_false(InfoContent.from_game(Bx.game()).features.has(&"stones"), "no real level has stones yet")
+	assert_true(InfoContent.from_game(Bx.game()).features.has(&"stones"), "the real levels of region 13 have stones, so the guide shows them")
 	var with_stones: InfoContent = InfoContent.new()
 	with_stones.features.append(&"stones")
 	var info: InfoScreen = _keep(InfoScreen.new({}, {}, with_stones)) as InfoScreen
@@ -433,9 +433,9 @@ func test_the_guide_says_how_climbers_go_once_the_catalog_has_one() -> void:
 	assert_true(content.climbers, "the Stiltwalker climbs")
 	var info: InfoScreen = _keep(InfoScreen.new({}, {}, content)) as InfoScreen
 	assert_true(_texts(info).has(InfoScreen.CLIMBERS_TEXT))
-	var old: InfoScreen = _keep(InfoScreen.new({}, {}, InfoContent.from_game(Bx.game()))) as InfoScreen
-	assert_false(_texts(old).has(InfoScreen.CLIMBERS_TEXT), "regions 1 to 12 read as before")
-	assert_false(InfoContent.from_game(Bx.game()).climbers)
+	var real: InfoScreen = _keep(InfoScreen.new({}, {}, InfoContent.from_game(Bx.game()))) as InfoScreen
+	assert_true(_texts(real).has(InfoScreen.CLIMBERS_TEXT), "the real data has climbers from region 13")
+	assert_true(InfoContent.from_game(Bx.game()).climbers)
 	# The fixed text names no tower or creature (contract 2.1).
 	for word: String in ["Gatehouse", "Stiltwalker", "Highstep", "Dovecote"]:
 		assert_false(InfoScreen.CLIMBERS_TEXT.contains(word) or InfoScreen.FEATURE_TEXT[&"stones"].contains(word), word)

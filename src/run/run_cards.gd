@@ -177,8 +177,8 @@ static func _check_perk_effect(effect: Dictionary, tower: StringName, path: Stri
 
 ## True when the tower's kind has the stat (2.11): reach for a tower whose blocks hold it (15.21),
 ## health for one whose blocks hold it; damage and reload_ms
-## for an attacking tower; splash for an attacking tower without pulse, line, jumps, build_step or
-## lure_ms and targets for one without pulse, line, jumps or build_step (14.8, 15.7, 15.21); slow_pct for a Bell or an attacking tower
+## for an attacking tower; splash for an attacking tower without pulse, line, jumps, build_step,
+## whole_map or lure_ms and targets for one without pulse, line, jumps or build_step (14.8, 15.7, 15.21); slow_pct for a Bell or an attacking tower
 ## with a slow on some tier or path; boost_pct and boost_damage for a Bakery. Every tier of every
 ## path counts, tiers 4 to 6 too.
 static func has_stat(tower: TowerType, stat: String) -> bool:
@@ -190,7 +190,7 @@ static func has_stat(tower: TowerType, stat: String) -> bool:
 		"damage", "reload_ms":
 			return tower.kind == &"attack"
 		"splash":
-			return tower.kind == &"attack" and not _has_block(tower, false)
+			return tower.kind == &"attack" and not _has_block(tower, false) and not _has_whole_map(tower)
 		"targets":
 			return tower.kind == &"attack" and not _has_block(tower, true)
 		"slow_pct":
@@ -231,6 +231,15 @@ static func _blocks(tower: TowerType) -> Array[TowerStats]:
 			if block != null:
 				out.append(block)
 	return out
+
+
+## True when the tower's blocks have `whole_map` (a Dovecote). Such a block comes with no splash
+## (15.21), so a splash perk is refused for it, as the catalog would refuse the made stats.
+static func _has_whole_map(tower: TowerType) -> bool:
+	for block: TowerStats in _blocks(tower):
+		if block.whole_map:
+			return true
+	return false
 
 
 ## True when some stat block of the tower has `pulse`, `line`, `jumps` or `build_step` (14.4, 15.7,

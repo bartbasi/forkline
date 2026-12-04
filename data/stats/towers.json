@@ -515,5 +515,56 @@
         {"cost": 300, "reach": 350, "hits": "both", "reload_ms": 3000, "hold_ms": 1100, "health": 100},
         {"cost": 400, "reach": 350, "hits": "both", "reload_ms": 3000, "hold_ms": 1300, "health": 100}
       ]}
+   ]},
+  {"id": "gatehouse", "name": "Gatehouse", "plural": "Gatehouses",
+   "info": "Gates near it take twice as long to break, and climbers must break them.",
+   "kind": "guard",
+   "tiers": [
+     {"cost": 100, "reach": 150, "sturdy_pct": 200, "health": 100},
+     {"cost": 100, "reach": 200, "sturdy_pct": 250, "health": 100}
+   ],
+   "specs": [
+     {"id": "stone_gatehouse", "name": "Stone Gatehouse",
+      "info": "Gates near it take four times as long to break.",
+      "cost": 190, "reach": 200, "sturdy_pct": 400, "health": 100,
+      "high_tiers": [
+        {"cost": 240, "reach": 200, "sturdy_pct": 500, "health": 100},
+        {"cost": 290, "reach": 200, "sturdy_pct": 600, "health": 100},
+        {"cost": 380, "reach": 200, "sturdy_pct": 700, "health": 100}
+      ]},
+     {"id": "barbican", "name": "Barbican", "info": "Guards gates much further away.",
+      "cost": 190, "reach": 350, "sturdy_pct": 300, "health": 100,
+      "high_tiers": [
+        {"cost": 240, "reach": 350, "sturdy_pct": 375, "health": 100},
+        {"cost": 290, "reach": 400, "sturdy_pct": 450, "health": 100},
+        {"cost": 380, "reach": 400, "sturdy_pct": 525, "health": 100}
+      ]}
+   ]},
+  {"id": "dovecote", "name": "Dovecote", "plural": "Dovecotes",
+   "info": "Its doves reach anywhere on the map. Hits walkers and flyers.",
+   "kind": "attack",
+   "tiers": [
+     {"cost": 140, "hits": "both", "damage": 22, "reload_ms": 2000, "whole_map": true, "health": 100},
+     {"cost": 150, "hits": "both", "damage": 36, "reload_ms": 2000, "whole_map": true, "health": 100}
+   ],
+   "specs": [
+     {"id": "royal_dovecote", "name": "Royal Dovecote", "info": "One big hit.",
+      "cost": 260, "hits": "both", "damage": 90, "reload_ms": 2500, "whole_map": true, "health": 100,
+      "high_tiers": [
+        {"cost": 330, "hits": "both", "damage": 130, "reload_ms": 2500, "whole_map": true, "health": 100},
+        {"cost": 390, "hits": "both", "damage": 170, "reload_ms": 2500, "whole_map": true, "health": 100},
+        {"cost": 520, "hits": "both", "damage": 225, "reload_ms": 2500, "whole_map": true, "health": 100}
+      ]},
+     {"id": "dove_flock", "name": "Dove Flock", "info": "Hits three creatures at once.",
+      "cost": 260, "hits": "both", "damage": 32, "reload_ms": 2000, "targets": 3, "whole_map": true,
+      "health": 100,
+      "high_tiers": [
+        {"cost": 330, "hits": "both", "damage": 46, "reload_ms": 2000, "targets": 3, "whole_map": true,
+         "health": 100},
+        {"cost": 390, "hits": "both", "damage": 61, "reload_ms": 2000, "targets": 3, "whole_map": true,
+         "health": 100},
+        {"cost": 520, "hits": "both", "damage": 80, "reload_ms": 2000, "targets": 3, "whole_map": true,
+         "health": 100}
+      ]}
    ]}
 ]}

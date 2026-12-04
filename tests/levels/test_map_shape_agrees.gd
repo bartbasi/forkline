@@ -16,6 +16,8 @@ const SINGLE_CHARS: String = "TXv>"
 const LONGEST_RUN: int = 5
 ## Breaks start at one plain road tile in this many, a different one on each map, to keep the test quick.
 const STRIDE: int = 3
+## The codes the reference before L9 never had: a broken copy of a region 13 map may lay a feature beside its stones.
+const STONE_CODES: Array[StringName] = [MapShape.STONES]
 
 var catalog: Catalog = null
 
@@ -141,9 +143,11 @@ static func _old_keys(level: LevelData) -> PackedStringArray:
 	return out
 
 
-static func _shape_keys(level: LevelData) -> PackedStringArray:
+static func _shape_keys(level: LevelData, skip: Array[StringName] = []) -> PackedStringArray:
 	var found: Dictionary = {}
 	for entry: Dictionary in MapShape.problems(level):
+		if skip.has(StringName(entry["code"])):
+			continue
 		found[_key(String(entry["code"]), String(entry["case"]), entry["cells"])] = true
 	var out: PackedStringArray = PackedStringArray(found.keys())
 	out.sort()
@@ -273,7 +277,8 @@ func test_the_fixture_and_map_shape_agree_on_broken_campaign_maps() -> void:
 			if level == null:
 				fail("%s: a broken copy makes no level" % id)
 				continue
-			var shape: PackedStringArray = _shape_keys(level)
+			# The reference before L9 has no stone rules, so a feature laid beside a real map's stones is left to MapShape.
+			var shape: PackedStringArray = _shape_keys(level, STONE_CODES)
 			var old: PackedStringArray = _old_keys(level)
 			compared += 1
 			if shape != old:

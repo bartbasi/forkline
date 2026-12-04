@@ -85,6 +85,12 @@ const PLAN: Dictionary = {
 	"r12_l4": {"gates": 2, "sockets": 5, "waves": 12, "strength": 415, "gold": 1600, "star3": ["gates_at_most", 1], "highlight": "spot"},
 	"r12_l5": {"gates": 2, "sockets": 5, "waves": 12, "strength": 420, "gold": 1600, "star3": ["early_calls_at_least", 6], "highlight": "spot"},
 	"r12_l6": {"gates": 2, "sockets": 5, "waves": 12, "strength": 425, "gold": 1650, "star3": ["towers_at_most", 11], "highlight": "spot"},
+	"r13_l1": {"gates": 2, "sockets": 4, "waves": 12, "strength": 430, "gold": 1600, "star3": ["tier_at_most", 5], "highlight": "socket"},
+	"r13_l2": {"gates": 3, "sockets": 6, "waves": 12, "strength": 435, "gold": 1650, "star3": ["gates_whole", 0], "highlight": "spot"},
+	"r13_l3": {"gates": 3, "sockets": 6, "waves": 12, "strength": 440, "gold": 1650, "star3": ["towers_at_most", 10], "highlight": "spot"},
+	"r13_l4": {"gates": 3, "sockets": 7, "waves": 12, "strength": 445, "gold": 1700, "star3": ["kinds_at_most", 4], "highlight": "spot"},
+	"r13_l5": {"gates": 3, "sockets": 7, "waves": 12, "strength": 450, "gold": 1700, "star3": ["gates_at_most", 2], "highlight": "none"},
+	"r13_l6": {"gates": 3, "sockets": 7, "waves": 12, "strength": 455, "gold": 1750, "star3": ["no_lives_lost", 0], "highlight": "spot"},
 }
 
 ## EXPANSION2 8.3 and RULES 5.16: from region 9 on, each level's rows, build spots and top tier. Every other level
@@ -114,6 +120,12 @@ const A13_PLAN: Dictionary = {
 	"r12_l4": {"rows": 17, "spots": 16, "top_tier": 6},
 	"r12_l5": {"rows": 17, "spots": 16, "top_tier": 6},
 	"r12_l6": {"rows": 17, "spots": 17, "top_tier": 6},
+	"r13_l1": {"rows": 16, "spots": 15, "top_tier": 6},
+	"r13_l2": {"rows": 17, "spots": 15, "top_tier": 6},
+	"r13_l3": {"rows": 17, "spots": 16, "top_tier": 6},
+	"r13_l4": {"rows": 18, "spots": 17, "top_tier": 6},
+	"r13_l5": {"rows": 18, "spots": 18, "top_tier": 6},
+	"r13_l6": {"rows": 18, "spots": 18, "top_tier": 6},
 }
 
 ## docs/ARCHITECTURE.md 2.8 and RULES 13: each level's Twist as effects. The level designer picks
@@ -192,6 +204,12 @@ const TWISTS: Dictionary = {
 	"r12_l4": [{"type": "set_lives", "lives": 5}],
 	"r12_l5": [{"type": "start_gold_pct", "pct": 50}],
 	"r12_l6": [{"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
+	"r13_l1": [{"type": "set_gates", "count": 1}],
+	"r13_l2": [{"type": "break_ms", "enemy": "gatecrasher", "ms": 2000}],
+	"r13_l3": [{"type": "fixed_gates", "cells": [[1, 5], [1, 10], [3, 8]]}],
+	"r13_l4": [{"type": "ban_tower", "tower": "longbow_loft"}],
+	"r13_l5": [{"type": "all_bubbles"}],
+	"r13_l6": [{"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
 }
 
 ## RULES 12.2: the towers each level brings.
@@ -213,6 +231,8 @@ const NEW_TOWERS: Dictionary = {
 	"r11_l3": ["nettle_hut"],
 	"r12_l1": ["wishing_well"],
 	"r12_l3": ["cuckoo_clock"],
+	"r13_l2": ["gatehouse"],
+	"r13_l4": ["dovecote"],
 }
 
 ## EXPANSION2 8.2: from region 10 on a level offers a list of at most 12 towers, not every tower brought so far. The
@@ -237,10 +257,20 @@ const R12_FIRST: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bel
 	"firefly_jar", "tinkers_shed", "gingerbread_house", "woodpecker_post", "nettle_hut", "wishing_well"]
 const R12_CLOCK: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery",
 	"firefly_jar", "tinkers_shed", "gingerbread_house", "woodpecker_post", "wishing_well", "cuckoo_clock"]
+## Region 13 (EXPANSION2 8.2): the Gatehouse takes the Woodpecker Post's place from 13-2 and the Dovecote the Firework
+## Tower's from 13-4. The Dovecote hits flyers too, so the Sling Post, the Firefly Jar and the Dovecote keep three towers
+## that hit air (8.2 rule 4).
+const R13_FIRST: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery",
+	"snow_fort", "firefly_jar", "tinkers_shed", "gingerbread_house", "cuckoo_clock", "woodpecker_post"]
+const R13_GATE: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery",
+	"snow_fort", "firefly_jar", "tinkers_shed", "gingerbread_house", "cuckoo_clock", "gatehouse"]
+const R13_DOVE: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "dovecote", "bakery",
+	"snow_fort", "firefly_jar", "tinkers_shed", "gingerbread_house", "cuckoo_clock", "gatehouse"]
 const TOWER_LISTS: Dictionary = {"r10_l1": R10_FIRST, "r10_l2": R10_LIGHT, "r10_l3": R10_LIGHT, "r10_l4": R10_HOUSE,
 	"r10_l5": R10_HOUSE, "r10_l6": R10_HOUSE, "r11_l1": R11_FIRST, "r11_l2": R11_FIRST, "r11_l3": R11_NETTLE,
 	"r11_l4": R11_NETTLE, "r11_l5": R11_NETTLE, "r11_l6": R11_NETTLE, "r12_l1": R12_FIRST, "r12_l2": R12_FIRST,
-	"r12_l3": R12_CLOCK, "r12_l4": R12_CLOCK, "r12_l5": R12_CLOCK, "r12_l6": R12_CLOCK}
+	"r12_l3": R12_CLOCK, "r12_l4": R12_CLOCK, "r12_l5": R12_CLOCK, "r12_l6": R12_CLOCK, "r13_l1": R13_FIRST,
+	"r13_l2": R13_GATE, "r13_l3": R13_GATE, "r13_l4": R13_DOVE, "r13_l5": R13_DOVE, "r13_l6": R13_DOVE}
 
 ## RULES 12.2 and 12.3: the creature each level brings and its first wave, 1 based.
 const NEW_CREATURES: Dictionary = {
@@ -282,18 +312,20 @@ const NEW_CREATURES: Dictionary = {
 	"r12_l4": ["drumkin", 3],
 	"r12_l5": ["pickpocket", 2],
 	"r12_l6": ["boomtum", 12],
+	"r13_l3": ["stiltwalker", 2],
+	"r13_l6": ["highstep", 12],
 }
 
 ## RULES 3.5 and 12.1: the kind of map feature each region brings (map_rules.gd FEATURE_KINDS). Regions 1 to 4 have none.
 const REGION_FEATURES: Dictionary = {"lantern_hill": "", "millbrook": "", "willow_fen": "", "moonspire_keep": "", "hollow_lanes": "tunnel",
 	"russet_orchards": "bridge", "frostpine_ridge": "slide", "starglen": "stump",
-	"copper_gorge": "", "saltwind_heights": "", "heatherfold": "", "fairmeadow": ""}
+	"copper_gorge": "", "saltwind_heights": "", "heatherfold": "", "fairmeadow": "", "tenfords": "stones"}
 ## RULES 3.5 and 12.3: levels 5 and 6 of regions 6 to 8 may add one earlier feature, never two. 7-5 adds tunnels, 8-5 a bridge.
 ## EXPANSION2 4.7 and 8.3: 10-5 adds a bridge, 11-5 ice slides and 12-5 hollow stumps. Region 10's hilltops are not a feature kind, since
 ## they change no road.
-const EXTRA_FEATURES: Dictionary = {"r7_l5": "tunnel", "r8_l5": "bridge", "r10_l5": "bridge", "r11_l5": "slide", "r12_l5": "stump"}
+const EXTRA_FEATURES: Dictionary = {"r7_l5": "tunnel", "r8_l5": "bridge", "r10_l5": "bridge", "r11_l5": "slide", "r12_l5": "stump", "r13_l5": "tunnel"}
 ## RULES 12.2: the level where each feature first appears, as that region's first level.
-const NEW_FEATURES: Dictionary = {"tunnel": "r5_l1", "bridge": "r6_l1", "slide": "r7_l1", "stump": "r8_l1"}
+const NEW_FEATURES: Dictionary = {"tunnel": "r5_l1", "bridge": "r6_l1", "slide": "r7_l1", "stump": "r8_l1", "stones": "r13_l1"}
 ## RULES 12.5: at most 6 of each of these creatures in one wave, with the level's Twist, boss summons not counted.
 ## EXPANSION2 7.8 adds the Potlid, the Drumkin and the Leafcloak.
 const CAPPED_CREATURES: Array[StringName] = [&"mistwisp", &"hootling", &"potlid", &"drumkin", &"leafcloak"]
@@ -302,14 +334,15 @@ const CAPPED_MOST: int = 6
 ## RULES 3.1 and 3.4: map rows and build spots per region, and entrances per region (12.3).
 ## Regions 9 to 12 follow EXPANSION2 2.9.
 const REGION_ROWS: Dictionary = {"lantern_hill": [8, 11], "millbrook": [10, 13], "willow_fen": [10, 13], "moonspire_keep": [10, 13], "hollow_lanes": [10, 13], "russet_orchards": [10, 13],
-	"frostpine_ridge": [10, 13], "starglen": [10, 13], "copper_gorge": [14, 15], "saltwind_heights": [15, 16], "heatherfold": [15, 16], "fairmeadow": [16, 17]}
+	"frostpine_ridge": [10, 13], "starglen": [10, 13], "copper_gorge": [14, 15], "saltwind_heights": [15, 16], "heatherfold": [15, 16], "fairmeadow": [16, 17], "tenfords": [16, 18]}
 const REGION_SPOTS: Dictionary = {"lantern_hill": [5, 7], "millbrook": [7, 9], "willow_fen": [8, 10], "moonspire_keep": [9, 11], "hollow_lanes": [9, 11], "russet_orchards": [10, 12],
-	"frostpine_ridge": [10, 12], "starglen": [11, 12], "copper_gorge": [12, 15], "saltwind_heights": [13, 16], "heatherfold": [14, 16], "fairmeadow": [14, 17]}
+	"frostpine_ridge": [10, 12], "starglen": [11, 12], "copper_gorge": [12, 15], "saltwind_heights": [13, 16], "heatherfold": [14, 16], "fairmeadow": [14, 17], "tenfords": [15, 18]}
 const REGION_ENTRANCES: Dictionary = {"lantern_hill": [1, 1], "millbrook": [1, 2], "willow_fen": [1, 2], "moonspire_keep": [2, 3], "hollow_lanes": [1, 2], "russet_orchards": [1, 2],
-	"frostpine_ridge": [1, 2], "starglen": [1, 3], "copper_gorge": [1, 2], "saltwind_heights": [1, 2], "heatherfold": [2, 3], "fairmeadow": [2, 3]}
+	"frostpine_ridge": [1, 2], "starglen": [1, 3], "copper_gorge": [1, 2], "saltwind_heights": [1, 2], "heatherfold": [2, 3], "fairmeadow": [2, 3], "tenfords": [1, 3]}
 ## RULES 12.3: region 5 has one entrance, then two from 5-5. Regions 6 and 7 have one on their first level, then two.
 ## Region 8 has one on 8-1, then two, and three on 8-5. Region 9 has one on 9-1 and 9-2, then two, and region 10 one on
-## 10-1, then two. Regions 11 and 12 have two, and three on 11-5 and 12-5 (EXPANSION2 8.3).
+## 10-1, then two. Regions 11 and 12 have two, and three on 11-5 and 12-5 (EXPANSION2 8.3). Region 13 has one on 13-1,
+## its stepping stone level, two on 13-2 and 13-3, then three.
 const LEVEL_ENTRANCES: Dictionary = {"r5_l1": 1, "r5_l2": 1, "r5_l3": 1, "r5_l4": 1, "r5_l5": 2, "r5_l6": 2,
 	"r6_l1": 1, "r6_l2": 2, "r6_l3": 2, "r6_l4": 2, "r6_l5": 2, "r6_l6": 2,
 	"r7_l1": 1, "r7_l2": 2, "r7_l3": 2, "r7_l4": 2, "r7_l5": 2, "r7_l6": 2,
@@ -317,7 +350,8 @@ const LEVEL_ENTRANCES: Dictionary = {"r5_l1": 1, "r5_l2": 1, "r5_l3": 1, "r5_l4"
 	"r9_l1": 1, "r9_l2": 1, "r9_l3": 2, "r9_l4": 2, "r9_l5": 2, "r9_l6": 2,
 	"r10_l1": 1, "r10_l2": 2, "r10_l3": 2, "r10_l4": 2, "r10_l5": 2, "r10_l6": 2,
 	"r11_l1": 2, "r11_l2": 2, "r11_l3": 2, "r11_l4": 2, "r11_l5": 3, "r11_l6": 2,
-	"r12_l1": 2, "r12_l2": 2, "r12_l3": 2, "r12_l4": 2, "r12_l5": 3, "r12_l6": 2}
+	"r12_l1": 2, "r12_l2": 2, "r12_l3": 2, "r12_l4": 2, "r12_l5": 3, "r12_l6": 2,
+	"r13_l1": 1, "r13_l2": 2, "r13_l3": 2, "r13_l4": 3, "r13_l5": 3, "r13_l6": 3}
 
 ## RULES 12.5: a new creature's first wave holds 3 to 5 of it. A boss comes alone.
 const FIRST_WAVE_COUNT: Array[int] = [3, 5]
@@ -710,7 +744,8 @@ const SET_BACK_HIGHLIGHT: Dictionary = {"r7_l4": &"yawner"}
 ## with no gate placed. Every tower that attacks or slows reaches, at tier 1, some cell of an
 ## entrance's open route outside the tunnels, where a walker can be hit (RULES 3.6). (Level 2-2
 ## once glowed on a spot that saw road only with a gate on.) On a set-back highlight the towers
-## that cannot reach past the yawn are left out (SET_BACK_HIGHLIGHT).
+## that cannot reach past the yawn are left out (SET_BACK_HIGHLIGHT), and on a far highlight those that cannot reach
+## past the creatures' attacks (FAR_HIGHLIGHT). A Gatehouse guards gates, not road, so it is left out too.
 func test_a_highlighted_spot_sees_the_open_route() -> void:
 	for id: String in order:
 		var level: LevelData = _level(id)
@@ -725,10 +760,12 @@ func test_a_highlighted_spot_sees_the_open_route() -> void:
 		var short_reach: int = 0
 		if SET_BACK_HIGHLIGHT.has(id) and catalog.enemy(SET_BACK_HIGHLIGHT[id]) != null:
 			short_reach = catalog.enemy(SET_BACK_HIGHLIGHT[id]).yawn_reach
+		if FAR_HIGHLIGHT.has(id):
+			short_reach = _farthest_attack(level)
 		for tower: StringName in level.towers:
 			var type: TowerType = catalog.tower(tower)
-			# A Bakery boosts and a Tinker's Shed mends towers: their reach is for towers, not road.
-			if type == null or type.kind == &"boost" or type.kind == &"mend":
+			# A Bakery boosts and a Tinker's Shed mends towers: their reach is for towers, not road. A Gatehouse guards gates.
+			if type == null or type.kind == &"boost" or type.kind == &"mend" or type.kind == &"guard":
 				continue
 			var reach: int = type.stats(1, -1).reach
 			if reach <= short_reach:
@@ -1995,3 +2032,187 @@ func test_the_boss_two_tiles_highlight_is_two_tiles_from_the_boss_road() -> void
 			var dy: int = (step.y - level.hint_cell.y) * 100
 			nearest = mini(nearest, dx * dx + dy * dy)
 		assert_eq(nearest, 200 * 200, "%s: the boss road passes two tiles from the highlighted spot %s" % [id, level.hint_cell])
+
+
+## EXPANSION2 8.4, 13-1: "The socket that sends walkers over the stones." A gate on the highlighted socket alone gives the
+## entrance's walkers a route over more stepping stones than the open road crosses.
+const STONES_SOCKET_HIGHLIGHT: Array[String] = ["r13_l1"]
+
+
+func test_the_stones_highlight_sends_walkers_over_the_stones() -> void:
+	for id: String in STONES_SOCKET_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		assert_eq(level.kind_at(level.hint_cell), LevelData.Kind.SOCKET, "%s highlights a socket" % id)
+		var map: RoadMap = RoadMap.new(level)
+		var none: Array[Vector2i] = []
+		var one: Array[Vector2i] = [level.hint_cell]
+		assert_false(map.seals(one), "%s: a gate on the highlighted socket seals nothing" % id)
+		var open: int = Rules.stones_walked(level, map, none).size()
+		var gated: int = Rules.stones_walked(level, map, one).size()
+		assert_true(gated > open, "%s: a gate on %s sends walkers over %d stones, the open road %d" % [id, level.hint_cell, gated, open])
+
+
+## EXPANSION2 4.5 and 13-1's hint: on the stepping stone level the player picks. Some placement of its gates keeps the
+## walkers off every stone and some sends them over two or more.
+const STONES_CHOICE: Array[String] = ["r13_l1"]
+
+
+func test_the_stones_level_lets_gates_choose_the_stones() -> void:
+	for id: String in STONES_CHOICE:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		var map: RoadMap = RoadMap.new(level)
+		var sets: Array[Array] = []
+		_gate_sets(level.sockets, level.gates, 0, [], sets)
+		var fewest: int = 1 << 30
+		var most: int = -1
+		for placed: Array in sets:
+			var closed: Array[Vector2i] = []
+			closed.assign(placed)
+			if map.seals(closed):
+				continue
+			var walked: int = Rules.stones_walked(level, map, closed).size()
+			fewest = mini(fewest, walked)
+			most = maxi(most, walked)
+		assert_eq(fewest, 0, "%s: some placement keeps the walkers off the stones" % id)
+		assert_true(most >= 2, "%s: some placement sends the walkers over the stones" % id)
+
+
+## EXPANSION2 4.5: every stepping stone map keeps MapShape's stone rules (straight runs of 1 to 3 tiles, at most 8, never
+## beside a tunnel, bridge, slide or stump tile), and every run lies on the route of some gate placement.
+func test_stones_follow_expansion2_4_5() -> void:
+	var with_stones: int = 0
+	for id: String in order:
+		var level: LevelData = _level(id)
+		if level == null or Rules.stone_tiles(level).is_empty():
+			continue
+		with_stones += 1
+		assert_eq(Rules.shape_lines(level, MapShape.STONES), PackedStringArray(), "%s keeps the stone rules" % id)
+		var off: Array[Vector2i] = Rules.stone_runs_off_every_route(level, level.gates)
+		assert_true(off.is_empty(), "%s: the stone runs at %s lie on no route" % [id, off])
+	assert_true(with_stones >= 6, "the region 13 levels have stepping stones, so the rules are exercised")
+
+
+## EXPANSION2 8.4, 13-2: "A spot beside the socket the breakers reach first." The highlighted spot is right beside the
+## first socket on the dashed line of the entrance the Gatecrashers come from, and a tier 1 Gatehouse there guards it.
+const GATEHOUSE_HIGHLIGHT: Array[String] = ["r13_l2"]
+
+
+func test_the_gatehouse_highlight_guards_the_breakers_first_socket() -> void:
+	var reach: int = catalog.tower(&"gatehouse").stats(1, -1).reach
+	for id: String in GATEHOUSE_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		assert_eq(level.kind_at(level.hint_cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		var first: Vector2i = Vector2i(-1, -1)
+		var map: RoadMap = RoadMap.new(level)
+		var none: Array[Vector2i] = []
+		var dist: PackedInt32Array = map.distances(none)
+		var breaker: int = -1
+		for wave: WaveData in level.waves:
+			for group: WaveGroup in wave.groups:
+				if group.enemy == &"gatecrasher" and breaker < 0:
+					breaker = group.entrance
+		assert_true(breaker >= 0, "%s: Gatecrashers come" % id)
+		if breaker < 0:
+			continue
+		for step: Vector2i in map.route(level.entrances[breaker], dist):
+			if first.x < 0 and level.sockets.has(step):
+				first = step
+		assert_true(first.x >= 0, "%s: the Gatecrashers' dashed line crosses a socket" % id)
+		var dx: int = (first.x - level.hint_cell.x) * 100
+		var dy: int = (first.y - level.hint_cell.y) * 100
+		assert_true(dx * dx + dy * dy <= 150 * 150, "%s: the highlighted spot %s is beside the first socket %s" % [id, level.hint_cell, first])
+		assert_true(dx * dx + dy * dy <= reach * reach, "%s: a tier 1 Gatehouse on %s guards %s" % [id, level.hint_cell, first])
+
+
+## EXPANSION2 8.4, 13-3: "A spot on the dashed route." The highlighted spot is right beside the open road of the entrance
+## the first Stiltwalkers come from, the road they walk over closed gates.
+const DASHED_HIGHLIGHT: Dictionary = {"r13_l3": &"stiltwalker"}
+
+
+func test_the_dashed_highlight_sits_beside_the_climbers_road() -> void:
+	for id: String in DASHED_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		assert_eq(level.kind_at(level.hint_cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		var entrance: int = -1
+		for wave: WaveData in level.waves:
+			for group: WaveGroup in wave.groups:
+				if group.enemy == DASHED_HIGHLIGHT[id] and entrance < 0:
+					entrance = group.entrance
+		assert_true(entrance >= 0, "%s: the %s comes" % [id, DASHED_HIGHLIGHT[id]])
+		if entrance < 0:
+			continue
+		var map: RoadMap = RoadMap.new(level)
+		var none: Array[Vector2i] = []
+		var nearest: int = 1 << 30
+		for step: Vector2i in map.route(level.entrances[entrance], map.distances(none)):
+			var dx: int = (step.x - level.hint_cell.x) * 100
+			var dy: int = (step.y - level.hint_cell.y) * 100
+			nearest = mini(nearest, dx * dx + dy * dy)
+		assert_true(nearest <= 150 * 150, "%s: the highlighted spot %s is beside the dashed road" % [id, level.hint_cell])
+
+
+## EXPANSION2 8.4, 13-4: "A spot far from every road." The highlighted spot is farther from every road tile than any
+## creature of the level can attack a tower from, so a Dovecote there is never bitten.
+const FAR_HIGHLIGHT: Array[String] = ["r13_l4"]
+
+
+func test_the_far_highlight_is_out_of_every_attack() -> void:
+	for id: String in FAR_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		assert_eq(level.kind_at(level.hint_cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		var reach: int = _farthest_attack(level)
+		assert_true(reach > 0, "%s: some creature attacks towers" % id)
+		assert_true(_nearest_road(level, level.hint_cell) > reach * reach, "%s: the highlighted spot %s is out of every attack's reach (%d)" % [id, level.hint_cell, reach])
+
+
+## The farthest any creature of the level attacks a tower from, in hundredths of a tile.
+func _farthest_attack(level: LevelData) -> int:
+	var out: int = 0
+	for wave: WaveData in level.waves:
+		for group: WaveGroup in wave.groups:
+			var enemy: EnemyType = catalog.enemy(group.enemy)
+			if enemy != null and not enemy.tower_attack.is_empty():
+				out = maxi(out, int(enemy.tower_attack.get("reach", 0)))
+	return out
+
+
+## EXPANSION2 8.4, 13-6: "A spot beside the first gate on its route." The highlighted spot is right beside the first socket
+## on the boss's road from its entrance with no gate placed, so a Gatehouse there makes Highstep stop and break.
+const BOSS_GATE_HIGHLIGHT: Array[String] = ["r13_l6"]
+
+
+func test_the_boss_gate_highlight_is_beside_the_first_socket_on_the_boss_road() -> void:
+	for id: String in BOSS_GATE_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		assert_eq(level.kind_at(level.hint_cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		var last: WaveData = level.waves[level.waves.size() - 1]
+		var boss: WaveGroup = last.groups[0]
+		assert_true(catalog.enemy(boss.enemy) != null and catalog.enemy(boss.enemy).boss, "%s: the final wave leads with its boss" % id)
+		var map: RoadMap = RoadMap.new(level)
+		var none: Array[Vector2i] = []
+		var first: Vector2i = Vector2i(-1, -1)
+		for step: Vector2i in map.route(level.entrances[boss.entrance], map.distances(none)):
+			if first.x < 0 and level.sockets.has(step):
+				first = step
+		assert_true(first.x >= 0, "%s: the boss road crosses a socket" % id)
+		var dx: int = (first.x - level.hint_cell.x) * 100
+		var dy: int = (first.y - level.hint_cell.y) * 100
+		assert_true(dx * dx + dy * dy <= 150 * 150, "%s: the highlighted spot %s is beside the first socket %s on the boss road" % [id, level.hint_cell, first])

@@ -316,6 +316,22 @@ static func add_tier_8_packs(parsed: Dictionary) -> void:
 	packs.insert(10, boom)
 
 
+## Puts the packs the real tier 9 needs into parsed fixture files (E13.1c): a band 3 pack with the
+## Stiltwalker and a band 6 pack for Highstep. Call it after add_tier_8_packs. For tests that pair
+## the real run.json, which lists tier 9, with fixture segments and packs.
+static func add_tier_9_packs(parsed: Dictionary) -> void:
+	var packs: Array = parsed["segments/packs.json"]["packs"]
+	var stilt: Dictionary = (_find_pack(packs, "band3_pack0")).duplicate(true)
+	stilt["id"] = "band3_stiltwalker"
+	stilt["waves"][1]["groups"][0]["enemy"] = "stiltwalker"
+	packs.insert(11, stilt)
+	var high: Dictionary = (_find_pack(packs, "band6_pack0")).duplicate(true)
+	high["id"] = "band6_highstep"
+	high["boss"] = "highstep"
+	high["waves"][2]["groups"][0]["enemy"] = "highstep"
+	packs.insert(12, high)
+
+
 static func _find_pack(packs: Array, id: String) -> Dictionary:
 	for item: Variant in packs:
 		if (item as Dictionary)["id"] == id:

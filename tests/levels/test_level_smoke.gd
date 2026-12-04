@@ -21,10 +21,13 @@ const LENGTH_MINUTES: Array[float] = [5.0, 10.0]
 const LONG_LENGTH_MINUTES: Array[float] = [8.0, 12.0]
 ## The first region, counted from 1, whose levels follow EXPANSION2.md.
 const SECOND_EXPANSION_REGION: int = 9
-## RULES 12.6 step 4: the attacking towers in turn. The Firework Tower and the Moth Lantern join the turn
-## only on a level whose waves bring flyers.
-const TURN: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"longbow_loft", &"bramble_cottage", &"snow_fort", &"firework_tower", &"moth_lantern"]
-const FLYER_TOWERS: Array[StringName] = [&"firework_tower", &"moth_lantern"]
+## RULES 12.6 step 4: the attacking towers in turn. The Firework Tower, the Moth Lantern and the Dovecote join the
+## turn only on a level whose waves bring flyers. The Dovecote takes the Firework Tower's place from 13-4 (EXPANSION2
+## 8.2), and from region 13 the plain recipe has no bar while the hinted recipe, whose turn holds the region's new
+## towers, must win (EXPANSION2 12.2). So the Dovecote joins the turn as the tower that answers flyers there. No
+## earlier level offers it, so nothing before region 13 changes.
+const TURN: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"longbow_loft", &"bramble_cottage", &"snow_fort", &"firework_tower", &"moth_lantern", &"dovecote"]
+const FLYER_TOWERS: Array[StringName] = [&"firework_tower", &"moth_lantern", &"dovecote"]
 ## RULES 12.6 step 1: road seen within 2.5 tiles.
 const SEEN_REACH: int = 250
 
@@ -260,7 +263,8 @@ func test_the_plain_mixed_recipe_wins_every_level_in_5_to_10_minutes() -> void:
 ## wins on Normal with star 3 at its best gate placement: a tier cap stops its upgrades at the cap, a tower count keeps its
 ## first towers, a ban leaves the tower out, and a kinds limit keeps the Sling Post, the Pumpkin Catapult, the Longbow Loft and
 ## the Lullaby Bell, in that order, up to the limit. A gates limit tries only the placements with at most that many
-## gates. An early calls goal calls the next wave once a wave has at most
+## gates. A goal of keeping every gate whole places every gate and builds a Gatehouse first, on the highlighted spot,
+## as 13-2's hint says. An early calls goal calls the next wave once a wave has at most
 ## CALL_LEFT creatures left on the map, once per wave, until the goal is met. A no lives lost goal plays the written build
 ## in FLAWLESS, since a recipe that leaks nothing must know the map. This shows the star is in reach; the balance bots
 ## judge how hard it is.
@@ -269,7 +273,8 @@ const STAR3_KINDS: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"lo
 const STAR3_BIT: int = 4
 const CALL_LEFT: int = 3
 ## A build that loses no lives, per level: its gates, then [x, y, tower, tier 3 path, top tier] in build order, bought
-## as the recipe buys. Found by a search over the level's spots (11-6, 2026-12-03).
+## as the recipe buys. Found by a search over the level's spots (11-6, 2026-12-03), or the plain recipe's own build where it
+## already keeps every life (13-6).
 const FLAWLESS: Dictionary = {
 	"r11_l6": {"gates": [[3, 10], [3, 13]], "build": [
 		[5, 1, "pumpkin_catapult", 1, 5], [0, 8, "pumpkin_catapult", 1, 2], [2, 13, "pumpkin_catapult", 0, 6],
@@ -277,6 +282,13 @@ const FLAWLESS: Dictionary = {
 		[1, 13, "longbow_loft", 1, 4], [6, 13, "longbow_loft", 1, 4], [3, 6, "lighthouse", 0, 6], [6, 15, "scarecrow", 1, 2],
 		[0, 15, "bakery", 0, 3], [3, 4, "sling_post", 1, 6], [6, 4, "sling_post", 1, 6], [6, 6, "sling_post", 1, 5],
 		[6, 8, "sling_post", 1, 5]]},
+	# 13-6 (2026-12-03): the plain recipe's own build at its best gates keeps every life, written out.
+	"r13_l6": {"gates": [[6, 10], [3, 16]], "build": [
+		[2, 7, "sling_post", 0, 6], [4, 7, "lullaby_bell", 0, 2], [2, 3, "pumpkin_catapult", 0, 6], [4, 3, "longbow_loft", 0, 6],
+		[4, 10, "snow_fort", 0, 6], [4, 5, "dovecote", 0, 6], [4, 9, "sling_post", 0, 6], [2, 11, "pumpkin_catapult", 0, 6],
+		[2, 13, "longbow_loft", 0, 6], [4, 13, "snow_fort", 0, 6], [2, 1, "dovecote", 0, 6], [4, 1, "sling_post", 0, 6],
+		[0, 7, "pumpkin_catapult", 0, 6], [0, 13, "longbow_loft", 0, 6], [6, 13, "snow_fort", 0, 6], [5, 16, "dovecote", 0, 6],
+		[6, 17, "sling_post", 0, 6], [4, 4, "bakery", 0, 2]]},
 }
 
 
@@ -311,12 +323,19 @@ func test_a_star3_recipe_earns_star_3_from_region_10() -> void:
 		elif kind == &"towers_at_most":
 			plan.resize(mini(plan.size(), int(star["value"])))
 		var placements: Array[Array] = _placements(level)
-		if kind == &"gates_at_most":
+		if kind == &"gates_at_most" or kind == &"gates_whole":
 			var few: Array[Array] = []
 			for gates: Array in placements:
-				if gates.size() <= int(star["value"]):
+				if (kind == &"gates_at_most" and gates.size() <= int(star["value"])) or (kind == &"gates_whole" and gates.size() == level.gates):
 					few.append(gates)
 			placements = few
+		if kind == &"gates_whole":
+			assert_true(level.towers.has(&"gatehouse") and level.kind_at(level.hint_cell) == LevelData.Kind.SPOT, "%s: a Gatehouse for the highlighted spot" % id)
+			var guarded: Array[Dictionary] = [{"cell": level.hint_cell, "type": &"gatehouse", "top": mini(level.top_tier, catalog.tower(&"gatehouse").top_tier())}]
+			for item: Dictionary in plan:
+				if item["cell"] != level.hint_cell:
+					guarded.append(item)
+			plan = guarded
 		var calls: int = int(star["value"]) if kind == &"early_calls_at_least" else 0
 		if kind == &"no_lives_lost":
 			assert_true(FLAWLESS.has(id), "%s: a written build for no lives lost" % id)
@@ -324,7 +343,7 @@ func test_a_star3_recipe_earns_star_3_from_region_10() -> void:
 				continue
 			plan = _written(FLAWLESS[id]["build"])
 			placements = [_cells(FLAWLESS[id]["gates"])]
-		assert_true([&"tier_at_most", &"towers_at_most", &"tower_ban", &"kinds_at_most", &"gates_at_most", &"early_calls_at_least", &"no_lives_lost"].has(kind), "%s: the recipe knows star 3 kind %s" % [id, kind])
+		assert_true([&"tier_at_most", &"towers_at_most", &"tower_ban", &"kinds_at_most", &"gates_at_most", &"gates_whole", &"early_calls_at_least", &"no_lives_lost"].has(kind), "%s: the recipe knows star 3 kind %s" % [id, kind])
 		var earned: bool = false
 		for gates: Array in placements:
 			var battle: Battle = Battle.create(level, catalog, false, [])
