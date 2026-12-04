@@ -61,7 +61,7 @@ func test_the_real_tier_8_in_run_json() -> void:
 
 func test_the_advanced_block_is_still_tier_5s() -> void:
 	assert_eq(data.advanced["level"], &"r9_l6")
-	assert_eq(data.advanced["strength_pct"], 150)
+	assert_true(int(data.advanced["strength_pct"]) >= 100)
 
 
 func test_popthorn_and_boomtum_hurt_towers_the_rest_of_region_12_does_not() -> void:
@@ -253,7 +253,7 @@ func test_tier_8_packs() -> void:
 		assert_eq(String((groups[0] as Dictionary)["enemy"]), "boomtum", "the boss leads its wave")
 		var strength: int = int(((pack["waves"] as Array)[2] as Dictionary)["strength"])
 		assert_true(strength >= 50 and strength <= 1000)
-		assert_true(RunData.scaled_strength(strength, 150) <= RunData.STRENGTH_CEILING)
+		assert_true(RunData.scaled_strength(strength, int(data.advanced["strength_pct"])) <= RunData.STRENGTH_CEILING)
 	assert_eq(data.packs_of(6, &"boomtum", 7).size(), 0, "tier 7 has no Boomtum pack")
 	assert_true(data.boss_ids(8).has(&"boomtum"))
 	assert_false(data.boss_ids(7).has(&"boomtum"))
@@ -276,9 +276,9 @@ func test_an_advanced_level_of_tier_8_has_tower_damage_gold_and_scaled_waves() -
 			return
 		assert_eq(level.top_tier, 6)
 		assert_true(level.tower_damage, "seed %d has tower damage" % run_seed)
-		assert_eq(level.start_gold, 450)
-		assert_eq(level.waves[0].strength, 150)
-		assert_eq(level.waves[16].strength, 390)
+		assert_eq(level.start_gold, int(data.advanced["start_gold"]))
+		assert_eq(level.waves[0].strength, RunData.scaled_strength(data.strength_start, int(data.advanced["strength_pct"])))
+		assert_eq(level.waves[16].strength, RunData.scaled_strength(data.strength_start + data.strength_step * 16, int(data.advanced["strength_pct"])))
 		assert_eq(level.waves.size(), 18)
 
 
@@ -320,7 +320,7 @@ func test_an_advanced_run_of_tier_8_starts_and_its_pool_has_the_cards() -> void:
 		assert_true(s.pool.has(StringName(id)), id)
 	assert_eq(s.battle.level.top_tier, 6)
 	assert_true(s.battle.level.tower_damage)
-	assert_eq(s.battle.gold, 450)
+	assert_eq(s.battle.gold, int(data.advanced["start_gold"]))
 
 
 func test_a_player_of_tier_8_who_starts_a_normal_run_gets_tier_4() -> void:

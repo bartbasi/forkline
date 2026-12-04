@@ -386,25 +386,20 @@ func _read_advanced(raw: Variant, chk: DataCheck) -> void:
 		_read_boss_pct(item["boss_pct"], chk)
 
 
-## `advanced.boss_pct` (15.24): an object whose keys are boss ids listed in some tier's `bosses`
-## and whose values are whole numbers BOSS_PCT_MIN to BOSS_PCT_MAX. An object holds a key once.
+## `advanced.boss_pct` (15.24): an object whose keys are boss ids and whose values are whole
+## numbers BOSS_PCT_MIN to BOSS_PCT_MAX. An object holds a key once. That each key names a boss
+## that leads a band 6 pack needs the packs, which are read after run.json: _check_advanced does it.
 func _read_boss_pct(raw: Variant, chk: DataCheck) -> void:
 	if typeof(raw) != TYPE_DICTIONARY:
 		chk.fail("advanced.boss_pct", "must be an object")
 		return
 	var listed: Dictionary = raw
-	var in_tiers: Array[StringName] = []
-	for tier_item: Dictionary in tiers:
-		in_tiers.append_array(tier_item["bosses"])
 	for key: Variant in listed.keys():
 		if not DataCheck.is_id(key):
 			chk.fail("advanced.boss_pct", "has a key that is not a boss id")
 			continue
 		var id: StringName = StringName(String(key))
 		var path: String = "advanced.boss_pct.%s" % id
-		if not in_tiers.has(id):
-			chk.fail(path, "names no boss of a run tier")
-			continue
 		var pct: int = chk.whole(listed[key], path, BOSS_PCT_MIN, BOSS_PCT_MAX, 1, 0)
 		if pct >= BOSS_PCT_MIN:
 			boss_pct[id] = pct
@@ -433,11 +428,15 @@ func _check_hurting(catalog: Catalog, problems: PackedStringArray) -> void:
 			problems.append("run: tier %d needs a band %d pack that hurts towers" % [NORMAL_TIERS + 1, HURT_BAND])
 
 
-## With the `advanced` block: every wave of an Advanced run stays at 1000 or below, and every
+## With the `advanced` block: every `boss_pct` key names a boss that leads a band 6 pack (`_bosses`,
+## so a boss of any tier), every wave of an Advanced run stays at 1000 or below, and every
 ## tower a run can hold has 6 tiers and health (15.7). Without it, nothing to check.
 func _check_advanced(catalog: Catalog, problems: PackedStringArray) -> void:
 	if advanced.is_empty():
 		return
+	for id: StringName in boss_pct.keys():
+		if not _bosses.has(id):
+			problems.append("run.json: advanced.boss_pct.%s: names no boss of a band 6 pack" % id)
 	var pct: int = advanced["strength_pct"]
 	var last: int = strength_start + strength_step * (BANDS * 3 - 2)
 	if scaled_strength(last, pct) > STRENGTH_CEILING:

@@ -89,10 +89,10 @@ func test_no_key_an_empty_map_and_good_maps_pass() -> void:
 	assert_eq(_data({"rumblefoot": 250.0}).boss_pct, {BOSS: 250}, "a whole JSON number is fine")
 	var every: Dictionary = {}
 	var data: RunData = _data(null)
-	for item: Dictionary in data.tiers:
-		for id: StringName in item["bosses"]:
-			every[String(id)] = 150
-	assert_eq(RunData.check(_with(every), catalog), PackedStringArray(), "one entry for each boss of every tier")
+	for id: StringName in data.boss_ids(RunData.MAX_TIERS):
+		every[String(id)] = 150
+	assert_true(every.size() > data.tiers.size(), "the bosses of tier 0 are in it too")
+	assert_eq(RunData.check(_with(every), catalog), PackedStringArray(), "one entry for each boss that leads a band 6 pack")
 	assert_eq(_data(every).boss_pct.size(), every.size())
 
 
@@ -105,21 +105,11 @@ func test_the_advanced_dictionary_keeps_its_shape() -> void:
 
 func test_bad_maps_are_refused() -> void:
 	var data: RunData = _data(null)
-	var tier_boss_ids: Array[StringName] = []
-	for item: Dictionary in data.tiers:
-		tier_boss_ids.append_array(item["bosses"])
-	var tier_zero_boss: String = ""
-	for id: StringName in catalog.enemy_ids():
-		if catalog.enemy(id).boss and not tier_boss_ids.has(id):
-			tier_zero_boss = String(id)
-			break
-	assert_ne(tier_zero_boss, "", "the real data has a boss that no tier lists")
 	var creature_of_a_tier: String = String((data.tiers[6]["creatures"] as Array)[0])
 	var cases: Array = [
 		["an unknown id", {"no_such_boss": 150}],
 		["a creature, not a boss", {"scamp": 150}],
 		["a creature of a tier, not a boss", {creature_of_a_tier: 150}],
-		["a boss of no tier", {tier_zero_boss: 150}],
 		["a bad id", {"Rumblefoot": 150}],
 		["an empty key", {"": 150}],
 		["99", {"rumblefoot": 99}],
@@ -149,6 +139,49 @@ func test_bad_maps_are_refused() -> void:
 		assert_null(RunData.from_data(_with(map), catalog), "%s: from_data must refuse" % item[0])
 
 
+func test_a_boss_of_tier_0_is_taken_when_a_band_6_pack_names_it() -> void:
+	var data: RunData = _data(null)
+	var tier_zero: Array[StringName] = []
+	for id: StringName in data.boss_ids(0):
+		tier_zero.append(id)
+	assert_true(tier_zero.size() >= 4, "regions 1 to 4 have bosses at tier 0")
+	for id: StringName in tier_zero:
+		assert_true(catalog.enemy(id).boss)
+		assert_eq(RunData.check(_with({String(id): 130}), catalog), PackedStringArray(), String(id))
+		assert_eq(_data({String(id): 130}).boss_pct, {id: 130}, String(id))
+
+
+## A copy of the files where no band 6 pack names this boss: those packs are removed.
+func _without_band_6_pack_of(boss: StringName) -> Dictionary:
+	var out: Dictionary = _with({String(boss): 150})
+	var kept: Array = []
+	for pack: Dictionary in out["segments/packs.json"]["packs"]:
+		if not (pack["band"] == 6 and pack["boss"] == String(boss)):
+			kept.append(pack)
+	assert_true(kept.size() < (out["segments/packs.json"]["packs"] as Array).size(), "a band 6 pack was removed")
+	out["segments/packs.json"]["packs"] = kept
+	return out
+
+
+func test_a_boss_with_no_band_6_pack_is_refused() -> void:
+	var other: Dictionary = _without_band_6_pack_of(&"kettlehump")
+	other["runs/run.json"]["advanced"]["boss_pct"] = {"kettlehump": 150}
+	var found: String = "
+".join(RunData.check(other, catalog))
+	assert_true(found.contains("advanced.boss_pct.kettlehump: names no boss of a band 6 pack"), found)
+	assert_null(RunData.from_data(other, catalog))
+	# The same copy without the key does not name it.
+	other["runs/run.json"]["advanced"]["boss_pct"] = {}
+	assert_false("
+".join(RunData.check(other, catalog)).contains("advanced.boss_pct"))
+
+
+func test_a_creature_that_is_no_boss_is_refused_whatever_the_packs() -> void:
+	for id: String in ["scamp", "pip", "gleamer"]:
+		var found: String = _problems({id: 150})
+		assert_true(found.contains("advanced.boss_pct.%s: names no boss of a band 6 pack" % id), found)
+
+
 func test_a_null_map_is_refused() -> void:
 	var out: Dictionary = files.duplicate(true)
 	out["runs/run.json"]["advanced"]["boss_pct"] = null
@@ -158,7 +191,7 @@ func test_a_null_map_is_refused() -> void:
 
 
 func test_the_message_names_the_problem() -> void:
-	assert_true(_problems({"no_such_boss": 150}).contains("advanced.boss_pct.no_such_boss: names no boss of a run tier"))
+	assert_true(_problems({"no_such_boss": 150}).contains("advanced.boss_pct.no_such_boss: names no boss of a band 6 pack"))
 	assert_true(_problems({"rumblefoot": 99}).contains("advanced.boss_pct.rumblefoot: must be 100 to 1000"))
 	assert_true(_problems({"rumblefoot": 150.5}).contains("advanced.boss_pct.rumblefoot: must be a whole number"))
 	assert_true(_problems([1]).contains("advanced.boss_pct: must be an object"))

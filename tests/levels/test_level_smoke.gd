@@ -273,15 +273,15 @@ const STAR3_KINDS: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"lo
 const STAR3_BIT: int = 4
 const CALL_LEFT: int = 3
 ## A build that loses no lives, per level: its gates, then [x, y, tower, tier 3 path, top tier] in build order, bought
-## as the recipe buys. Found by a search over the level's spots (11-6, 2026-12-03), or the plain recipe's own build where it
-## already keeps every life (13-6).
+## as the recipe buys. Found by a search over the level's spots (11-6, 2026-12-03; again on 2026-12-04, after region 9's
+## tuning slowed the Sling Post past tier 3), or the plain recipe's own build where it already keeps every life (13-6).
 const FLAWLESS: Dictionary = {
 	"r11_l6": {"gates": [[3, 10], [3, 13]], "build": [
-		[5, 1, "pumpkin_catapult", 1, 5], [0, 8, "pumpkin_catapult", 1, 2], [2, 13, "pumpkin_catapult", 0, 6],
-		[3, 1, "sling_post", 1, 5], [5, 9, "sling_post", 1, 2], [0, 5, "firefly_jar", 0, 4], [5, 11, "longbow_loft", 1, 3],
-		[1, 13, "longbow_loft", 1, 4], [6, 13, "longbow_loft", 1, 4], [3, 6, "lighthouse", 0, 6], [6, 15, "scarecrow", 1, 2],
-		[0, 15, "bakery", 0, 3], [3, 4, "sling_post", 1, 6], [6, 4, "sling_post", 1, 6], [6, 6, "sling_post", 1, 5],
-		[6, 8, "sling_post", 1, 5]]},
+		[6, 6, "sling_post", 1, 5], [0, 8, "pumpkin_catapult", 1, 2], [2, 13, "pumpkin_catapult", 0, 6],
+		[3, 4, "sling_post", 1, 6], [5, 1, "pumpkin_catapult", 1, 5], [0, 5, "firefly_jar", 0, 4], [3, 1, "sling_post", 1, 5],
+		[1, 13, "longbow_loft", 1, 4], [3, 6, "lighthouse", 0, 6], [6, 15, "scarecrow", 1, 2], [6, 13, "longbow_loft", 1, 3],
+		[0, 15, "bakery", 0, 3], [5, 9, "sling_post", 1, 2], [6, 4, "sling_post", 1, 6], [5, 11, "longbow_loft", 1, 4],
+		[6, 8, "sling_post", 0, 5]]},
 	# 13-6 (2026-12-03): the plain recipe's own build at its best gates keeps every life, written out.
 	"r13_l6": {"gates": [[6, 10], [3, 16]], "build": [
 		[2, 7, "sling_post", 0, 6], [4, 7, "lullaby_bell", 0, 2], [2, 3, "pumpkin_catapult", 0, 6], [4, 3, "longbow_loft", 0, 6],
