@@ -70,6 +70,14 @@ Bart's decisions, 2026-12-03, folded in the same day. No tower or creature numbe
 - A custom map whose top tier is above 3 allows at most 12 tower types, as a level of regions 9 to 16 offers at most 12 (12.2). Section 20 now holds the rule, its play check sentence and Setup's two refusals, worded as the game shows them. A new map starts at tier 3 when more than 12 towers are unlocked (the DM's call). CUSTOM_MAPS 1.4, 2.1, 2.7, 4.1 to 4.3, 5.2, 8 and 9 follow, with the other strings the map editor added (contract 15.9, 15.26).
 - The score rule of 10.7 stays as written, so a clean Relaxed win may outscore a Normal win that kept few lives (PROGRESSION 2.2).
 
+Region 9 balance pass, 2026-12-03 (task E9.3): the DM's calls on docs/balance/region9-2026-12-03.md, under Bart's approval of 2026-10-28. docs/design/TUNING_R9.md has the numbers, the reasons and the evidence. Regions 1 to 8, normal runs and the daily play exactly as before.
+
+- Rumblefoot's stomp deals 30, not 20 (6.7, EXPANSION2 7.3).
+- The Advanced run multiplies strength by 1.75, not 1.5, and then each boss wave by its boss's percent in run.json's `advanced.boss_pct` (14.10, PROGRESSION 3.3). Rumblefoot's two packs, which only Advanced runs draw, go from 60 and 50 to 300 and 250. An Advanced run starts with 650 gold, not 450 (980 on Relaxed, not 680).
+- Tiers 4 to 6 of the Sling Post and the Firefly Jar grow slower than other attackers' (5.16). The Firefly Jar costs 140 and then 150, not 120 and 130, and the Far Flicker deals 14, not 18 (5.17, EXPANSION2 6.1 and 6.18).
+- The Master Tinker mends 15, 19 and 23 a second at tiers 4 to 6, not 12, 15 and 18 (EXPANSION2 6.18).
+- The late waves of 9-2, 9-5 and 9-6 are stronger, 9-4's last wave is stronger and brings more Shellbacks and Gatecrashers, and 9-5's hint no longer sends players to a Tinker's Shed first (EXPANSION2 8.4).
+
 Names follow docs/art/NAMES.md, which Bart approved at hard stop B and which holds the names of regions 5 to 8 that he approved on 2026-10-27. The tables in 5.1, 5.3 to 5.8, 5.12 to 5.15, 6.1, 6.3 and 12.1 give each tower, tier 3 path, creature, boss and region its id from that list, so the data files have one source. In each tower's tier table, the first tier 3 row is spec 0 and the second is spec 1. The names and ids of regions 9 to 16 are those of EXPANSION2 13, which Bart approved on 2026-12-03, and their tables in EXPANSION2 6 and 7 give each its id the same way.
 
 This file holds every game rule and number for version 1, itself or in a table it points to. The sim engineer, level designer, roguelite engineer, balance analyst and UI engineer build from it. If something here is unclear or seems to conflict with docs/ARCHITECTURE.md, ask the DM. Do not guess.
@@ -463,7 +471,7 @@ A flyer that a Moth Lantern has lured low can be hit by every tower, as if it we
 - An attack hits on the tick it fires. Attacks never miss. Projectiles are only drawn. The render may hold a hit's flash or puff until the drawn projectile arrives, but the sim never waits.
 - Every attacking tower has a reload timer. Each tick the timer goes down by the tick length times the tower's rate multiplier (1, or more with a Bakery boost). When the timer is 0 or less and a target is in range, the tower fires and adds its reload time to the timer, keeping any leftover. When the timer is 0 or less and no target is in range, the timer is set to 0 and waits there, so a tower never saves up shots. This keeps every rate exact at any tick length.
 - A tower that was waiting at 0, a new tower too (4.6), still runs its timer down on the tick it fires and keeps that leftover, so its next reload is one tick shorter than a full one. Example: with a reload of 1.0 s, which is 20 ticks of 0.05 s, it fires again 19 ticks later, then every 20.
-- A tower fires at most once a tick. If a shot still leaves the timer below 0, the timer is set to 0. That can only happen when a boost takes more off the timer in one tick than the whole reload time, and no number in this file allows it: the shortest reload is 0.15 s (a Quickshot at tiers 4 to 6, 5.16), and the biggest boost takes 0.085 s off in one tick (a tier 6 Grand Oven). So a tower never banks shots, and between ticks its timer is always from 0 up to its reload time.
+- A tower fires at most once a tick. If a shot still leaves the timer below 0, the timer is set to 0. That can only happen when a boost takes more off the timer in one tick than the whole reload time, and no number in this file allows it: the shortest reload is 0.15 s (a Quickshot at tiers 5 and 6, 5.16), and the biggest boost takes 0.085 s off in one tick (a tier 6 Grand Oven). So a tower never banks shots, and between ticks its timer is always from 0 up to its reload time.
 - Upgrading keeps the reload timer running, but never above the new reload time. If more is left on the timer than the new reload time, the timer drops to the new reload time. Otherwise it is unchanged. So an upgraded tower never waits longer for its next shot than its new numbers say, and an upgrade never gives a free shot.
 - Example: a tier 2 Pumpkin Catapult has 1.8 s left on its timer. Upgraded to a Jam Pot (reload 1.5 s), its timer drops to 1.5 s. Upgraded to a Prize Pumpkin (reload 2.5 s) instead, it keeps 1.8 s.
 - A run card that changes reload times (Steady Aim, Heavy Pumpkins, Long Fuse) follows the same rule for every tower it changes, at the moment it is taken.
@@ -796,6 +804,7 @@ From region 9 on, every tower climbs three more tiers on the path it picked at t
 - Growth: an attacking path's main number, the one its card line names, grows to about 1.45, 1.9 and 2.5 times its tier 3 value at tiers 4, 5 and 6. A support path's effect grows to about 1.25, 1.5 and 1.75 times. So damage for each 100 gold falls to about 0.9, 0.8 and 0.75 of tier 3's: building wide is the better buy while spots are free, and going tall wins when they run out.
 - Reach grows at most 0.5 tiles from tier 3 to tier 6, in one step, usually at tier 5. Every path keeps its weakness at every tier. A tier 6 capstone is allowed only when it sharpens the job with a stat that already exists. None of the ten towers of 5.1 has one.
 - Two exceptions, accepted by the DM on 2026-12-03: the Wishing Well's extra gold grows slower than a support's, because gold compounds, and the Tall Vane's reach grows 1.5 tiles, because reach is its whole job (EXPANSION2 6.18).
+- Three more from the region 9 balance pass (E9.3, docs/design/TUNING_R9.md). The Sling Post and the Firefly Jar hit walkers and flyers, and seven to nine of either one, with no other attacking tower, earned three stars on five of region 9's six levels (12.6, No super tower). So their tiers 4 to 6 grow slower: about 1.15, 1.5 and 2.0 times tier 3's power, at the usual prices. The Master Tinker mends one tower at a time, so its mends grow like an attacker's main number (1.5, 1.9 and 2.3 times), not a support's (PROGRESSION 1.4).
 - Limits on the data: reloads are multiples of 0.05 s and never below 0.15 s, and only the Quickshot goes below 0.2 s. A Bakery boost is at most 70%. Targets per shot are at most 3, slows at most 75% and frights at most 70%. Cards may still add to these, inside the ceilings of 8.7 and 14.6.
 - Health does not grow with tier: 100 at every tier, except the Gingerbread House (8.9).
 - Third stars and Twists: a third star caps tiers at 1 up to one below the level's top tier, and reads "Upgrade no towers." at 1 or "No tower above tier 4." from 2 to 5 (10.3). A Twist that caps tiers reads "No tower can go above tier 4." (13).
@@ -808,7 +817,7 @@ Regions 9 to 16 bring two towers each. EXPANSION2 6.1 to 6.16 give each one's ti
 
 | Tower | Id | Region | Price | Its one job | Hits |
 |---|---|---|---|---|---|
-| Firefly Jar | `firefly_jar` | 9 | 120 | Its hit jumps from creature to creature | Walkers and flyers |
+| Firefly Jar | `firefly_jar` | 9 | 140 | Its hit jumps from creature to creature | Walkers and flyers |
 | Tinker's Shed | `tinkers_shed` | 9 | 100 | Mends damaged towers during waves | Nothing |
 | Lighthouse | `lighthouse` | 10 | 150 | Hits harder each time it hits the same creature | Walkers and flyers |
 | Gingerbread House | `gingerbread_house` | 10 | 90 | Draws attacks that pick one tower | Nothing |
@@ -1083,7 +1092,7 @@ Regions 9 to 16 bring 14 creatures and 8 bosses. EXPANSION2 7.1 and 7.3 give the
 
 | Boss | Id | Region | Moves | What it does |
 |---|---|---|---|---|
-| Rumblefoot | `rumblefoot` | 9 | Walks | Stomps towers within 1.5 every 5.0 s for 20. At half health, 4 Gnawlers come out. |
+| Rumblefoot | `rumblefoot` | 9 | Walks | Stomps towers within 1.5 every 5.0 s for 30. At half health, 4 Gnawlers come out. |
 | Cragback | `cragback` | 10 | Walks | Throws 25 at the nearest tower within 3.0 every 4.0 s. Cloaked beyond 2.5. |
 | Kettlehump | `kettlehump` | 11 | Walks | Lends 4 armor within 2.0. No hit takes more than 2% of its max health. |
 | Boomtum | `boomtum` | 12 | Walks | Drums creatures within 3.0. When popped, towers within 2.0 take 40. |
@@ -1549,7 +1558,7 @@ Relaxed gives more lives and more starting gold. Nothing else changes in play: s
 | Lives, campaign and runs | 20 | 40 |
 | Starting gold, campaign | The level's value (12.3) | 1.5 times Normal, rounded up to a multiple of 10 (listed in 12.3) |
 | Starting gold, runs | 300 | 450 |
-| Starting gold, Advanced runs | 450 | 680 |
+| Starting gold, Advanced runs | 650 | 980 |
 
 - The player picks Normal or Relaxed before each level or run. Normal is the default.
 - Relaxed wins earn star 1 only (10.4). Star 1 is all that progress needs (16).
@@ -2257,15 +2266,15 @@ What is different. Everything else in 14 holds.
 |---|---|---|
 | Content | The player's tier, at most 4: regions 1 to 8 | The player's tier: everything of tier 4, plus each region of 9 to 16 whose boss level is cleared (tiers 5 to 12) |
 | Top tier | 3 | 6, for every tower (5.16) |
-| Strength | 14.1 and 14.3 | 1.5 times every wave's strength, boss waves included, rounded half up |
-| Starting gold | 300, Relaxed 450 | 450, Relaxed 680 |
+| Strength | 14.1 and 14.3 | 1.75 times every wave's strength, boss waves included, rounded half up. A boss wave is then multiplied by its boss's percent in run.json's `advanced.boss_pct`, when that lists the boss, rounded half up, and never above 1000 (PROGRESSION 3.3) |
+| Starting gold | 300, Relaxed 450 | 650, Relaxed 980 |
 | Lives, gates, waves, drafts | 14 | Same |
 | Cards | 14.4 to 14.6 | The same pool, plus the tower cards and base perks of the new towers in its content (14.5) |
 | Packs and segments | Tiers 0 to 4 | Also those of tiers 5 to 12, up to the run's tier (14.2, 14.3) |
 | Tower damage | Never | Always: every Advanced run's content holds the Gnawler (8.9) |
 
-- So wave 1 comes at strength 150 and wave 17 at 390. Health, bounties, clear bonuses and risk card rewards all follow strength.
-- Starting gold is 1.5 times a normal run's, so wave 1 asks the same. Relaxed is 1.5 times that, rounded up to a multiple of 10, as in 11.
+- So wave 1 comes at strength 175 and wave 17 at 455. Health, bounties, clear bonuses and risk card rewards all follow strength.
+- Starting gold is 650, a little over twice a normal run's. Wave 1 is stronger than in a normal run, and a starting Sling Post's first steps past tier 3 are small (5.16), so the run gives the gold to build wider early. Relaxed is 1.5 times that, rounded up to a multiple of 10, as in 11. It was 450 until the region 9 balance pass (docs/design/TUNING_R9.md).
 - Its tier is the player's when it starts and is kept to its end, as a normal run's is.
 - A pack with tower damage. Every Advanced run of tier 5 or more draws its band 3 pack from the band 3 packs whose creatures or boss hurt towers, so its waves always bring one, and the Tinker's Shed and Gingerbread House cards are never dead (EXPANSION2 11.1). Tier 5's band 3 packs include at least one with the Gnawler. Contract 15.24 puts this pack in band 2; a band 2 pack has no room to show a new creature (14.3), so a change to band 3 is requested.
 - On the run card: with the offer open and no saved run, "Start the run" and "Start an Advanced run", under "Advanced run: towers up to tier 6, the new towers and creatures, and bigger waves. Open for 42 more minutes." The minutes are counted when the card opens, rounded up, from 1 to 60, and "1 more minute" is singular. With the offer open and a saved run: "Resume", then "Start over" and "Start over as Advanced". With the offer closed, one quiet line: "Clear 3 waves in a run, then start the next within an hour to play an Advanced run."

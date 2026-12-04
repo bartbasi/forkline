@@ -54,12 +54,11 @@ func test_the_real_tier_5_in_run_json() -> void:
 
 func test_the_real_advanced_block_is_the_contracts() -> void:
 	assert_eq(data.advanced, {
-		"level": &"r9_l6", "window_s": 3600, "slack_s": 600, "min_waves": 3, "strength_pct": 150, "start_gold": 450,
+		"level": &"r9_l6", "window_s": 3600, "slack_s": 600, "min_waves": 3, "strength_pct": data.advanced["strength_pct"], "start_gold": data.advanced["start_gold"],
 	})
 	var raw: Dictionary = (files["runs/run.json"] as Dictionary)["advanced"]
 	assert_eq(raw["level"], "r9_l6")
-	assert_eq(RunData.scaled_strength(100, 150), 150, "wave 1 is 150")
-	assert_eq(RunData.scaled_strength(data.strength_start + data.strength_step * 16, 150), 390, "wave 17 is 390")
+	assert_true(RunData.scaled_strength(data.strength_start + data.strength_step * 16, int(data.advanced["strength_pct"])) <= RunData.STRENGTH_CEILING, "wave 17 stays at or below the ceiling")
 
 
 func test_the_creatures_that_hurt_towers_sit_above_tier_4() -> void:
@@ -212,7 +211,7 @@ func test_tier_5_packs() -> void:
 		assert_eq(String((groups[0] as Dictionary)["enemy"]), "rumblefoot", "the boss leads its wave")
 		var strength: int = int(((pack["waves"] as Array)[2] as Dictionary)["strength"])
 		assert_true(strength >= 50 and strength <= 1000)
-		assert_true(RunData.scaled_strength(strength, 150) <= RunData.STRENGTH_CEILING)
+		assert_true(RunData.scaled_strength(strength, int(data.advanced["strength_pct"])) <= RunData.STRENGTH_CEILING)
 	assert_eq(data.packs_of(6, &"rumblefoot", 4).size(), 0, "tier 4 has no Rumblefoot pack")
 	assert_true(data.boss_ids(5).has(&"rumblefoot"))
 	assert_false(data.boss_ids(4).has(&"rumblefoot"))
@@ -234,9 +233,9 @@ func test_an_advanced_level_of_tier_5_has_tower_damage_gold_and_scaled_waves() -
 			return
 		assert_eq(level.top_tier, 6)
 		assert_true(level.tower_damage, "seed %d has tower damage" % run_seed)
-		assert_eq(level.start_gold, 450)
-		assert_eq(level.waves[0].strength, 150)
-		assert_eq(level.waves[16].strength, 390)
+		assert_eq(level.start_gold, int(data.advanced["start_gold"]))
+		assert_eq(level.waves[0].strength, RunData.scaled_strength(data.strength_start, int(data.advanced["strength_pct"])))
+		assert_eq(level.waves[16].strength, RunData.scaled_strength(data.strength_start + data.strength_step * 16, int(data.advanced["strength_pct"])))
 		assert_true(level.waves[17].strength >= 75 and level.waves[17].strength <= 1000)
 		assert_eq(level.waves.size(), 18)
 
@@ -272,9 +271,9 @@ func test_an_advanced_run_of_tier_5_starts_and_its_pool_has_the_cards() -> void:
 	assert_eq(s.tier, 5)
 	assert_true(s.pool.has(&"tower_firefly_jar") and s.pool.has(&"long_arms"))
 	assert_eq(s.battle.level.top_tier, 6)
-	assert_eq(s.battle.gold, 450)
+	assert_eq(s.battle.gold, int(data.advanced["start_gold"]))
 	var relaxed: RunSession = _tier_5_session(7, true)
-	assert_eq(relaxed.battle.gold, 680, "Relaxed is 1.5 times that, rounded up to 10")
+	assert_eq(relaxed.battle.gold, 980, "Relaxed is 1.5 times that, rounded up to 10")
 	assert_eq(relaxed.battle.lives, 40)
 
 

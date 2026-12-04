@@ -76,6 +76,7 @@ Folded into RULES.md, 2026-12-03 (task G11). The DM accepted this file for the b
 - Support paths (Bells, Scarecrows, Bakeries, and the lure of a Moth Lantern): the effect grows to about 1.25, 1.5 and 1.75 times. A support multiplies the towers around it, and those grow too, so its own growth stays smaller.
 - The main number is the one the path's card line names: rate for the Quickshot, damage for the Stone Sling, the slow for a Bell, and so on. The tables in 1.10 give it for every path.
 - Two paths of EXPANSION2.md grow differently, accepted by the DM on 2026-12-03: the Wishing Well's extra gold grows slower than a support's, because gold compounds, and the Tall Vane's reach grows 1.5 tiles, because reach is its whole job (EXPANSION2 6.18).
+- Five more, from the region 9 balance pass (E9.3, docs/design/TUNING_R9.md). The four paths of the Sling Post and the Firefly Jar grow to about 1.15, 1.5 and 2.0 times their tier 3 power, at the usual prices. Both towers hit walkers and flyers, and at the usual growth seven to nine of either one, with no other attacking tower, earned three stars on five of region 9's six levels (RULES 12.6, No super tower). The Master Tinker mends one tower at a time, so its mends grow like an attacker's main number (1.5, 1.9 and 2.3 times); the Patch Crew stays a support (EXPANSION2 6.18).
 - So damage for each 100 gold falls to about 0.9, 0.8 and 0.75 of tier 3's. Prices and main numbers move by the same factors on every path, so the tier 3 standings of RULES 5.10 carry over: each path stays the right answer where it was, and none becomes best everywhere (1.11).
 - Why the value falls: a tier 6 tower puts a lot of power on one spot. While spots are free, building wide is the better buy. When spots run out, or one spot sees most of the road, going tall wins. Both are real choices, and that is the point.
 - Tier 6 is strong, but it does not make regions 9 to 16 easy. Their waves are built and tuned with tiers 4 to 6 in play, and the bots check them that way (6.1).
@@ -134,15 +135,16 @@ Main number: the path's job, against its tier 3 value. Damage per second is per 
 | Tier | Path | Price | Total spent | Damage | Reload (s) | Rate per s | Range | Other | Main number |
 |---|---|---|---|---|---|---|---|---|---|
 | 3 | Quickshot | 200 | 410 | 8 | 0.2 | 5.0 | 3.0 | | 40 damage per s (1.0) |
-| 4 | Quickshot | 250 | 660 | 9 | 0.15 | 6.7 | 3.0 | | 60 (1.5) |
-| 5 | Quickshot | 300 | 960 | 11 | 0.15 | 6.7 | 3.5 | | 73 (1.83) |
-| 6 | Quickshot | 400 | 1360 | 15 | 0.15 | 6.7 | 3.5 | | 100 (2.5) |
+| 4 | Quickshot | 250 | 660 | 9 | 0.2 | 5.0 | 3.0 | | 45 (1.13) |
+| 5 | Quickshot | 300 | 960 | 9 | 0.15 | 6.7 | 3.5 | | 60 (1.5) |
+| 6 | Quickshot | 400 | 1360 | 12 | 0.15 | 6.7 | 3.5 | | 80 (2.0) |
 | 3 | Stone Sling | 200 | 410 | 20 | 0.5 | 2.0 | 3.0 | | 40 (1.0), 32 through armor 4 |
-| 4 | Stone Sling | 250 | 660 | 28 | 0.5 | 2.0 | 3.0 | | 56 (1.4), 48 through armor 4 (1.5) |
-| 5 | Stone Sling | 300 | 960 | 36 | 0.5 | 2.0 | 3.5 | | 72 (1.8), 64 through armor 4 (2.0) |
-| 6 | Stone Sling | 400 | 1360 | 50 | 0.5 | 2.0 | 3.5 | | 100 (2.5), 92 through armor 4 (2.9) |
+| 4 | Stone Sling | 250 | 660 | 22 | 0.5 | 2.0 | 3.0 | | 44 (1.1), 36 through armor 4 (1.13) |
+| 5 | Stone Sling | 300 | 960 | 29 | 0.5 | 2.0 | 3.5 | | 58 (1.45), 50 through armor 4 (1.56) |
+| 6 | Stone Sling | 400 | 1360 | 40 | 0.5 | 2.0 | 3.5 | | 80 (2.0), 72 through armor 4 (2.25) |
 
-- The Quickshot stays the quick, light shooter. Its reload drops to 0.15 s at tier 4, and armor still blunts it: 15 damage loses 4 to a Shellback.
+- Both paths grow slower than other attackers: about 1.15, 1.5 and 2.0 times tier 3's power, not 1.45, 1.9 and 2.5 (1.4). Set in the region 9 balance pass (E9.3, docs/design/TUNING_R9.md). The Sling Post hits walkers and flyers, and at the first numbers (Quickshot 9, 11, 15 with a reload of 0.15 s from tier 4; Stone Sling 28, 36, 50) seven to nine Sling Posts, with no other attacking tower, earned three stars on four of region 9's six levels.
+- The Quickshot stays the quick, light shooter. Its reload drops to 0.15 s at tier 5, and armor still blunts it: 12 damage loses 4 to a Shellback, a third.
 - The Stone Sling gets no armor piercing. A Stone Sling that ignored armor and hit flyers would be the best answer to nearly everything. Its damage grows faster than armor, which is its job.
 
 **Pumpkin Catapult** (walkers only)
@@ -310,6 +312,15 @@ What it shows:
 - The Giant Bow and the Triple Bow fall furthest on small creatures (0.31 to 0.6), because their big arrows waste more on each kill. Their jobs are bosses and strong walkers, where they keep 0.77.
 - The Stone Sling and the Jam Pot win no column, as at tier 3: the Stone Sling is the all-rounder that hits armor and flyers, the Jam Pot a slow that also hurts.
 
+The tables above use the Sling Post's first tier 4 to 6 numbers. The region 9 balance pass slowed them (1.4, 1.10). At the new numbers the two tier 6 rows read as below; the Bubbler cells are scaled from the table above, the rest computed the same way.
+
+| Path | Scamp | Pip | Skitter | Flitter | Shellback | Bubbler | Mender | Gatecrasher | Dusk Moth | Boss, armor 0 | Boss, armor 4 | Boss, armor 10 | Flying boss, armor 3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Quickshot | 5.8 | 5.6 | 5.7 | 5.7 | 3.9 | about 5.5* | 5.3 | 4.9 | 3.4 | 5.9 | 3.9 | 1.0 | 4.4 |
+| Stone Sling | 5.6 | 4.8 | 5.2 | 5.2 | 5.1 | about 4.8 | 5.3 | 5.5 | 5.0 | 5.9 | 5.3 | 4.4 | 5.4 |
+
+- Every column keeps its winner, and the Quickshot still wins the Bubbler column. Neither row has a cell above 1.0 times its tier 3 value any more: against a boss with armor 10 the Quickshot gives 0.8 times, the Stone Sling 0.9.
+
 ## 2. The level score
 
 ### 2.1 Where there is a score
@@ -436,14 +447,30 @@ Everything in RULES 14 holds, except:
 | Opens | 12 stars | 9-6 cleared, and a counted run ended within the hour |
 | Content | The player's tier, 0 to 4: regions 1 to 8 | Everything of tier 4, plus each region of 9 to 16 whose boss level is cleared (tiers 5 to 12) |
 | Top tier | 3 | 6, for every tower |
-| Strength | RULES 14.1 and 14.3 | 1.5 times every wave's strength, boss waves included, rounded half up. **Provisional** |
-| Starting gold | 300, Relaxed 450 | 450, Relaxed 680. **Provisional** |
+| Strength | RULES 14.1 and 14.3 | 1.75 times every wave's strength, boss waves included, rounded half up. A boss wave is then multiplied by its boss's percent (below), rounded half up, and never above 1000. **Provisional** |
+| Starting gold | 300, Relaxed 450 | 650, Relaxed 980. **Provisional** |
 | Lives, gates, waves, drafts | RULES 14 | Same |
 | Cards | As today | The same pool, plus the tower cards and base perks of the new towers in its content |
 | Tower damage | Never | Whenever its content has a creature that damages towers (3.4). So always: tier 5 brings the Gnawler |
 
-- One factor, 1.5, makes every wave bigger: health, bounties, clear bonuses and risk card rewards all follow strength. The extra gold pays for tiers 4 to 6. The new creatures and tower damage are what make it harder, and the bars of 6.3 set how much. Wave 1 is 150 and wave 17 is 390.
-- Starting gold is 1.5 times too, so wave 1 asks the same as in a normal run. Relaxed is 1.5 times that, rounded up to 10, as in RULES 11.
+- One factor, 1.75, makes every wave bigger: health, bounties, clear bonuses and risk card rewards all follow strength. The extra gold pays for tiers 4 to 6. The new creatures and tower damage are what make it harder, and the bars of 6.3 set how much. Wave 1 is 175 and wave 17 is 455. It was 1.5 until the region 9 balance pass found the Advanced run far too easy (docs/design/TUNING_R9.md).
+- Bosses get a second factor, because one factor left them far too soft: the band 6 packs were tuned for normal runs, and the Advanced run's tiers 4 to 6 pop a boss much faster. run.json's `advanced.boss_pct` gives each boss its percent, applied after the 1.75. Normal runs never read it. Rumblefoot's two packs are drawn only by Advanced runs, so their own strengths carry its factor instead (300 and 250).
+
+| Boss | `advanced.boss_pct` |
+|---|---|
+| Grumblesack | 140, planned (below) |
+| Ironshell | 130, planned |
+| Moon Moth | 140, planned |
+| Old Tusk | 130, planned |
+| Burrowbelly | 150 |
+| Old Hayrick | 155 |
+| Snowsnore | 160 |
+| Glimmertoad | 145 |
+| Rumblefoot | none: its packs carry it |
+
+- The four planned percents are not in run.json yet. Its data check takes only a boss that some run tier of run.json lists, and the bosses of regions 1 to 4 belong to tier 0, which lists none. Until the check takes them, those four come at 1.75 alone (a contract change request in TUNING_R9.md).
+
+- Starting gold is 650, a little over twice a normal run's: wave 1 is stronger than in a normal run, and a starting Sling Post's first steps past tier 3 are small (1.4), so the run gives the gold to build wider early. It was 450 until the region 9 balance pass, where the bots lost 93 of 800 runs in waves 1 to 6 at 450 and 13 at 650. Relaxed is 1.5 times that, rounded up to 10, as in RULES 11.
 - An Advanced run's tier is the player's when it starts and is kept to its end, like a normal run's. Regions 9 to 16 join one at a time, when their boss level is cleared, as in RULES 14.9.
 - The daily does not change: content tiers 0 to 4, tier 3 the top, no Advanced.
 - Normal runs do not change either. They never show tiers 4 to 6 or anything of regions 9 to 16.
@@ -504,7 +531,7 @@ Regions 9 to 16 bring creatures that damage towers (EXPANSION2.md). For tiers 4 
 
 ### 4.3 Armor
 
-Bigger hits lose a smaller share to armor. A Shellback's armor 4 takes half of a tier 3 Quickshot's 8 damage, but only about a quarter of a tier 6 Quickshot's 15 (1.11). A new creature meant to shrug off light hits in regions 9 to 16 needs more armor than the old ones, and the armor towers (the Stone Sling, the Longbow paths, the Skyrocket, the Holly Crown) should stay its answer.
+Bigger hits lose a smaller share to armor. A Shellback's armor 4 takes half of a tier 3 Quickshot's 8 damage, but only a third of a tier 6 Quickshot's 12 (1.10). A new creature meant to shrug off light hits in regions 9 to 16 needs more armor than the old ones, and the armor towers (the Stone Sling, the Longbow paths, the Skyrocket, the Holly Crown) should stay its answer.
 
 ### 4.4 Checklist
 
@@ -657,7 +684,7 @@ Each has the answer this file uses. Bart decides.
 4. The Advanced run first appears once 9-6 is cleared, when the player has used all six tiers? **Recommend yes.** It then needs no teaching of its own.
 5. Does a daily run open the Advanced offer? **Recommend no**, to follow Bart's words "a second game of roguelite". The other answer is harmless too.
 6. A run must clear 3 waves to open the offer? **Recommend yes.** It keeps the offer tied to real play and costs about 2 minutes.
-7. The Advanced run makes every strength and the starting gold 1.5 times, with win bars of 45% to 65%? **Recommend yes, as starting numbers** for the first Advanced balance pass.
+7. The Advanced run makes every strength and the starting gold 1.5 times, with win bars of 45% to 65%? **Recommend yes, as starting numbers** for the first Advanced balance pass. The first pass (E9.3) raised strength to 1.75 times and gave each boss a percent of its own, and starting gold to 650, a little over twice a normal run's (3.3).
 8. Advanced runs have tower damage when their content has the creatures that cause it? **Recommend yes** (3.4).
 9. Advanced runs count toward card unlocks? **Recommend yes.**
 10. Relaxed lives count half on the roguelite board? **Recommend yes**, to match the level score.

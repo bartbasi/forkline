@@ -48,6 +48,8 @@ func _set_tiers(levels: Array) -> void:
 	for level: Variant in levels:
 		list.append({"level": level, "towers": [], "creatures": [], "bosses": [], "grid": ""})
 	data["tiers"] = list
+	var advanced: Dictionary = data["advanced"]
+	advanced.erase("boss_pct") # It may name only bosses of a run tier, and this copy lists none.
 	_put("runs/run.json", JSON.stringify(data))
 
 

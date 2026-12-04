@@ -14,4 +14,5 @@
    {"level": "r11_l6", "towers": ["woodpecker_post", "nettle_hut"], "creatures": ["potlid", "wobbler"], "bosses": ["kettlehump"], "grid": ""},
    {"level": "r12_l6", "towers": ["wishing_well", "cuckoo_clock"], "creatures": ["popthorn", "drumkin", "pickpocket"], "bosses": ["boomtum"], "grid": ""},
    {"level": "r13_l6", "towers": ["gatehouse", "dovecote"], "creatures": ["stiltwalker"], "bosses": ["highstep"], "grid": "S"}],
- "advanced": {"level": "r9_l6", "window_s": 3600, "slack_s": 600, "min_waves": 3, "strength_pct": 150, "start_gold": 450}}
+  "advanced": {"level": "r9_l6", "window_s": 3600, "slack_s": 600, "min_waves": 3, "strength_pct": 175, "start_gold": 650,
+               "boss_pct": {"burrowbelly": 150, "glimmertoad": 145, "old_hayrick": 155, "snowsnore": 160}}}

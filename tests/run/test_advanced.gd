@@ -70,9 +70,13 @@ func test_real_run_json_has_the_block_of_the_contract() -> void:
 	var real: Dictionary = Fx.read("res://data/runs/run.json")
 	var want: Dictionary = Ax.advanced_block()
 	var have: Dictionary = real["advanced"]
-	assert_eq(have.size(), want.size(), "E9.1 added it, with the keys 15.7 writes")
-	for key: String in want.keys():
+	var optional: int = 1 if have.has("boss_pct") else 0
+	assert_eq(have.size() - optional, want.size(), "E9.1 added it, with the keys 15.7 writes (boss_pct is optional, 15.24)")
+	# The two numbers a balance pass retunes are only range checked. RunData.check holds their limits.
+	for key: String in ["level", "window_s", "slack_s", "min_waves"]:
 		assert_eq(have.get(key), want[key], "advanced.%s" % key)
+	for key: String in ["strength_pct", "start_gold"]:
+		assert_true(have.has(key), "advanced.%s" % key)
 
 
 func test_the_block_must_be_an_object_with_exactly_its_keys() -> void:

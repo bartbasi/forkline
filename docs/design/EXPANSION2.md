@@ -17,6 +17,8 @@ Changed in E9.1, when region 9's numbers went into data/stats/ (2026-12-03): the
 
 Changed in E10.1, when region 10's numbers went into data/stats/ (2026-12-03): the Storm Lamp's tier 5 top hit is 56, not about 57, so the Giant Bow keeps the boss column at every tier (6.3, 6.18).
 
+Changed in E9.3, the region 9 balance pass (2026-12-03, docs/design/TUNING_R9.md, from docs/balance/region9-2026-12-03.md): Rumblefoot's stomp deals 30, not 20 (5.2, 7.3); the Firefly Jar costs 140 and then 150, and the Far Flicker deals 14, not 18 (6.1, 6.20); the tiers 4 to 6 of the Sling Post and the Firefly Jar grow slower, and the Master Tinker's mends faster (6.18, PROGRESSION 1.4 and 1.10); the late waves of 9-2, 9-5 and 9-6 and the last wave of 9-4 are stronger (2.9); 9-5 has a new hint (8.4); and the Advanced run is stronger, its bosses most, and starts with 650 gold, not 450 (PROGRESSION 3.3).
+
 Changed after Bart's decisions of 2026-12-03: he approved every name in 13, so 13 and question 1 of 15 no longer call them provisional.
 
 Bart's request, 2026-12-02: "add another 8 Regions in addition to the 8 regions we have (doubling the size of the campaign). In the additional 8 regions each region should introduce 2 new tower types, longer maps, new enemies, and each progressive region should be more difficult requiring a more logical strategy." He also asked that in regions 9 to 16 every tower can upgrade through 6 tiers instead of 3, and that towers can be damaged there: a damaged tower needs gold to repair, and sells for less.
@@ -159,7 +161,7 @@ All eight stay in the cozy storybook dusk of the village and the country around 
 | 15 | 18 to 19 | 490 to 515 | 2 to 3 | 3 | 5 to 7 | 17 to 20 | Bites on the most costly tower |
 | 16 | 19 to 20 | 520 to 550 | 3 | 3 | 5 to 8 | 18 to 22 | All kinds |
 
-Strength continues from 8-6 (300). Strength alone does not make a region harder to think about. Each region adds a decision (above), and the bots check that the plain recipe (RULES 12.6, extended in 12) does worse in each later region while a thoughtful plan still wins (12).
+Strength continues from 8-6 (300). The column gives each level's strength. A wave may set its own: region 9's balance pass (E9.3) raised waves 9, 11 and 12 of 9-2 to 345, above the level's 315, and the late waves of 9-5 and 9-6 that bring no crowd by about 10%, inside their levels' 330 and 335. It also made 9-4's last wave stronger and more armored: strength 235, not 215, with 14 Shellbacks, not 8, and 3 Gatecrashers, not 2 (docs/design/TUNING_R9.md). Strength alone does not make a region harder to think about. Each region adds a decision (above), and the bots check that the plain recipe (RULES 12.6, extended in 12) does worse in each later region while a thoughtful plan still wins (12).
 
 ## 3. Longer maps
 
@@ -295,7 +297,7 @@ Regions 1 to 8, normal roguelite runs and the daily never have it (A13 15.5). Th
 | Popthorn (12) | Burst when popped | 15 | 1.5 | Once | Every tower in reach |
 | Dropper (14), flying | Drop | 8 | 1.5 | 2.0 s | The nearest |
 | Goldnose (15) | Bite | 10 | 2.0 | 2.0 s | The most costly |
-| Rumblefoot (9 boss) | Stomp | 20 | 1.5 | 5.0 s | Every tower in reach |
+| Rumblefoot (9 boss) | Stomp | 30 | 1.5 | 5.0 s | Every tower in reach |
 | Cragback (10 boss) | Throw | 25 | 3.0 | 4.0 s | The nearest |
 | Boomtum (12 boss) | Burst when popped | 40 | 2.0 | Once | Every tower in reach |
 | Squallwing (14 boss), flying | Drop | 20 | 1.5 | 5.0 s | Every tower in reach |
@@ -427,15 +429,16 @@ A glass jar of fireflies on a post. Each shot is a spark that jumps from creatur
 
 | Tier | Name | Id | Price | Total spent | Damage | Reload (s) | Range | Jumps | Jump reach |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Firefly Jar | `firefly_jar` | 120 | 120 | 6 | 1.0 | 2.5 | 2 | 1.5 |
-| 2 | Firefly Jar | `firefly_jar` | 130 | 250 | 9 | 1.0 | 3.0 | 2 | 1.5 |
-| 3 | Firefly Swarm | `firefly_swarm` | 230 | 480 | 12 | 1.0 | 3.0 | 4 | 1.5 |
-| 3 | Far Flicker | `far_flicker` | 230 | 480 | 18 | 1.0 | 3.0 | 2 | 2.5 |
+| 1 | Firefly Jar | `firefly_jar` | 140 | 140 | 6 | 1.0 | 2.5 | 2 | 1.5 |
+| 2 | Firefly Jar | `firefly_jar` | 150 | 290 | 9 | 1.0 | 3.0 | 2 | 1.5 |
+| 3 | Firefly Swarm | `firefly_swarm` | 230 | 520 | 12 | 1.0 | 3.0 | 4 | 1.5 |
+| 3 | Far Flicker | `far_flicker` | 230 | 520 | 14 | 1.0 | 3.0 | 2 | 2.5 |
 
 - It aims by its targeting mode. The spark hits the target, then jumps to the nearest creature it can hit within jump reach of the creature it just hit, and not yet hit by this shot. A tie goes to the lowest spawn number. It stops after its jumps, or when nothing is in jump reach.
 - Every jump is a full hit with the same damage: a bubble blocks it (the bubble pops and the spark still jumps on), and armor and fright count as usual (RULES 8.3).
 - Jumps are not aimed. They reach hidden and cloaked creatures, but never a Slippet (7.2), a creature out of reach, or a napping one. A jump may land outside the tower's range.
 - Firefly Swarm: more jumps, for long crowds. Far Flicker: a bigger spark whose jumps cross the grass between two roads.
+- Set in E9.3 (docs/design/TUNING_R9.md): the prices were 120 and 130 and the Far Flicker's damage 18. Seven to nine Jars, with no other attacking tower, earned three stars on four of region 9's levels. When both jumps land, a tier 1 Jar at 120 gave 15 damage a second for each 100 gold, against a Sling Post's 12. At 140 and 150 a full chain gives about a Sling Post's value at tiers 1 and 2 (12.9 and 9.3, against 12 and 9.5), and a short chain less. At 18 the Far Flicker's three hits gave nearly the Swarm's power (54 against 60) on top of its long jumps. At 14 (42) it pays for the long jumps, which are its job.
 - Look idea: a big lidded jar on a wooden post with warm sparks inside. A cluster of jars as Firefly Swarm, one tall jar on a high pole as Far Flicker. The spark zigzags between creatures.
 
 ### 6.2 Tinker's Shed
@@ -727,9 +730,9 @@ PROGRESSION 4.1: tier 4 costs 1.25 times the path's tier 3 price, tier 5 1.5 tim
 
 | Path | Tier 4, 5, 6 prices | Main number | What grows |
 |---|---|---|---|
-| Firefly Swarm | 290, 350, 460 | Damage | Damage, 12 to about 17, 23, 30. A fifth jump at tier 5 |
-| Far Flicker | 290, 350, 460 | Damage | Damage, 18 to about 26, 34, 45. Jump reach 3.0 at tier 5 |
-| Master Tinker | 240, 290, 380 | Mends | Mends, 10 to about 12, 15, 18 a second |
+| Firefly Swarm | 290, 350, 460 | Damage | Damage, 12 to 14, 14, 20, with a fifth jump and reach 3.5 at tier 5: power 1.17, 1.4 and 2.0 times tier 3's. Set in E9.3, not about 17, 23, 30, and not the balance report's 19 and 25 either: the Jar's paths grow slower than other attackers' (PROGRESSION 1.4). At 15 for tier 5, a lone Jar build still earned three stars on 9-4 with all 20 lives. Even at 14 one did, until 9-4's last wave grew (2.9) |
+| Far Flicker | 290, 350, 460 | Damage | Damage, 14 to 16, 21, 28, with reach 3.5 and jump reach 3.0 at tier 5: 1.14, 1.5 and 2.0 times. Set in E9.3, not about 26, 34, 45, for the same reason |
+| Master Tinker | 240, 290, 380 | Mends | Mends, 10 to 15, 19, 23 a second. Set in E9.3, not about 12, 15, 18: it mends one tower a second, so its mends grow like an attacker's damage, not a support's. At 12, 15, 18 a Patch Crew of the same tier mended more in all once three or four towers were hurt, and the bots almost never built a Master Tinker (12 of 400 three-star builds at tier 6). Now it takes four or five. Tier 6's 23 stays just below what one Rumblefoot stomp deals to four towers in a second (24), as the note below asks |
 | Patch Crew | 240, 290, 380 | Mends | Mends for each tower, 3 to 4, 4, 5. Reach 2.5 at tier 5. Corrected in E9.1 from 4, 5, 5, which left tier 6 changing no number for 380 gold. Tier 5 now takes the reach step alone, and tier 6 ends where it did |
 | Storm Lamp | 350, 420, 560 | Top hit | Top hit, 30 to 43, 56, 75, through a bigger step and most: first hit 6, 7, 8; step 3, 4, 5; most 37, 49, 67. Set in E10.1 at 56, not 57: two hits a second of 57 pass the tier 5 Giant Bow (114 against 113 damage a second), and the Giant Bow keeps the boss column (6.3). Tier 6 ties it on a boss with no armor, as tier 3 does |
 | Sweeping Lamp | 350, 420, 560 | Top hit | Top hit, 20 to 29, 38, 50: first hit 6, 7, 8; step 2, 2, 3; most 23, 31, 42. Keep time 2.0 s at every tier |
@@ -825,8 +828,8 @@ The same rough model as RULES 5.10: useful damage per second for every 100 gold,
 |---|---|---|---|---|---|---|
 | Sling Post | RULES 5.10 | 11.4 | 10.5 | 12.0 | 4.0 | 4.0 |
 | Longbow Loft | RULES 5.10 | 10.7 | 5.6 | 8.0 | 8.0 | 9.6 |
-| Firefly Jar | one target | 4.8 | 4.4 | 5.0 | 1.7 | 1.7 |
-| Firefly Jar | both jumps land | 14.4 | 13.2 | 15.0 | 5.1 | 1.7 |
+| Firefly Jar | one target, at 140 (E9.3) | 4.1 | 3.8 | 4.3 | 1.4 | 1.4 |
+| Firefly Jar | both jumps land, at 140 | 12.2 | 11.3 | 12.9 | 4.3 | 1.4 |
 | Lighthouse | | 7.6 | 5.6 | 6.7 | 6.0 | 8.0 |
 | Woodpecker Post | alone | 7.3 | 6.4 | 6.8 | 6.5 | 7.3 once armor is gone |
 | Nettle Hut | always a fresh walker to sting | 11.1 | 8.8 | 8.3 | 5.8 | 2.5 |
@@ -962,7 +965,7 @@ Flyers: the Dropper and the Dartling are the first new flyer types since the Dus
 
 | Boss | Id | Region | Health | Armor | Speed | Moves | Lives lost | Bounty | Special |
 |---|---|---|---|---|---|---|---|---|---|
-| Rumblefoot | `rumblefoot` | 9 | 3600 | 2 | 0.35 | Walks | 20 | 400 | Stomps towers within 1.5 every 5.0 s for 20. At half health, 4 Gnawlers come out. |
+| Rumblefoot | `rumblefoot` | 9 | 3600 | 2 | 0.35 | Walks | 20 | 400 | Stomps towers within 1.5 every 5.0 s for 30. At half health, 4 Gnawlers come out. |
 | Cragback | `cragback` | 10 | 3600 | 3 | 0.35 | Walks | 20 | 400 | Throws 25 at the nearest tower within 3.0 every 4.0 s. Cloaked beyond 2.5. |
 | Kettlehump | `kettlehump` | 11 | 4000 | 6 | 0.3 | Walks | 20 | 450 | Lends 4 armor within 2.0. No hit takes more than 2% of its max health. |
 | Boomtum | `boomtum` | 12 | 3600 | 2 | 0.35 | Walks | 20 | 450 | Drums creatures within 3.0. When popped, towers within 2.0 take 40. |
@@ -1310,7 +1313,7 @@ Star 2 stays "Keep 15 lives." on every level. Each star 3 is a starting target t
 | 9-2 | Build no Pumpkin Catapults. | A Firefly Jar's spark jumps between creatures. Build where they walk close. | A spot beside a long, tight bend |
 | 9-3 | No tower above tier 4. | Towers can now reach tier 5. | The spot that watches both branches of the fork |
 | 9-4 | Have at most 8 towers. | Gnawlers bite towers beside the road. Repair them between waves. | A spot two tiles from the road |
-| 9-5 | Use at most 1 gate. | Tinker's Sheds mend damaged towers near them during waves. | A spot beside the two spots nearest the road |
+| 9-5 | Use at most 1 gate. | Keep towers back from Gnawlers. A Tinker's Shed mends the ones you can't. | A spot beside the two spots nearest the road |
 | 9-6 | Lose no lives. | Towers can now reach tier 6, the top. Rumblefoot stomps nearby towers. | A spot two tiles from its road |
 | 10-1 | No tower above tier 5. | A tower on a hilltop reaches 0.5 tiles further. Pick who gets it. | The hilltop that watches the fork |
 | 10-2 | Build no Longbow Lofts. | Lighthouses hit harder each time they hit the same creature. | A spot beside a long straight road |

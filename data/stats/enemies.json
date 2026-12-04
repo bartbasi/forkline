@@ -105,7 +105,7 @@
   {"id": "rumblefoot", "name": "Rumblefoot",
    "info": "Stomps towers near it every 5 seconds. At half health, 4 Gnawlers come out.",
    "health": 3600, "armor": 2, "speed": 35, "lives": 20, "bounty": 400, "boss": true,
-   "tower_attack": {"damage": 20, "reach": 150, "every_ms": 5000, "pick": "all"},
+   "tower_attack": {"damage": 30, "reach": 150, "every_ms": 5000, "pick": "all"},
    "release": {"at_pct": 50, "enemy": "gnawler", "count": 4, "gap_ms": 300}},
   {"id": "lobber", "name": "Lobber",
    "info": "Throws pebbles at the nearest tower up to 2.5 tiles away.",

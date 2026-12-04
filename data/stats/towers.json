@@ -10,16 +10,16 @@
      {"id": "quickshot", "name": "Quickshot", "info": "Fires twice as fast.",
       "cost": 200, "reach": 300, "hits": "both", "damage": 8, "reload_ms": 200, "health": 100,
       "high_tiers": [
-        {"cost": 250, "reach": 300, "hits": "both", "damage": 9, "reload_ms": 150, "health": 100},
-        {"cost": 300, "reach": 350, "hits": "both", "damage": 11, "reload_ms": 150, "health": 100},
-        {"cost": 400, "reach": 350, "hits": "both", "damage": 15, "reload_ms": 150, "health": 100}
+        {"cost": 250, "reach": 300, "hits": "both", "damage": 9, "reload_ms": 200, "health": 100},
+        {"cost": 300, "reach": 350, "hits": "both", "damage": 9, "reload_ms": 150, "health": 100},
+        {"cost": 400, "reach": 350, "hits": "both", "damage": 12, "reload_ms": 150, "health": 100}
       ]},
      {"id": "stone_sling", "name": "Stone Sling", "info": "Big stones that get through armor.",
       "cost": 200, "reach": 300, "hits": "both", "damage": 20, "reload_ms": 500, "health": 100,
       "high_tiers": [
-        {"cost": 250, "reach": 300, "hits": "both", "damage": 28, "reload_ms": 500, "health": 100},
-        {"cost": 300, "reach": 350, "hits": "both", "damage": 36, "reload_ms": 500, "health": 100},
-        {"cost": 400, "reach": 350, "hits": "both", "damage": 50, "reload_ms": 500, "health": 100}
+        {"cost": 250, "reach": 300, "hits": "both", "damage": 22, "reload_ms": 500, "health": 100},
+        {"cost": 300, "reach": 350, "hits": "both", "damage": 29, "reload_ms": 500, "health": 100},
+        {"cost": 400, "reach": 350, "hits": "both", "damage": 40, "reload_ms": 500, "health": 100}
       ]}
    ]},
   {"id": "pumpkin_catapult", "name": "Pumpkin Catapult", "plural": "Pumpkin Catapults",
@@ -293,9 +293,9 @@
    "info": "Its spark jumps from creature to creature. Hits walkers and flyers.",
    "kind": "attack",
    "tiers": [
-     {"cost": 120, "reach": 250, "hits": "both", "damage": 6, "reload_ms": 1000, "jumps": 2,
+     {"cost": 140, "reach": 250, "hits": "both", "damage": 6, "reload_ms": 1000, "jumps": 2,
       "jump_reach": 150, "health": 100},
-     {"cost": 130, "reach": 300, "hits": "both", "damage": 9, "reload_ms": 1000, "jumps": 2,
+     {"cost": 150, "reach": 300, "hits": "both", "damage": 9, "reload_ms": 1000, "jumps": 2,
       "jump_reach": 150, "health": 100}
    ],
    "specs": [
@@ -303,23 +303,23 @@
       "cost": 230, "reach": 300, "hits": "both", "damage": 12, "reload_ms": 1000, "jumps": 4,
       "jump_reach": 150, "health": 100,
       "high_tiers": [
-        {"cost": 290, "reach": 300, "hits": "both", "damage": 17, "reload_ms": 1000, "jumps": 4,
+        {"cost": 290, "reach": 300, "hits": "both", "damage": 14, "reload_ms": 1000, "jumps": 4,
          "jump_reach": 150, "health": 100},
-        {"cost": 350, "reach": 350, "hits": "both", "damage": 23, "reload_ms": 1000, "jumps": 5,
+        {"cost": 350, "reach": 350, "hits": "both", "damage": 14, "reload_ms": 1000, "jumps": 5,
          "jump_reach": 150, "health": 100},
-        {"cost": 460, "reach": 350, "hits": "both", "damage": 30, "reload_ms": 1000, "jumps": 5,
+        {"cost": 460, "reach": 350, "hits": "both", "damage": 20, "reload_ms": 1000, "jumps": 5,
          "jump_reach": 150, "health": 100}
       ]},
      {"id": "far_flicker", "name": "Far Flicker",
       "info": "A bigger spark that jumps further, even across the grass.",
-      "cost": 230, "reach": 300, "hits": "both", "damage": 18, "reload_ms": 1000, "jumps": 2,
+      "cost": 230, "reach": 300, "hits": "both", "damage": 14, "reload_ms": 1000, "jumps": 2,
       "jump_reach": 250, "health": 100,
       "high_tiers": [
-        {"cost": 290, "reach": 300, "hits": "both", "damage": 26, "reload_ms": 1000, "jumps": 2,
+        {"cost": 290, "reach": 300, "hits": "both", "damage": 16, "reload_ms": 1000, "jumps": 2,
          "jump_reach": 250, "health": 100},
-        {"cost": 350, "reach": 350, "hits": "both", "damage": 34, "reload_ms": 1000, "jumps": 2,
+        {"cost": 350, "reach": 350, "hits": "both", "damage": 21, "reload_ms": 1000, "jumps": 2,
          "jump_reach": 300, "health": 100},
-        {"cost": 460, "reach": 350, "hits": "both", "damage": 45, "reload_ms": 1000, "jumps": 2,
+        {"cost": 460, "reach": 350, "hits": "both", "damage": 28, "reload_ms": 1000, "jumps": 2,
          "jump_reach": 300, "health": 100}
       ]}
    ]},
@@ -334,9 +334,9 @@
      {"id": "master_tinker", "name": "Master Tinker", "info": "Mends faster and reaches further.",
       "cost": 190, "reach": 250, "reload_ms": 1000, "mend": 10, "health": 100,
       "high_tiers": [
-        {"cost": 240, "reach": 250, "reload_ms": 1000, "mend": 12, "health": 100},
-        {"cost": 290, "reach": 250, "reload_ms": 1000, "mend": 15, "health": 100},
-        {"cost": 380, "reach": 250, "reload_ms": 1000, "mend": 18, "health": 100}
+        {"cost": 240, "reach": 250, "reload_ms": 1000, "mend": 15, "health": 100},
+        {"cost": 290, "reach": 250, "reload_ms": 1000, "mend": 19, "health": 100},
+        {"cost": 380, "reach": 250, "reload_ms": 1000, "mend": 23, "health": 100}
       ]},
      {"id": "patch_crew", "name": "Patch Crew", "info": "Mends every damaged tower in reach at once.",
       "cost": 190, "reach": 200, "reload_ms": 1000, "mend": 3, "mend_all": true, "health": 100,

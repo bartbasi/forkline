@@ -216,10 +216,10 @@ func test_the_jar_panel_and_its_upgrades_show_jumps_before_and_after() -> void:
 	panel.confirm_button.tapped.emit()
 	assert_eq(panel.tier_label.text, "Tier 3 of 5: Firefly Swarm")
 	assert_eq(_stat_value(panel, "Jumps"), "To 4 more creatures")
-	assert_eq(_change(panel, "Damage"), "12 -> 17", "the offer of tier 4 shows the damage")
+	assert_eq(_change(panel, "Damage"), "12 -> 14", "the offer of tier 4 shows the damage")
 	panel.upgrade_button.tapped.emit()
 	assert_eq(panel.tier_label.text, "Tier 4 of 5: Firefly Swarm")
-	assert_eq(_change(panel, "Damage"), "17 -> 23", "and tier 5 the next")
+	assert_eq(_change(panel, "Damage"), "<missing Damage>", "tier 5 keeps tier 4's damage (docs/design/TUNING_R9.md)")
 	assert_eq(_change(panel, "Jumps"), "4 -> 5", "with its fifth jump")
 
 
@@ -288,7 +288,7 @@ func test_the_boss_panel_shows_its_stomp() -> void:
 	Sx.steps(b, 5)
 	var panel: EnemyPanel = _enemy_panel(b)
 	panel.show_enemy(b.enemies[0].id)
-	assert_eq(_stat_value(panel, "Tower damage"), "20 every 5.0 s")
+	assert_eq(_stat_value(panel, "Tower damage"), "30 every 5.0 s")
 	assert_eq(_stat_value(panel, "Tower reach"), "1.5 tiles")
 	assert_eq(panel.lives_row.value_label.text, "20")
 

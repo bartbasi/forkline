@@ -18,9 +18,9 @@ const WAVES_PER_BAND: int = 3
 ## The run's level: its map and its 18 waves, from the bosses, segments and packs of that
 ## tier and below (14.8). Null on a data bug, for a seed outside 0 to 2^32 - 1, or for a tier
 ## outside 0 to the tier count. An Advanced run (15.7) takes the same plan, with every strength
-## times run.json's strength_pct, its own start_gold, top_tier 6, and tower_damage when the
-## content has a creature that damages towers. Null for an Advanced run when run.json has no
-## `advanced` block.
+## times run.json's strength_pct (the boss wave also times the boss's boss_pct, 15.24), its own
+## start_gold, top_tier 6, and tower_damage when the content has a creature that damages towers.
+## Null for an Advanced run when run.json has no `advanced` block.
 static func assemble(run_seed: int, data: RunData, catalog: Catalog, tier: int = 0, advanced: bool = false) -> LevelData:
 	if advanced and (data == null or data.advanced.is_empty()):
 		return null
@@ -124,13 +124,14 @@ static func build(data: RunData, catalog: Catalog, top_id: StringName, middle_id
 			var wave_number: int = b * WAVES_PER_BAND + k + 1
 			# Waves 1 to 17 rise by the step. Wave 18, the boss wave, takes its pack's own strength.
 			var strength: int = data.strength_start + data.strength_step * (wave_number - 1)
-			if wave_number == RunData.BANDS * WAVES_PER_BAND:
+			var boss_wave_pack: bool = wave_number == RunData.BANDS * WAVES_PER_BAND
+			if boss_wave_pack:
 				var boss_wave: Dictionary = pack_waves[k]
 				if not boss_wave.has("strength"):
 					return null
 				strength = int(boss_wave["strength"])
 			waves.append({
-				"strength": RunData.scaled_strength(strength, pct) if advanced else strength,
+				"strength": _wave_strength(data, strength, pct, advanced, pack["boss"] if boss_wave_pack else &""),
 				"groups": groups,
 			})
 	var tower_ids: Array = []
@@ -155,6 +156,16 @@ static func build(data: RunData, catalog: Catalog, top_id: StringName, middle_id
 	if level.sockets.size() < data.sockets_min or level.sockets.size() > data.sockets_max:
 		return null
 	return level
+
+
+## One wave's strength. Only an Advanced run scales it. Its boss wave also takes the boss's
+## boss_pct, when run.json has one (15.24).
+static func _wave_strength(data: RunData, strength: int, pct: int, advanced: bool, boss: StringName) -> int:
+	if not advanced:
+		return strength
+	if boss != &"":
+		return data.advanced_boss_strength(strength, boss)
+	return RunData.scaled_strength(strength, pct)
 
 
 ## A generator for one purpose, seeded from the run seed (3.4).

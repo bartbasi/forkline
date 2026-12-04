@@ -29,6 +29,10 @@ const RUN_KEYS: PackedStringArray = [
 ## run.json's optional `advanced` block (15.7).
 const RUN_OPTIONAL: PackedStringArray = ["advanced"]
 const ADVANCED_KEYS: PackedStringArray = ["level", "window_s", "slack_s", "min_waves", "strength_pct", "start_gold"]
+## The block's optional key: boss id to a percent that scales an Advanced run's boss wave (15.24).
+const ADVANCED_OPTIONAL: PackedStringArray = ["boss_pct"]
+const BOSS_PCT_MIN: int = 100
+const BOSS_PCT_MAX: int = 1000
 const STRENGTH_CEILING: int = 1000
 ## From tier 5 an Advanced run draws this band's pack only among packs that hurt towers (15.24).
 const HURT_BAND: int = 3
@@ -56,6 +60,9 @@ var tiers: Array[Dictionary] = []
 ## run.json's `advanced` block, checked: {"level": StringName, "window_s", "slack_s", "min_waves",
 ## "strength_pct", "start_gold": int}. {} without it, and then no Advanced run exists (15.7).
 var advanced: Dictionary = {}
+## The checked `advanced.boss_pct` map: boss id to percent, 100 to 1000. {} when absent. Kept apart
+## from `advanced`, whose shape stays as it was (15.24).
+var boss_pct: Dictionary[StringName, int] = {}
 
 # The files. Segments, packs and cards keep the order of their files.
 var segment_ids: Array[StringName] = []
@@ -211,6 +218,16 @@ static func scaled_strength(strength: int, pct: int) -> int:
 	return (strength * pct + 50) / 100
 
 
+## The strength of an Advanced run's boss wave for one boss: the pack's own strength times
+## strength_pct, then times that boss's boss_pct when it has one, each step rounded half up, and
+## at most STRENGTH_CEILING (15.24). Needs the `advanced` block.
+func advanced_boss_strength(strength: int, boss: StringName) -> int:
+	var scaled: int = scaled_strength(strength, int(advanced["strength_pct"]))
+	if boss_pct.has(boss):
+		scaled = mini(scaled_strength(scaled, boss_pct[boss]), STRENGTH_CEILING)
+	return scaled
+
+
 ## [RunData, PackedStringArray of problems].
 static func _build(files: Dictionary, catalog: Catalog) -> Array:
 	var data: RunData = new()
@@ -354,7 +371,7 @@ func _read_plan(raw: Variant, catalog: Catalog, chk: DataCheck) -> void:
 
 
 func _read_advanced(raw: Variant, chk: DataCheck) -> void:
-	if not chk.object(raw, "advanced", ADVANCED_KEYS):
+	if not chk.object(raw, "advanced", ADVANCED_KEYS, ADVANCED_OPTIONAL):
 		return
 	var item: Dictionary = raw
 	advanced = {
@@ -365,6 +382,32 @@ func _read_advanced(raw: Variant, chk: DataCheck) -> void:
 		"strength_pct": chk.integer(item, "strength_pct", "advanced", 100, 1000, 1, 100),
 		"start_gold": chk.integer(item, "start_gold", "advanced", 0, 100000, 10),
 	}
+	if item.has("boss_pct"):
+		_read_boss_pct(item["boss_pct"], chk)
+
+
+## `advanced.boss_pct` (15.24): an object whose keys are boss ids listed in some tier's `bosses`
+## and whose values are whole numbers BOSS_PCT_MIN to BOSS_PCT_MAX. An object holds a key once.
+func _read_boss_pct(raw: Variant, chk: DataCheck) -> void:
+	if typeof(raw) != TYPE_DICTIONARY:
+		chk.fail("advanced.boss_pct", "must be an object")
+		return
+	var listed: Dictionary = raw
+	var in_tiers: Array[StringName] = []
+	for tier_item: Dictionary in tiers:
+		in_tiers.append_array(tier_item["bosses"])
+	for key: Variant in listed.keys():
+		if not DataCheck.is_id(key):
+			chk.fail("advanced.boss_pct", "has a key that is not a boss id")
+			continue
+		var id: StringName = StringName(String(key))
+		var path: String = "advanced.boss_pct.%s" % id
+		if not in_tiers.has(id):
+			chk.fail(path, "names no boss of a run tier")
+			continue
+		var pct: int = chk.whole(listed[key], path, BOSS_PCT_MIN, BOSS_PCT_MAX, 1, 0)
+		if pct >= BOSS_PCT_MIN:
+			boss_pct[id] = pct
 
 
 ## Normal runs and the daily never have tower damage (15.5): no creature or boss of tiers 0 to
