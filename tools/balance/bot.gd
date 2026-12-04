@@ -756,6 +756,13 @@ static func plain_recipe(ctx: Dictionary) -> Dictionary:
 	var ranked: Array[Vector2i] = []
 	for item: Array in keyed:
 		ranked.append(level.spots[int(item[1])])
+	# E9.2, the hinted recipe (EXPANSION2 12.2): with ctx "hinted" the highlighted spot (the hint's cell) goes first, the Firefly Jar joins the
+	# attackers' turn and the Tinker's Shed takes the seventh spot (the sixth when the Bakery, Bell or Scarecrow has it).
+	var hint_mode: int = int(ctx.get("hinted", 0))                  # 1 the spot only, 2 and the Firefly Jar, 3 and the Shed, 4 all
+	var hinted: bool = hint_mode > 0
+	if hinted and ranked.has(level.hint_cell):
+		ranked.erase(level.hint_cell)
+		ranked.push_front(level.hint_cell)
 	# 2. The Bakery: the spot with the most other spots among its 8 neighbors, at least 2.
 	var bakery_at: int = -1
 	if offered.has(&"bakery"):
@@ -785,6 +792,15 @@ static func plain_recipe(ctx: Dictionary) -> Dictionary:
 	for id: StringName in ATTACK_ORDER:
 		if offered.has(id) and (not FLYER_ONLY.has(id) or bool(ctx["flyers"])):
 			attackers.append(id)
+	if (hint_mode == 2 or hint_mode == 4) and offered.has(&"firefly_jar"):
+		attackers.append(&"firefly_jar")
+	var shed_at: int = -1
+	if (hint_mode == 3 or hint_mode == 4) and offered.has(&"tinkers_shed"):
+		shed_at = 6
+		while shed_at < ranked.size() and (shed_at == bakery_at or shed_at == bell_at or shed_at == scarecrow_at):
+			shed_at += 1
+		if shed_at >= ranked.size():
+			shed_at = -1
 	if attackers.is_empty():
 		for id: StringName in offered:
 			if catalog.tower(id).kind == &"attack":
@@ -801,6 +817,8 @@ static func plain_recipe(ctx: Dictionary) -> Dictionary:
 			type = &"lullaby_bell"
 		elif r == scarecrow_at:
 			type = &"scarecrow"
+		elif r == shed_at:
+			type = &"tinkers_shed"
 		else:
 			type = attackers[turn % attackers.size()]
 			turn += 1

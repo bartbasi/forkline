@@ -279,6 +279,17 @@ Report: `b8-trial-2026-12-03.md`. The real files hold no region 9 to 16 data yet
 - **Advanced runs.** `runs.gd advanced=1 tier=5..12 [fixture=adv]` plays Advanced runs: `RunSession.start`'s last argument, so top tier 6, `strength_pct` and `start_gold` from run.json's `advanced` block, tower damage when the content has a creature that hurts towers. The daily is never Advanced. The tall bot (`towers_tall`) ranks spots by support and puts gold into the best tower first; the wide bot (`towers_wide`) fills every spot before it goes past tier 3. `adv_summary.gd dir=PATH` prints the PROGRESSION 6.3 bars from a folder of `advanced=1` rates files.
 - **Checks.** `b8_check.gd part=all|tiers|search|tall|damage|score|adv` runs 100 or so pass or fail checks on the fixtures (no file is written).
 
+## The region 9 pass (task E9.2)
+
+Report: `region9-2026-12-03.md`. Raw files: `raw/2026-12-03-e92/` (git-ignored). Nothing in `data/` was changed; what-ifs play a copy of the data folder (`data=`) or an edited stat file (`towers=`, `enemies=`).
+
+- `run_e92.sh PHASE [N]`: the job lists and seeds of the pass (phases NEED, A, S, L, G, R; the header says what each plays). `run_e92w.sh` holds the what-ifs (NB: no Bramble Cottage; RA: the Rumblefoot packs forced at several strengths; BS: every boss pack times 1.5, 2 and 3; AD: another `advanced.strength_pct`; DET: the determinism jobs again in new processes). `run_e92x.sh` and `run_e92y.sh` play the recommended Advanced numbers on copies of the data folder (both readings of RULES 14.8, Normal and Relaxed, fresh seeds). `assemble_e92.sh` copies the search files into one folder for `summary.gd pass=1`.
+- `run.gd mode=replay all_gates=1` plays each saved build at every gate placement that seals no entrance ("gates matter", EXPANSION2 12.2). Labels end in `@gates`.
+- `run.gd mode=plain hinted=N`: the hinted recipe of EXPANSION2 12.2. The hint spot (`hint.cell`) goes first. N=1 the spot only, 2 and the Firefly Jar in the attackers' turn, 3 and the Tinker's Shed on the seventh spot, 4 both. The report uses 2 (the Shed variant loses 9-5).
+- Plain, replay and search results carry `tier_use`, `repair_gold`, `gold_in`, `high_gold` and `score` per three-star build, so tower use, tiers and repair share can be read from them.
+- `e92_summary.gd part=waves|repairs|use|tiers|gates|tallwide|solo|adv`: the E9.2 tables (first sight, repair share, tower use, tier paths, gates matter, tall and wide, lone attackers, the Advanced rates by strategy). `adv_packs.gd`: fair packs, boss packs, fair maps and fair stacks of RULES 14.8 for Advanced rates files, using `MapAssembler.plan` on each row's seed. `rough_model.gd [towers=PATH]`: the rough model of PROGRESSION 1.11 for tiers 3 to 6 from the stat file, with the column winners.
+- **A fact for the Advanced run's tuning:** `advanced.strength_pct` scales a creature's health and its bounty, and the wave's clear bonus (src/sim/battle.gd), so a run at 130% is poorer than a run at 150% and can be harder, not easier. Boss wave strength and pct cannot be read as one number.
+
 ## Files
 
 - `tools/balance/bot.gd`: strategies, the generator and mutator, the plain recipe, the player.
@@ -297,6 +308,10 @@ Report: `b8-trial-2026-12-03.md`. The real files hold no region 9 to 16 data yet
 - `tools/balance/run_region1.sh`, `run_whatif.sh`, `run_stats.sh`: the exact job lists and seeds.
 - `tools/balance/run_b7.sh`, `run_queue.sh`, `assemble_b7.sh`: the job lists, the queue runner and the folder builder of the final pass (above).
 - `tools/balance/fixtures_b8.gd`, `b8_check.gd`, `adv_summary.gd`: the fixtures, the checks and the Advanced table of task B8 (above).
+- Task E9.2 (region 9, `docs/balance/region9-2026-12-03.md`, raw folder `raw/2026-12-03-e92/`, `SEED_SHIFT=100000`): `run_e92.sh`, `run_e92w.sh`,
+  `run_e92x.sh`, `run_e92y.sh`, `run_e92z.sh` are the job lists (the report's section 9 gives the order); `e92_summary.gd`, `adv_packs.gd`,
+  `adv_compare.gd` and `rough_model.gd` print its tables; `assemble_e92.sh` builds the folder `summary.gd` reads and `report_e92.sh` builds the report from
+  the parts in the raw folder.
 - `tools/balance/run_pass.sh`, `run_pass_post.sh`, `run_special.sh`, `run_whatif_b3.sh`: the job lists and seeds of the 2026-10-25
   campaign pass (raw folder `raw/2026-10-25-b3/`, report `campaign-2026-10-25.md`, `SEED_SHIFT=100000`).
 - `tools/balance/run_pass.sh` and `run_whatif_b1.sh`: the job lists of the B1 pass (2026-10-24, raw folder

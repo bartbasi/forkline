@@ -31,6 +31,8 @@ extends SceneTree
 ##   from=plain, the plain recipe at every gate placement) again, on the level as it is now, so it can be used
 ##   with level_file=, towers=, enemies=, stat=, tweak= and twist=1 as a what-if. Each row has the saved result and
 ##   the new result, lives lost by creature type and how far the flying bosses got (relaxed=1 plays Relaxed).
+## mode=replay also takes all_gates=1 (E9.2): every saved build is played at every gate placement that seals no entrance, the label
+##   ending in `@` and the gates (the "Gates matter" check of EXPANSION2 12.2).
 ## mode=search `only` also takes solo:ID, one attacking tower plus every support tower the level offers
 ##   (the "no super tower" search of RULES 12.6).
 ## Any mode takes twist=1: the level is played with its Twist (ARCHITECTURE 2.8), a banned tower is not offered,
@@ -103,6 +105,7 @@ func _initialize() -> void:
 		quit(2)
 		return
 	_waves = ctx["level"].waves.size()
+	ctx["hinted"] = int(_args.get("hinted", "0"))              # E9.2: mode=plain hinted=1 is the hinted recipe (Bot.plain_recipe)
 	var seed_value: int = int(_args.get("seed", "1"))
 	var mode: String = String(_args.get("mode", "spread"))
 	var started: int = Time.get_ticks_msec()
@@ -512,6 +515,9 @@ func _search(ctx: Dictionary, seed_value: int, evals: int, allowed: Array[String
 		var placed: Array = item["strat"]["gates"]
 		var entry: Dictionary = {"inventory": item["res"]["built"], "lives": item["res"]["lives"], "towers": item["res"]["towers"],
 			"early": item["res"]["early"], "gate": String(str(placed[0] if not placed.is_empty() else Bot.NO_CELL))}
+		for key: String in ["tier_use", "repair_gold", "gold_in", "high_gold", "score"]:
+			if (item["res"] as Dictionary).has(key):
+				entry[key] = item["res"][key]
 		if placed.size() > 1:
 			entry["gates"] = Bot.gates_label(placed)
 		small.append(entry)
@@ -544,6 +550,12 @@ func _names(ids: Array[StringName]) -> Array:
 
 ## The numbers worth keeping from one play.
 func _slim(res: Dictionary) -> Dictionary:
+	var slim: Dictionary = _slim_base(res)
+	_add_b8(slim, res)                                       # E9.2: tier use, gold into tiers 4 to 6 and repairs, where the level has them
+	return slim
+
+
+func _slim_base(res: Dictionary) -> Dictionary:
 	return {"waves": _waves, "won": res["won"], "stars": res["stars"], "lives": res["lives"], "cleared": res["cleared"], "ticks": res["ticks"],
 		"peak": res["peak"], "early": res["early"], "towers": res["towers"], "max_tier": res["max_tier"], "kinds": _names(res["kinds"]),
 		"gold_at": res["gold_at"], "lives_at": res["lives_at"], "spent_at": res["spent_at"], "wave_ticks": res["wave_ticks"],
@@ -807,7 +819,19 @@ func _replay(ctx: Dictionary) -> Dictionary:
 				one["gates"] = typed
 				items.append({"label": "plain:" + Bot.gates_label(gates), "strategy": Bot.to_data(one), "saved": {}})
 		else:
-			items.append_array(_saved_strategies(ctx, path, pick))
+			var saved_items: Array = _saved_strategies(ctx, path, pick)
+			if String(_args.get("all_gates", "0")) == "1":
+				# E9.2 (EXPANSION2 12.2, "Gates matter"): each saved build is played at every gate placement that seals no entrance.
+				for saved_item: Dictionary in saved_items:
+					for gates: Array in Bot.placements(ctx):
+						var typed_gates: Array[Vector2i] = []
+						typed_gates.append_array(gates)
+						var moved: Dictionary = Bot.from_data(saved_item["strategy"])
+						moved["gates"] = typed_gates
+						items.append({"label": "%s@%s" % [saved_item["label"], Bot.gates_label(gates)], "strategy": Bot.to_data(moved),
+							"saved": saved_item["saved"]})
+			else:
+				items.append_array(saved_items)
 	for item: Dictionary in items:
 		var watch: Dictionary = {"on": true}
 		var strat: Dictionary = Bot.from_data(item["strategy"])
