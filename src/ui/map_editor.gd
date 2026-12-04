@@ -28,6 +28,8 @@ signal sheet_requested(sheet: EditSheet)
 signal refused()
 ## The map changed (a change, an Undo or a restore). Sheets and tabs refresh from it.
 signal map_changed()
+## The map was written to its file. The App keeps its list of maps in step with it.
+signal written(saved: CustomMap)
 
 enum Tab { MAP, WAVES, SETUP }
 
@@ -55,6 +57,9 @@ var game: GameData
 var catalog: Catalog
 var progress: Progress
 var store: SaveStore
+## Where the other maps' names come from: a Callable returning Array[CustomMap]. The App sets it to its
+## list in memory. Left invalid, the editor reads the files.
+var known_maps: Callable = Callable()
 ## CustomMap.unlocked(), read once when the editor opens.
 var unlocked: Dictionary = {}
 var tab: Tab = Tab.MAP
@@ -553,6 +558,8 @@ func _write() -> bool:
 	map.best = _original_best if content_key(map) == _original_key else -1
 	unsaved = not store.save_map(map)
 	_write_pending = false
+	if not unsaved:
+		written.emit(map)
 	return not unsaved
 
 
@@ -700,7 +707,8 @@ func open_wave(index: int) -> void:
 
 func request_rename() -> void:
 	var others: Array[String] = []
-	for other: CustomMap in store.load_maps():
+	var listed: Array[CustomMap] = known_maps.call() if known_maps.is_valid() else store.load_maps()
+	for other: CustomMap in listed:
 		if other.id != map.id:
 			others.append(other.name)
 	var sheet: RenameSheet = RenameSheet.new(map.name, others)

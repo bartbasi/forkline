@@ -49,6 +49,10 @@ const BACK_GUARD_MS: int = 150
 var data_root: String = "res://data"
 var game: GameData = null
 var store: SaveStore = null
+## The map list in memory while the map screens are open (N17). Read once when My maps opens, kept in step
+## with every write the App and the editor make, dropped when the last map screen closes.
+var _maps_cache: Array[CustomMap] = []
+var _maps_cached: bool = false
 var audio: AudioService = null
 ## Seconds between the last creature and the end panel, so the last sparkles show.
 var end_delay: float = 1.2
@@ -344,6 +348,8 @@ func pop_screen() -> void:
 		_fill_mode(top as ModeScreen)
 	elif top is MapsScreen and not _leaving and store != null:
 		_fill_maps(top as MapsScreen)
+	if _maps_cached and not _in_map_section():
+		_drop_maps_cache()
 
 
 func open_mode() -> void:
@@ -365,7 +371,7 @@ func open_scores() -> void:
 	if damaged or scores == null:
 		return
 	var screen: ScoreScreen = ScoreScreen.new()
-	var maps: Array[CustomMap] = store.load_maps() if runs_open else ([] as Array[CustomMap])
+	var maps: Array[CustomMap] = _maps() if runs_open else ([] as Array[CustomMap])
 	screen.populate(game, progress, scores, runs_open, ScoreScreen.advanced_cleared(game, progress), maps, _shown_streak(today()))
 	push_screen(screen)
 
@@ -1197,6 +1203,8 @@ func open_maps() -> void:
 	if damaged or not runs_open or store == null:
 		return
 	var screen: MapsScreen = MapsScreen.new()
+	_maps_cache = store.load_maps()
+	_maps_cached = true
 	_fill_maps(screen)
 	screen.new_requested.connect(request_new_map)
 	screen.copy_level_requested.connect(open_copy_level)
@@ -1205,15 +1213,80 @@ func open_maps() -> void:
 
 
 func _fill_maps(screen: MapsScreen) -> void:
-	screen.populate(game, progress, store.load_maps(), saved_game(SavedGame.CUSTOM))
+	screen.populate(game, progress, _maps(), saved_game(SavedGame.CUSTOM))
 
 
-## The map with this id from the files, or null.
+## The map list. While a map screen is open it is the list in memory, which no caller changes. Otherwise
+## one read of the files, not kept.
+func _maps() -> Array[CustomMap]:
+	if _maps_cached:
+		return _maps_cache
+	var loaded: Array[CustomMap] = store.load_maps()
+	if _in_map_section():
+		_maps_cache = loaded
+		_maps_cached = true
+	return loaded
+
+
+## True while My maps, a map card or the Copy a level page is on the stack.
+func _in_map_section() -> bool:
+	for screen: ScreenFrame in _stack:
+		if screen is MapsScreen:
+			return true
+	return false
+
+
+func _drop_maps_cache() -> void:
+	_maps_cache = []
+	_maps_cached = false
+
+
+## The map with this id, or null. A copy the caller may change: the list in memory only changes when a
+## write worked.
 func _stored_map(id: StringName) -> CustomMap:
-	for map: CustomMap in store.load_maps():
+	for map: CustomMap in _maps():
 		if map.id == id:
-			return map
+			return CustomMap.from_data(map.to_data()) if _maps_cached else map
 	return null
+
+
+## Writes a map. When it worked, the list in memory takes the written map. A failed write changes nothing.
+func _save_map(map: CustomMap) -> bool:
+	if not store.save_map(map):
+		return false
+	_cache_put(map)
+	return true
+
+
+## Puts a copy of a map that was just written into the list in memory, in id order. A map that cannot be
+## copied drops the list, so the next use reads the files.
+func _cache_put(map: CustomMap) -> void:
+	if not _maps_cached:
+		return
+	var copy: CustomMap = CustomMap.from_data(map.to_data())
+	if copy == null:
+		_drop_maps_cache()
+		return
+	var at: int = _maps_cache.size()
+	for i: int in _maps_cache.size():
+		if _maps_cache[i].id == copy.id:
+			_maps_cache[i] = copy
+			return
+		if at == _maps_cache.size() and _map_number(_maps_cache[i].id) > _map_number(copy.id):
+			at = i
+	_maps_cache.insert(at, copy)
+
+
+## Takes a deleted map out of the list in memory.
+func _cache_remove(id: StringName) -> void:
+	for i: int in _maps_cache.size():
+		if _maps_cache[i].id == id:
+			_maps_cache.remove_at(i)
+			return
+
+
+static func _map_number(id: StringName) -> int:
+	return String(id).substr(4).to_int()
 
 
 ## True when the saved custom game is on this map.
@@ -1255,12 +1328,12 @@ func request_new_map() -> void:
 	if not editor_ready:
 		_say_here(MapText.EDITOR_SOON)
 		return
-	var maps: Array[CustomMap] = store.load_maps()
+	var maps: Array[CustomMap] = _maps()
 	if maps.size() >= CustomMap.MAX_MAPS:
 		_say_here(MapText.FULL)
 		return
 	var map: CustomMap = CustomMap.new_map(MapText.new_name(MapText.names_of(maps)), CustomMap.unlocked(game, progress))
-	if not store.save_map(map):
+	if not _save_map(map):
 		_say_here(MapText.FULL)
 		return
 	_after_new_map(map)
@@ -1280,11 +1353,11 @@ func copy_level(id: StringName) -> void:
 	var level: LevelData = game.levels.get(id)
 	if damaged or not runs_open or level == null or not progress.cleared(id):
 		return
-	var maps: Array[CustomMap] = store.load_maps()
+	var maps: Array[CustomMap] = _maps()
 	var copy: CustomMap = CustomMap.from_level(level, MapText.unique_name(level.name, MapText.names_of(maps)))
 	if copy == null:
 		return
-	if maps.size() >= CustomMap.MAX_MAPS or not store.save_map(copy):
+	if maps.size() >= CustomMap.MAX_MAPS or not _save_map(copy):
 		_close_map_pages()
 		_say_here(MapText.FULL)
 		return
@@ -1296,14 +1369,14 @@ func copy_map(id: StringName) -> void:
 	var map: CustomMap = _stored_map(id)
 	if damaged or map == null:
 		return
-	var maps: Array[CustomMap] = store.load_maps()
+	var maps: Array[CustomMap] = _maps()
 	var copy: CustomMap = CustomMap.from_data(map.to_data())
 	if copy == null:
 		return
 	copy.id = &""
 	copy.best = -1
 	copy.name = MapText.unique_name(map.name, MapText.names_of(maps))
-	if maps.size() >= CustomMap.MAX_MAPS or not store.save_map(copy):
+	if maps.size() >= CustomMap.MAX_MAPS or not _save_map(copy):
 		_say_here(MapText.FULL)
 		return
 	_after_new_map(copy)
@@ -1340,6 +1413,8 @@ func _open_editor(map: CustomMap) -> void:
 	if current_editor() != null:
 		return
 	var editor: MapEditor = MapEditor.new(map, game, progress, store)
+	editor.known_maps = _maps
+	editor.written.connect(_cache_put)
 	editor.done_requested.connect(_editor_done)
 	editor.play_requested.connect(_editor_play.bind(editor))
 	editor.sheet_requested.connect(open_modal)
@@ -1419,6 +1494,7 @@ func _delete_map(id: StringName) -> void:
 	if _saved_on(id) != null:
 		_end_saved(SavedGame.CUSTOM)
 	store.delete_map(id)
+	_cache_remove(id)
 	_close_map_pages()
 
 
@@ -1446,7 +1522,7 @@ func start_map(id: StringName) -> void:
 	var map: CustomMap = _stored_map(id)
 	if map == null or not map.problems(game.catalog, CustomMap.unlocked(game, progress)).is_empty():
 		return
-	if not store.save_map(map):
+	if not _save_map(map):
 		_log_save_failure()
 	var level: LevelData = LevelData.from_data(map.level_data(game.catalog), game.catalog)
 	if level == null:
@@ -1503,7 +1579,7 @@ func _record_map_best(level: LevelData, score: int) -> Dictionary:
 	var before: int = map.best
 	if score > map.best:
 		map.best = score
-		if not store.save_map(map):
+		if not _save_map(map):
 			_log_save_failure()
 			return {"previous": before, "recorded": false}
 	return {"previous": before, "recorded": true}
