@@ -2,8 +2,8 @@
 # Free software under the GNU GPL v3 with additional terms: see LICENSE and NOTICE.
 extends "res://tests/base_test.gd"
 ## Step U22: what the screens say for region 16, Dawnreach (docs/ARCHITECTURE.md 15.18, 15.20 to 15.26;
-## EXPANSION2 6.15, 6.16, 7.2, 7.3). Region 16 is not in data/ yet, so every test runs on the sim's
-## fixtures (tests/sim/fixtures/region16_fixtures.gd): the Rooster Coop and the Treehouse, the Fluffle and
+## EXPANSION2 6.15, 6.16, 7.2, 7.3). Most tests run on the sim's fixtures
+## (tests/sim/fixtures/region16_fixtures.gd): the Rooster Coop and the Treehouse, the Fluffle and
 ## Old Midnight, on a map with one road along row 2. The real scene tree checks are in
 ## tests/ui/real_tree_u22.gd.
 
@@ -262,11 +262,14 @@ func test_towers_and_creatures_of_regions_1_to_15_show_no_new_row() -> void:
 	var b: Battle = Bx.all_towers_battle(&"r1_l1")
 	for id: StringName in b.catalog.tower_ids():
 		var type: TowerType = b.catalog.tower(id)
-		assert_ne(type.kind, &"crow", "no real tower is a Rooster Coop yet")
+		if id in [&"rooster_coop", &"treehouse"]:
+			continue # The real Rooster Coop and Treehouse show their own rows, tested above.
 		for damage: bool in [false, true]:
 			for row: PackedStringArray in BattleText.tower_rows(type.stats(1, -1).numbers(), type.kind, true, damage):
 				assert_false(NEW_LABELS.has(row[0]), "%s shows no new row (%s)" % [id, row[0]])
 	for id: StringName in b.catalog.enemy_ids():
+		if id in [&"fluffle", &"old_midnight"]:
+			continue # The real Fluffle and Old Midnight show their own rows, tested above.
 		var enemy: EnemyType = b.catalog.enemy(id)
 		for row: PackedStringArray in BattleText.creature_rows(enemy, enemy.health, enemy.steal, true, b.catalog):
 			assert_false(NEW_LABELS.has(row[0]), "%s shows no new row (%s)" % [id, row[0]])
@@ -484,11 +487,11 @@ func test_the_guide_says_what_sending_home_and_fluffing_are_once_the_catalog_has
 	assert_true(texts.has(InfoScreen.FLUFF_TEXT), "the fluff paragraph")
 	var last: int = texts.find("The first time a new one is in the next wave, a card tells you about it. Tap any creature to see its real numbers.")
 	assert_true(last >= 0 and texts.find(InfoScreen.SENT_HOME_TEXT) > last and texts.find(InfoScreen.FLUFF_TEXT) == texts.find(InfoScreen.SENT_HOME_TEXT) + 1, "after the Creatures page's own words, sending home first")
-	var old: InfoScreen = _keep(InfoScreen.new({}, {}, InfoContent.from_game(Bx.game()))) as InfoScreen
-	assert_false(_texts(old).has(InfoScreen.SENT_HOME_TEXT), "regions 1 to 15 read as before")
-	assert_false(_texts(old).has(InfoScreen.FLUFF_TEXT))
+	var real: InfoScreen = _keep(InfoScreen.new({}, {}, InfoContent.from_game(Bx.game()))) as InfoScreen
+	assert_true(_texts(real).has(InfoScreen.SENT_HOME_TEXT), "the real data has the Rooster Coop from region 16")
+	assert_true(_texts(real).has(InfoScreen.FLUFF_TEXT), "the real data has the Fluffle from region 16")
 	var plain: InfoContent = InfoContent.from_game(Bx.game())
-	assert_false(plain.crows or plain.fluffs)
+	assert_true(plain.crows and plain.fluffs)
 	assert_false(InfoContent.new().crows or InfoContent.new().fluffs, "no content, no paragraph")
 	# The fixed text names no tower or creature (contract 2.1).
 	for word: String in ["Rooster", "Coop", "Treehouse", "Fluffle", "Midnight", "Loud", "Chorus"]:

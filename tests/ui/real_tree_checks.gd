@@ -420,6 +420,9 @@ func _battle_panels() -> void:
 				var control: Control = node as Control
 				if not control.is_visible_in_tree() or control.size.x <= 0.0 or control.size.y <= 0.0:
 					continue
+				# With 26 towers the build grid scrolls: cards scrolled out of view are inside its scroll area, which is checked.
+				if panel is BuildPanel and (panel as BuildPanel).grid_scroll != null and (panel as BuildPanel).grid_scroll.is_ancestor_of(control):
+					continue
 				var box: Rect2 = control.get_global_rect()
 				check(screen.grow(0.5).encloses(box), "%s: %s (%s) lies outside the screen %s" % [where, control.get_class(), control.name, box])
 			for part: Control in [hud, panel]:

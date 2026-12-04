@@ -174,5 +174,14 @@
   {"id": "grabblepaws", "name": "Grabblepaws",
    "info": "Grabs at the most costly tower near it. Only aimed hits touch it.",
    "health": 4000, "armor": 4, "speed": 35, "lives": 20, "bounty": 550, "boss": true,
-   "tower_attack": {"damage": 30, "reach": 250, "every_ms": 3000, "pick": "costly"}, "slippery": true}
+   "tower_attack": {"damage": 30, "reach": 250, "every_ms": 3000, "pick": "costly"}, "slippery": true},
+  {"id": "fluffle", "name": "Fluffle",
+   "info": "After 3 seconds with no damage, it fluffs back to full health.",
+   "health": 150, "armor": 1, "speed": 80, "lives": 1, "bounty": 15, "fluff_ms": 3000},
+  {"id": "old_midnight", "name": "Old Midnight",
+   "info": "Stomps towers, vanishes now and then, and calls Fluffles.",
+   "health": 5000, "armor": 4, "speed": 30, "lives": 20, "bounty": 600, "boss": true,
+   "tower_attack": {"damage": 40, "reach": 200, "every_ms": 6000, "pick": "all"},
+   "dig_first_ms": 8000, "dig_every_ms": 10000, "dig_ms": 2000,
+   "summon": {"enemy": "fluffle", "count": 2, "every_ms": 8000, "gap_ms": 300}}
 ]}

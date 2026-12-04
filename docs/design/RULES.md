@@ -78,6 +78,8 @@ Region 9 balance pass, 2026-12-03 (task E9.3): the DM's calls on docs/balance/re
 - The Master Tinker mends 15, 19 and 23 a second at tiers 4 to 6, not 12, 15 and 18 (EXPANSION2 6.18).
 - The late waves of 9-2, 9-5 and 9-6 are stronger, 9-4's last wave is stronger and brings more Shellbacks and Gatecrashers, and 9-5's hint no longer sends players to a Tinker's Shed first (EXPANSION2 8.4).
 
+Region 16 data, 2026-12-04 (task E16.1). data/stats/ now holds region 16's two towers, its creature and its boss. One number changes: Old Midnight's stomp deals 40, not 25 (6.7, EXPANSION2 5.2 and 7.3), so a tier 6 Patch Crew no longer cancels it, as the region 9 pass made sure for Rumblefoot. A stomp that comes due while it is cloaked is lost (8.9), and its cloak takes one stomp in five, so at 40 every 6.0 s it deals about 5.3 a second to each tower in reach, above the Patch Crew's 5. Made precise: the Rooster Coop's paths keep their rings at tiers 4 to 6 (EXPANSION2 6.18). The stomp is for the DM to tell Bart.
+
 Names follow docs/art/NAMES.md, which Bart approved at hard stop B and which holds the names of regions 5 to 8 that he approved on 2026-10-27. The tables in 5.1, 5.3 to 5.8, 5.12 to 5.15, 6.1, 6.3 and 12.1 give each tower, tier 3 path, creature, boss and region its id from that list, so the data files have one source. In each tower's tier table, the first tier 3 row is spec 0 and the second is spec 1. The names and ids of regions 9 to 16 are those of EXPANSION2 13, which Bart approved on 2026-12-03, and their tables in EXPANSION2 6 and 7 give each its id the same way.
 
 This file holds every game rule and number for version 1, itself or in a table it points to. The sim engineer, level designer, roguelite engineer, balance analyst and UI engineer build from it. If something here is unclear or seems to conflict with docs/ARCHITECTURE.md, ask the DM. Do not guess.
@@ -1099,7 +1101,7 @@ Regions 9 to 16 bring 14 creatures and 8 bosses. EXPANSION2 7.1 and 7.3 give the
 | Highstep | `highstep` | 13 | Walks | Climbs closed gates and breaks each one behind it. |
 | Squallwing | `squallwing` | 14 | Flies | Drops on towers within 1.5 every 5.0 s for 20. At half health, 4 Droppers fly out. |
 | Grabblepaws | `grabblepaws` | 15 | Walks | Grabs the most costly tower within 2.5 every 3.0 s for 30. Slippery. |
-| Old Midnight | `old_midnight` | 16 | Walks | Stomps towers within 2.0 every 6.0 s for 25. Cloaks itself out of reach. Calls Fluffles. |
+| Old Midnight | `old_midnight` | 16 | Walks | Stomps towers within 2.0 every 6.0 s for 40. Cloaks itself out of reach. Calls Fluffles. |
 
 Rules:
 

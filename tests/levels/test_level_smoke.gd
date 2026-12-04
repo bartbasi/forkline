@@ -271,12 +271,16 @@ func test_the_plain_mixed_recipe_wins_every_level_in_5_to_10_minutes() -> void:
 const STAR3_FROM_REGION: int = 10
 const STAR3_KINDS: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"longbow_loft", &"lullaby_bell"]
 ## A level whose waves the four kinds above cannot meet keeps its own kinds, in order. 14-4 brings Dartlings in numbers, and
-## of those four only the Sling Post hits flyers, so its recipe keeps the Firework Tower in place of the Longbow Loft.
-const STAR3_LEVEL_KINDS: Dictionary = {"r14_l4": [&"sling_post", &"pumpkin_catapult", &"firework_tower", &"lullaby_bell"]}
+## of those four only the Sling Post hits flyers, so its recipe keeps the Firework Tower in place of the Longbow Loft. 16-3
+## does the same: its flyers come in every few waves.
+const STAR3_LEVEL_KINDS: Dictionary = {"r14_l4": [&"sling_post", &"pumpkin_catapult", &"firework_tower", &"lullaby_bell"],
+	"r16_l3": [&"sling_post", &"pumpkin_catapult", &"firework_tower", &"lullaby_bell"]}
 ## A level whose star 3 the bent recipe reaches only by a thread keeps a written build instead, in the FLAWLESS format, played
 ## at its own gates. 15-4 bans the Sling Post: the recipe without it wins star 3 at one gate placement with 2 lives left, so
 ## this build from a seeded hill climb (2026-12-04, Catapults, Longbow Lofts, Fireworks, a Bell, a Lighthouse) shows it
-## with 19 lives.
+## with 19 lives. 16-3 keeps four kinds: the bent recipe with any four of its kinds loses by wave 5 to the Fluffles and the
+## flyers, so this build from the same hill climb (2026-12-04, Catapults, Sling Posts, Bells and Fireworks) shows it with
+## 10 lives.
 const STAR3_WRITTEN: Dictionary = {
 	"r15_l4": {"gates": [[5, 5], [1, 11], [5, 16]], "build": [
 		[6, 12, "longbow_loft", 1, 3], [0, 10, "firework_tower", 0, 6], [0, 2, "pumpkin_catapult", 1, 2], [6, 14, "gingerbread_house", 0, 6],
@@ -284,13 +288,20 @@ const STAR3_WRITTEN: Dictionary = {
 		[1, 15, "longbow_loft", 0, 3], [6, 6, "firework_tower", 1, 1], [3, 1, "lullaby_bell", 1, 3], [4, 5, "firework_tower", 0, 5],
 		[6, 2, "lighthouse", 1, 6], [0, 14, "firework_tower", 0, 5], [0, 17, "cuckoo_clock", 0, 6], [0, 6, "firework_tower", 1, 3],
 		[3, 10, "firework_tower", 0, 2], [6, 10, "longbow_loft", 1, 6]]},
+	"r16_l3": {"gates": [[5, 6], [3, 12], [2, 13]], "build": [
+		[6, 10, "pumpkin_catapult", 0, 6], [4, 6, "pumpkin_catapult", 0, 6], [5, 16, "sling_post", 1, 6], [4, 12, "pumpkin_catapult", 0, 6],
+		[2, 9, "pumpkin_catapult", 0, 6], [3, 2, "sling_post", 0, 6], [6, 8, "lullaby_bell", 1, 4], [1, 16, "pumpkin_catapult", 0, 6],
+		[1, 18, "sling_post", 0, 5], [6, 2, "lullaby_bell", 1, 6], [0, 14, "sling_post", 1, 6], [0, 17, "firework_tower", 0, 6],
+		[0, 2, "sling_post", 1, 4], [6, 5, "firework_tower", 0, 6], [6, 14, "pumpkin_catapult", 1, 6], [5, 18, "sling_post", 0, 6],
+		[0, 10, "sling_post", 0, 6], [2, 12, "lullaby_bell", 0, 3], [6, 17, "sling_post", 0, 6], [0, 5, "sling_post", 1, 6]]},
 }
 const STAR3_BIT: int = 4
 const CALL_LEFT: int = 3
 ## A build that loses no lives, per level: its gates, then [x, y, tower, tier 3 path, top tier] in build order, bought
 ## as the recipe buys. Found by a search over the level's spots (11-6, 2026-12-03; again on 2026-12-04, after region 9's
 ## tuning slowed the Sling Post past tier 3), or the plain recipe's own build where it already keeps every life (13-6). 15-6's
-## came from a seeded hill climb that starts at the plain recipe's build and changes one tower at a time (2026-12-04).
+## came from a seeded hill climb that starts at the plain recipe's build and changes one tower at a time (2026-12-04), and
+## 16-6's from the same climb (2026-12-04, 592 steps from the plain recipe's 12 lives).
 const FLAWLESS: Dictionary = {
 	"r11_l6": {"gates": [[3, 10], [3, 13]], "build": [
 		[6, 6, "sling_post", 1, 5], [0, 8, "pumpkin_catapult", 1, 2], [2, 13, "pumpkin_catapult", 0, 6],
@@ -311,6 +322,13 @@ const FLAWLESS: Dictionary = {
 		[0, 11, "sling_post", 0, 5], [6, 5, "sling_post", 0, 6], [0, 8, "firework_tower", 1, 4], [0, 2, "sling_post", 1, 1],
 		[0, 5, "longbow_loft", 0, 6], [6, 16, "longbow_loft", 0, 5], [6, 11, "lullaby_bell", 1, 5], [0, 16, "firework_tower", 1, 6],
 		[6, 2, "pumpkin_catapult", 1, 3], [0, 18, "firework_tower", 0, 2], [6, 18, "gingerbread_house", 1, 3]]},
+	"r16_l6": {"gates": [[2, 9], [2, 15]], "build": [
+		[2, 7, "pumpkin_catapult", 1, 3], [5, 17, "firework_tower", 0, 2], [6, 7, "sling_post", 0, 4], [0, 13, "lullaby_bell", 1, 5],
+		[4, 8, "pumpkin_catapult", 1, 3], [6, 16, "sling_post", 0, 6], [3, 2, "treehouse", 0, 2], [1, 17, "firework_tower", 1, 1],
+		[0, 2, "longbow_loft", 0, 5], [0, 16, "gingerbread_house", 1, 5], [0, 11, "longbow_loft", 1, 4], [0, 7, "lullaby_bell", 0, 1],
+		[3, 13, "sling_post", 1, 4], [6, 18, "longbow_loft", 1, 5], [3, 11, "longbow_loft", 0, 6], [6, 10, "sling_post", 0, 5],
+		[6, 2, "pumpkin_catapult", 1, 5], [3, 1, "tinkers_shed", 1, 5], [6, 13, "longbow_loft", 1, 5], [6, 5, "longbow_loft", 0, 5],
+		[0, 18, "tinkers_shed", 0, 5], [0, 5, "nettle_hut", 1, 5]]},
 }
 
 

@@ -64,10 +64,10 @@ func test_the_real_advanced_block_is_the_contracts() -> void:
 func test_the_creatures_that_hurt_towers_sit_above_tier_4() -> void:
 	for id: StringName in [&"gnawler", &"rumblefoot"]:
 		assert_true(catalog.hurts_towers(id), "%s hurts towers" % id)
-	var hurting: Array[StringName] = [&"gnawler", &"rumblefoot", &"lobber", &"cragback", &"popthorn", &"boomtum", &"dropper", &"squallwing", &"goldnose", &"grabblepaws"]
+	var hurting: Array[StringName] = [&"gnawler", &"rumblefoot", &"lobber", &"cragback", &"popthorn", &"boomtum", &"dropper", &"squallwing", &"goldnose", &"grabblepaws", &"old_midnight"]
 	for id: StringName in catalog.enemy_ids():
 		if catalog.hurts_towers(id):
-			assert_true(hurting.has(id), "only regions 9, 10, 12, 14 and 15 hurt towers so far, not %s" % id)
+			assert_true(hurting.has(id), "only regions 9, 10, 12, 14, 15 and 16 hurt towers so far, not %s" % id)
 	assert_false(data.content_hurts_towers(catalog, 4), "tiers 0 to 4 have no tower damage")
 	assert_true(data.content_hurts_towers(catalog, 5), "tier 5 brings the Gnawler")
 
@@ -321,32 +321,50 @@ func test_an_advanced_run_of_tier_5_saves_and_plays_on_equal() -> void:
 	assert_eq(Player.fingerprint(back), Player.fingerprint(s))
 
 
-## The tier cap is 12 (RunData.MAX_TIERS). The real files list fewer, so this pads run.json with
-## empty tiers up to 12 for the regions not built yet, to prove an Advanced run at tier 12 starts, saves and loads.
+## The tier cap is 12 (RunData.MAX_TIERS) and the real files list all 12 (region 16 is the last). An
+## Advanced run at tier 12 starts, saves and loads, and data that lists one tier fewer refuses its save.
 func test_an_advanced_run_at_tier_12_starts_saves_and_loads() -> void:
-	var padded: Dictionary = files.duplicate(true)
-	var tier_list: Array = padded["runs/run.json"]["tiers"]
-	for region: int in range(tier_list.size() + 5, 17):
-		tier_list.append({"level": "r%d_l6" % region, "towers": [], "creatures": [], "bosses": [], "grid": ""})
-	var wide: RunData = RunData.from_data(padded, catalog)
-	assert_not_null(wide, "\n".join(RunData.check(padded, catalog)))
-	if wide == null:
-		return
-	assert_eq(wide.tiers.size(), RunData.MAX_TIERS)
-	assert_eq(wide.run_tier(12, true), 12)
-	assert_eq(wide.run_tier(12, false), 4)
-	var s: RunSession = _midway(13, wide, 12)
+	assert_eq(data.tiers.size(), RunData.MAX_TIERS)
+	assert_eq(data.run_tier(12, true), 12)
+	assert_eq(data.run_tier(12, false), 4)
+	var s: RunSession = _midway(13, data, 12)
 	assert_eq(s.tier, 12)
 	var saved: Dictionary = s.to_data()
 	assert_eq(saved["tier"], 12)
-	var back: RunSession = _round_trip(s, wide)
+	var back: RunSession = _round_trip(s, data)
 	assert_not_null(back)
 	assert_eq(back.tier, 12)
 	assert_true(back.advanced)
 	assert_eq(back.to_data(), saved)
-	assert_null(RunSession.start(13, "", false, wide.pool({}, 12), wide, catalog, 13, true), "tier 13 does not exist")
-	assert_null(RunSession.start(13, "", false, wide.pool({}, 12), wide, catalog, 12, false), "a normal run stops at tier 4")
-	assert_null(_round_trip(s, data), "a save of tier 12 is refused by data with fewer tiers")
+	assert_null(RunSession.start(13, "", false, data.pool({}, 12), data, catalog, 13, true), "tier 13 does not exist")
+	assert_null(RunSession.start(13, "", false, data.pool({}, 12), data, catalog, 12, false), "a normal run stops at tier 4")
+	# Data with one tier fewer: tier 12 and its four cards and Fluffle gone.
+	var fewer: Dictionary = files.duplicate(true)
+	var run_part: Dictionary = fewer["runs/run.json"]
+	(run_part["tiers"] as Array).pop_back()
+	for band: Variant in run_part["bands"]:
+		(band as Array).erase("fluffle")
+	var gone: Array = ["tower_rooster_coop", "tower_treehouse", "early_bird", "deep_roots"]
+	var cards_part: Dictionary = fewer["cards/cards.json"]
+	cards_part["cards"] = (cards_part["cards"] as Array).filter(func(item: Dictionary) -> bool: return not gone.has(item["id"]))
+	var packs_part: Dictionary = fewer["segments/packs.json"]
+	packs_part["packs"] = (packs_part["packs"] as Array).filter(func(item: Dictionary) -> bool: return item["boss"] != "old_midnight" and not JSON.stringify(item).contains("fluffle"))
+	var stats: Dictionary = {}
+	for name: String in ["towers", "enemies", "rules"]:
+		var read: Dictionary = JsonFile.read("res://data/stats/%s.json" % name, 262144)
+		assert_eq(read["status"], JsonFile.OK_STATUS)
+		stats[name] = read["data"]
+	var lost: Array = ["rooster_coop", "treehouse", "fluffle", "old_midnight"]
+	for key: String in ["towers", "enemies"]:
+		stats[key][key] = (stats[key][key] as Array).filter(func(item: Dictionary) -> bool: return not lost.has(item["id"]))
+	var small: Catalog = Catalog.from_data(stats["towers"], stats["enemies"], stats["rules"])
+	assert_not_null(small)
+	var eleven: RunData = RunData.from_data(fewer, small)
+	assert_not_null(eleven, "
+".join(RunData.check(fewer, small)))
+	if eleven != null:
+		assert_eq(eleven.tiers.size(), 11)
+		assert_null(_round_trip(s, eleven), "a save of tier 12 is refused by data with fewer tiers")
 
 
 func test_an_advanced_run_is_refused_without_the_block() -> void:

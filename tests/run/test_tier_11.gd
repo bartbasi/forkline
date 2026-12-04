@@ -49,7 +49,7 @@ func test_the_real_tier_11_in_run_json() -> void:
 	assert_eq(data.bands[2].find(&"slippet"), data.bands[2].find(&"dropper") + 1, "Slippet ends band 3 (EXPANSION2 11.3)")
 	assert_eq(data.bands[2].back(), &"slippet")
 	assert_eq(data.bands[3].find(&"goldnose"), data.bands[3].find(&"drumkin") + 1, "Goldnose ends band 4")
-	assert_eq(data.bands[3].back(), &"goldnose")
+	assert_eq(data.bands[3].back(), &"fluffle", "Fluffle (tier 12) now ends band 4, right after Goldnose")
 	for b: int in [0, 1, 3, 4, 5]:
 		assert_false(data.bands[b].has(&"slippet"), "band %d adds no Slippet" % (b + 1))
 	for b: int in [0, 1, 2, 4, 5]:

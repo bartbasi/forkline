@@ -8,7 +8,7 @@ const Files: GDScript = preload("res://tests/levels/fixtures/level_files.gd")
 
 const LEVEL_CAP_BYTES: int = 64 * 1024
 const CAMPAIGN_CAP_BYTES: int = 16 * 1024
-## Regions 1 to 15 in play order (RULES 12.2, 12.3; EXPANSION2 8.3).
+## Regions 1 to 16 in play order (RULES 12.2, 12.3; EXPANSION2 8.3).
 const PLAY_ORDER: Array = [
 	["lantern_hill", ["r1_l1", "r1_l2", "r1_l3", "r1_l4", "r1_l5", "r1_l6"]],
 	["millbrook", ["r2_l1", "r2_l2", "r2_l3", "r2_l4", "r2_l5", "r2_l6"]],
@@ -25,6 +25,7 @@ const PLAY_ORDER: Array = [
 	["tenfords", ["r13_l1", "r13_l2", "r13_l3", "r13_l4", "r13_l5", "r13_l6"]],
 	["breezy_downs", ["r14_l1", "r14_l2", "r14_l3", "r14_l4", "r14_l5", "r14_l6"]],
 	["blossomvale", ["r15_l1", "r15_l2", "r15_l3", "r15_l4", "r15_l5", "r15_l6"]],
+	["dawnreach", ["r16_l1", "r16_l2", "r16_l3", "r16_l4", "r16_l5", "r16_l6"]],
 ]
 
 var catalog: Catalog = null
@@ -41,7 +42,7 @@ func test_stats_load_with_no_problems() -> void:
 
 
 func test_there_are_level_files() -> void:
-	assert_eq(Files.level_file_ids().size(), 90, "level files in data/levels/")
+	assert_eq(Files.level_file_ids().size(), 96, "level files in data/levels/")
 
 
 func test_game_data_loads_every_file_with_no_problems() -> void:

@@ -374,6 +374,22 @@ static func add_tier_11_packs(parsed: Dictionary) -> void:
 	packs.insert(18, grab)
 
 
+## Puts the packs the real tier 12 needs into parsed fixture files (E16.1c): a band 4 pack with the
+## Fluffle and a band 6 pack for Old Midnight. Call it after add_tier_11_packs. For tests that pair
+## the real run.json, which lists tier 12, with fixture segments and packs.
+static func add_tier_12_packs(parsed: Dictionary) -> void:
+	var packs: Array = parsed["segments/packs.json"]["packs"]
+	var fluff: Dictionary = (_find_pack(packs, "band4_pack0")).duplicate(true)
+	fluff["id"] = "band4_fluffle"
+	fluff["waves"][1]["groups"][0]["enemy"] = "fluffle"
+	packs.insert(19, fluff)
+	var midnight: Dictionary = (_find_pack(packs, "band6_pack0")).duplicate(true)
+	midnight["id"] = "band6_old_midnight"
+	midnight["boss"] = "old_midnight"
+	midnight["waves"][2]["groups"][0]["enemy"] = "old_midnight"
+	packs.insert(20, midnight)
+
+
 static func _find_pack(packs: Array, id: String) -> Dictionary:
 	for item: Variant in packs:
 		if (item as Dictionary)["id"] == id:

@@ -679,5 +679,62 @@
         {"cost": 480, "reach": 350, "hits": "both", "damage": 30, "reload_ms": 1000, "pounce_pct": 300,
          "health": 100}
       ]}
+   ]},
+  {"id": "rooster_coop", "name": "Rooster Coop", "plural": "Rooster Coops",
+   "info": "Now and then, sends the biggest walker in its ring home. No gold for it.",
+   "kind": "crow",
+   "tiers": [
+     {"cost": 150, "reach": 200, "reload_ms": 20000, "health": 100},
+     {"cost": 150, "reach": 250, "reload_ms": 15000, "health": 100}
+   ],
+   "specs": [
+     {"id": "loud_rooster", "name": "Loud Rooster", "info": "Crows twice as often.",
+      "cost": 280, "reach": 250, "reload_ms": 10000, "health": 100,
+      "high_tiers": [
+        {"cost": 350, "reach": 250, "reload_ms": 8000, "health": 100},
+        {"cost": 420, "reach": 250, "reload_ms": 6650, "health": 100},
+        {"cost": 560, "reach": 250, "reload_ms": 5700, "health": 100}
+      ]},
+     {"id": "dawn_chorus", "name": "Dawn Chorus",
+      "info": "Sends two walkers home at once, from a wider ring.",
+      "cost": 280, "reach": 300, "reload_ms": 15000, "targets": 2, "health": 100,
+      "high_tiers": [
+        {"cost": 350, "reach": 300, "reload_ms": 12000, "targets": 2, "health": 100},
+        {"cost": 420, "reach": 300, "reload_ms": 10000, "targets": 2, "health": 100},
+        {"cost": 560, "reach": 300, "reload_ms": 8550, "targets": 3, "health": 100}
+      ]}
+   ]},
+  {"id": "treehouse", "name": "Treehouse", "plural": "Treehouses",
+   "info": "Grows 10% stronger after each wave it ends at full health, up to 50%.",
+   "kind": "attack",
+   "tiers": [
+     {"cost": 140, "reach": 300, "hits": "both", "damage": 16, "reload_ms": 1500, "growth_step": 10,
+      "growth_max": 50, "health": 100},
+     {"cost": 150, "reach": 350, "hits": "both", "damage": 26, "reload_ms": 1500, "growth_step": 10,
+      "growth_max": 50, "health": 100}
+   ],
+   "specs": [
+     {"id": "mighty_oak", "name": "Mighty Oak", "info": "Grows up to twice as strong.",
+      "cost": 260, "reach": 350, "hits": "both", "damage": 38, "reload_ms": 1500, "growth_step": 10,
+      "growth_max": 100, "health": 100,
+      "high_tiers": [
+        {"cost": 330, "reach": 350, "hits": "both", "damage": 55, "reload_ms": 1500, "growth_step": 10,
+         "growth_max": 100, "health": 100},
+        {"cost": 390, "reach": 400, "hits": "both", "damage": 72, "reload_ms": 1500, "growth_step": 10,
+         "growth_max": 100, "health": 100},
+        {"cost": 520, "reach": 400, "hits": "both", "damage": 95, "reload_ms": 1500, "growth_step": 10,
+         "growth_max": 100, "health": 100}
+      ]},
+     {"id": "acorn_storm", "name": "Acorn Storm", "info": "Throws acorns three times as often.",
+      "cost": 260, "reach": 350, "hits": "both", "damage": 13, "reload_ms": 500, "growth_step": 10,
+      "growth_max": 50, "health": 100,
+      "high_tiers": [
+        {"cost": 330, "reach": 350, "hits": "both", "damage": 19, "reload_ms": 500, "growth_step": 10,
+         "growth_max": 50, "health": 100},
+        {"cost": 390, "reach": 400, "hits": "both", "damage": 25, "reload_ms": 500, "growth_step": 10,
+         "growth_max": 50, "health": 100},
+        {"cost": 520, "reach": 400, "hits": "both", "damage": 33, "reload_ms": 500, "growth_step": 10,
+         "growth_max": 50, "health": 100}
+      ]}
    ]}
 ]}

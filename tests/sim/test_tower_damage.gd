@@ -126,8 +126,8 @@ func test_hurts_towers_follows_splits_summons_and_releases() -> void:
 	# Regions 1 to 8 never have tower damage (Bart, 2026-12-02): no creature they bring hurts towers.
 	var real: Catalog = Fx.catalog()
 	for id: StringName in real.enemy_ids():
-		# The region 9, 10, 12, 14 and 15 creatures that do (EXPANSION2 4.1, 5.2): bites, throws, bursts, drops and grabs.
-		assert_eq(real.hurts_towers(id), [&"gnawler", &"rumblefoot", &"lobber", &"cragback", &"popthorn", &"boomtum", &"dropper", &"squallwing", &"goldnose", &"grabblepaws"].has(id), "real creature %s" % id)
+		# The region 9, 10, 12, 14, 15 and 16 creatures that do (EXPANSION2 4.1, 5.2): bites, throws, bursts, drops, grabs and stomps.
+		assert_eq(real.hurts_towers(id), [&"gnawler", &"rumblefoot", &"lobber", &"cragback", &"popthorn", &"boomtum", &"dropper", &"squallwing", &"goldnose", &"grabblepaws", &"old_midnight"].has(id), "real creature %s" % id)
 
 
 # The switch (15.5).

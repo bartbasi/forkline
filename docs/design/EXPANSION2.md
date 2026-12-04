@@ -23,6 +23,8 @@ Changed after Bart's decisions of 2026-12-03: he approved every name in 13, so 1
 
 Changed in E14.1, when region 14's numbers went into data/stats/ (2026-12-04): the Dartling flies at 2.2 tiles a second, not 2.0 (7.1). The Skitter already walks at 2.0, so a Dartling at 2.0 would only tie it, and 7.1 and its card line (7.6) say it is faster than anything else. The card line stays as written.
 
+Changed in E16.1, when region 16's numbers went into data/stats/ (2026-12-04): Old Midnight's stomp deals 40, not 25 (5.2, 7.3). At 25 every 6.0 s it dealt about 4.2 a second to each tower in reach, under a tier 6 Patch Crew's 5, the gap the region 9 pass closed for Rumblefoot (docs/design/TUNING_R9.md 7 suggested about 36). But a stomp that comes due while Old Midnight is cloaked is lost (RULES 8.9), and its cloak takes one stomp in five, so 36 would deal 4.8 a second on average, still under 5. At 40 it deals about 5.3. The Rooster Coop's paths keep their rings at tiers 4 to 6, as every support path does whose row in 6.18 names no ring step (6.18). And 6.20's Giant Bow gives about 10.2 against armor 4, not 9.9: its arrows pierce armor.
+
 Bart's request, 2026-12-02: "add another 8 Regions in addition to the 8 regions we have (doubling the size of the campaign). In the additional 8 regions each region should introduce 2 new tower types, longer maps, new enemies, and each progressive region should be more difficult requiring a more logical strategy." He also asked that in regions 9 to 16 every tower can upgrade through 6 tiers instead of 3, and that towers can be damaged there: a damaged tower needs gold to repair, and sells for less.
 
 The work is split in two files:
@@ -304,7 +306,7 @@ Regions 1 to 8, normal roguelite runs and the daily never have it (A13 15.5). Th
 | Boomtum (12 boss) | Burst when popped | 40 | 2.0 | Once | Every tower in reach |
 | Squallwing (14 boss), flying | Drop | 20 | 1.5 | 5.0 s | Every tower in reach |
 | Grabblepaws (15 boss) | Grab | 30 | 2.5 | 3.0 s | The most costly |
-| Old Midnight (16 boss) | Stomp | 25 | 2.0 | 6.0 s | Every tower in reach |
+| Old Midnight (16 boss) | Stomp | 40 | 2.0 | 6.0 s | Every tower in reach |
 
 No other creature hurts towers. The new creatures not in this table (Leafcloak, Potlid, Wobbler, Drumkin, Pickpocket, Stiltwalker, Dartling, Slippet, Fluffle) and the bosses Kettlehump and Highstep do not.
 
@@ -760,8 +762,8 @@ PROGRESSION 4.1: tier 4 costs 1.25 times the path's tier 3 price, tier 5 1.5 tim
 | Rooftop Library | 250, 300, 400 | Linger | Linger as Archive. Ring 3.5 at tier 5 |
 | Silver Fox | 300, 360, 480 | Damage | Damage, 20 to about 29, 38, 50 |
 | Leaping Fox | 300, 360, 480 | Damage | Damage, 12 to about 17, 23, 30 |
-| Loud Rooster | 350, 420, 560 | Beat | Crows 1.25, 1.5, 1.75 times as often: every 8.0, 6.65, 5.7 s |
-| Dawn Chorus | 350, 420, 560 | Beat | Crows every 12.0, 10.0, 8.55 s. Three walkers at tier 6 |
+| Loud Rooster | 350, 420, 560 | Beat | Crows 1.25, 1.5, 1.75 times as often: every 8.0, 6.65, 5.7 s. Ring stays 2.5 |
+| Dawn Chorus | 350, 420, 560 | Beat | Crows every 12.0, 10.0, 8.55 s. Three walkers at tier 6. Ring stays 3.0 |
 | Mighty Oak | 330, 390, 520 | Damage | Damage, 38 to about 55, 72, 95. Most growth stays 100% |
 | Acorn Storm | 330, 390, 520 | Damage | Damage, 13 to about 19, 25, 33 |
 
@@ -847,7 +849,7 @@ What the table shows:
 
 - Alone, in a plain placement, no new attacker tops a column. Each needs the map read right or a partner: the Firefly Jar a close string, the Fox Den a slow, hold or fright, the Woodpecker other towers on the same target, the Treehouse safety.
 - The paired Fox Den tops the Shellback and boss columns, but needs a Bell, Cuckoo Clock or Scarecrow, which costs gold and a spot. Counting a Bell's 90 gold shared by two Fox Dens, a pair still leads against armor, which is the reward for pairing.
-- Among towers alone, the Giant Bow keeps the boss column at tier 3: about 9.9 against armor 4, where the Storm Lamp gives about 8.8, the Silver Fox about 3.2, and a fully grown Mighty Oak about 8.7. A Silver Fox with a Bell beside it gives 11.2, or about 9.5 counting the Bell's 90 gold. That is the Fox's reward for pairing, and it never works alone.
+- Among towers alone, the Giant Bow keeps the boss column at tier 3: about 10.2 against armor 4, which its arrows pierce, where the Storm Lamp gives about 8.8, the Silver Fox about 3.2, and a fully grown Mighty Oak about 8.7. A Silver Fox with a Bell beside it gives 11.2, or about 9.5 counting the Bell's 90 gold. That is the Fox's reward for pairing, and it never works alone.
 - The Dovecote is weak per gold everywhere, about 60 to 70% of the others. It pays for reaching the whole map and for standing where nothing bites it.
 - The Nettle Hut matches the Sling Post on Scamps at tier 1, but only with a fresh walker to sting each second. Against armor its ticks shrink to 1.
 - The supports (Tinker's Shed, Gingerbread House, Wishing Well, Cuckoo Clock, Gatehouse, Weather Vane, Library, Rooster Coop) deal no damage. Like the Bell and the Bakery, the bots judge them on real maps (12).
@@ -974,7 +976,7 @@ Flyers: the Dropper and the Dartling are the first new flyer types since the Dus
 | Highstep | `highstep` | 13 | 4000 | 3 | 0.3 | Walks | 20 | 500 | Climbs closed gates and breaks each one behind it. |
 | Squallwing | `squallwing` | 14 | 3000 | 3 | 0.3 | Flies | 20 | 500 | Drops on towers within 1.5 every 5.0 s for 20. At half health, 4 Droppers fly out. |
 | Grabblepaws | `grabblepaws` | 15 | 4000 | 4 | 0.35 | Walks | 20 | 550 | Grabs the most costly tower within 2.5 every 3.0 s for 30. Slippery. |
-| Old Midnight | `old_midnight` | 16 | 5000 | 4 | 0.3 | Walks | 20 | 600 | Stomps towers within 2.0 every 6.0 s for 25. Cloaks out of reach. Calls Fluffles. |
+| Old Midnight | `old_midnight` | 16 | 5000 | 4 | 0.3 | Walks | 20 | 600 | Stomps towers within 2.0 every 6.0 s for 40. Cloaks out of reach. Calls Fluffles. |
 
 Exact rules:
 
@@ -985,7 +987,7 @@ Exact rules:
 - **Highstep.** It climbs (7.2) and breaks every gate it climbs, so the walkers behind it follow through. A Gatehouse makes it stop and break the gate, under fire.
 - **Squallwing.** It flies. Its drop hits every tower in reach (5.2). Weather Vanes bend its line, and a Whirling Vane makes it hover 0.75 s. The first time its health falls to 50% or below, 4 Droppers fly out at its spot, 0.3 s apart. A release.
 - **Grabblepaws.** It grabs the most costly tower in reach (5.2), decoys first. It is slippery (7.2), so only aimed hits touch it.
-- **Old Midnight.** It stomps every tower within 2.0 every 6.0 s for 25 (5.2). 8.0 s after it appears, and every 10.0 s after that, it wraps itself in night for 2.0 s: out of reach (4.3), as Burrowbelly digs. Every 8.0 s, starting 8.0 s after it appears, 2 Fluffles appear at its spot, 0.3 s apart. A summon, as Grumblesack's. It stomps neither while cloaked nor while hushed.
+- **Old Midnight.** It stomps every tower within 2.0 every 6.0 s for 40 (5.2). 8.0 s after it appears, and every 10.0 s after that, it wraps itself in night for 2.0 s: out of reach (4.3), as Burrowbelly digs. Every 8.0 s, starting 8.0 s after it appears, 2 Fluffles appear at its spot, 0.3 s apart. A summon, as Grumblesack's. It stomps neither while cloaked nor while hushed.
 - A boss that reaches the base costs 20 lives (RULES 6.3). Bosses can be slowed, held (half as long, 6.8), hushed and frightened, and can never be sent home.
 
 Starting boss wave strengths. Players face these bosses with tiers 4 to 6, so the strengths run higher than 8-6's 55: 9-6 at 100 (3600 health), 10-6 at 105, 11-6 at 100 (4000, with the cap and armor), 12-6 at 115, 13-6 at 115, 14-6 at 130 (Squallwing, 3900), 15-6 at 125, 16-6 at 140 (Old Midnight, 7000). The level designer tunes them with the bots.
@@ -1350,11 +1352,11 @@ Star 2 stays "Keep 15 lives." on every level. Each star 3 is a starting target t
 | 15-1 | No tower above tier 5. | Creatures in a Library's ring can't hurt towers. | A spot whose ring covers the road beside the best spots |
 | 15-2 | Have at most 10 towers. | Goldnoses bite the most costly tower they can reach. Cover your tall towers. | A spot in front of the best spot |
 | 15-3 | Use at most 4 kinds of tower. | Fox Dens hit three times as hard on slowed, held or frightened walkers. | A spot inside a Bell's reach |
-| 15-4 | Build no Pumpkin Catapults. | Only aimed hits touch a Slippet. Splash, rings and lines slip off it. | A spot beside the road for an aimed tower |
+| 15-4 | Build no Sling Posts. | Only aimed hits touch a Slippet, not splash or lines. | A spot beside the road for an aimed tower |
 | 15-5 | Use at most 2 gates. | none | none |
 | 15-6 | Lose no lives. | Grabblepaws grabs your most costly tower. Only aimed hits touch it. | A spot in front of its road |
 | 16-1 | Have at most 11 towers. | When a Rooster Coop crows, the biggest walker in its ring runs home. | A spot beside a long stretch |
-| 16-2 | No tower above tier 5. | Fluffles heal fully after 3 s unhurt. Leave no gaps between your towers. | A spot in the gap between two groups of spots |
+| 16-2 | No tower above tier 3. | Fluffles heal fully after 3 s unhurt. Leave no gaps between your towers. | A spot in the gap between two groups of spots |
 | 16-3 | Use at most 4 kinds of tower. | A Treehouse grows stronger after each wave it ends at full health. | A spot set back from the road |
 | 16-4 | Use at most 2 gates. | none | none |
 | 16-5 | Have at most 12 towers. | none | none |
@@ -1367,7 +1369,8 @@ Why some of these:
 - **10-2 and 11-1, "Build no Longbow Lofts."** The Longbow ignores armor and is the big single hitter. Without it, the Lighthouse's build up (10-2) and the Woodpecker's pecks (11-1) are the answers the level teaches.
 - **12-3, "Build no Lullaby Bells."** Holds instead of slows, on the level that teaches holds.
 - **14-1, "Build no Firework Towers."** Flyers fall to towers the vane bends them over.
-- **15-4, "Build no Pumpkin Catapults."** Splash slips off Slippets, so the star asks for aimed towers.
+- **15-4, "Build no Sling Posts."** Splash slips off Slippets, so aimed towers are the answer. The region 15 level pass found a lone Sling Post earning three stars under a Catapult ban, so the star bans the Sling Post and asks for the other aimed towers.
+- **16-2, "No tower above tier 3."** The region 16 level pass found Sling Posts alone at tier 5 or lower earning three stars, so the cap is tier 3.
 - **Call 6 waves early** on 11-5, 12-5 and 14-5: in these regions an early call also skips a repair chance, so the star is a real trade.
 - **Lose no lives** on 9-6, 11-6, 13-6, 15-6 and 16-6. If the bots find one tower kind buying it, the fallback is "Have at most 12 towers."
 
@@ -1503,7 +1506,7 @@ Each region of 9 to 16 joins the Advanced run when its boss level is cleared, as
 | Quiet Please | Library | Its ring reaches 0.5 tiles further. | `tower_add` reach 50 |
 | Sharp Teeth | Fox Den | Deals 3 more damage per hit. | `tower_add` damage 3 |
 | Early Bird | Rooster Coop | Its ring reaches 0.5 tiles further. | `tower_add` reach 50 |
-| Deep Roots | Treehouse | Deals 4 more damage per hit. | `tower_add` damage 4 |
+| Deep Roots | Treehouse | Deals 4 more damage per hit, more as it grows. | `tower_add` damage 4 |
 
 - No eligibility rule is needed for the Tinker's Shed, Gingerbread House and Gatehouse cards (A13c 15.19, question 14). They are tiers 5, 6 and 9, so only Advanced runs at those tiers hold them. Such a run always has tower damage (11.1), and every band 5 pack shows the Gatecrasher (RULES 14.3). The pack rule of 11.1 keeps the first two useful in every run.
 - No new gate, economy or risk cards.
