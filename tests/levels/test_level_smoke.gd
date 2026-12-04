@@ -273,11 +273,24 @@ const STAR3_KINDS: Array[StringName] = [&"sling_post", &"pumpkin_catapult", &"lo
 ## A level whose waves the four kinds above cannot meet keeps its own kinds, in order. 14-4 brings Dartlings in numbers, and
 ## of those four only the Sling Post hits flyers, so its recipe keeps the Firework Tower in place of the Longbow Loft.
 const STAR3_LEVEL_KINDS: Dictionary = {"r14_l4": [&"sling_post", &"pumpkin_catapult", &"firework_tower", &"lullaby_bell"]}
+## A level whose star 3 the bent recipe reaches only by a thread keeps a written build instead, in the FLAWLESS format, played
+## at its own gates. 15-4 bans the Sling Post: the recipe without it wins star 3 at one gate placement with 2 lives left, so
+## this build from a seeded hill climb (2026-12-04, Catapults, Longbow Lofts, Fireworks, a Bell, a Lighthouse) shows it
+## with 19 lives.
+const STAR3_WRITTEN: Dictionary = {
+	"r15_l4": {"gates": [[5, 5], [1, 11], [5, 16]], "build": [
+		[6, 12, "longbow_loft", 1, 3], [0, 10, "firework_tower", 0, 6], [0, 2, "pumpkin_catapult", 1, 2], [6, 14, "gingerbread_house", 0, 6],
+		[2, 6, "pumpkin_catapult", 1, 2], [3, 12, "pumpkin_catapult", 0, 1], [4, 16, "longbow_loft", 0, 6], [6, 17, "longbow_loft", 0, 4],
+		[1, 15, "longbow_loft", 0, 3], [6, 6, "firework_tower", 1, 1], [3, 1, "lullaby_bell", 1, 3], [4, 5, "firework_tower", 0, 5],
+		[6, 2, "lighthouse", 1, 6], [0, 14, "firework_tower", 0, 5], [0, 17, "cuckoo_clock", 0, 6], [0, 6, "firework_tower", 1, 3],
+		[3, 10, "firework_tower", 0, 2], [6, 10, "longbow_loft", 1, 6]]},
+}
 const STAR3_BIT: int = 4
 const CALL_LEFT: int = 3
 ## A build that loses no lives, per level: its gates, then [x, y, tower, tier 3 path, top tier] in build order, bought
 ## as the recipe buys. Found by a search over the level's spots (11-6, 2026-12-03; again on 2026-12-04, after region 9's
-## tuning slowed the Sling Post past tier 3), or the plain recipe's own build where it already keeps every life (13-6).
+## tuning slowed the Sling Post past tier 3), or the plain recipe's own build where it already keeps every life (13-6). 15-6's
+## came from a seeded hill climb that starts at the plain recipe's build and changes one tower at a time (2026-12-04).
 const FLAWLESS: Dictionary = {
 	"r11_l6": {"gates": [[3, 10], [3, 13]], "build": [
 		[6, 6, "sling_post", 1, 5], [0, 8, "pumpkin_catapult", 1, 2], [2, 13, "pumpkin_catapult", 0, 6],
@@ -292,6 +305,12 @@ const FLAWLESS: Dictionary = {
 		[2, 13, "longbow_loft", 0, 6], [4, 13, "snow_fort", 0, 6], [2, 1, "dovecote", 0, 6], [4, 1, "sling_post", 0, 6],
 		[0, 7, "pumpkin_catapult", 0, 6], [0, 13, "longbow_loft", 0, 6], [6, 13, "snow_fort", 0, 6], [5, 16, "dovecote", 0, 6],
 		[6, 17, "sling_post", 0, 6], [4, 4, "bakery", 0, 2]]},
+	"r15_l6": {"gates": [[1, 5], [5, 5], [1, 13]], "build": [
+		[3, 13, "sling_post", 0, 5], [2, 4, "sling_post", 0, 6], [4, 4, "lullaby_bell", 0, 6], [0, 14, "gingerbread_house", 1, 6],
+		[6, 8, "firework_tower", 1, 5], [6, 14, "sling_post", 1, 5], [4, 10, "longbow_loft", 0, 1], [3, 1, "pumpkin_catapult", 0, 4],
+		[0, 11, "sling_post", 0, 5], [6, 5, "sling_post", 0, 6], [0, 8, "firework_tower", 1, 4], [0, 2, "sling_post", 1, 1],
+		[0, 5, "longbow_loft", 0, 6], [6, 16, "longbow_loft", 0, 5], [6, 11, "lullaby_bell", 1, 5], [0, 16, "firework_tower", 1, 6],
+		[6, 2, "pumpkin_catapult", 1, 3], [0, 18, "firework_tower", 0, 2], [6, 18, "gingerbread_house", 1, 3]]},
 }
 
 
@@ -346,6 +365,11 @@ func test_a_star3_recipe_earns_star_3_from_region_10() -> void:
 				continue
 			plan = _written(FLAWLESS[id]["build"])
 			placements = [_cells(FLAWLESS[id]["gates"])]
+		if STAR3_WRITTEN.has(id):
+			plan = _written(STAR3_WRITTEN[id]["build"])
+			placements = [_cells(STAR3_WRITTEN[id]["gates"])]
+			for item: Dictionary in plan:
+				assert_true(level.towers.has(item["type"]), "%s: the written build uses only towers the star leaves" % id)
 		assert_true([&"tier_at_most", &"towers_at_most", &"tower_ban", &"kinds_at_most", &"gates_at_most", &"gates_whole", &"early_calls_at_least", &"no_lives_lost"].has(kind), "%s: the recipe knows star 3 kind %s" % [id, kind])
 		var earned: bool = false
 		for gates: Array in placements:

@@ -378,7 +378,7 @@ func test_add_effects_refusals_contract_2_8() -> void:
 	for i: int in Modifiers.MAX_KEPT:
 		many.append({"type": "gates_stay"})
 	assert_eq(b.add_effects(_effects(many), false), Battle.DONE)
-	assert_eq(b.add_effects(_effects([{"type": "gates_stay"}]), false), &"bad_effect", "at most 64 kept")
+	assert_eq(b.add_effects(_effects([{"type": "gates_stay"}]), false), &"bad_effect", "at most %d kept" % Modifiers.MAX_KEPT)
 	for item: Array in Fx.GAINS:
 		var gold: int = b.gold
 		var lives: int = b.lives

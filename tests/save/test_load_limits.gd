@@ -750,12 +750,37 @@ func test_no_real_speed_or_health_comes_near_its_ceiling() -> void:
 	print("    save: real speed at most %d percent (ceiling %d), max health at most %d (ceiling %d)" % [speed, Battle.MAX_SPEED_PCT, health, Battle.BIG])
 
 
+## The kept effect limit (5.6) sits far above real play. A run makes at most
+## RunSession.DRAFTS picks, a once card at most once, and risk cards keep nothing, so the
+## most kept effects a real run can hold is the DRAFTS largest pick sizes. That stays at
+## half of Modifiers.MAX_KEPT or less.
+func test_no_real_run_comes_near_the_kept_effect_limit() -> void:
+	var sizes: Array[int] = []
+	for card: Dictionary in game.run.cards:
+		if String(card["kind"]) == "risk":
+			continue
+		var size: int = 0
+		for effect: Dictionary in Modifiers.normalize_all(card["effects"]):
+			if not Modifiers.INSTANT.has(String(effect["type"])):
+				size += 1
+		for i: int in (1 if bool(card["once"]) else RunSession.DRAFTS):
+			sizes.append(size)
+	sizes.sort()
+	sizes.reverse()
+	var most: int = 0
+	for i: int in mini(RunSession.DRAFTS, sizes.size()):
+		most += sizes[i]
+	assert_true(most > 0, "some real card keeps an effect")
+	assert_true(most * 2 <= Modifiers.MAX_KEPT, "the most a real run keeps: %d" % most)
+	print("    save: a real run keeps at most %d card effects (limit %d)" % [most, Modifiers.MAX_KEPT])
+
+
 ## The kept card effect ceilings (5.6) sit far above real play. Every real card that is
-## not a risk card, stacked as play allows (a once card once, any other card on all 17
-## picks), keeps every tower stat at a tenth of MAX_TOWER_STAT or less, and the catalog's
-## largest bounty and the last run wave's clear bonus, at the largest strength data allows
-## (1,000 percent), at a hundredth of MAX_GAIN or less. A run battle that picked them all
-## takes every card and loads.
+## not a risk card, stacked past what play allows (a once card once, any other card 17
+## times, all at once), keeps every tower stat at a tenth of MAX_TOWER_STAT or less, and
+## the catalog's largest bounty and the last run wave's clear bonus, at the largest
+## strength data allows (1,000 percent), at a hundredth of MAX_GAIN or less. A run battle
+## that took them all keeps every effect and loads.
 func test_no_real_card_stack_comes_near_a_ceiling() -> void:
 	var stack: Array[Dictionary] = []
 	var cards: Array[Dictionary] = []

@@ -244,10 +244,13 @@ func test_towers_and_creatures_of_regions_1_to_14_show_no_new_row() -> void:
 	var b: Battle = Bx.all_towers_battle(&"r1_l1")
 	for id: StringName in b.catalog.tower_ids():
 		var type: TowerType = b.catalog.tower(id)
-		assert_ne(type.kind, &"hush", "no real tower is a Library yet")
+		if id in [&"library", &"fox_den"]:
+			continue # The real Library and Fox Den show their own rows, tested above.
 		for row: PackedStringArray in BattleText.tower_rows(type.stats(1, -1).numbers(), type.kind, true):
 			assert_false(NEW_LABELS.has(row[0]), "%s shows no new row (%s)" % [id, row[0]])
 	for id: StringName in b.catalog.enemy_ids():
+		if id in [&"goldnose", &"slippet", &"grabblepaws"]:
+			continue # The real Goldnose, Slippet and Grabblepaws show their own rows, tested above.
 		var enemy: EnemyType = b.catalog.enemy(id)
 		for row: PackedStringArray in BattleText.creature_rows(enemy, enemy.health, enemy.steal, true):
 			assert_false(NEW_LABELS.has(row[0]), "%s shows no new row (%s)" % [id, row[0]])
@@ -423,11 +426,11 @@ func test_the_guide_says_what_a_hush_and_a_slip_are_once_the_catalog_has_them() 
 	assert_true(texts.has(InfoScreen.SLIPPERY_TEXT), "the slippery paragraph")
 	var last: int = texts.find("The first time a new one is in the next wave, a card tells you about it. Tap any creature to see its real numbers.")
 	assert_true(last >= 0 and texts.find(InfoScreen.HUSH_TEXT) == last + 1 and texts.find(InfoScreen.SLIPPERY_TEXT) == last + 2, "after the Creatures page's own words, hush first")
-	var old: InfoScreen = _keep(InfoScreen.new({}, {}, InfoContent.from_game(Bx.game()))) as InfoScreen
-	assert_false(_texts(old).has(InfoScreen.HUSH_TEXT), "regions 1 to 14 read as before")
-	assert_false(_texts(old).has(InfoScreen.SLIPPERY_TEXT))
+	var real: InfoScreen = _keep(InfoScreen.new({}, {}, InfoContent.from_game(Bx.game()))) as InfoScreen
+	assert_true(_texts(real).has(InfoScreen.HUSH_TEXT), "the real data has the Library from region 15")
+	assert_true(_texts(real).has(InfoScreen.SLIPPERY_TEXT), "the real data has the Slippet from region 15")
 	var plain: InfoContent = InfoContent.from_game(Bx.game())
-	assert_false(plain.hushes or plain.slippery)
+	assert_true(plain.hushes and plain.slippery)
 	assert_false(InfoContent.new().hushes or InfoContent.new().slippery, "no content, no paragraph")
 	# The fixed text names no tower or creature (contract 2.1).
 	for word: String in ["Library", "Libraries", "Fox", "Slippet", "Grabblepaws", "Goldnose", "Rooftop", "Archive"]:

@@ -129,6 +129,8 @@ func test_hostile_shapes_never_crash() -> void:
 	assert_false(Modifiers.check([], null, &"twist").is_empty(), "no catalog")
 	assert_eq(Modifiers.check([], catalog, &"card").size(), 0, "an empty list is fine")
 	var many: Array = []
-	for i: int in 65:
+	for i: int in Modifiers.MAX_KEPT:
 		many.append({"type": "gates_stay"})
-	assert_false(Modifiers.check(many, catalog, &"card").is_empty(), "at most 64 effects")
+	assert_eq(Modifiers.check(many, catalog, &"card").size(), 0, "%d effects pass" % Modifiers.MAX_KEPT)
+	many.append({"type": "gates_stay"})
+	assert_false(Modifiers.check(many, catalog, &"card").is_empty(), "at most %d effects" % Modifiers.MAX_KEPT)

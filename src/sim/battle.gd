@@ -47,8 +47,8 @@ const MAX_SPEED_PCT: int = 1000
 ## cost, reach, damage, reload_ms, splash, targets, boost_pct and boost_damage. Reach and
 ## splash times 200 are sub-units: 2 times 10^8 still fits a Vector2i, and its square an
 ## int. reload_ms times 100 is a saved reload timer, 10^8. Data allows at most 100,000
-## and 64 tower_add effects at most 64,000 more, so only stacked tower_pct effects can
-## pass it. Real cards stay at a tenth of it or less (tests/save/).
+## and 128 tower_add effects (MAX_KEPT) at most 128,000 more, so only stacked tower_pct
+## effects can pass it. Real cards stay at a tenth of it or less (tests/save/).
 const MAX_TOWER_STAT: int = 1000000
 ## The most one gold gain may be with the kept card effects: the catalog's largest bounty,
 ## or a wave's clear bonus, at the wave's strength. Real play stays at a hundredth of it

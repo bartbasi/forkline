@@ -97,6 +97,12 @@ const PLAN: Dictionary = {
 	"r14_l4": {"gates": 3, "sockets": 6, "waves": 12, "strength": 475, "gold": 1800, "star3": ["kinds_at_most", 4], "highlight": "spot"},
 	"r14_l5": {"gates": 3, "sockets": 7, "waves": 12, "strength": 480, "gold": 1800, "star3": ["early_calls_at_least", 6], "highlight": "none"},
 	"r14_l6": {"gates": 3, "sockets": 7, "waves": 12, "strength": 485, "gold": 1850, "star3": ["towers_at_most", 11], "highlight": "spot"},
+	"r15_l1": {"gates": 3, "sockets": 6, "waves": 12, "strength": 490, "gold": 1800, "star3": ["tier_at_most", 5], "highlight": "spot"},
+	"r15_l2": {"gates": 3, "sockets": 6, "waves": 12, "strength": 495, "gold": 1850, "star3": ["towers_at_most", 10], "highlight": "spot"},
+	"r15_l3": {"gates": 3, "sockets": 7, "waves": 12, "strength": 500, "gold": 1850, "star3": ["kinds_at_most", 4], "highlight": "spot"},
+	"r15_l4": {"gates": 3, "sockets": 7, "waves": 12, "strength": 505, "gold": 1900, "star3": ["tower_ban", "sling_post"], "highlight": "spot"},
+	"r15_l5": {"gates": 3, "sockets": 7, "waves": 12, "strength": 510, "gold": 1900, "star3": ["gates_at_most", 2], "highlight": "none"},
+	"r15_l6": {"gates": 3, "sockets": 7, "waves": 12, "strength": 515, "gold": 1950, "star3": ["no_lives_lost", 0], "highlight": "spot"},
 }
 
 ## EXPANSION2 8.3 and RULES 5.16: from region 9 on, each level's rows, build spots and top tier. Every other level
@@ -138,6 +144,12 @@ const A13_PLAN: Dictionary = {
 	"r14_l4": {"rows": 18, "spots": 17, "top_tier": 6},
 	"r14_l5": {"rows": 18, "spots": 18, "top_tier": 6},
 	"r14_l6": {"rows": 18, "spots": 18, "top_tier": 6},
+	"r15_l1": {"rows": 18, "spots": 17, "top_tier": 6},
+	"r15_l2": {"rows": 18, "spots": 17, "top_tier": 6},
+	"r15_l3": {"rows": 19, "spots": 18, "top_tier": 6},
+	"r15_l4": {"rows": 19, "spots": 18, "top_tier": 6},
+	"r15_l5": {"rows": 19, "spots": 19, "top_tier": 6},
+	"r15_l6": {"rows": 19, "spots": 19, "top_tier": 6},
 }
 
 ## docs/ARCHITECTURE.md 2.8 and RULES 13: each level's Twist as effects. The level designer picks
@@ -228,6 +240,12 @@ const TWISTS: Dictionary = {
 	"r14_l4": [{"type": "armor_add", "amount": 2}],
 	"r14_l5": [{"type": "set_lives", "lives": 5}],
 	"r14_l6": [{"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
+	"r15_l1": [{"type": "no_selling"}],
+	"r15_l2": [{"type": "tier_cap", "tier": 4}],
+	"r15_l3": [{"type": "ban_tower", "tower": "lullaby_bell"}],
+	"r15_l4": [{"type": "all_bubbles"}],
+	"r15_l5": [{"type": "start_gold_pct", "pct": 50}],
+	"r15_l6": [{"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
 }
 
 ## RULES 12.2: the towers each level brings.
@@ -253,6 +271,8 @@ const NEW_TOWERS: Dictionary = {
 	"r13_l4": ["dovecote"],
 	"r14_l1": ["weather_vane"],
 	"r14_l3": ["kite_post"],
+	"r15_l1": ["library"],
+	"r15_l3": ["fox_den"],
 }
 
 ## EXPANSION2 8.2: from region 10 on a level offers a list of at most 12 towers, not every tower brought so far. The
@@ -292,12 +312,20 @@ const R14_FIRST: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bel
 	"moth_lantern", "firefly_jar", "tinkers_shed", "gingerbread_house", "lighthouse", "weather_vane"]
 const R14_KITE: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery",
 	"moth_lantern", "firefly_jar", "tinkers_shed", "gingerbread_house", "kite_post", "weather_vane"]
+## Region 15 (EXPANSION2 8.2): the region's list, with the Library. EXPANSION2 8.2 names the Lighthouse as the tower the Fox
+## Den replaces from 15-3, but the waves bring flyers and need three towers that hit air (8.2 rule 4): without the
+## Lighthouse only the Sling Post and the Firework Tower do. So the Fox Den takes the Bakery's place instead.
+const R15_FIRST: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery",
+	"scarecrow", "tinkers_shed", "gingerbread_house", "cuckoo_clock", "lighthouse", "library"]
+const R15_FOX: Array[String] = ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "fox_den",
+	"scarecrow", "tinkers_shed", "gingerbread_house", "cuckoo_clock", "lighthouse", "library"]
 const TOWER_LISTS: Dictionary = {"r10_l1": R10_FIRST, "r10_l2": R10_LIGHT, "r10_l3": R10_LIGHT, "r10_l4": R10_HOUSE,
 	"r10_l5": R10_HOUSE, "r10_l6": R10_HOUSE, "r11_l1": R11_FIRST, "r11_l2": R11_FIRST, "r11_l3": R11_NETTLE,
 	"r11_l4": R11_NETTLE, "r11_l5": R11_NETTLE, "r11_l6": R11_NETTLE, "r12_l1": R12_FIRST, "r12_l2": R12_FIRST,
 	"r12_l3": R12_CLOCK, "r12_l4": R12_CLOCK, "r12_l5": R12_CLOCK, "r12_l6": R12_CLOCK, "r13_l1": R13_FIRST,
 	"r13_l2": R13_GATE, "r13_l3": R13_GATE, "r13_l4": R13_DOVE, "r13_l5": R13_DOVE, "r13_l6": R13_DOVE,
-	"r14_l1": R14_FIRST, "r14_l2": R14_FIRST, "r14_l3": R14_KITE, "r14_l4": R14_KITE, "r14_l5": R14_KITE, "r14_l6": R14_KITE}
+	"r14_l1": R14_FIRST, "r14_l2": R14_FIRST, "r14_l3": R14_KITE, "r14_l4": R14_KITE, "r14_l5": R14_KITE, "r14_l6": R14_KITE,
+	"r15_l1": R15_FIRST, "r15_l2": R15_FIRST, "r15_l3": R15_FOX, "r15_l4": R15_FOX, "r15_l5": R15_FOX, "r15_l6": R15_FOX}
 
 ## RULES 12.2 and 12.3: the creature each level brings and its first wave, 1 based.
 const NEW_CREATURES: Dictionary = {
@@ -344,17 +372,25 @@ const NEW_CREATURES: Dictionary = {
 	"r14_l2": ["dropper", 2],
 	"r14_l4": ["dartling", 3],
 	"r14_l6": ["squallwing", 12],
+	"r15_l2": ["goldnose", 2],
+	"r15_l4": ["slippet", 3],
+	"r15_l6": ["grabblepaws", 12],
 }
 
 ## RULES 3.5 and 12.1: the kind of map feature each region brings (map_rules.gd FEATURE_KINDS). Regions 1 to 4 have none.
 const REGION_FEATURES: Dictionary = {"lantern_hill": "", "millbrook": "", "willow_fen": "", "moonspire_keep": "", "hollow_lanes": "tunnel",
 	"russet_orchards": "bridge", "frostpine_ridge": "slide", "starglen": "stump",
-	"copper_gorge": "", "saltwind_heights": "", "heatherfold": "", "fairmeadow": "", "tenfords": "stones", "breezy_downs": ""}
+	"copper_gorge": "", "saltwind_heights": "", "heatherfold": "", "fairmeadow": "", "tenfords": "stones", "breezy_downs": "", "blossomvale": ""}
 ## RULES 3.5 and 12.3: levels 5 and 6 of regions 6 to 8 may add one earlier feature, never two. 7-5 adds tunnels, 8-5 a bridge.
 ## EXPANSION2 4.7 and 8.3: 10-5 adds a bridge, 11-5 ice slides, 12-5 hollow stumps, 13-5 a tunnel and 14-5 a bridge. Region 10's
 ## hilltops are not a feature kind, since they change no road.
 const EXTRA_FEATURES: Dictionary = {"r7_l5": "tunnel", "r8_l5": "bridge", "r10_l5": "bridge", "r11_l5": "slide", "r12_l5": "stump", "r13_l5": "tunnel",
 	"r14_l5": "bridge"}
+## EXPANSION2 4.6 and 8.3: region 15 brings no feature of its own. Its maps use earlier kinds, two of them on 15-1, 15-3, 15-5
+## and 15-6 (TWO_FEATURE_LEVELS), never three. 15-2 and 15-4, which bring a new creature each, keep to one kind.
+const EARLIER_FEATURES: Dictionary = {"r15_l1": ["stones", "tunnel"], "r15_l2": ["slide"], "r15_l3": ["bridge", "tunnel"],
+	"r15_l4": ["stump"], "r15_l5": ["slide", "stones"], "r15_l6": ["bridge", "stones"]}
+const TWO_FEATURE_LEVELS: Array[String] = ["r15_l1", "r15_l3", "r15_l5", "r15_l6"]
 ## RULES 12.2: the level where each feature first appears, as that region's first level.
 const NEW_FEATURES: Dictionary = {"tunnel": "r5_l1", "bridge": "r6_l1", "slide": "r7_l1", "stump": "r8_l1", "stones": "r13_l1"}
 ## RULES 12.5: at most 6 of each of these creatures in one wave, with the level's Twist, boss summons not counted.
@@ -366,17 +402,18 @@ const CAPPED_MOST: int = 6
 ## From region 9 on they follow EXPANSION2 2.9.
 const REGION_ROWS: Dictionary = {"lantern_hill": [8, 11], "millbrook": [10, 13], "willow_fen": [10, 13], "moonspire_keep": [10, 13], "hollow_lanes": [10, 13], "russet_orchards": [10, 13],
 	"frostpine_ridge": [10, 13], "starglen": [10, 13], "copper_gorge": [14, 15], "saltwind_heights": [15, 16], "heatherfold": [15, 16], "fairmeadow": [16, 17], "tenfords": [16, 18],
-	"breezy_downs": [17, 18]}
+	"breezy_downs": [17, 18], "blossomvale": [18, 19]}
 const REGION_SPOTS: Dictionary = {"lantern_hill": [5, 7], "millbrook": [7, 9], "willow_fen": [8, 10], "moonspire_keep": [9, 11], "hollow_lanes": [9, 11], "russet_orchards": [10, 12],
 	"frostpine_ridge": [10, 12], "starglen": [11, 12], "copper_gorge": [12, 15], "saltwind_heights": [13, 16], "heatherfold": [14, 16], "fairmeadow": [14, 17], "tenfords": [15, 18],
-	"breezy_downs": [16, 19]}
+	"breezy_downs": [16, 19], "blossomvale": [17, 20]}
 const REGION_ENTRANCES: Dictionary = {"lantern_hill": [1, 1], "millbrook": [1, 2], "willow_fen": [1, 2], "moonspire_keep": [2, 3], "hollow_lanes": [1, 2], "russet_orchards": [1, 2],
 	"frostpine_ridge": [1, 2], "starglen": [1, 3], "copper_gorge": [1, 2], "saltwind_heights": [1, 2], "heatherfold": [2, 3], "fairmeadow": [2, 3], "tenfords": [1, 3],
-	"breezy_downs": [2, 3]}
+	"breezy_downs": [2, 3], "blossomvale": [2, 3]}
 ## RULES 12.3: region 5 has one entrance, then two from 5-5. Regions 6 and 7 have one on their first level, then two.
 ## Region 8 has one on 8-1, then two, and three on 8-5. Region 9 has one on 9-1 and 9-2, then two, and region 10 one on
 ## 10-1, then two. Regions 11 and 12 have two, and three on 11-5 and 12-5 (EXPANSION2 8.3). Region 13 has one on 13-1,
-## its stepping stone level, two on 13-2 and 13-3, then three. Region 14 has two on 14-1 and 14-2, then three.
+## its stepping stone level, two on 13-2 and 13-3, then three. Region 14 has two on 14-1 and 14-2, then three. Region 15
+## has two on 15-1, then three.
 const LEVEL_ENTRANCES: Dictionary = {"r5_l1": 1, "r5_l2": 1, "r5_l3": 1, "r5_l4": 1, "r5_l5": 2, "r5_l6": 2,
 	"r6_l1": 1, "r6_l2": 2, "r6_l3": 2, "r6_l4": 2, "r6_l5": 2, "r6_l6": 2,
 	"r7_l1": 1, "r7_l2": 2, "r7_l3": 2, "r7_l4": 2, "r7_l5": 2, "r7_l6": 2,
@@ -386,7 +423,8 @@ const LEVEL_ENTRANCES: Dictionary = {"r5_l1": 1, "r5_l2": 1, "r5_l3": 1, "r5_l4"
 	"r11_l1": 2, "r11_l2": 2, "r11_l3": 2, "r11_l4": 2, "r11_l5": 3, "r11_l6": 2,
 	"r12_l1": 2, "r12_l2": 2, "r12_l3": 2, "r12_l4": 2, "r12_l5": 3, "r12_l6": 2,
 	"r13_l1": 1, "r13_l2": 2, "r13_l3": 2, "r13_l4": 3, "r13_l5": 3, "r13_l6": 3,
-	"r14_l1": 2, "r14_l2": 2, "r14_l3": 3, "r14_l4": 3, "r14_l5": 3, "r14_l6": 3}
+	"r14_l1": 2, "r14_l2": 2, "r14_l3": 3, "r14_l4": 3, "r14_l5": 3, "r14_l6": 3,
+	"r15_l1": 2, "r15_l2": 3, "r15_l3": 3, "r15_l4": 3, "r15_l5": 3, "r15_l6": 3}
 
 ## RULES 12.5: a new creature's first wave holds 3 to 5 of it. A boss comes alone.
 const FIRST_WAVE_COUNT: Array[int] = [3, 5]
@@ -1043,6 +1081,13 @@ func test_each_region_uses_its_own_feature() -> void:
 		var wanted: PackedStringArray = PackedStringArray()
 		if REGION_FEATURES[region] != "":
 			wanted.append(REGION_FEATURES[region])
+		if EARLIER_FEATURES.has(id):
+			assert_eq(REGION_FEATURES[region], "", "%s: only a region with no feature of its own uses two earlier kinds" % id)
+			var kinds: Array = EARLIER_FEATURES[id]
+			assert_eq(kinds.size(), 2 if TWO_FEATURE_LEVELS.has(id) else 1, "%s uses the planned number of earlier kinds" % id)
+			for kind: String in kinds:
+				assert_true(NEW_FEATURES.has(kind) and _region_number(NEW_FEATURES[kind]) < _region_number(id), "%s: %s is an earlier region's feature" % [id, kind])
+				wanted.append(kind)
 		if EXTRA_FEATURES.has(id):
 			assert_true(id.ends_with("_l5") or id.ends_with("_l6"), "%s: only levels 5 and 6 add an earlier feature" % id)
 			assert_true(REGION_FEATURES.values().has(EXTRA_FEATURES[id]) and REGION_FEATURES[region] != EXTRA_FEATURES[id], "%s adds an earlier region's feature" % id)
@@ -1916,8 +1961,8 @@ func test_the_longest_stretch_highlight_sits_beside_the_longest_straight() -> vo
 
 
 ## EXPANSION2 8.4, 11-6: "A spot beside its road for a Woodpecker." The highlighted spot is right beside the boss's road
-## from its entrance with no gate placed.
-const BOSS_ROAD_HIGHLIGHT: Array[String] = ["r11_l6"]
+## from its entrance with no gate placed. 15-6: "A spot in front of its road", where a decoy draws Grabblepaws' grabs.
+const BOSS_ROAD_HIGHLIGHT: Array[String] = ["r11_l6", "r15_l6"]
 
 
 func test_the_boss_road_highlight_sits_beside_the_boss_road() -> void:
@@ -2169,8 +2214,9 @@ func test_the_gatehouse_highlight_guards_the_breakers_first_socket() -> void:
 
 
 ## EXPANSION2 8.4, 13-3: "A spot on the dashed route." The highlighted spot is right beside the open road of the entrance
-## the first Stiltwalkers come from, the road they walk over closed gates.
-const DASHED_HIGHLIGHT: Dictionary = {"r13_l3": &"stiltwalker"}
+## the first Stiltwalkers come from, the road they walk over closed gates. 15-4: "A spot beside the road for an aimed tower",
+## beside the open road of the entrance the first Slippets come from.
+const DASHED_HIGHLIGHT: Dictionary = {"r13_l3": &"stiltwalker", "r15_l4": &"slippet"}
 
 
 func test_the_dashed_highlight_sits_beside_the_climbers_road() -> void:
@@ -2386,3 +2432,118 @@ func test_flight_lines_have_spots_under_them_and_spots_for_a_vane() -> void:
 			assert_true(under >= 1, "%s: some build spot sits under the flight line from entrance %d" % [id, entrance + 1])
 			assert_true(beside >= 1, "%s: some build spot beside the flight line from entrance %d can hold a vane" % [id, entrance + 1])
 	assert_true(checked >= 1, "some level is in region 14 or later, so the rule is exercised")
+
+
+## EXPANSION2 4.6: on a map with two feature kinds, tiles of different kinds are never next to each other, so each reads on
+## its own. Checked on every level and every pair of kinds (MapShape checks only stones against the rest).
+func test_feature_tiles_of_different_kinds_never_touch() -> void:
+	var paired: int = 0
+	for id: String in order:
+		var level: LevelData = _level(id)
+		if level == null:
+			continue
+		if Rules.feature_kinds(level.grid).size() >= 2:
+			paired += 1
+		for r: int in level.rows:
+			for c: int in Sim.MAP_COLUMNS:
+				var kind: String = Rules.FEATURE_KINDS.get(level.grid[r][c], "")
+				if kind == "":
+					continue
+				for side: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+					var next: Vector2i = Vector2i(c, r) + side
+					if next.x >= Sim.MAP_COLUMNS or next.y >= level.rows:
+						continue
+					var other: String = Rules.FEATURE_KINDS.get(level.grid[next.y][next.x], "")
+					assert_true(other == "" or other == kind, "%s: a %s tile at %s touches a %s tile at %s" % [id, kind, Vector2i(c, r), other, next])
+	assert_true(paired >= 4, "some levels pair two feature kinds, so the rule is exercised")
+
+
+## EXPANSION2 8.4, 15-1: "A spot whose ring covers the road beside the best spots." A tier 1 Library on the highlighted spot
+## hushes at least LIBRARY_ROAD cells of open road (outside tunnels) that each have at least two other build spots right
+## beside them, so the biters there cannot reach the towers on those spots.
+const LIBRARY_HIGHLIGHT: Array[String] = ["r15_l1"]
+const LIBRARY_ROAD: int = 3
+
+
+func test_the_library_highlight_hushes_the_road_beside_the_spots() -> void:
+	var ring: int = catalog.tower(&"library").stats(1, -1).reach
+	for id: String in LIBRARY_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		var cell: Vector2i = level.hint_cell
+		assert_eq(level.kind_at(cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		var covered: Array[Vector2i] = []
+		for step: Vector2i in _open_walk(level):
+			if covered.has(step) or level.feature_at(step) == LevelData.Feature.TUNNEL:
+				continue
+			var dx: int = (step.x - cell.x) * 100
+			var dy: int = (step.y - cell.y) * 100
+			if dx * dx + dy * dy > ring * ring:
+				continue
+			var beside: int = 0
+			for spot: Vector2i in level.spots:
+				if spot != cell and Vector2(spot - step).length() <= BESIDE_REACH / 100.0:
+					beside += 1
+			if beside >= 2:
+				covered.append(step)
+		assert_true(covered.size() >= LIBRARY_ROAD, "%s: a Library on %s hushes %d road cells beside two spots or more, at least %d" % [id, cell, covered.size(), LIBRARY_ROAD])
+
+
+## EXPANSION2 8.4, 15-2: "A spot in front of the best spot." The best spot sees the most road within SEEN_REACH (the first
+## in spot order on a tie). The highlighted spot is another spot right beside it and no farther from the road, so a
+## Gingerbread House there is in a Goldnose's reach whenever the tower on the best spot is.
+const FRONT_HIGHLIGHT: Array[String] = ["r15_l2"]
+
+
+func test_the_front_highlight_stands_before_the_best_spot() -> void:
+	for id: String in FRONT_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		var cell: Vector2i = level.hint_cell
+		assert_eq(level.kind_at(cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		var best: Vector2i = level.spots[0]
+		for spot: Vector2i in level.spots:
+			if _road_seen(level, spot) > _road_seen(level, best):
+				best = spot
+		assert_ne(cell, best, "%s: the highlighted spot is not the best spot itself" % id)
+		assert_true(absi(best.x - cell.x) <= 1 and absi(best.y - cell.y) <= 1, "%s: the highlighted spot %s is beside the best spot %s" % [id, cell, best])
+		assert_true(_nearest_road(level, cell) <= _nearest_road(level, best), "%s: the highlighted spot %s is no farther from the road than %s" % [id, cell, best])
+
+
+## EXPANSION2 8.4, 15-3: "A spot inside a Bell's reach." Some other build spot holds a Bell whose tier 1 ring slows at least
+## BELL_SHARED cells of open road that a tier 1 Fox Den on the highlighted spot also reaches, so the fox pounces on slowed
+## walkers.
+const BELL_HIGHLIGHT: Array[String] = ["r15_l3"]
+const BELL_SHARED: int = 3
+
+
+func test_the_fox_highlight_shares_road_with_a_bell() -> void:
+	var bell: int = catalog.tower(&"lullaby_bell").stats(1, -1).reach
+	var fox: int = catalog.tower(&"fox_den").stats(1, -1).reach
+	for id: String in BELL_HIGHLIGHT:
+		var level: LevelData = _level(id)
+		assert_not_null(level, "%s loads" % id)
+		if level == null:
+			continue
+		var cell: Vector2i = level.hint_cell
+		assert_eq(level.kind_at(cell), LevelData.Kind.SPOT, "%s highlights a spot" % id)
+		assert_true(level.towers.has(&"fox_den") and level.towers.has(&"lullaby_bell"), "%s offers the Fox Den and the Bell" % id)
+		var walked: Array[Vector2i] = _open_walk(level)
+		var most: int = 0
+		for spot: Vector2i in level.spots:
+			if spot == cell:
+				continue
+			var shared: Array[Vector2i] = []
+			for step: Vector2i in walked:
+				if shared.has(step) or level.feature_at(step) == LevelData.Feature.TUNNEL:
+					continue
+				var to_bell: Vector2i = (step - spot) * 100
+				var to_fox: Vector2i = (step - cell) * 100
+				if to_bell.length_squared() <= bell * bell and to_fox.length_squared() <= fox * fox:
+					shared.append(step)
+			most = maxi(most, shared.size())
+		assert_true(most >= BELL_SHARED, "%s: a Fox Den on %s shares %d road cells with a Bell's ring, at least %d" % [id, cell, most, BELL_SHARED])

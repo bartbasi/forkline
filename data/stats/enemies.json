@@ -163,5 +163,16 @@
    "info": "Drops on towers below it. At half health, 4 Droppers fly out.",
    "health": 3000, "armor": 3, "speed": 30, "lives": 20, "bounty": 500, "flying": true, "boss": true,
    "tower_attack": {"damage": 20, "reach": 150, "every_ms": 5000, "pick": "all"},
-   "release": {"at_pct": 50, "enemy": "dropper", "count": 4, "gap_ms": 300}}
+   "release": {"at_pct": 50, "enemy": "dropper", "count": 4, "gap_ms": 300}},
+  {"id": "goldnose", "name": "Goldnose",
+   "info": "Bites the most costly tower within 2 tiles.",
+   "health": 120, "armor": 2, "speed": 90, "lives": 1, "bounty": 15,
+   "tower_attack": {"damage": 10, "reach": 200, "every_ms": 2000, "pick": "costly"}},
+  {"id": "slippet", "name": "Slippet",
+   "info": "Only aimed hits touch it. Splash, rings, lines, jumps and stings slip off.",
+   "health": 100, "armor": 0, "speed": 100, "lives": 1, "bounty": 12, "slippery": true},
+  {"id": "grabblepaws", "name": "Grabblepaws",
+   "info": "Grabs at the most costly tower near it. Only aimed hits touch it.",
+   "health": 4000, "armor": 4, "speed": 35, "lives": 20, "bounty": 550, "boss": true,
+   "tower_attack": {"damage": 30, "reach": 250, "every_ms": 3000, "pick": "costly"}, "slippery": true}
 ]}

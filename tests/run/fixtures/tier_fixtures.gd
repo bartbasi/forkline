@@ -353,6 +353,27 @@ static func add_tier_10_packs(parsed: Dictionary) -> void:
 	packs.insert(15, squall)
 
 
+## Puts the packs the real tier 11 needs into parsed fixture files (E15.1c): a band 3 pack with the
+## Slippet, a band 4 pack with Goldnose and a band 6 pack for Grabblepaws. Call it after
+## add_tier_10_packs. For tests that pair the real run.json, which lists tier 11, with fixture
+## segments and packs.
+static func add_tier_11_packs(parsed: Dictionary) -> void:
+	var packs: Array = parsed["segments/packs.json"]["packs"]
+	var slip: Dictionary = (_find_pack(packs, "band3_pack0")).duplicate(true)
+	slip["id"] = "band3_slippet"
+	slip["waves"][1]["groups"][0]["enemy"] = "slippet"
+	packs.insert(16, slip)
+	var gold: Dictionary = (_find_pack(packs, "band4_pack0")).duplicate(true)
+	gold["id"] = "band4_goldnose"
+	gold["waves"][1]["groups"][0]["enemy"] = "goldnose"
+	packs.insert(17, gold)
+	var grab: Dictionary = (_find_pack(packs, "band6_pack0")).duplicate(true)
+	grab["id"] = "band6_grabblepaws"
+	grab["boss"] = "grabblepaws"
+	grab["waves"][2]["groups"][0]["enemy"] = "grabblepaws"
+	packs.insert(18, grab)
+
+
 static func _find_pack(packs: Array, id: String) -> Dictionary:
 	for item: Variant in packs:
 		if (item as Dictionary)["id"] == id:

@@ -70,7 +70,7 @@ func _most_bounty() -> int:
 func test_tower_pct_clamps_as_it_multiplies_and_never_overflows() -> void:
 	var base: TowerStats = catalog.tower(&"sling_post").stats(1, -1)
 	var damage: Array[Dictionary] = _pcts({"type": "tower_pct", "tower": "sling_post", "stat": "damage", "pct": 1000}, Modifiers.MAX_KEPT)
-	assert_eq(Modifiers.tower_stats(base, &"sling_post", damage, true).damage, Modifiers.VALUE_CEILING, "64 damage effects at 1,000 percent stop at the ceiling")
+	assert_eq(Modifiers.tower_stats(base, &"sling_post", damage, true).damage, Modifiers.VALUE_CEILING, "%d damage effects at 1,000 percent stop at the ceiling" % Modifiers.MAX_KEPT)
 	var reload: Array[Dictionary] = _pcts({"type": "tower_pct", "tower": "sling_post", "stat": "reload_ms", "pct": 1000}, Modifiers.MAX_KEPT)
 	assert_eq(Modifiers.tower_stats(base, &"sling_post", reload, true).reload_ms, Modifiers.VALUE_CEILING, "and reload")
 	var real: Array[Dictionary] = _pcts({"type": "tower_pct", "tower": "sling_post", "stat": "reload_ms", "pct": 80}, 1)
@@ -82,18 +82,27 @@ func test_the_overflow_case_is_refused_at_load() -> void:
 	assert_not_null(Battle.from_data(data, catalog), "the base data is valid")
 	for stat: String in ["damage", "reload_ms"]:
 		var effects: Array[Dictionary] = _pcts({"type": "tower_pct", "tower": "sling_post", "stat": stat, "pct": 1000}, Modifiers.MAX_KEPT)
-		assert_null(Battle.from_data(_with(data, effects), catalog), "64 %s effects at 1,000 percent" % stat)
+		assert_null(Battle.from_data(_with(data, effects), catalog), "%d %s effects at 1,000 percent" % [Modifiers.MAX_KEPT, stat])
 	for type: String in ["bounty_pct", "clear_bonus_pct"]:
-		assert_null(Battle.from_data(_with(data, _pcts({"type": type, "pct": 1000}, Modifiers.MAX_KEPT)), catalog), "64 %s at 1,000 percent" % type)
+		assert_null(Battle.from_data(_with(data, _pcts({"type": type, "pct": 1000}, Modifiers.MAX_KEPT)), catalog), "%d %s at 1,000 percent" % [Modifiers.MAX_KEPT, type])
+
+
+## Saves made while the limit was 64 kept effects still load (5.6).
+func test_a_save_at_the_old_limit_of_64_kept_effects_loads() -> void:
+	var data: Dictionary = _data(_battle())
+	assert_true(Modifiers.MAX_KEPT >= 64, "the limit never drops below the old one")
+	var old: Array[Dictionary] = _pcts({"type": "gates_stay"}, 32)
+	old.append_array(_pcts({"type": "tower_add", "tower": "sling_post", "stat": "damage", "amount": 1000}, 32))
+	assert_not_null(Battle.from_data(_with(data, old), catalog), "64 kept effects load")
 
 
 func test_only_stacked_tower_pct_can_pass_the_stat_ceiling() -> void:
 	var data: Dictionary = _data(_battle())
 	for stat: String in Modifiers.TOWER_ADD_STATS:
 		var effects: Array[Dictionary] = _pcts({"type": "tower_add", "tower": "sling_post", "stat": stat, "amount": 1000}, Modifiers.MAX_KEPT)
-		assert_not_null(Battle.from_data(_with(data, effects), catalog), "64 tower_add %s at 1,000 load" % stat)
+		assert_not_null(Battle.from_data(_with(data, effects), catalog), "%d tower_add %s at 1,000 load" % [Modifiers.MAX_KEPT, stat])
 	var cost: Array[Dictionary] = _pcts({"type": "cost_add", "build": 1000, "upgrade": 1000}, Modifiers.MAX_KEPT)
-	assert_not_null(Battle.from_data(_with(data, cost), catalog), "64 cost_add at 1,000 load")
+	assert_not_null(Battle.from_data(_with(data, cost), catalog), "%d cost_add at 1,000 load" % Modifiers.MAX_KEPT)
 	var damage: Dictionary = {"type": "tower_pct", "tower": "sling_post", "stat": "damage", "pct": 1000}
 	var past: int = _fewest_past(damage, _sling_damage, Battle.MAX_TOWER_STAT)
 	assert_true(past >= 2 and past <= Modifiers.MAX_KEPT, "some count passes: %d" % past)

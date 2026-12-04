@@ -15,7 +15,11 @@ const TOWER_PCT_STATS: PackedStringArray = ["damage", "reload_ms"]
 const MAX_FIXED_CELLS: int = 8
 ## Card effects that change the state once and are not kept (2.8).
 const INSTANT: PackedStringArray = ["add_gates", "add_gold", "add_lives"]
-const MAX_KEPT: int = 64                               # kept card effects in one battle (5.6)
+## Kept card effects in one battle (5.6). Play keeps at most 51: a run makes at most 17
+## picks (RunSession.DRAFTS) and a card keeps at most 3 effects (2.11). Every card in
+## cards.json taken at once, a once card once and any other card 17 times, keeps about
+## 70 by region 16. So only a tampered save comes near this.
+const MAX_KEPT: int = 128
 const MAX_WAITING: int = 8                             # effects of the one waiting risk card (5.6)
 const MAX_TWIST: int = 8                               # a Twist's effects (a level file allows 2)
 ## group_count() never returns more, so stacked count_pct effects (up to 1,000 percent
@@ -77,7 +81,7 @@ static func check(effects: Variant, catalog: Catalog, use: StringName) -> Packed
 	if not USES.has(String(use)):
 		chk.fail("effects", "unknown use %s" % String(use).left(DataCheck.ID_MAX))
 		return chk.problems
-	var list: Array = chk.array_value(effects, "effects", 0, 64)
+	var list: Array = chk.array_value(effects, "effects", 0, MAX_KEPT)   # the longest list any use holds
 	for i: int in list.size():
 		_check_one(list[i], "effects[%d]" % i, catalog, String(use), chk)
 	return chk.problems

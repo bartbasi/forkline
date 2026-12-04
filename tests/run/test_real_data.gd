@@ -91,6 +91,7 @@ func _files() -> Dictionary:
 	Tx.add_tier_8_packs(files)
 	Tx.add_tier_9_packs(files)
 	Tx.add_tier_10_packs(files)
+	Tx.add_tier_11_packs(files)
 	files["runs/run.json"] = _read(RUN_PATH, 16384)
 	files["cards/cards.json"] = _read(CARDS_PATH, 262144)
 	return files
@@ -136,7 +137,7 @@ func test_wave_17_has_strength_260() -> void:
 
 func test_the_real_cards_are_the_34_of_the_contract_in_order() -> void:
 	var data: RunData = RunData.from_data(_files(), catalog)
-	assert_eq(data.cards.size(), CARDS.size() + TIER_1_CARDS.size() + TIER_2_CARDS.size() + TIER_3_CARDS.size() + TIER_4_CARDS.size() + 4 + 4 + 4 + 4 + 4 + 4, "the 34 of tier 0, then 2 for each of tiers 1 to 4, then 4 each of tiers 5 to 10 (test_tier_5.gd to test_tier_10.gd)")
+	assert_eq(data.cards.size(), CARDS.size() + TIER_1_CARDS.size() + TIER_2_CARDS.size() + TIER_3_CARDS.size() + TIER_4_CARDS.size() + 4 + 4 + 4 + 4 + 4 + 4 + 4, "the 34 of tier 0, then 2 for each of tiers 1 to 4, then 4 each of tiers 5 to 11 (test_tier_5.gd to test_tier_11.gd)")
 	var ids: Array[StringName] = data.card_ids()
 	for i: int in CARDS.size():
 		var want: Array = CARDS[i]

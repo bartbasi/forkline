@@ -541,9 +541,9 @@ func test_a_line_at_the_largest_reach_cards_can_give_contract_14_5() -> void:
 		effects.append({"type": "tower_add", "tower": "snow_fort", "stat": "reach", "amount": 1000})
 	var far: Catalog = Tx.catalog_with("snow_fort", 0, {"reach": 1000})
 	var b: Battle = Tx.battle(STRAIGHT, [{"groups": [Fx.group("scamp", 2, 0, 50)]}], {}, far)
-	assert_eq(b.add_effects(effects, false), Battle.DONE, "64 reach cards are kept")
+	assert_eq(b.add_effects(effects, false), Battle.DONE, "%d reach cards are kept" % Modifiers.MAX_KEPT)
 	var fort: TowerState = Tx.build(b, Vector2i(2, 4), &"snow_fort")
-	assert_eq(fort.stats.reach, 1000 + 64000)
+	assert_eq(fort.stats.reach, 1000 + 1000 * Modifiers.MAX_KEPT)
 	b.start_next_wave()
 	var shots: Array[Dictionary] = []
 	while shots.is_empty() and b.tick < 50:

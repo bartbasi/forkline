@@ -1,8 +1,8 @@
 {"format": 1, "strength_start": 100, "strength_step": 10,
  "start_gold": 300, "gates": 1, "towers": ["sling_post"],
  "rows": {"top": 4, "middle": 5, "bottom": 4}, "spots": [11, 12], "sockets": [2, 5],
- "bands": [["scamp", "pip"], ["skitter", "flitter", "shellback", "mossbud", "sleepyhead", "gnawler", "pickpocket", "dartling"], ["bubbler", "puffball", "gleamer", "snowroller", "blinker", "lobber", "leafcloak", "popthorn", "stiltwalker", "dropper"],
-           ["mender", "dusk_moth", "mistwisp", "yawner", "potlid", "wobbler", "drumkin"], ["gatecrasher", "hootling"], []],
+ "bands": [["scamp", "pip"], ["skitter", "flitter", "shellback", "mossbud", "sleepyhead", "gnawler", "pickpocket", "dartling"], ["bubbler", "puffball", "gleamer", "snowroller", "blinker", "lobber", "leafcloak", "popthorn", "stiltwalker", "dropper", "slippet"],
+           ["mender", "dusk_moth", "mistwisp", "yawner", "potlid", "wobbler", "drumkin", "goldnose"], ["gatecrasher", "hootling"], []],
  "weights": {"tower": 30, "perk": 25, "gate": 10, "economy": 20, "risk": 15},
  "tiers": [
    {"level": "r5_l6", "towers": ["bramble_cottage"], "creatures": ["mossbud", "mistwisp"], "bosses": ["burrowbelly"], "grid": "T"},
@@ -14,7 +14,8 @@
    {"level": "r11_l6", "towers": ["woodpecker_post", "nettle_hut"], "creatures": ["potlid", "wobbler"], "bosses": ["kettlehump"], "grid": ""},
    {"level": "r12_l6", "towers": ["wishing_well", "cuckoo_clock"], "creatures": ["popthorn", "drumkin", "pickpocket"], "bosses": ["boomtum"], "grid": ""},
    {"level": "r13_l6", "towers": ["gatehouse", "dovecote"], "creatures": ["stiltwalker"], "bosses": ["highstep"], "grid": "S"},
-   {"level": "r14_l6", "towers": ["weather_vane", "kite_post"], "creatures": ["dropper", "dartling"], "bosses": ["squallwing"], "grid": ""}],
+   {"level": "r14_l6", "towers": ["weather_vane", "kite_post"], "creatures": ["dropper", "dartling"], "bosses": ["squallwing"], "grid": ""},
+   {"level": "r15_l6", "towers": ["library", "fox_den"], "creatures": ["goldnose", "slippet"], "bosses": ["grabblepaws"], "grid": ""}],
   "advanced": {"level": "r9_l6", "window_s": 3600, "slack_s": 600, "min_waves": 3, "strength_pct": 175, "start_gold": 650,
                "boss_pct": {"grumblesack": 140, "ironshell": 130, "moon_moth": 140, "old_tusk": 130,
                             "burrowbelly": 150, "glimmertoad": 145, "old_hayrick": 155, "snowsnore": 160}}}
