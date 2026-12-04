@@ -289,14 +289,9 @@ func _card(option: Dictionary) -> TapButton:
 
 
 func _rows(rows: Array[PackedStringArray]) -> Control:
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override(&"h_separation", 48)
-	grid.add_theme_constant_override(&"v_separation", 6)
+	var grid: StatGrid = StatGrid.new()
 	for row: PackedStringArray in rows:
-		var r: StatRow = StatRow.pair(row[0], row[1])
-		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(r)
+		grid.add_row(StatRow.pair(row[0], row[1]))
 	return grid
 
 

@@ -47,9 +47,12 @@ const TOP_INSET: float = 12.0
 ## dock, only smaller (a 13 row map on a short phone), never under it.
 const CELL_FLOOR: float = 64.0
 const UNDO_MAX: int = 50
-const STATUS_FONT: int = 32
+const STATUS_FONT: int = UiTheme.FONT_SMALL
+## The status line's height in portrait: three lines of STATUS_FONT and the row's own padding. The dock
+## counts it, so a long refusal never makes the dock taller than the room it was given.
+const STATUS_ROW: float = 188.0
 const PLAY_WIDTH: float = 230.0
-const TOOL_FONT: int = 28
+const TOOL_FONT: int = UiTheme.FONT_SMALL
 const TOOLS_PER_ROW: int = 6
 
 var map: CustomMap
@@ -214,7 +217,7 @@ func _build_dock() -> void:
 	_status_box.add_theme_constant_override(&"separation", GAP_PX * 2)
 	status_row = TapRow.new()
 	status_row.set_look(Palette.PANEL_RAISED, Palette.PANEL_EDGE, 3, 12)
-	status_row.custom_minimum_size = Vector2(ROW, ROW)
+	status_row.custom_minimum_size = Vector2(ROW, STATUS_ROW)
 	status_label = UiKit.label("", &"Label")
 	status_label.add_theme_font_size_override(&"font_size", STATUS_FONT)
 	status_label.max_lines_visible = 3
@@ -333,7 +336,7 @@ func _tool_columns() -> int:
 ## The height of the dock in portrait: the tabs, the tools (on the Map tab) and the status line.
 func dock_height() -> float:
 	var rows: int = tool_rows() if tab == Tab.MAP else 0
-	var height: float = 2.0 * PANEL_MARGIN + ROW + GAP + ROW
+	var height: float = 2.0 * PANEL_MARGIN + ROW + GAP + STATUS_ROW
 	if rows > 0:
 		height += float(rows) * ROW + float(rows - 1) * GAP + GAP
 	return height
@@ -388,6 +391,9 @@ func _place() -> void:
 		_dock_panel.position = Vector2(0.0, room.y - dock_h)
 		_dock_panel.size = Vector2(room.x, dock_h)
 		_dock_panel.custom_minimum_size = Vector2(room.x, dock_h)
+		# The panel's own minimum height can be out of date for a moment after a tab hides the tools,
+		# which would keep the old, taller size. Set it once more when the tree has caught up.
+		_fit_dock.call_deferred()
 		var top: float = TOP_INSET + ROW + GAP
 		content = Rect2(0.0, top, room.x, room.y - dock_h - top - GAP)
 	canvas.visible = on_map
@@ -400,6 +406,16 @@ func _place() -> void:
 		scroll.position = content.position
 		scroll.size = content.size
 		_column.custom_minimum_size.x = minf(Layout.CONTENT_MAX, maxf(ROW, content.size.x - 2.0 * EDGE - 32.0))
+
+
+## The dock at its size for the tab (portrait): the tabs, the tools on the Map tab and the status line.
+func _fit_dock() -> void:
+	if landscape or _dock_panel == null or not is_instance_valid(_dock_panel) or window_size == Vector2.ZERO:
+		return
+	var room: Vector2 = area()
+	var dock_h: float = dock_height()
+	_dock_panel.position = Vector2(0.0, room.y - dock_h)
+	_dock_panel.size = Vector2(room.x, dock_h)
 
 
 # Tabs and tools.

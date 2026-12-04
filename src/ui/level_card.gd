@@ -70,6 +70,8 @@ func _init(game: GameData, progress: Progress, id: StringName, has_saved: bool, 
 	var level: LevelData = game.levels[id]
 	super("Level %s" % CampaignText.number(game, id))
 	level_id = id
+	# Closer sections, so Play shows without a scroll on a 20:9 phone even with a dozen towers listed (QA6 L3).
+	column.add_theme_constant_override(&"separation", 16)
 	var saved: bool = has_saved and not saved_twist
 	var name_label: Label = UiKit.label(level.name, &"TitleLabel")
 	column.add_child(name_label)
@@ -194,7 +196,7 @@ func _tower_list(game: GameData, level: LevelData) -> Control:
 	box.add_child(UiKit.heading("Towers on this level"))
 	var flow: HFlowContainer = HFlowContainer.new()
 	flow.add_theme_constant_override(&"h_separation", 24)
-	flow.add_theme_constant_override(&"v_separation", 8)
+	flow.add_theme_constant_override(&"v_separation", 4)
 	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for id: StringName in level.towers:
 		var type: TowerType = game.catalog.tower(id)
@@ -203,7 +205,7 @@ func _tower_list(game: GameData, level: LevelData) -> Control:
 		var chip: HBoxContainer = HBoxContainer.new()
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		chip.add_theme_constant_override(&"separation", 8)
-		chip.add_child(GlyphIcon.new(64.0).show_tower(id, 1, -1))
+		chip.add_child(GlyphIcon.new(48.0).show_tower(id, 1, -1))
 		var name_label: Label = UiKit.label(type.name, &"SoftLabel")
 		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER

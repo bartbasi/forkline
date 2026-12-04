@@ -13,6 +13,14 @@ var before_label: Label
 var after_label: Label
 var arrow: TextureRect
 
+## The gap between a row's name and its value.
+const SEPARATION: int = 8
+## Room kept past a word's measured width, so a rounding difference never splits it.
+const WORD_SLACK: float = 4.0
+
+var _name_need: float = 0.0
+var _word_need: float = 0.0
+
 
 ## `name_variation` and `value_variation` are UiTheme label types, so the row
 ## reads on a dark panel (Label, SoftLabel) or on a card (CardLabel, CardMutedLabel).
@@ -71,7 +79,52 @@ static func change(label_text: String, before_text: String, after_text: String, 
 	return row
 
 
+## Measures the name and the longest word of the value. Needs the row to be in a scene tree (the
+## theme gives the font); a row out of the tree keeps its last measure.
+func measure() -> void:
+	if name_label == null or value_label == null or not is_inside_tree():
+		return
+	_name_need = name_label.get_combined_minimum_size().x
+	var font: Font = value_label.get_theme_font(&"font")
+	var font_size: int = value_label.get_theme_font_size(&"font_size")
+	var widest: float = 0.0
+	for word: String in value_label.text.split(" ", false):
+		widest = maxf(widest, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	_word_need = ceilf(widest + WORD_SLACK)
+
+
+## The width the name needs on one line (names never wrap).
+func name_need() -> float:
+	return _name_need
+
+
+## The width of the longest word of the value. A value wraps only at spaces, so this is the least
+## width it can have without breaking a word.
+func word_need() -> float:
+	return _word_need
+
+
+## The width a name and the longest word of its value need side by side.
+func side_need() -> float:
+	return name_need() + float(SEPARATION) + word_need()
+
+
+## The width the row needs when the name is above the value.
+func stack_need() -> float:
+	return maxf(name_need(), word_need())
+
+
+## Name and value side by side (false) or the name above the value (true), for a pair row. In
+## both, the value is at least as wide as its longest word.
+func set_stacked(stacked: bool) -> void:
+	if value_label == null or before_label != null:
+		return
+	vertical = stacked
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if stacked else HORIZONTAL_ALIGNMENT_RIGHT
+	value_label.custom_minimum_size = Vector2(word_need(), 0.0)
+
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override(&"separation", 8)
+	add_theme_constant_override(&"separation", SEPARATION)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL

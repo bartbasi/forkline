@@ -126,13 +126,14 @@ static func start_numbers(game: GameData, data: RunData, is_relaxed: bool, is_ad
 	return {"lives": battle.lives, "gold": battle.gold}
 
 
-## The day's best as a sentence: "Won with 14 lives left." or "Lost on wave 9 of 18." A best is
+## The day's best as a sentence: "Won with 14 lives left.", "Won with 1 life left." or "Lost on wave 9 of 18." A best is
 ## {"won", "waves", "lives"}; an empty one is no result yet.
 static func best_text(best: Dictionary) -> String:
 	if best.is_empty():
 		return "No result yet today."
 	if bool(best.get("won", false)):
-		return "Won with %d lives left." % int(best.get("lives", 0))
+		var lives: int = int(best.get("lives", 0))
+		return "Won with %d %s left." % [lives, "life" if lives == 1 else "lives"]
 	return "Lost with %d of %d waves cleared." % [int(best.get("waves", 0)), WAVES]
 
 

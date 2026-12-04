@@ -310,10 +310,7 @@ func _header(tower: TowerState, type: TowerType) -> Control:
 
 
 func _stats(numbers: Dictionary, type: TowerType) -> Control:
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override(&"h_separation", 48)
-	grid.add_theme_constant_override(&"v_separation", 6)
+	var grid: StatGrid = StatGrid.new()
 	var rows: Array[PackedStringArray] = BattleText.tower_rows(numbers, type.kind, false, _damage_on())
 	if int(numbers.get("build_step", 0)) > 0:
 		# The build it has now, beside the numbers it can reach (EXPANSION2 6.3).
@@ -325,10 +322,8 @@ func _stats(numbers: Dictionary, type: TowerType) -> Control:
 	if wide and not _selling_off():
 		# The narrow side panel leaves it out: the Sell button right below shows the same number.
 		rows.append(PackedStringArray(["Sell value", str(int(numbers["sell"]))]))
-	var wide_rows: Array[StatRow] = []
 	for row: PackedStringArray in rows:
 		var r: StatRow = StatRow.pair(row[0], row[1])
-		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if row[0] == "Dozing":
 			doze_label = r.value_label
 		elif row[0] == "Sell value":
@@ -337,19 +332,15 @@ func _stats(numbers: Dictionary, type: TowerType) -> Control:
 			build_label = r.value_label
 		elif row[0] == "Growth now":
 			growth_label = r.value_label
-		if BattleText.FULL_WIDTH_ROWS.has(row[0]):
-			wide_rows.append(r)
-		else:
-			grid.add_child(r)
+		# Words too long for half a column go under the others, a row each. The grid also gives a
+		# whole line to any row that does not fit half a column, so no word breaks inside.
+		grid.add_row(r, BattleText.FULL_WIDTH_ROWS.has(row[0]))
 	var on_hilltop: bool = battle.level.is_hilltop(cell) and int(numbers.get("reach", 0)) > 0
-	if not on_hilltop and wide_rows.is_empty():
+	if not on_hilltop:
 		return grid
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 6)
 	box.add_child(grid)
-	# Words too long for half a column go under the grid, a row each, so none breaks inside a word.
-	for r: StatRow in wide_rows:
-		box.add_child(r)
 	if on_hilltop:
 		# The range above already counts the hilltop (docs/ARCHITECTURE.md 15.20): the line says why.
 		hilltop_label = UiKit.label(BattleText.hilltop_line(), &"SoftLabel")
