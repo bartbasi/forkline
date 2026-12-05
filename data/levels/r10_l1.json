@@ -25,7 +25,7 @@
   "top_tier": 6,
   "tower_damage": true,
   "towers": ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery", "bramble_cottage", "scarecrow", "snow_fort", "firefly_jar", "tinkers_shed", "moth_lantern"],
-  "star3": {"kind": "tier_at_most", "value": 5},
+  "star3": {"kind": "tier_at_most", "value": 4},
   "hint": {"text": "A tower on a hilltop reaches 0.5 tiles further. Pick who gets it.", "cell": [3, 3]},
   "waves": [
     {"strength": 240, "groups": [{"enemy": "scamp", "count": 16, "entrance": 1, "at_ms": 0, "every_ms": 1100}]},

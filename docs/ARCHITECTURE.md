@@ -1,6 +1,6 @@
 # Forkline: Architecture
 
-Owner: architect. Status: revised for phase 7, and brought up to the built sim (S1), the run code (R1, R2), the saves (S2), the run segments (L4), the Twist and run screens (U2), the rules alignment (G1), the run tuning (G3), the security fixes (S4, R4, S5) and the ceilings on stacked effects (S6, S7), 2026-10-25; then to the perk rule (G5, R5), the QA round 3 fixes (docs/reviews/qa-2026-10-26.md), the Fold5 frame times (V2) and the shot rework (commit a68c16c), 2026-10-26; then section 13 marked up to B5, with what is in progress or next, and brought up to the wave start save (QA 2026-10-27 m1), the shot polish and the release build (P2), 2026-10-27. Then change block A12 (section 14), 2026-10-27: the expansion to 8 regions, with its build plan at the end of section 13. Then A12 brought up to S8, A2, R6, S9, A3, V3, U4 and S10a, the V3 follow-up, and the Fold5 rerun (docs/render/perf-fold5-2026-10-27.md), with those steps and G6 marked done in section 13, 2026-10-27. Then A12 amended, 2026-10-28: the music setting, Restart and finger scrolling (3.5, 3.6, 3.8, 5.5, 7.4), the perf test's ratio rule (9.2), the Silhouettes lists (14.9), the doze, grower and tier rules (14.5, 14.7, 14.8), the wake pass (14.12), and a note on `no_lives_lost` (14.6). Then change block A13 (section 15), 2026-12-02: the second expansion to 16 regions, with six tiers, taller maps that scroll, tower damage, the level score, the Advanced run, custom maps and the scoreboards, and its build plan in 15.18. Sections 2 to 14 point to it with "A13". Then A13 amended (A13b), 2026-12-03: custom maps as docs/design/CUSTOM_MAPS.md asks (15.9), with the hard map rules in MapShape, and the build plan's S15, U14, L9, G10 and G11 (15.18). Then A13 amended again (A13c), 2026-12-03: docs/design/EXPANSION2.md's contract requests settled (15.19), tower damage as it designs it (15.5), hilltops and stepping stones (15.20), the 16 towers and 22 creatures and bosses in the data, the sim, the saves, the runs and the screens (15.21 to 15.25), and the build plan rewritten region by region (15.18). Then A13 amended again (A13d), 2026-12-03: the contract requests of that night's build and Bart's decisions of that day (15.26). Then A13 amended again (A13e), 2026-12-03: the contract requests of regions 12 to 16 (15.27). Then A13 amended again (A13f), 2026-12-04: run.json's `advanced.boss_pct` and the limit of 128 kept card effects, both already in the code (15.24, 15.28).
+Owner: architect. Status: revised for phase 7, and brought up to the built sim (S1), the run code (R1, R2), the saves (S2), the run segments (L4), the Twist and run screens (U2), the rules alignment (G1), the run tuning (G3), the security fixes (S4, R4, S5) and the ceilings on stacked effects (S6, S7), 2026-10-25; then to the perk rule (G5, R5), the QA round 3 fixes (docs/reviews/qa-2026-10-26.md), the Fold5 frame times (V2) and the shot rework (commit a68c16c), 2026-10-26; then section 13 marked up to B5, with what is in progress or next, and brought up to the wave start save (QA 2026-10-27 m1), the shot polish and the release build (P2), 2026-10-27. Then change block A12 (section 14), 2026-10-27: the expansion to 8 regions, with its build plan at the end of section 13. Then A12 brought up to S8, A2, R6, S9, A3, V3, U4 and S10a, the V3 follow-up, and the Fold5 rerun (docs/render/perf-fold5-2026-10-27.md), with those steps and G6 marked done in section 13, 2026-10-27. Then A12 amended, 2026-10-28: the music setting, Restart and finger scrolling (3.5, 3.6, 3.8, 5.5, 7.4), the perf test's ratio rule (9.2), the Silhouettes lists (14.9), the doze, grower and tier rules (14.5, 14.7, 14.8), the wake pass (14.12), and a note on `no_lives_lost` (14.6). Then change block A13 (section 15), 2026-12-02: the second expansion to 16 regions, with six tiers, taller maps that scroll, tower damage, the level score, the Advanced run, custom maps and the scoreboards, and its build plan in 15.18. Sections 2 to 14 point to it with "A13". Then A13 amended (A13b), 2026-12-03: custom maps as docs/design/CUSTOM_MAPS.md asks (15.9), with the hard map rules in MapShape, and the build plan's S15, U14, L9, G10 and G11 (15.18). Then A13 amended again (A13c), 2026-12-03: docs/design/EXPANSION2.md's contract requests settled (15.19), tower damage as it designs it (15.5), hilltops and stepping stones (15.20), the 16 towers and 22 creatures and bosses in the data, the sim, the saves, the runs and the screens (15.21 to 15.25), and the build plan rewritten region by region (15.18). Then A13 amended again (A13d), 2026-12-03: the contract requests of that night's build and Bart's decisions of that day (15.26). Then A13 amended again (A13e), 2026-12-03: the contract requests of regions 12 to 16 (15.27). Then A13 amended again (A13f), 2026-12-04: run.json's `advanced.boss_pct` and the limit of 128 kept card effects, both already in the code (15.24, 15.28). Then A13 amended again (A13g), 2026-12-04: run.json's `advanced.strength_pct_by_tier`, an Advanced run's strength percent for each tier it lists from tier 5 on, already in the code (15.7, 15.24, 15.29).
 
 This is the contract every agent builds against: folders and owners, ids and data files, every public class with its methods and data shapes, routing, saves, resume, orientation, outbound links, the performance budget, the tests, the build plans for phase 5 (section 11), phase 7 and the expansion (section 13), the expansion's changes (section 14), and the second expansion's changes with their build plan (section 15). Do not invent a public method that another area must call. If you need a change here, put it in your report for the DM.
 
@@ -1042,6 +1042,8 @@ func boss_ids() -> Array[StringName]                   # the bosses that have a 
 # A12 adds MAX_TIERS, tiers, and a tier parameter (default 0) to pool, card_ids, segments_of, segments_under, packs_of
 # and boss_ids (14.8)
 # A13 adds NORMAL_TIERS and advanced, and MAX_TIERS becomes 12 (15.7); A13f adds boss_pct and advanced_boss_strength() (15.24)
+# A13g adds BY_TIER_FIRST, STRENGTH_PCT_MIN, STRENGTH_PCT_MAX, strength_pct_by_tier and advanced_strength_pct(), and a
+# tier parameter (default 0) to advanced_boss_strength() (15.29)
 
 class_name MapAssembler extends RefCounted             # src/run/map_assembler.gd
 static func assemble(run_seed: int, data: RunData, catalog: Catalog) -> LevelData   # plan(), then build(); null on a data bug or a seed
@@ -2485,7 +2487,7 @@ Bart asked on 2026-12-02 (CLAUDE.md, the three lines of that day) for:
 - a scoreboard for each of campaign, roguelite, daily and custom maps, on this phone only;
 - towers that creatures can damage in regions 9 to 16.
 
-The game designers wrote docs/design/EXPANSION2.md (G8, whose contract requests A13c settles in 15.19 to 15.25), PROGRESSION.md (G9) and CUSTOM_MAPS.md (G10, whose contract requests A13b settles in 15.9), all drafts for Bart. RULES.md takes each in once it is approved (G12 and G11 in 15.18). RULES.md wins on every rule, as everywhere in this contract. A13d (15.26), A13e (15.27) and A13f (15.28) record the contract requests of the build itself.
+The game designers wrote docs/design/EXPANSION2.md (G8, whose contract requests A13c settles in 15.19 to 15.25), PROGRESSION.md (G9) and CUSTOM_MAPS.md (G10, whose contract requests A13b settles in 15.9), all drafts for Bart. RULES.md takes each in once it is approved (G12 and G11 in 15.18). RULES.md wins on every rule, as everywhere in this contract. A13d (15.26), A13e (15.27), A13f (15.28) and A13g (15.29) record the contract requests of the build itself.
 
 This block holds the contract changes. It does not wait for the design numbers: it fixes shapes, ids, limits, classes, signals and save fields. Where a design detail is still open, it names an assumption and leaves a hook, marked **(assumption)**. G12 and G11 confirm each one or send a contract change request through the DM. A choice the architect made where the brief and the designs are silent is marked **(architect)**. Bart has not seen these yet. "PROGRESSION 3.2" means section 3.2 of PROGRESSION.md. Where this block differs from sections 1 to 14 it wins, and those sections point here with "A13". The build plan is 15.18.
 
@@ -2652,7 +2654,7 @@ run.json gains an optional key, `advanced`. The values are PROGRESSION 3's, as t
 "advanced": {"level": "r9_l6", "window_s": 3600, "slack_s": 600, "min_waves": 3, "strength_pct": 175, "start_gold": 650}
 ```
 
-In data/runs/run.json the block also holds `boss_pct` (A13f, 15.24).
+In data/runs/run.json the block also holds `boss_pct` (A13f, 15.24) and `strength_pct_by_tier` (A13g, 15.29).
 
 | Key | Limits | Meaning |
 |---|---|---|
@@ -2660,9 +2662,10 @@ In data/runs/run.json the block also holds `boss_pct` (A13f, 15.24).
 | window_s | 60 to 86,400 | How long after a counted run's end the offer stays open |
 | slack_s | 0 to 3,600 | How far the clock may step back and the offer still be open |
 | min_waves | 0 to 18 | A run counts for the offer only if it cleared this many waves |
-| strength_pct | 100 to 1,000 | Every wave's strength times this over 100, rounded half up, boss waves included. `RunData.check`: every wave stays at 1,000 or below. |
+| strength_pct | 100 to 1,000 | Every wave's strength times this over 100, rounded half up, boss waves included, in a run whose tier has no entry in `strength_pct_by_tier` (A13g). `RunData.check`: every wave stays at 1,000 or below, over the band 6 packs of every tier, those of tiers with an entry included. |
 | start_gold | 0 to 100,000, a multiple of 10 | Normal starting gold. Relaxed follows `relaxed_gold_pct`, as for any level. |
-| boss_pct | optional (A13f): boss ids to whole numbers, 100 to 1,000 | That boss's wave 18 in an Advanced run, times this over 100 after `strength_pct`, at most 1,000 (15.24) |
+| boss_pct | optional (A13f): boss ids to whole numbers, 100 to 1,000 | That boss's wave 18 in an Advanced run, times this over 100 after the tier's percent (`strength_pct`, or the tier's entry in `strength_pct_by_tier`), at most 1,000 (15.24) |
+| strength_pct_by_tier | optional (A13g): tier numbers as strings, `"5"` to the number of tiers run.json lists, to whole numbers, 100 to 1,000 | An Advanced run of that tier takes this in place of `strength_pct`, for every strength. A tier with no entry takes `strength_pct`. `RunData.check`: every wave a run of that tier can meet stays at 1,000 or below before `boss_pct` (15.29). |
 
 - Without the key, no Advanced run is offered. It lands with E9.1, beside r9_l6, so every build before that ships with runs as they are today.
 - `RunData.check` adds: no creature or boss of tiers 0 to `NORMAL_TIERS` hurts towers (`Catalog.hurts_towers()`, 15.5); and when the `advanced` key is there, every tower a run can hold (run.json `towers`, and the tower of every tower card) has 6 tiers and `health`. So R7 can land before E9.1 with no data change.
@@ -2678,7 +2681,7 @@ In data/runs/run.json the block also holds `boss_pct` (A13f, 15.24).
 
 **Starting one** (App, 3.6 step 3):
 
-- Tier: an Advanced run takes `clampi(progress.tier(game), 0, game.run.tiers.size())`. A normal run and the daily also take at most `RunData.NORMAL_TIERS`.
+- Tier: an Advanced run takes `clampi(progress.tier(game), 0, game.run.tiers.size())`. A normal run and the daily also take at most `RunData.NORMAL_TIERS`. For an Advanced run the tier also picks the strength percent, which MapAssembler reads through `RunData.advanced_strength_pct(tier)` (A13g, 15.29).
 - Pool: `game.run.pool(progress.unlock_counters(), tier)`, as 14.8.
 - `RunSession.start(seed, "", relaxed, pool, game.run, game.catalog, tier, true)`. Normal and Relaxed both work, as for any run.
 - Restart from Pause starts a new Advanced run on the same difficulty, whether or not the offer is still open **(architect: Restart repeats the game it ends)**.
@@ -2688,18 +2691,20 @@ In data/runs/run.json the block also holds `boss_pct` (A13f, 15.24).
 const MAX_TIERS: int = 12
 const NORMAL_TIERS: int = 4
 var advanced: Dictionary                               # the run.json key as checked plain data; {} without it. A13f keeps
-                                                       # boss_pct apart (15.24)
+                                                       # boss_pct apart (15.24), and A13g strength_pct_by_tier (15.29)
 # MapAssembler
 static func assemble(run_seed: int, data: RunData, catalog: Catalog, tier: int = 0, advanced: bool = false) -> LevelData
-    # The same plan as a normal run's. Advanced: every strength times strength_pct (rounded half up), start_gold from
-    # the key, "top_tier": 6, and "tower_damage": true when a creature or boss of the run's tiers 0 to tier hurts towers
-    # (Catalog.hurts_towers()); from tier 5, band 3 draws only packs that hurt towers (A13c, 15.24; band 3 per RULES 14.3).
+    # The same plan as a normal run's. Advanced: every strength times the tier's percent (rounded half up), which is
+    # strength_pct unless strength_pct_by_tier has the tier (A13g, 15.29), start_gold from the key, "top_tier": 6, and
+    # "tower_damage": true when a creature or boss of the run's tiers 0 to tier hurts towers (Catalog.hurts_towers());
+    # from tier 5, band 3 draws only packs that hurt towers (A13c, 15.24; band 3 per RULES 14.3).
     # A13f: wave 18 also times its boss's boss_pct, at most 1,000 (15.24)
 static func plan(run_seed: int, data: RunData, tier: int = 0, advanced: bool = false) -> Dictionary
     # assemble()'s picks (3.4). advanced changes only band 3's draw from tier 5 (15.24)
 static func build(data: RunData, catalog: Catalog, top_id: StringName, middle_id: StringName, bottom_id: StringName, pack_ids: Array[StringName], advanced: bool = false, tier: int = 0) -> LevelData
     # assemble()'s level for these picks. advanced: the strengths, boss_pct, start_gold, top_tier and tower_damage
-    # above; null without data.advanced. tier decides only tower_damage, so it matters only with advanced
+    # above; null without data.advanced. tier decides tower_damage and (A13g) the strengths' percent, so it matters
+    # only with advanced
 # RunSession
 static func start(run_seed: int, day: String, relaxed: bool, pool: Array[StringName], data: RunData, catalog: Catalog, tier: int = 0, advanced: bool = false) -> RunSession
     # also null for an Advanced run with a day or without data.advanced, and for a normal run or daily above NORMAL_TIERS
@@ -3498,19 +3503,19 @@ roguelite-engineer:
 - **A pack with tower damage** (EXPANSION2 11.1). An Advanced run of tier 5 or more draws its band 3 pack only from the band 3 packs whose creatures or boss hurt towers (DM: band 3, not 2, because a band 2 pack already shows three new creatures and RULES 14.3 allows one new creature a wave) **(architect: the simplest rule that guarantees one; the roguelite engineer may propose another through the DM)**. `RunData.check` makes sure tier 5 has one, the Gnawler's, so every higher tier does too. Normal runs and the daily do not change, so the golden test holds.
 - Cards: the 16 tower cards and 16 perks of EXPANSION2 11.2, with today's effect types and `tower_add` `health` (15.21). No new effect type.
 - The daily does not change (EXPANSION2 11.4).
-- **Boss strength in Advanced runs** (A13f; E9.3, commits 801ecab and c4f7df7; RULES 14.10, PROGRESSION 3.3). The `advanced` block of 15.7 gains one optional key, `boss_pct`, for example `"boss_pct": {"grumblesack": 140, "burrowbelly": 150}`.
+- **Boss strength in Advanced runs** (A13f; E9.3, commits 801ecab and c4f7df7; RULES 14.10, PROGRESSION 3.3). The `advanced` block of 15.7 gains one optional key, `boss_pct`, for example `"boss_pct": {"grumblesack": 120, "burrowbelly": 125}`. PROGRESSION 3.3 holds the values (A13g: the regions 10 to 13 tuning moved each halfway to 100, docs/design/TUNING_R10_13.md 1.7).
   - Shape: an object whose keys are boss ids and whose values are whole numbers from 100 to 1,000. Absent means the same as `{}`. Each key names a boss that leads at least one band 6 pack in packs.json, of any tier, so the four bosses of tier 0 (regions 1 to 4) may have one. An object holds a key once, so a boss has at most one entry. The rest of the block keeps its keys and checks (15.7).
   - Checks: `RunData.check` reads the shape with run.json. It checks the keys against packs.json, which it reads later, at the end of its load, and only when run.json has no other problem. The problem lines: "run.json: advanced.boss_pct: must be an object"; "run.json: advanced.boss_pct: has a key that is not a boss id", for a key not in id form, which the line does not repeat; "run.json: advanced.boss_pct.<id>: must be a whole number"; "run.json: advanced.boss_pct.<id>: must be 100 to 1000"; "run.json: advanced.boss_pct.<id>: names no boss of a band 6 pack".
-  - The rule: in an Advanced run only, wave 18 takes its band 6 pack's boss wave strength times `strength_pct` over 100, rounded half up (15.7). When that pack's boss has an entry, the result is then times the entry over 100, rounded half up, and at most 1,000 (`RunData.STRENGTH_CEILING`). `MapAssembler.build()` applies it. Every other wave is unchanged. 15.7's check that `strength_pct` alone keeps every boss wave at 1,000 or below stays, so the `boss_pct` result is capped, never refused.
+  - The rule: in an Advanced run only, wave 18 takes its band 6 pack's boss wave strength times the percent of the run's tier over 100, rounded half up: `strength_pct`, or the tier's entry in `strength_pct_by_tier` (15.7; A13g, 15.29). When that pack's boss has an entry, the result is then times the entry over 100, rounded half up, and at most 1,000 (`RunData.STRENGTH_CEILING`). `MapAssembler.build()` applies it. Every other wave is unchanged. 15.7's check that `strength_pct` alone keeps every boss wave at 1,000 or below stays, and 15.29 checks each tier's entry the same way, so the `boss_pct` result is capped, never refused.
   - A normal run and the daily never read `boss_pct`, so their levels at tiers 0 to 4 do not change and the golden tests hold.
   - Saves: nothing new. The saved battle holds its level (5.6), so a run in progress keeps its boss wave whatever run.json says later.
 
 ```gdscript
 # RunData (A13f)
 var boss_pct: Dictionary[StringName, int]              # the checked map, boss id to percent; {} without it. Not part of advanced.
-func advanced_boss_strength(strength: int, boss: StringName) -> int
-    # wave 18's strength in an Advanced run, from its pack's boss wave strength and that pack's boss, by the rule
-    # above. Only with the advanced block.
+func advanced_boss_strength(strength: int, boss: StringName, tier: int = 0) -> int
+    # wave 18's strength in an Advanced run of that tier, from its pack's boss wave strength and that pack's boss, by
+    # the rule above. Only with the advanced block. A13g adds tier, which picks the percent (15.29).
 ```
 
 sim-engineer, custom maps (15.9):
@@ -3677,5 +3682,31 @@ Where the DM's list and the code differ, the contract follows the code:
 - `Modifiers.check` takes a list of up to 128 effects for every use. The smaller limits of each use (a Twist 8, a risk card 8, a card 1 to 3) are kept where that use is checked, so 2.8 says where.
 
 Tests landed with the code: tests/run/test_boss_pct.gd (the shape and each refusal with its line, the bosses of tier 0, the rounding and the cap, only the boss wave changing, normal runs and dailies at tiers 0 to 4 unchanged by it and tiers 1 to 4 equal to the golden file, a saved run that plays on equal and keeps its boss wave after the data changes); tests/sim/ 128 effects passing and 129 refused, a save at the old limit of 64 loading, and a check that the limit never drops below 64; tests/save/ a real run keeping at most half the limit.
+
+Owners: no new path, so the table in CLAUDE.md does not change.
+
+### 15.29 A13g: strength by tier
+
+The architect, 2026-12-04. The roguelite engineer's step R12 added one optional key to run.json's `advanced` block, for the regions 10 to 13 tuning (E10-13.3, docs/design/TUNING_R10_13.md 1.7; RULES 14.10, PROGRESSION 3.3). It was in the code before the contract had it. It was checked against the code, and 3.4, 15.7 and 15.24 were edited in place, marked A13g. The same tuning moved each `boss_pct` value halfway to 100. That is data, not a rule, so only 15.24's example changed.
+
+- **Shape.** For example `"strength_pct_by_tier": {"7": 100, "8": 100, "9": 100, "10": 100, "11": 100, "12": 100}`, as data/runs/run.json has it now. PROGRESSION 3.3 holds the values. It is an object whose keys are tier numbers and whose values are whole numbers from 100 to 1,000. A key is a whole number written plainly in at most 3 characters: no plus sign, leading zero, space or decimal point. It names a tier from `RunData.BY_TIER_FIRST`, 5, to the number of tiers run.json lists, at most `MAX_TIERS`, 12. Absent means the same as `{}`. An object holds a key once, and only the plain form passes, so a tier has at most one entry. `RunData.advanced` keeps its shape: the map is kept apart, as `boss_pct` is.
+- **The rule.** An Advanced run takes the percent of its tier, `advanced_strength_pct(tier)`: the tier's entry, else `strength_pct`. Its tier is the one it started with, `clampi(progress.tier(game), 0, game.run.tiers.size())` (15.7), and the run saves it (14.8). `MapAssembler.build()` multiplies the level's own `strength` and waves 1 to 17 by it, rounded half up. Wave 18 takes its band 6 pack's boss wave strength times the same percent, rounded half up, then times its boss's `boss_pct` when the boss has one, at most 1,000 (15.24). So with the values above, tiers 5 and 6 keep `strength_pct`, and at tiers 7 to 12 waves 1 to 17 come at a normal run's strengths.
+- **Checks.** `RunData.check` reads the shape with run.json, after `tiers`. At the end of its load, and only when run.json has no other problem, it checks each entry, lowest tier first, against what a run of that tier can meet: wave 17 (`strength_start` plus 16 times `strength_step`) and the boss wave of every band 6 pack of that tier or below. A percent that takes any of them above 1,000 is refused, never capped. 15.7's check of `strength_pct` stays as it was, over wave 17 and the band 6 packs of every tier. So before `boss_pct` every wave of every Advanced run is at 1,000 or below, and only the `boss_pct` step is capped.
+- **The problem lines.** "run.json: advanced.strength_pct_by_tier: must be an object"; "run.json: advanced.strength_pct_by_tier: has a key that is not a tier number", for a key not written plainly, which the line does not repeat; "run.json: advanced.strength_pct_by_tier.<n>: names no tier above 4 that run.json lists", for a plain number outside 5 to the tier count, negative ones included; "run.json: advanced.strength_pct_by_tier.<n>: must be a whole number"; "run.json: advanced.strength_pct_by_tier.<n>: must be 100 to 1000"; "run.json: advanced.strength_pct_by_tier.<n>: wave 17 would be above 1000"; "run.json: advanced.strength_pct_by_tier.<n>: the boss wave of <pack id> would be above 1000". The two lines of the `strength_pct` check keep their old words, which do not start with "run.json: ".
+- **Who uses it.** In play, only `MapAssembler.build()`, for an Advanced run, through `advanced_strength_pct()` and `advanced_boss_strength()`. A normal run and the daily build with 100 and stop at tier 4, below every key, so their levels at tiers 0 to 4 do not change and the golden tests hold.
+- **Saves: nothing new.** The saved battle holds its level (5.6), and loading a run never builds its level again, so a run in progress keeps its strengths whatever run.json says later.
+
+```gdscript
+# RunData (A13g)
+const BY_TIER_FIRST: int = NORMAL_TIERS + 1            # 5: the lowest tier a key may name
+const STRENGTH_PCT_MIN: int = 100                      # the limits of strength_pct and of every entry
+const STRENGTH_PCT_MAX: int = 1000
+var strength_pct_by_tier: Dictionary[int, int]         # the checked map, tier to percent; {} without it. Not part of advanced.
+func advanced_strength_pct(tier: int) -> int           # the tier's entry, else advanced.strength_pct; 100 without the advanced block
+func advanced_boss_strength(strength: int, boss: StringName, tier: int = 0) -> int
+    # 15.24's wave 18 at that tier's percent. The default, tier 0, never has an entry, so it gives A13f's result.
+```
+
+Tests landed with the code: tests/run/test_strength_by_tier.gd (no key, `{}` and good maps; `advanced` keeping its shape; bad shapes, keys and values refused, and the words of each line; the ceiling at each tier for wave 17 and for the boss waves of that tier and below, one percent over refused; `strength_pct` still checked over every pack; a tier with no entry taking `strength_pct`, and 100 without the block; the boss arithmetic by tier, with `boss_pct` on top and capped; every wave and the level's own strength at the tier's percent; a session reading its own tier's entry and no other; normal runs and dailies unchanged, and tiers 1 to 4 equal to the golden file with a map; the same seed giving the same level; a saved run keeping its level after the data changes). tests/run/test_advanced.gd, test_boss_pct.gd and test_tier_5.gd to test_tier_12.gd allow the key or read the tier's percent, and tests/save/test_content_tiers.gd drops the key when it cuts the tier list.
 
 Owners: no new path, so the table in CLAUDE.md does not change.

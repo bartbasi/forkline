@@ -18,7 +18,9 @@ const WAVES_PER_BAND: int = 3
 ## The run's level: its map and its 18 waves, from the bosses, segments and packs of that
 ## tier and below (14.8). Null on a data bug, for a seed outside 0 to 2^32 - 1, or for a tier
 ## outside 0 to the tier count. An Advanced run (15.7) takes the same plan, with every strength
-## times run.json's strength_pct (the boss wave also times the boss's boss_pct, 15.24), its own
+## times the percent of the run's tier, `RunData.advanced_strength_pct(tier)`, which is run.json's
+## strength_pct unless `strength_pct_by_tier` has that tier (15.29; the boss wave also times the
+## boss's boss_pct, 15.24), its own
 ## start_gold, top_tier 6, and tower_damage when the content has a creature that damages towers.
 ## Null for an Advanced run when run.json has no `advanced` block.
 static func assemble(run_seed: int, data: RunData, catalog: Catalog, tier: int = 0, advanced: bool = false) -> LevelData:
@@ -88,7 +90,7 @@ static func build(data: RunData, catalog: Catalog, top_id: StringName, middle_id
 		return null
 	if advanced and data.advanced.is_empty():
 		return null
-	var pct: int = int(data.advanced["strength_pct"]) if advanced else 100
+	var pct: int = data.advanced_strength_pct(tier) if advanced else 100
 	var top: Dictionary = data.segment(top_id)
 	var middle: Dictionary = data.segment(middle_id)
 	var bottom: Dictionary = data.segment(bottom_id)
@@ -131,7 +133,7 @@ static func build(data: RunData, catalog: Catalog, top_id: StringName, middle_id
 					return null
 				strength = int(boss_wave["strength"])
 			waves.append({
-				"strength": _wave_strength(data, strength, pct, advanced, pack["boss"] if boss_wave_pack else &""),
+				"strength": _wave_strength(data, strength, pct, advanced, pack["boss"] if boss_wave_pack else &"", tier),
 				"groups": groups,
 			})
 	var tower_ids: Array = []
@@ -160,11 +162,11 @@ static func build(data: RunData, catalog: Catalog, top_id: StringName, middle_id
 
 ## One wave's strength. Only an Advanced run scales it. Its boss wave also takes the boss's
 ## boss_pct, when run.json has one (15.24).
-static func _wave_strength(data: RunData, strength: int, pct: int, advanced: bool, boss: StringName) -> int:
+static func _wave_strength(data: RunData, strength: int, pct: int, advanced: bool, boss: StringName, tier: int) -> int:
 	if not advanced:
 		return strength
 	if boss != &"":
-		return data.advanced_boss_strength(strength, boss)
+		return data.advanced_boss_strength(strength, boss, tier)
 	return RunData.scaled_strength(strength, pct)
 
 

@@ -27,7 +27,7 @@
   "tower_damage": true,
   "towers": ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "nettle_hut", "bakery", "scarecrow", "firefly_jar", "tinkers_shed", "lighthouse", "gingerbread_house", "woodpecker_post"],
   "star3": {"kind": "tier_at_most", "value": 4},
-  "hint": {"text": "Nettle stings hurt walkers over 3 s. Armor blunts each sting.", "cell": [0, 2]},
+  "hint": {"text": "Nettle Huts sting walkers over 3 s, never flyers. Armor blunts each sting.", "cell": [6, 3]},
   "waves": [
     {"strength": 175, "groups": [{"enemy": "scamp", "count": 14, "entrance": 1, "at_ms": 0, "every_ms": 1150}, {"enemy": "lobber", "count": 4, "entrance": 2, "at_ms": 12000, "every_ms": 2000}]},
     {"strength": 110, "groups": [{"enemy": "pip", "count": 38, "entrance": 2, "at_ms": 0, "every_ms": 100}, {"enemy": "flitter", "count": 5, "entrance": 1, "at_ms": 11000, "every_ms": 500}]},

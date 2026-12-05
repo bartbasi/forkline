@@ -216,7 +216,7 @@ func test_the_jar_panel_and_its_upgrades_show_jumps_before_and_after() -> void:
 	panel.confirm_button.tapped.emit()
 	assert_eq(panel.tier_label.text, "Tier 3 of 5: Firefly Swarm")
 	assert_eq(_stat_value(panel, "Jumps"), "To 4 more creatures")
-	assert_eq(_change(panel, "Damage"), "12 -> 14", "the offer of tier 4 shows the damage")
+	assert_eq(_change(panel, "Damage"), "10 -> 11", "the offer of tier 4 shows the damage")
 	panel.upgrade_button.tapped.emit()
 	assert_eq(panel.tier_label.text, "Tier 4 of 5: Firefly Swarm")
 	assert_eq(_change(panel, "Damage"), "<missing Damage>", "tier 5 keeps tier 4's damage (docs/design/TUNING_R9.md)")

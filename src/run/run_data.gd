@@ -30,7 +30,11 @@ const RUN_KEYS: PackedStringArray = [
 const RUN_OPTIONAL: PackedStringArray = ["advanced"]
 const ADVANCED_KEYS: PackedStringArray = ["level", "window_s", "slack_s", "min_waves", "strength_pct", "start_gold"]
 ## The block's optional key: boss id to a percent that scales an Advanced run's boss wave (15.24).
-const ADVANCED_OPTIONAL: PackedStringArray = ["boss_pct"]
+const ADVANCED_OPTIONAL: PackedStringArray = ["boss_pct", "strength_pct_by_tier"]
+## The lowest tier `advanced.strength_pct_by_tier` may name: the tiers a normal run never reaches (15.29).
+const BY_TIER_FIRST: int = NORMAL_TIERS + 1
+const STRENGTH_PCT_MIN: int = 100
+const STRENGTH_PCT_MAX: int = 1000
 const BOSS_PCT_MIN: int = 100
 const BOSS_PCT_MAX: int = 1000
 const STRENGTH_CEILING: int = 1000
@@ -63,6 +67,9 @@ var advanced: Dictionary = {}
 ## The checked `advanced.boss_pct` map: boss id to percent, 100 to 1000. {} when absent. Kept apart
 ## from `advanced`, whose shape stays as it was (15.24).
 var boss_pct: Dictionary[StringName, int] = {}
+## The checked `advanced.strength_pct_by_tier` map: a tier above NORMAL_TIERS that run.json lists to
+## a percent, 100 to 1000. {} when absent. A tier with no entry uses `advanced.strength_pct` (15.29).
+var strength_pct_by_tier: Dictionary[int, int] = {}
 
 # The files. Segments, packs and cards keep the order of their files.
 var segment_ids: Array[StringName] = []
@@ -218,11 +225,21 @@ static func scaled_strength(strength: int, pct: int) -> int:
 	return (strength * pct + 50) / 100
 
 
-## The strength of an Advanced run's boss wave for one boss: the pack's own strength times
-## strength_pct, then times that boss's boss_pct when it has one, each step rounded half up, and
-## at most STRENGTH_CEILING (15.24). Needs the `advanced` block.
-func advanced_boss_strength(strength: int, boss: StringName) -> int:
-	var scaled: int = scaled_strength(strength, int(advanced["strength_pct"]))
+## The percent an Advanced run of this content tier scales its waves by: that tier's entry in
+## `advanced.strength_pct_by_tier`, else `advanced.strength_pct` (15.29). 100 without the
+## `advanced` block.
+func advanced_strength_pct(tier: int) -> int:
+	if advanced.is_empty():
+		return 100
+	return int(strength_pct_by_tier.get(tier, int(advanced["strength_pct"])))
+
+
+## The strength of an Advanced run's boss wave for one boss at one content tier: the pack's own
+## strength times that tier's percent (advanced_strength_pct), then times that boss's boss_pct when
+## it has one, each step rounded half up, and at most STRENGTH_CEILING (15.24). Needs the
+## `advanced` block.
+func advanced_boss_strength(strength: int, boss: StringName, tier: int = 0) -> int:
+	var scaled: int = scaled_strength(strength, advanced_strength_pct(tier))
 	if boss_pct.has(boss):
 		scaled = mini(scaled_strength(scaled, boss_pct[boss]), STRENGTH_CEILING)
 	return scaled
@@ -379,11 +396,36 @@ func _read_advanced(raw: Variant, chk: DataCheck) -> void:
 		"window_s": chk.integer(item, "window_s", "advanced", 60, 86400, 1, 60),
 		"slack_s": chk.integer(item, "slack_s", "advanced", 0, 3600),
 		"min_waves": chk.integer(item, "min_waves", "advanced", 0, BANDS * 3),
-		"strength_pct": chk.integer(item, "strength_pct", "advanced", 100, 1000, 1, 100),
+		"strength_pct": chk.integer(item, "strength_pct", "advanced", STRENGTH_PCT_MIN, STRENGTH_PCT_MAX, 1, 100),
 		"start_gold": chk.integer(item, "start_gold", "advanced", 0, 100000, 10),
 	}
 	if item.has("boss_pct"):
 		_read_boss_pct(item["boss_pct"], chk)
+	if item.has("strength_pct_by_tier"):
+		_read_strength_by_tier(item["strength_pct_by_tier"], chk)
+
+
+## `advanced.strength_pct_by_tier` (15.29): an object whose keys are tier numbers as strings, each
+## above NORMAL_TIERS and listed by run.json's `tiers`, and whose values are whole numbers
+## STRENGTH_PCT_MIN to STRENGTH_PCT_MAX. An object holds a key once. Run after `tiers` is read.
+func _read_strength_by_tier(raw: Variant, chk: DataCheck) -> void:
+	if typeof(raw) != TYPE_DICTIONARY:
+		chk.fail("advanced.strength_pct_by_tier", "must be an object")
+		return
+	var listed: Dictionary = raw
+	for key: Variant in listed.keys():
+		var text: String = String(key) if typeof(key) == TYPE_STRING else ""
+		if text.length() < 1 or text.length() > 3 or not text.is_valid_int() or str(text.to_int()) != text:
+			chk.fail("advanced.strength_pct_by_tier", "has a key that is not a tier number")
+			continue
+		var tier: int = text.to_int()
+		var path: String = "advanced.strength_pct_by_tier.%d" % tier
+		if tier < BY_TIER_FIRST or tier > tiers.size():
+			chk.fail(path, "names no tier above %d that run.json lists" % NORMAL_TIERS)
+			continue
+		var pct: int = chk.whole(listed[key], path, STRENGTH_PCT_MIN, STRENGTH_PCT_MAX, 1, 0)
+		if pct >= STRENGTH_PCT_MIN:
+			strength_pct_by_tier[tier] = pct
 
 
 ## `advanced.boss_pct` (15.24): an object whose keys are boss ids and whose values are whole
@@ -447,6 +489,19 @@ func _check_advanced(catalog: Catalog, problems: PackedStringArray) -> void:
 		var boss_strength: int = int(((pack["waves"] as Array)[2] as Dictionary).get("strength", 0))
 		if scaled_strength(boss_strength, pct) > STRENGTH_CEILING:
 			problems.append("advanced.strength_pct: the boss wave of %s would be above %d" % [pack["id"], STRENGTH_CEILING])
+	var by_tier: Array = strength_pct_by_tier.keys()
+	by_tier.sort()
+	for tier: int in by_tier:
+		var tier_pct: int = strength_pct_by_tier[tier]
+		var path: String = "run.json: advanced.strength_pct_by_tier.%d" % tier
+		if scaled_strength(last, tier_pct) > STRENGTH_CEILING:
+			problems.append("%s: wave %d would be above %d" % [path, BANDS * 3 - 1, STRENGTH_CEILING])
+		for pack: Dictionary in packs:
+			if pack["band"] != BANDS or int(pack["tier"]) > tier or (pack["waves"] as Array).size() != 3:
+				continue
+			var strength: int = int(((pack["waves"] as Array)[2] as Dictionary).get("strength", 0))
+			if scaled_strength(strength, tier_pct) > STRENGTH_CEILING:
+				problems.append("%s: the boss wave of %s would be above %d" % [path, pack["id"], STRENGTH_CEILING])
 	var held: Array[StringName] = towers.duplicate()
 	for item: Dictionary in cards:
 		if item["kind"] == &"tower" and not held.has(item["tower"]):

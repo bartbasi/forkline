@@ -25,6 +25,8 @@ Changed in E14.1, when region 14's numbers went into data/stats/ (2026-12-04): t
 
 Changed in E16.1, when region 16's numbers went into data/stats/ (2026-12-04): Old Midnight's stomp deals 40, not 25 (5.2, 7.3). At 25 every 6.0 s it dealt about 4.2 a second to each tower in reach, under a tier 6 Patch Crew's 5, the gap the region 9 pass closed for Rumblefoot (docs/design/TUNING_R9.md 7 suggested about 36). But a stomp that comes due while Old Midnight is cloaked is lost (RULES 8.9), and its cloak takes one stomp in five, so 36 would deal 4.8 a second on average, still under 5. At 40 it deals about 5.3. The Rooster Coop's paths keep their rings at tiers 4 to 6, as every support path does whose row in 6.18 names no ring step (6.18). And 6.20's Giant Bow gives about 10.2 against armor 4, not 9.9: its arrows pierce armor.
 
+Changed in E10-13.3, the regions 10 to 13 balance pass (2026-12-04, docs/design/TUNING_R10_13.md, from docs/balance/regions10-13-2026-12-04.md): the Dovecote deals 0.6 times what it did, on every tier and path (6.10, 6.18, 6.20), and the Firefly Jar's two paths 0.8 times (6.1, 6.18); Twin Beaks deals 7 and 8 at tiers 5 and 6, not 10 and 13 (6.18); the packs of every boss of regions 10 to 16 carry their boss waves' strength, four packs that bring a new creature bring half as many of it, and Potlid camp's first wave brings 2 Shellbacks, not 4 (11.3, PROGRESSION 3.3); the Swift Doves card adds 5 damage, not 8 (11.2); and the Advanced run's strength follows its tier, 1.75 at tiers 5 and 6 and 1.0 from tier 7, while the older bosses' percents move halfway to 100 (PROGRESSION 3.3). The level designer's part of the same step changed some third stars, hints, Twists and waves (8.4, 10).
+
 Bart's request, 2026-12-02: "add another 8 Regions in addition to the 8 regions we have (doubling the size of the campaign). In the additional 8 regions each region should introduce 2 new tower types, longer maps, new enemies, and each progressive region should be more difficult requiring a more logical strategy." He also asked that in regions 9 to 16 every tower can upgrade through 6 tiers instead of 3, and that towers can be damaged there: a damaged tower needs gold to repair, and sells for less.
 
 The work is split in two files:
@@ -435,14 +437,15 @@ A glass jar of fireflies on a post. Each shot is a spark that jumps from creatur
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Firefly Jar | `firefly_jar` | 140 | 140 | 6 | 1.0 | 2.5 | 2 | 1.5 |
 | 2 | Firefly Jar | `firefly_jar` | 150 | 290 | 9 | 1.0 | 3.0 | 2 | 1.5 |
-| 3 | Firefly Swarm | `firefly_swarm` | 230 | 520 | 12 | 1.0 | 3.0 | 4 | 1.5 |
-| 3 | Far Flicker | `far_flicker` | 230 | 520 | 14 | 1.0 | 3.0 | 2 | 2.5 |
+| 3 | Firefly Swarm | `firefly_swarm` | 230 | 520 | 10 | 1.0 | 3.0 | 4 | 1.5 |
+| 3 | Far Flicker | `far_flicker` | 230 | 520 | 11 | 1.0 | 3.0 | 2 | 2.5 |
 
 - It aims by its targeting mode. The spark hits the target, then jumps to the nearest creature it can hit within jump reach of the creature it just hit, and not yet hit by this shot. A tie goes to the lowest spawn number. It stops after its jumps, or when nothing is in jump reach.
 - Every jump is a full hit with the same damage: a bubble blocks it (the bubble pops and the spark still jumps on), and armor and fright count as usual (RULES 8.3).
 - Jumps are not aimed. They reach hidden and cloaked creatures, but never a Slippet (7.2), a creature out of reach, or a napping one. A jump may land outside the tower's range.
 - Firefly Swarm: more jumps, for long crowds. Far Flicker: a bigger spark whose jumps cross the grass between two roads.
 - Set in E9.3 (docs/design/TUNING_R9.md): the prices were 120 and 130 and the Far Flicker's damage 18. Seven to nine Jars, with no other attacking tower, earned three stars on four of region 9's levels. When both jumps land, a tier 1 Jar at 120 gave 15 damage a second for each 100 gold, against a Sling Post's 12. At 140 and 150 a full chain gives about a Sling Post's value at tiers 1 and 2 (12.9 and 9.3, against 12 and 9.5), and a short chain less. At 18 the Far Flicker's three hits gave nearly the Swarm's power (54 against 60) on top of its long jumps. At 14 (42) it pays for the long jumps, which are its job.
+- Set again in E10-13.3 (docs/design/TUNING_R10_13.md): both paths deal 0.8 times what they did, from 12 and 14 here and from the numbers of 6.18 there. Tiers 1 and 2 keep 6 and 9. Jars with no other attacking tower still earned three stars on 10-1, 10-2 and 11-1, whose waves are mostly crowds, while a lone Sling Post won none of 600 builds on 10-1 and 11-1. Their builds won on long chains of Swarms and Far Flickers, up to tier 5 or 6. With the paths at 0.8 a lone Jar wins one game in 1,200 builds on 10-1 (with 1 life) and none on 11-1, at two seeds each. Every damage times 0.8 did that too, but then region 9's hinted recipe, with the Jar in its turn, lost 9-5 in its first waves and kept 2 lives on 9-6: the first tiers carry region 9. On 10-2 lone Jars and lone Sling Posts still win at a gate placement, so its third star is now "Use no gates." (8.4).
 - Look idea: a big lidded jar on a wooden post with warm sparks inside. A cluster of jars as Firefly Swarm, one tall jar on a high pole as Far Flicker. The spark zigzags between creatures.
 
 ### 6.2 Tinker's Shed
@@ -597,14 +600,15 @@ A round dovecote on a pole. Its doves fly to any creature on the map. Hits walke
 
 | Tier | Name | Id | Price | Total spent | Damage | Reload (s) | Range | Targets |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Dovecote | `dovecote` | 140 | 140 | 22 | 2.0 | Whole map | 1 |
-| 2 | Dovecote | `dovecote` | 150 | 290 | 36 | 2.0 | Whole map | 1 |
-| 3 | Royal Dovecote | `royal_dovecote` | 260 | 550 | 90 | 2.5 | Whole map | 1 |
-| 3 | Dove Flock | `dove_flock` | 260 | 550 | 32 | 2.0 | Whole map | 3 |
+| 1 | Dovecote | `dovecote` | 140 | 140 | 13 | 2.0 | Whole map | 1 |
+| 2 | Dovecote | `dovecote` | 150 | 290 | 22 | 2.0 | Whole map | 1 |
+| 3 | Royal Dovecote | `royal_dovecote` | 260 | 550 | 54 | 2.5 | Whole map | 1 |
+| 3 | Dove Flock | `dove_flock` | 260 | 550 | 19 | 2.0 | Whole map | 3 |
 
 - Every creature on the map that a tower could aim at is in its range. Its targeting modes work as usual. A hidden creature cannot be aimed at, and a Leafcloak only from within 2.0 (7.2), so the Dovecote rarely hits Leafcloaks.
 - Its doves land at once, like every attack (RULES 8.1).
-- It can stand on any spot, so it can stand where no creature can reach it (5.8). It pays for that with low damage for its price: about 60 to 70% of other attackers (6.20).
+- It can stand on any spot, so it can stand where no creature can reach it (5.8). It pays for that with low damage for its price: about 40% of other attackers (6.20).
+- Set in E10-13.3 (docs/design/TUNING_R10_13.md): every damage times 0.6, from 22, 36, 90 and 32 here and from the numbers of 6.18 there. At 60 to 70% of other attackers it was the better buy on every map of 13-4 to 13-6: each Dovecote fires at every creature for its whole walk, where another tower fires only while a creature passes it. It was in every three-star build the bots found there, and with no other attacking tower it earned three stars on all three levels with all 20 lives.
 - No range ring is drawn. The panel's range row says "Whole map".
 - Royal Dovecote: one big hit, for leaks near the base. Dove Flock: three doves, for a long map with creatures everywhere.
 - Look idea: a round white dovecote with many little doors on a pole. A crowned roof as Royal Dovecote, a wider cote with more doors as Dove Flock. A dove's flight is a quick soft streak across the map.
@@ -734,8 +738,8 @@ PROGRESSION 4.1: tier 4 costs 1.25 times the path's tier 3 price, tier 5 1.5 tim
 
 | Path | Tier 4, 5, 6 prices | Main number | What grows |
 |---|---|---|---|
-| Firefly Swarm | 290, 350, 460 | Damage | Damage, 12 to 14, 14, 20, with a fifth jump and reach 3.5 at tier 5: power 1.17, 1.4 and 2.0 times tier 3's. Set in E9.3, not about 17, 23, 30, and not the balance report's 19 and 25 either: the Jar's paths grow slower than other attackers' (PROGRESSION 1.4). At 15 for tier 5, a lone Jar build still earned three stars on 9-4 with all 20 lives. Even at 14 one did, until 9-4's last wave grew (2.9) |
-| Far Flicker | 290, 350, 460 | Damage | Damage, 14 to 16, 21, 28, with reach 3.5 and jump reach 3.0 at tier 5: 1.14, 1.5 and 2.0 times. Set in E9.3, not about 26, 34, 45, for the same reason |
+| Firefly Swarm | 290, 350, 460 | Damage | Damage, 10 to 11, 11, 16, with a fifth jump and reach 3.5 at tier 5: power 1.1, 1.3 and 1.9 times tier 3's. Set in E9.3, not about 17, 23, 30, and not the balance report's 19 and 25 either: the Jar's paths grow slower than other attackers' (PROGRESSION 1.4). At 15 for tier 5, a lone Jar build still earned three stars on 9-4 with all 20 lives. Even at 14 one did, until 9-4's last wave grew (2.9). E10-13.3 took both paths' damage times 0.8 (6.1): these were 12 to 14, 14, 20 |
+| Far Flicker | 290, 350, 460 | Damage | Damage, 11 to 13, 17, 22, with reach 3.5 and jump reach 3.0 at tier 5: 1.18, 1.55 and 2.0 times. Set in E9.3, not about 26, 34, 45, for the same reason, and times 0.8 in E10-13.3: they were 14 to 16, 21, 28 |
 | Master Tinker | 240, 290, 380 | Mends | Mends, 10 to 15, 19, 23 a second. Set in E9.3, not about 12, 15, 18: it mends one tower a second, so its mends grow like an attacker's damage, not a support's. At 12, 15, 18 a Patch Crew of the same tier mended more in all once three or four towers were hurt, and the bots almost never built a Master Tinker (12 of 400 three-star builds at tier 6). Now it takes four or five. Tier 6's 23 stays just below what one Rumblefoot stomp deals to four towers in a second (24), as the note below asks |
 | Patch Crew | 240, 290, 380 | Mends | Mends for each tower, 3 to 4, 4, 5. Reach 2.5 at tier 5. Corrected in E9.1 from 4, 5, 5, which left tier 6 changing no number for 380 gold. Tier 5 now takes the reach step alone, and tier 6 ends where it did |
 | Storm Lamp | 350, 420, 560 | Top hit | Top hit, 30 to 43, 56, 75, through a bigger step and most: first hit 6, 7, 8; step 3, 4, 5; most 37, 49, 67. Set in E10.1 at 56, not 57: two hits a second of 57 pass the tier 5 Giant Bow (114 against 113 damage a second), and the Giant Bow keeps the boss column (6.3). Tier 6 ties it on a boss with no armor, as tier 3 does |
@@ -743,7 +747,7 @@ PROGRESSION 4.1: tier 4 costs 1.25 times the path's tier 3 price, tier 5 1.5 tim
 | Gingerbread Manor | 210, 260, 340 | Health | Health, 800 to 1000, 1200, 1400 |
 | Candy Cane Fence | 210, 260, 340 | Thorns | Thorns grow like an attacker, 20 to about 29, 38, 50. Health like a support, 450 to about 560, 680, 790 |
 | Ironbeak | 280, 330, 440 | Damage | Damage, 8 to about 12, 15, 20. Takes 3 armor a hit at tier 5 |
-| Twin Beaks | 280, 330, 440 | Damage | Damage, 5 to about 7, 10, 13. A third target at tier 5 |
+| Twin Beaks | 280, 330, 440 | Damage | Damage, 5 to 7, 7, 8, with a third target at tier 5: power 1.4, 2.1 and 2.4 times tier 3's. Set in E10-13.3, not 10 and 13: with the third target those gave 3.0 and 3.9 times, and tier 5 the most value per gold of any tier 5 path (docs/design/TUNING_R10_13.md) |
 | Great Nettle | 290, 350, 460 | Sting | Sting per tick, 7 to about 10, 13, 18 |
 | Nettle Patch | 290, 350, 460 | Sting | Sting per tick, 3 to about 4, 6, 8. Splash 1.5 at tier 5 |
 | Golden Well | 240, 290, 380 | Extra gold | Extra gold, 50% to 55%, 60%, 70%. Slower than a support, because gold compounds (an exception to PROGRESSION 4.1 step 4, accepted by the DM on 2026-12-03) |
@@ -752,8 +756,8 @@ PROGRESSION 4.1: tier 4 costs 1.25 times the path's tier 3 price, tier 5 1.5 tim
 | Town Clock | 250, 300, 400 | Hold | Hold, 0.75 s to about 0.95, 1.1, 1.3 s. Ring 3.5 at tier 5 |
 | Stone Gatehouse | 240, 290, 380 | Break time | 4 times to 5, 6, 7 times |
 | Barbican | 240, 290, 380 | Break time | 3 times to about 3.75, 4.5, 5.25 times. Reach 4.0 at tier 5 |
-| Royal Dovecote | 330, 390, 520 | Damage | Damage, 90 to about 130, 170, 225 |
-| Dove Flock | 330, 390, 520 | Damage | Damage, 32 to about 46, 61, 80. Targets stay 3, the limit (PROGRESSION 4.4) |
+| Royal Dovecote | 330, 390, 520 | Damage | Damage, 54 to 78, 102, 135. Times 0.6 in E10-13.3 (6.10): they were 90 to about 130, 170, 225 |
+| Dove Flock | 330, 390, 520 | Damage | Damage, 19 to 28, 37, 48. Targets stay 3, the limit (PROGRESSION 4.4). Times 0.6 in E10-13.3: they were 32 to about 46, 61, 80 |
 | Tall Vane | 240, 290, 380 | Reach | Reach, 3.5 to 4.0, 4.5, 5.0. Reach is this path's whole job, so it grows past PROGRESSION's 0.5 (an exception to PROGRESSION 4.1 step 6, accepted by the DM on 2026-12-03) |
 | Whirling Vane | 240, 290, 380 | Hover | Hover, 1.5 s to about 1.9, 2.25, 2.6 s |
 | Box Kite | 300, 360, 480 | Damage | Damage, 45 to about 65, 86, 113 |
@@ -837,7 +841,7 @@ The same rough model as RULES 5.10: useful damage per second for every 100 gold,
 | Lighthouse | | 7.6 | 5.6 | 6.7 | 6.0 | 8.0 |
 | Woodpecker Post | alone | 7.3 | 6.4 | 6.8 | 6.5 | 7.3 once armor is gone |
 | Nettle Hut | always a fresh walker to sting | 11.1 | 8.8 | 8.3 | 5.8 | 2.5 |
-| Dovecote | | 7.1 | 7.5 | 5.4 | 6.4 | 6.4 |
+| Dovecote | damage 13 (E10-13.3) | 3.6 | 3.8 | 3.6 | 3.2 | 3.2 |
 | Fox Den | alone | 6.2 | 5.4 | 5.8 | 3.0 | 3.1 |
 | Fox Den | target slowed, held or frightened | 15.4 | 16.2 | 11.5 | 13.8 | 15.4 |
 | Treehouse | no growth | 6.3 | 5.0 | 7.1 | 5.4 | 5.7 |
@@ -850,7 +854,7 @@ What the table shows:
 - Alone, in a plain placement, no new attacker tops a column. Each needs the map read right or a partner: the Firefly Jar a close string, the Fox Den a slow, hold or fright, the Woodpecker other towers on the same target, the Treehouse safety.
 - The paired Fox Den tops the Shellback and boss columns, but needs a Bell, Cuckoo Clock or Scarecrow, which costs gold and a spot. Counting a Bell's 90 gold shared by two Fox Dens, a pair still leads against armor, which is the reward for pairing.
 - Among towers alone, the Giant Bow keeps the boss column at tier 3: about 10.2 against armor 4, which its arrows pierce, where the Storm Lamp gives about 8.8, the Silver Fox about 3.2, and a fully grown Mighty Oak about 8.7. A Silver Fox with a Bell beside it gives 11.2, or about 9.5 counting the Bell's 90 gold. That is the Fox's reward for pairing, and it never works alone.
-- The Dovecote is weak per gold everywhere, about 60 to 70% of the others. It pays for reaching the whole map and for standing where nothing bites it.
+- The Dovecote is weak per gold everywhere: about a third of the Sling Post against small creatures and 40% of the Longbow Loft against armor. It was 60 to 70% of the others until E10-13.3 (6.10). It pays for reaching the whole map and for standing where nothing bites it: on a real map every Dovecote fires at every creature for its whole walk.
 - The Nettle Hut matches the Sling Post on Scamps at tier 1, but only with a fresh walker to sting each second. Against armor its ticks shrink to 1.
 - The supports (Tinker's Shed, Gingerbread House, Wishing Well, Cuckoo Clock, Gatehouse, Weather Vane, Library, Rooster Coop) deal no damage. Like the Bell and the Bakery, the bots judge them on real maps (12).
 
@@ -1319,27 +1323,27 @@ Star 2 stays "Keep 15 lives." on every level. Each star 3 is a starting target t
 | 9-4 | Have at most 8 towers. | Gnawlers bite towers beside the road. Repair them between waves. | A spot two tiles from the road |
 | 9-5 | Use at most 1 gate. | Keep towers back from Gnawlers. A Tinker's Shed mends the ones you can't. | A spot beside the two spots nearest the road |
 | 9-6 | Lose no lives. | Towers can now reach tier 6, the top. Rumblefoot stomps nearby towers. | A spot two tiles from its road |
-| 10-1 | No tower above tier 5. | A tower on a hilltop reaches 0.5 tiles further. Pick who gets it. | The hilltop that watches the fork |
-| 10-2 | Build no Longbow Lofts. | Lighthouses hit harder each time they hit the same creature. | A spot beside a long straight road |
+| 10-1 | No tower above tier 4. | A tower on a hilltop reaches 0.5 tiles further. Pick who gets it. | The hilltop that watches the fork |
+| 10-2 | Use no gates. | Lighthouses hit harder each time they hit the same creature. | A spot beside a long straight road |
 | 10-3 | Have at most 9 towers. | Lobbers throw at towers up to 2.5 tiles away. Pop them early. | A spot near the entrance |
-| 10-4 | Use at most 4 kinds of tower. | Creatures that bite one tower go for a Gingerbread House first. | A spot beside the road, in front of the best spots |
-| 10-5 | No tower above tier 4. | Only towers within 2 tiles can aim at Leafcloaks. Splash still hits them. | A spot right beside the road |
+| 10-4 | Build no Sling Posts. | Creatures that bite one tower go for a Gingerbread House first. | A spot beside the road, in front of the best spots |
+| 10-5 | No tower above tier 5. | Only towers within 2 tiles can aim at Leafcloaks. Splash still hits them. | A spot right beside the road |
 | 10-6 | Have at most 10 towers. | Cragback throws at towers and can only be aimed at from 2.5 tiles. | A hilltop beside its road |
 | 11-1 | Build no Longbow Lofts. | Each Woodpecker peck takes armor away for good. Other towers hit harder. | A spot where several towers aim |
-| 11-2 | Have at most 9 towers. | Potlids lend armor to creatures beside them. Pop the Potlid first. | A spot beside the road for a Woodpecker |
-| 11-3 | No tower above tier 4. | Nettle stings hurt walkers over 3 s. Armor blunts each sting. | A spot beside a long road |
+| 11-2 | Have at most 9 towers. | Potlids lend armor to creatures beside them. A Longbow pops the Potlid first. | A spot beside the road, for a Longbow |
+| 11-3 | No tower above tier 4. | Nettle Huts sting walkers over 3 s, never flyers. Armor blunts each sting. | A spot beside a long road |
 | 11-4 | Use at most 4 kinds of tower. | No single hit takes much off a Wobbler. Many small hits beat it. | A spot beside the longest stretch |
 | 11-5 | Call 6 waves early. | none | none |
-| 11-6 | Lose no lives. | Kettlehump lends armor and shrugs off big hits. Peck its armor away. | A spot beside its road for a Woodpecker |
+| 11-6 | Lose no lives. | Kettlehump lends armor and shrugs off big hits. One Woodpecker pecks it bare. | A spot beside its road for a Woodpecker |
 | 12-1 | Have at most 10 towers. | Pops near a Wishing Well pay more gold. Build it where most pops happen. | A spot beside the killing ground |
 | 12-2 | No tower above tier 5. | Popthorns scratch towers near where they pop. Pop them away from your best. | A spot well back from the road |
 | 12-3 | Build no Lullaby Bells. | Every 4 s, a Cuckoo Clock holds walkers in its ring for a moment. | A spot whose ring covers a bend |
 | 12-4 | Use at most 1 gate. | Drumkins drum creatures near them faster. Pop the drummer first. | A spot near the entrance |
-| 12-5 | Call 6 waves early. | Pickpockets cost no lives, but each one that gets through takes gold. | A spot near the base |
-| 12-6 | Have at most 11 towers. | Boomtum drums its crowd faster and hurts towers near it when popped. | A spot two tiles from its road |
-| 13-1 | No tower above tier 5. | Walkers cross stepping stones at half speed. Send them over with a gate. | The socket that sends walkers over the stones |
+| 12-5 | Call 5 waves early. | Pickpockets cost no lives, but each one that gets through takes gold. | A spot near the base |
+| 12-6 | Have at most 12 towers. | Boomtum drums its crowd faster and hurts towers near it when popped. | A spot two tiles from its road |
+| 13-1 | Build no Sling Posts. | Walkers cross stepping stones at half speed. Send them over with a gate. | The socket that sends walkers over the stones |
 | 13-2 | Use every gate and keep them whole. | Gates near a Gatehouse take twice as long to break. | A spot beside the socket the breakers reach first |
-| 13-3 | Have at most 10 towers. | Stiltwalkers step over closed gates and walk the dashed line. | A spot on the dashed route |
+| 13-3 | Have at most 9 towers. | Stiltwalkers step over closed gates and walk the dashed line. | A spot on the dashed route |
 | 13-4 | Use at most 4 kinds of tower. | Dovecotes reach the whole map. Build them where nothing can bite them. | A spot far from every road |
 | 13-5 | Use at most 2 gates. | none | none |
 | 13-6 | Lose no lives. | Highstep climbs your gates and breaks them. A Gatehouse makes it stop. | A spot beside the first gate on its route |
@@ -1366,12 +1370,16 @@ Why some of these:
 
 - **Tower limits** ("Have at most 7 towers.") ask for tall play: few towers, high tiers. **Tier caps** ("No tower above tier 4.") ask for wide play. They alternate, so a player who likes one style still meets the other (PROGRESSION 6.1, tall and wide).
 - **9-2, "Build no Pumpkin Catapults."** The Catapult is the crowd answer today. Without it, the Firefly Jar has to prove itself.
-- **10-2 and 11-1, "Build no Longbow Lofts."** The Longbow ignores armor and is the big single hitter. Without it, the Lighthouse's build up (10-2) and the Woodpecker's pecks (11-1) are the answers the level teaches.
+- **10-2, "Use no gates."** The walkers keep the long straight road the Lighthouse watches. In E10-13.3 Sling Posts alone and Firefly Jars alone each earned three stars here at a gate placement (up to 129 of 600 builds of one bot search), and neither won a single build with no gates, while 222 of 600 mixed builds earned three stars with none. It was "Build no Longbow Lofts." before.
+- **10-4, "Build no Sling Posts."** In E10-13.3 Sling Posts alone earned three stars here under "Use at most 4 kinds of tower." (26 of 600 builds of one bot search). Without them, 254 of 600 builds of a search still earned three stars.
+- **11-1, "Build no Longbow Lofts."** The Longbow ignores armor and is the big single hitter. Without it, the Woodpecker's pecks are the answer the level teaches.
 - **12-3, "Build no Lullaby Bells."** Holds instead of slows, on the level that teaches holds.
+- **13-1, "Build no Sling Posts."** Under a tier 5 cap a lone Sling Post at tier 5 earned three stars (144 of 600 builds of one bot search), so the star bans it, as on 15-4. Without it, 197 of 600 builds of a search still earned three stars. A lone Firefly Jar also earned three stars (3 of 600 builds on one seed), so wave 12 brings 5 Potlids, not 3. After that, lone Jar searches on two seeds found no win, and 187 of 600 builds of a search still earned three stars.
+- **13-3, "Have at most 9 towers."** At 10, ten Sling Posts alone earned three stars once in 1200 builds of two bot searches (E10-13.3). At 9 none did in another 1200, while 149 of 600 mixed builds still earned three stars.
 - **14-1, "Build no Firework Towers."** Flyers fall to towers the vane bends them over.
 - **15-4, "Build no Sling Posts."** Splash slips off Slippets, so aimed towers are the answer. The region 15 level pass found a lone Sling Post earning three stars under a Catapult ban, so the star bans the Sling Post and asks for the other aimed towers.
 - **16-2, "No tower above tier 3."** The region 16 level pass found Sling Posts alone at tier 5 or lower earning three stars, so the cap is tier 3.
-- **Call 6 waves early** on 11-5, 12-5 and 14-5: in these regions an early call also skips a repair chance, so the star is a real trade.
+- **Call 6 waves early** on 11-5 and 14-5, and 5 on 12-5: in these regions an early call also skips a repair chance, so the star is a real trade. On 12-5 six calls earned three stars in 1 bot build of 1500. Five calls did in 5 of 1500 with E10-13.3's final numbers, and the star 3 test's recipe earns it, so the star is hard but in reach.
 - **Lose no lives** on 9-6, 11-6, 13-6, 15-6 and 16-6. If the bots find one tower kind buying it, the fallback is "Have at most 12 towers."
 
 ## 9. Stars and unlocks
@@ -1417,7 +1425,7 @@ Every Twist uses an effect type the game already has (contract 2.8), with A13's 
 | 11-2 | Bubble Night | Every creature carries a bubble. | Every creature carries a bubble that comes back 2 seconds after it pops. | `all_bubbles` |
 | 11-3 | No Sling Posts | The Sling Post cannot be built. | Sling Posts cannot be built. | `ban_tower` `sling_post` |
 | 11-4 | Thick Shells | Every creature has 2 more armor. | Every creature has 2 more armor. | `armor_add` 2 |
-| 11-5 | Thin Purse | Start with half the gold. | Start with half the gold. | `start_gold_pct` 50 |
+| 11-5 | No Longbows | The Longbow Loft cannot be built. | Longbow Lofts cannot be built. | `ban_tower` `longbow_loft` |
 | 11-6 | Double Trouble | As 9-6. | The final wave is twice as big, with two bosses. | `count_pct` 200, last wave |
 | 12-1 | No Selling | Towers cannot be sold. | Towers cannot be sold. | `no_selling` |
 | 12-2 | Hurry | Every creature moves 20% faster. | Every creature moves 20% faster. | `speed_pct` 120 |
@@ -1429,7 +1437,7 @@ Every Twist uses an effect type the game already has (contract 2.8), with A13's 
 | 13-2 | Quick Crashers | Gatecrashers break gates in 2.0 s. | Gatecrashers break gates in 2 seconds. | `break_ms` `gatecrasher` 2000 |
 | 13-3 | Stuck Gates | All three gates start on sockets the level sets, and stay there. | All three gates are stuck on their sockets for the whole level. | `fixed_gates`, three cells |
 | 13-4 | No Longbows | The Longbow Loft cannot be built. | Longbow Lofts cannot be built. | `ban_tower` `longbow_loft` |
-| 13-5 | Bubble Night | Every creature carries a bubble. | Every creature carries a bubble that comes back 2 seconds after it pops. | `all_bubbles` |
+| 13-5 | Tier 4 Cap | No tower can go above tier 4. | No tower can go above tier 4. | `tier_cap` 4 |
 | 13-6 | Double Trouble | As 9-6. | The final wave is twice as big, with two bosses. | `count_pct` 200, last wave |
 | 14-1 | Twice the Wings | Every group of flyers has twice as many. | Twice as many flyers in every wave. | `count_pct` 200, flyers |
 | 14-2 | No Fireworks | The Firework Tower cannot be built. | Firework Towers cannot be built. | `ban_tower` `firework_tower` |
@@ -1453,12 +1461,13 @@ Every Twist uses an effect type the game already has (contract 2.8), with A13's 
 Why some of these fit:
 
 - **9-1 No Gates.** The first long road with no choice: the player learns what a long road and tier 4 do before gates come back.
-- **9-5 Tier 4 Cap** and **15-2 Tier 4 Cap.** Wide play on levels whose star asks for something else.
+- **9-5 Tier 4 Cap**, **13-5 Tier 4 Cap** and **15-2 Tier 4 Cap.** Wide play on levels whose star asks for something else. 13-5 had Bubble Night until E10-13.3, when no bot build won it.
+- **11-5 No Longbows.** Thin Purse left no winning build here. Without the Longbow the player pairs the other counters. It had Thin Purse until E10-13.3.
 - **10-1 Stuck Gates.** The level sets the gates so the road passes the hilltops. The player only chooses who sits on them.
 - **13-2 Quick Crashers.** The Gatehouse level, with breakers twice as quick: a Gatehouse turns 2 seconds back into 4 or more.
 - **13-3 Stuck Gates.** Climbers ignore the gates anyway. The player cannot move them, only guard both routes.
 - **15-3 No Bells.** The Fox Den must pair with a Cuckoo Clock or a Scarecrow.
-- **Double Trouble** on every boss level, as in regions 1 and 3 to 8. Two Rumblefoots release 8 Gnawlers, two Squallwings 8 Droppers, inside the spawn bound. Two Old Midnights are two summoners, inside the bound of 7.8.
+- **Double Trouble** on every boss level, as in regions 1 and 3 to 8. On 10-6 the second Cragback comes 30 s after the first (the wave's `every_ms`), since two at once won no bot build. As on 8-6, this changes nothing on Normal. Two Rumblefoots release 8 Gnawlers, two Squallwings 8 Droppers, inside the spawn bound. Two Old Midnights are two summoners, inside the bound of 7.8.
 - A "No Repairs" Twist would fit tower damage well, but it needs a new effect type, so it is a suggestion (16).
 
 ## 11. Roguelite and daily
@@ -1500,7 +1509,7 @@ Each region of 9 to 16 joins the Advanced run when its boss level is cleared, as
 | Lucky Coins | Wishing Well | Its ring reaches 0.5 tiles further. | `tower_add` reach 50 |
 | Loud Cuckoo | Cuckoo Clock | Its ring reaches 0.5 tiles further. | `tower_add` reach 50 |
 | Stout Hinges | Gatehouse | Reaches 1 tile further. | `tower_add` reach 100 |
-| Swift Doves | Dovecote | Deals 8 more damage per hit. | `tower_add` damage 8 |
+| Swift Doves | Dovecote | Deals 5 more damage per hit. | `tower_add` damage 5. It was 8 until E10-13.3 (6.10): with the Dovecote at 0.6, 5 keeps the card's old share of a tier 1 Dovecote's hit |
 | High Pole | Weather Vane | Reaches 1 tile further. | `tower_add` reach 100 |
 | Long String | Kite Post | Deals 6 more damage per hit. | `tower_add` damage 6 |
 | Quiet Please | Library | Its ring reaches 0.5 tiles further. | `tower_add` reach 50 |
@@ -1516,6 +1525,8 @@ Each region of 9 to 16 joins the Advanced run when its boss level is cleared, as
 - New creatures join these run bands: Gnawler, Pickpocket and Dartling in band 2; Lobber, Leafcloak, Popthorn, Stiltwalker, Dropper and Slippet in band 3; Potlid, Wobbler, Drumkin, Goldnose and Fluffle in band 4. A band 2 pack has no room to show another creature as new (RULES 14.3), so the three band 2 creatures first come in band 3 packs, as the Mossbud and the Sleepyhead do.
 - Each region adds packs that use its creatures, at least one in each band from its creatures' bands on, plus two band 6 packs for its boss, as EXPANSION 9.3. A pack is eligible only when its tier is at most the run's tier, and only in Advanced runs.
 - New creatures in packs show as new, exactly as EXPANSION 9.3 says.
+- Each boss pack's third wave carries its boss wave's strength. Rumblefoot's two packs have 300 and 250 (docs/design/TUNING_R9.md). Every later boss has one number for both its packs, fitted so about 60% of the runs that reach it at its own tier win: Cragback 130, Kettlehump 190, Boomtum 200, Highstep 180, Squallwing 105, Grabblepaws 120 and Old Midnight 100 (PROGRESSION 3.3, docs/design/TUNING_R10_13.md 1.5).
+- A pack that brings a new creature brings few of them, so the pack teaches it without ending the run. The regions 10 to 13 pass halved the new creature in Potlid camp, Thistle stalls, Wobbly watch and Pebble throw, and Potlid camp's first wave brings 2 Shellbacks behind its Potlids, not 4 (docs/design/TUNING_R10_13.md 1.6).
 - Run maps keep their heights (A13 15.3). Tier 6 adds two or three middle segments with hilltops, and tier 9 two or three with stepping stones, using today's ports. A segment holds at most one feature kind. A hilltop segment takes Saltwind Heights' ground and a stones segment Tenfords'.
 - Same seed, same tier, same run (RULES 14.8).
 

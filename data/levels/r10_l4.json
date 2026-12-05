@@ -26,7 +26,7 @@
   "top_tier": 6,
   "tower_damage": true,
   "towers": ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery", "bramble_cottage", "scarecrow", "gingerbread_house", "firefly_jar", "tinkers_shed", "lighthouse"],
-  "star3": {"kind": "kinds_at_most", "value": 4},
+  "star3": {"kind": "tower_ban", "tower": "sling_post"},
   "hint": {"text": "Creatures that bite one tower go for a Gingerbread House first.", "cell": [2, 2]},
   "waves": [
     {"strength": 175, "groups": [{"enemy": "scamp", "count": 16, "entrance": 1, "at_ms": 0, "every_ms": 1150}, {"enemy": "scamp", "count": 10, "entrance": 2, "at_ms": 12100, "every_ms": 1250}]},

@@ -31,6 +31,7 @@ func _with(map: Variant) -> Dictionary:
 	var out: Dictionary = files.duplicate(true)
 	var block: Dictionary = out["runs/run.json"]["advanced"]
 	block["strength_pct"] = FIXED_PCT
+	block.erase("strength_pct_by_tier") # these tests fix one percent for every tier
 	for pack: Dictionary in out["segments/packs.json"]["packs"]:
 		if pack["band"] == 6 and pack["boss"] == String(BOSS):
 			pack["waves"][2]["strength"] = FIXED_BOSS_STRENGTH

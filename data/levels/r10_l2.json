@@ -25,8 +25,8 @@
   "top_tier": 6,
   "tower_damage": true,
   "towers": ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery", "bramble_cottage", "scarecrow", "snow_fort", "firefly_jar", "tinkers_shed", "lighthouse"],
-  "star3": {"kind": "tower_ban", "tower": "longbow_loft"},
-  "hint": {"text": "Lighthouses hit harder each time they hit the same creature.", "cell": [4, 7]},
+  "star3": {"kind": "gates_at_most", "value": 0},
+  "hint": {"text": "Lighthouses hit harder each time they hit the same creature.", "cell": [0, 4]},
   "waves": [
     {"strength": 170, "groups": [{"enemy": "scamp", "count": 14, "entrance": 1, "at_ms": 0, "every_ms": 1150}, {"enemy": "scamp", "count": 10, "entrance": 2, "at_ms": 11000, "every_ms": 1250}]},
     {"strength": 110, "groups": [{"enemy": "pip", "count": 38, "entrance": 2, "at_ms": 0, "every_ms": 100}, {"enemy": "flitter", "count": 6, "entrance": 1, "at_ms": 11000, "every_ms": 500}]},

@@ -131,8 +131,8 @@ func test_the_perks_of_region_13() -> void:
 	assert_eq([hinges["effects"][0]["type"], hinges["effects"][0]["stat"], hinges["effects"][0]["amount"]], ["tower_add", "reach", 100])
 	var doves: Dictionary = data.card(&"swift_doves")
 	assert_eq([doves["kind"], doves["tower"], doves["name"]], [&"perk", &"dovecote", "Swift Doves"])
-	assert_eq(doves["text"], "Dovecotes deal 8 more damage per hit.")
-	assert_eq([doves["effects"][0]["type"], doves["effects"][0]["stat"], doves["effects"][0]["amount"]], ["tower_add", "damage", 8])
+	assert_eq(doves["text"], "Dovecotes deal 5 more damage per hit.")
+	assert_eq([doves["effects"][0]["type"], doves["effects"][0]["stat"], doves["effects"][0]["amount"]], ["tower_add", "damage", 5])
 
 
 func _blocks(tower: TowerType) -> Array[TowerStats]:
@@ -166,7 +166,7 @@ func test_swift_doves_adds_damage_to_the_dovecote_only_and_keeps_the_whole_map()
 	for base: TowerStats in _blocks(tower):
 		assert_true(base.whole_map)
 		var made: TowerStats = Modifiers.tower_stats(base, &"dovecote", effects, true)
-		assert_eq(made.damage, base.damage + 8)
+		assert_eq(made.damage, base.damage + 5)
 		assert_true(made.whole_map, "the whole map stays")
 		assert_eq(made.reach, 0, "a whole map block holds no reach")
 		assert_eq(made.reload_ms, base.reload_ms, "the beat is unchanged")
@@ -258,7 +258,7 @@ func test_tier_9_packs() -> void:
 		assert_eq(String((groups[0] as Dictionary)["enemy"]), "highstep", "the boss leads its wave")
 		var strength: int = int(((pack["waves"] as Array)[2] as Dictionary)["strength"])
 		assert_true(strength >= 50 and strength <= 1000)
-		assert_true(RunData.scaled_strength(strength, int(data.advanced["strength_pct"])) <= RunData.STRENGTH_CEILING)
+		assert_true(RunData.scaled_strength(strength, data.advanced_strength_pct(9)) <= RunData.STRENGTH_CEILING)
 	assert_eq(data.packs_of(6, &"highstep", 8).size(), 0, "tier 8 has no Highstep pack")
 	assert_true(data.boss_ids(9).has(&"highstep"))
 	assert_false(data.boss_ids(8).has(&"highstep"))
@@ -282,8 +282,8 @@ func test_an_advanced_level_of_tier_9_has_tower_damage_gold_and_scaled_waves() -
 		assert_eq(level.top_tier, 6)
 		assert_true(level.tower_damage, "seed %d has tower damage" % run_seed)
 		assert_eq(level.start_gold, int(data.advanced["start_gold"]))
-		assert_eq(level.waves[0].strength, RunData.scaled_strength(data.strength_start, int(data.advanced["strength_pct"])))
-		assert_eq(level.waves[16].strength, RunData.scaled_strength(data.strength_start + data.strength_step * 16, int(data.advanced["strength_pct"])))
+		assert_eq(level.waves[0].strength, RunData.scaled_strength(data.strength_start, data.advanced_strength_pct(9)))
+		assert_eq(level.waves[16].strength, RunData.scaled_strength(data.strength_start + data.strength_step * 16, data.advanced_strength_pct(9)))
 		assert_eq(level.waves.size(), 18)
 
 

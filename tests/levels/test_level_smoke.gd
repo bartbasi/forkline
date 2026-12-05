@@ -301,21 +301,21 @@ const CALL_LEFT: int = 3
 ## as the recipe buys. Found by a search over the level's spots (11-6, 2026-12-03; again on 2026-12-04, after region 9's
 ## tuning slowed the Sling Post past tier 3), or the plain recipe's own build where it already keeps every life (13-6). 15-6's
 ## came from a seeded hill climb that starts at the plain recipe's build and changes one tower at a time (2026-12-04), and
-## 16-6's from the same climb (2026-12-04, 592 steps from the plain recipe's 12 lives).
+## 16-6's from the same climb (2026-12-04, 592 steps from the plain recipe's 12 lives). After the Firefly Jar and the
+## Dovecote got weaker (E10-13.3, 2026-12-04), 11-6's and 13-6's builds kept 18 lives, and the same climb mended each in one step.
 const FLAWLESS: Dictionary = {
 	"r11_l6": {"gates": [[3, 10], [3, 13]], "build": [
-		[6, 6, "sling_post", 1, 5], [0, 8, "pumpkin_catapult", 1, 2], [2, 13, "pumpkin_catapult", 0, 6],
-		[3, 4, "sling_post", 1, 6], [5, 1, "pumpkin_catapult", 1, 5], [0, 5, "firefly_jar", 0, 4], [3, 1, "sling_post", 1, 5],
-		[1, 13, "longbow_loft", 1, 4], [3, 6, "lighthouse", 0, 6], [6, 15, "scarecrow", 1, 2], [6, 13, "longbow_loft", 1, 3],
-		[0, 15, "bakery", 0, 3], [5, 9, "sling_post", 1, 2], [6, 4, "sling_post", 1, 6], [5, 11, "longbow_loft", 1, 4],
-		[6, 8, "sling_post", 0, 5]]},
-	# 13-6 (2026-12-03): the plain recipe's own build at its best gates keeps every life, written out.
+		[6, 6, "sling_post", 1, 5], [0, 8, "pumpkin_catapult", 1, 2], [2, 13, "pumpkin_catapult", 0, 6], [3, 4, "sling_post", 1, 6],
+		[0, 5, "firefly_jar", 0, 4], [3, 1, "sling_post", 1, 5], [1, 13, "longbow_loft", 1, 4], [3, 6, "lighthouse", 1, 6],
+		[6, 15, "scarecrow", 1, 2], [6, 13, "longbow_loft", 1, 3], [0, 15, "bakery", 0, 3], [5, 9, "sling_post", 1, 2],
+		[6, 4, "sling_post", 1, 6], [5, 11, "longbow_loft", 1, 4], [6, 8, "sling_post", 0, 5]]},
+	# 13-6: the plain recipe's own build at its best gates (2026-12-03), one tower lighter and one path changed (2026-12-04).
 	"r13_l6": {"gates": [[6, 10], [3, 16]], "build": [
-		[2, 7, "sling_post", 0, 6], [4, 7, "lullaby_bell", 0, 2], [2, 3, "pumpkin_catapult", 0, 6], [4, 3, "longbow_loft", 0, 6],
-		[4, 10, "snow_fort", 0, 6], [4, 5, "dovecote", 0, 6], [4, 9, "sling_post", 0, 6], [2, 11, "pumpkin_catapult", 0, 6],
-		[2, 13, "longbow_loft", 0, 6], [4, 13, "snow_fort", 0, 6], [2, 1, "dovecote", 0, 6], [4, 1, "sling_post", 0, 6],
-		[0, 7, "pumpkin_catapult", 0, 6], [0, 13, "longbow_loft", 0, 6], [6, 13, "snow_fort", 0, 6], [5, 16, "dovecote", 0, 6],
-		[6, 17, "sling_post", 0, 6], [4, 4, "bakery", 0, 2]]},
+		[2, 7, "sling_post", 1, 6], [4, 7, "lullaby_bell", 0, 2], [2, 3, "pumpkin_catapult", 0, 6], [4, 3, "longbow_loft", 0, 6],
+		[4, 5, "dovecote", 0, 6], [4, 9, "sling_post", 0, 6], [2, 11, "pumpkin_catapult", 0, 6], [2, 13, "longbow_loft", 0, 6],
+		[4, 13, "snow_fort", 0, 6], [2, 1, "dovecote", 0, 6], [4, 1, "sling_post", 0, 6], [0, 7, "pumpkin_catapult", 0, 6],
+		[0, 13, "longbow_loft", 0, 6], [6, 13, "snow_fort", 0, 6], [5, 16, "dovecote", 0, 6], [6, 17, "sling_post", 0, 6],
+		[4, 4, "bakery", 0, 2]]},
 	"r15_l6": {"gates": [[1, 5], [5, 5], [1, 13]], "build": [
 		[3, 13, "sling_post", 0, 5], [2, 4, "sling_post", 0, 6], [4, 4, "lullaby_bell", 0, 6], [0, 14, "gingerbread_house", 1, 6],
 		[6, 8, "firework_tower", 1, 5], [6, 14, "sling_post", 1, 5], [4, 10, "longbow_loft", 0, 1], [3, 1, "pumpkin_catapult", 0, 4],

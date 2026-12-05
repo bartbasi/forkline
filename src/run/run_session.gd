@@ -37,7 +37,7 @@ var pool: Array[StringName] = []
 var picks: Array[StringName] = []
 ## The run's content tier, 0 to the tier count of run.json. It is fixed at the start and saved (14.8).
 var tier: int = 0
-## True for an Advanced run (15.7): top tier 6, bigger waves, the tiers above 4. Saved.
+## True for an Advanced run (15.7): top tier 6, harder waves, the tiers above 4. Saved.
 var advanced: bool = false
 
 var _data: RunData = null

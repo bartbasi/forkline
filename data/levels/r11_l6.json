@@ -27,7 +27,7 @@
   "tower_damage": true,
   "towers": ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "nettle_hut", "bakery", "scarecrow", "firefly_jar", "tinkers_shed", "lighthouse", "gingerbread_house", "woodpecker_post"],
   "star3": {"kind": "no_lives_lost"},
-  "hint": {"text": "Kettlehump lends armor and shrugs off big hits. Peck its armor away.", "cell": [3, 6]},
+  "hint": {"text": "Kettlehump lends armor and shrugs off big hits. One Woodpecker pecks it bare.", "cell": [3, 6]},
   "waves": [
     {"strength": 185, "groups": [{"enemy": "scamp", "count": 16, "entrance": 1, "at_ms": 0, "every_ms": 1150}, {"enemy": "scamp", "count": 10, "entrance": 2, "at_ms": 11000, "every_ms": 1250}]},
     {"strength": 110, "groups": [{"enemy": "pip", "count": 38, "entrance": 2, "at_ms": 0, "every_ms": 100}, {"enemy": "lobber", "count": 4, "entrance": 1, "at_ms": 6600, "every_ms": 2000}, {"enemy": "flitter", "count": 5, "entrance": 1, "at_ms": 13200, "every_ms": 500}]},

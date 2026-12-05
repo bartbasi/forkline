@@ -582,7 +582,7 @@ func test_the_card_with_the_offer_open_and_no_saved_run() -> void:
 	made.open_mode()
 	made.roguelite_requested.emit()
 	var card: RunCard = made.current_screen() as RunCard
-	assert_eq(card.offer_label.text, "Advanced run: towers up to tier 6, the new towers and creatures, and bigger waves. Open for 44 more minutes.")
+	assert_eq(card.offer_label.text, "Advanced run: towers up to tier 6, the new towers and creatures, and harder waves. Open for 44 more minutes.")
 	assert_eq(card.start_button.text, "Start the run")
 	assert_eq(card.advanced_button.text, "Start an Advanced run")
 	assert_null(card.offer_closed_label)

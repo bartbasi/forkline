@@ -67,7 +67,7 @@ static func rank_line(rank: int, advanced: bool) -> String:
 ## The run card's line above the two start buttons while the Advanced offer is open.
 static func offer_line(minutes: int) -> String:
 	var more: String = "1 more minute" if minutes == 1 else "%d more minutes" % minutes
-	return "Advanced run: towers up to tier 6, the new towers and creatures, and bigger waves. Open for %s." % more
+	return "Advanced run: towers up to tier 6, the new towers and creatures, and harder waves. Open for %s." % more
 
 
 ## The run card's one quiet line while the offer is closed. `min_waves` is run.json's.

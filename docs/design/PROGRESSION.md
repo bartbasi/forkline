@@ -447,30 +447,35 @@ Everything in RULES 14 holds, except:
 | Opens | 12 stars | 9-6 cleared, and a counted run ended within the hour |
 | Content | The player's tier, 0 to 4: regions 1 to 8 | Everything of tier 4, plus each region of 9 to 16 whose boss level is cleared (tiers 5 to 12) |
 | Top tier | 3 | 6, for every tower |
-| Strength | RULES 14.1 and 14.3 | 1.75 times every wave's strength, boss waves included, rounded half up. A boss wave is then multiplied by its boss's percent (below), rounded half up, and never above 1000. **Provisional** |
+| Strength | RULES 14.1 and 14.3 | Every wave's strength, boss waves included, times the factor of the run's tier (below): 1.75 at tiers 5 and 6, 1.0 from tier 7. Rounded half up. A boss wave is then multiplied by its boss's percent (below), rounded half up, and never above 1000. **Provisional** |
 | Starting gold | 300, Relaxed 450 | 650, Relaxed 980. **Provisional** |
 | Lives, gates, waves, drafts | RULES 14 | Same |
 | Cards | As today | The same pool, plus the tower cards and base perks of the new towers in its content |
 | Tower damage | Never | Whenever its content has a creature that damages towers (3.4). So always: tier 5 brings the Gnawler |
 
-- One factor, 1.75, makes every wave bigger: health, bounties, clear bonuses and risk card rewards all follow strength. The extra gold pays for tiers 4 to 6. The new creatures and tower damage are what make it harder, and the bars of 6.3 set how much. Wave 1 is 175 and wave 17 is 455. It was 1.5 until the region 9 balance pass found the Advanced run far too easy (docs/design/TUNING_R9.md).
-- Bosses get a second factor, because one factor left them far too soft: the band 6 packs were tuned for normal runs, and the Advanced run's tiers 4 to 6 pop a boss much faster. run.json's `advanced.boss_pct` gives each boss its percent, applied after the 1.75. Normal runs never read it. Rumblefoot's two packs are drawn only by Advanced runs, so their own strengths carry its factor instead (300 and 250).
+- One factor for the run's tier sets every wave's size: health, bounties, clear bonuses and risk card rewards all follow strength. The new creatures and tower damage are what make the run harder, and the bars of 6.3 set how much. run.json's `advanced.strength_pct` is the factor in percent, and `advanced.strength_pct_by_tier` replaces it for each tier it lists (100 to 1000):
+
+| Run tier | Factor | Wave 1 and wave 17 | Where it is set |
+|---|---|---|---|
+| 5 and 6 | 1.75 | 175 and 455 | `strength_pct` 175 |
+| 7 to 12 | 1.0 | 100 and 260, as in a normal run | `strength_pct_by_tier`, 100 for each |
+
+- At 1.75 the extra gold pays for tiers 4 to 6, and the waves stay big enough to need them. It was 1.5 until the region 9 balance pass found the Advanced run far too easy (docs/design/TUNING_R9.md). From tier 7 the new creatures make the run hard enough on their own: at 1.75 the bots won only 12% to 16% of runs at tiers 7 to 9, and the lower the factor, the more they won. So the regions 10 to 13 pass gave tiers 7 to 12 the lowest factor a tier may have, and moved the older bosses' percents halfway to 100 (below; docs/design/TUNING_R10_13.md 1.7). With both, the bots win 26% to 42% of runs at tiers 5 to 10, inside the bar of 6.3, and 17.5% and 15% at tiers 11 and 12, under it (8, question 16).
+- Bosses get a second factor, because one factor left them far too soft: the band 6 packs were tuned for normal runs, and the Advanced run's tiers 4 to 6 pop a boss much faster. run.json's `advanced.boss_pct` gives each boss its percent, applied after the tier's factor, the same at every tier. Normal runs never read it. The percents were fitted at tier 5 in the region 9 pass (docs/design/TUNING_R9.md). From tier 7 those bosses meet runs worn down by the new creatures and tower damage, and they stopped about two thirds of the runs that reached them, so the regions 10 to 13 pass moved each percent halfway to 100 (docs/design/TUNING_R10_13.md 1.7). The bosses of regions 9 to 16 get no percent: only Advanced runs draw their packs, so each pack's boss wave carries the strength in packs.json instead. Rumblefoot's are 300 and 250. Cragback's are 130, Kettlehump's 190, Boomtum's 200, Highstep's 180, Squallwing's 105, Grabblepaws's 120 and Old Midnight's 100, the same in both packs of each, so a run that reaches one of them at its own tier wins about 60% of the time (docs/design/TUNING_R10_13.md 1.5).
 
 | Boss | `advanced.boss_pct` |
 |---|---|
-| Grumblesack | 140, planned (below) |
-| Ironshell | 130, planned |
-| Moon Moth | 140, planned |
-| Old Tusk | 130, planned |
-| Burrowbelly | 150 |
-| Old Hayrick | 155 |
-| Snowsnore | 160 |
-| Glimmertoad | 145 |
-| Rumblefoot | none: its packs carry it |
+| Grumblesack | 120 |
+| Ironshell | 115 |
+| Moon Moth | 120 |
+| Old Tusk | 115 |
+| Burrowbelly | 125 |
+| Old Hayrick | 128 |
+| Snowsnore | 130 |
+| Glimmertoad | 123 |
+| The bosses of regions 9 to 16 | none: their packs carry it |
 
-- The four planned percents are not in run.json yet. Its data check takes only a boss that some run tier of run.json lists, and the bosses of regions 1 to 4 belong to tier 0, which lists none. Until the check takes them, those four come at 1.75 alone (a contract change request in TUNING_R9.md).
-
-- Starting gold is 650, a little over twice a normal run's: wave 1 is stronger than in a normal run, and a starting Sling Post's first steps past tier 3 are small (1.4), so the run gives the gold to build wider early. It was 450 until the region 9 balance pass, where the bots lost 93 of 800 runs in waves 1 to 6 at 450 and 13 at 650. Relaxed is 1.5 times that, rounded up to 10, as in RULES 11.
+- Starting gold is 650 at every tier, a little over twice a normal run's: at tiers 5 and 6 wave 1 is stronger than in a normal run, and a starting Sling Post's first steps past tier 3 are small (1.4), so the run gives the gold to build wider early. It was 450 until the region 9 balance pass, where the bots lost 93 of 800 runs in waves 1 to 6 at 450 and 13 at 650. Relaxed is 1.5 times that, rounded up to 10, as in RULES 11.
 - An Advanced run's tier is the player's when it starts and is kept to its end, like a normal run's. Regions 9 to 16 join one at a time, when their boss level is cleared, as in RULES 14.9.
 - The daily does not change: content tiers 0 to 4, tier 3 the top, no Advanced.
 - Normal runs do not change either. They never show tiers 4 to 6 or anything of regions 9 to 16.
@@ -488,7 +493,7 @@ On the Roguelite run card, below the difficulty choice:
 | State | What the card shows |
 |---|---|
 | 9-6 not cleared | Nothing new. |
-| Offer open, no saved run | Two buttons: "Start the run" and "Start an Advanced run". Above them: "Advanced run: towers up to tier 6, the new towers and creatures, and bigger waves. Open for 42 more minutes." |
+| Offer open, no saved run | Two buttons: "Start the run" and "Start an Advanced run". Above them: "Advanced run: towers up to tier 6, the new towers and creatures, and harder waves. Open for 42 more minutes." |
 | Offer open, a saved run | "Resume", then "Start over" and "Start over as Advanced". |
 | Offer closed | One quiet line: "Clear 3 waves in a run, then start the next within an hour to play an Advanced run." |
 
@@ -609,7 +614,7 @@ Bart asked for four scoreboards on 2026-12-02: campaign, roguelite, daily and cu
 | End panel, the parts | "14 lives at 130 each, plus 2,680 in gold and towers." On Relaxed the sentence ends "..., halved on Relaxed." |
 | End panel, compared | "New best." "New best: 320 more than before." "Same as your best." "320 below your best of 4,820." |
 | Level card | "Best score: 4,500" and "Twist best: 3,960" |
-| Run card, offer open | "Advanced run: towers up to tier 6, the new towers and creatures, and bigger waves. Open for 42 more minutes." Buttons "Start the run", "Start an Advanced run", "Start over", "Start over as Advanced". |
+| Run card, offer open | "Advanced run: towers up to tier 6, the new towers and creatures, and harder waves. Open for 42 more minutes." Buttons "Start the run", "Start an Advanced run", "Start over", "Start over as Advanced". |
 | Run card, offer closed | "Clear 3 waves in a run, then start the next within an hour to play an Advanced run." |
 | Continue card | "Advanced run. Wave 3 of 18." |
 | Run end panel | "Advanced run won", "Advanced run lost", "New best run.", "Your 3rd best run.", "New best Advanced run.", "Your 3rd best Advanced run." |
@@ -684,7 +689,7 @@ Each has the answer this file uses. Bart decides.
 4. The Advanced run first appears once 9-6 is cleared, when the player has used all six tiers? **Recommend yes.** It then needs no teaching of its own.
 5. Does a daily run open the Advanced offer? **Recommend no**, to follow Bart's words "a second game of roguelite". The other answer is harmless too.
 6. A run must clear 3 waves to open the offer? **Recommend yes.** It keeps the offer tied to real play and costs about 2 minutes.
-7. The Advanced run makes every strength and the starting gold 1.5 times, with win bars of 45% to 65%? **Recommend yes, as starting numbers** for the first Advanced balance pass. The first pass (E9.3) raised strength to 1.75 times and gave each boss a percent of its own, and starting gold to 650, a little over twice a normal run's (3.3).
+7. The Advanced run makes every strength and the starting gold 1.5 times, with win bars of 45% to 65%? **Recommend yes, as starting numbers** for the first Advanced balance pass. The first pass (E9.3) raised strength to 1.75 times and gave each boss a percent of its own, and starting gold to 650, a little over twice a normal run's (3.3). The regions 10 to 13 pass (E10-13.3) gave each run tier its own strength: 1.75 at tiers 5 and 6, 1.0 from tier 7.
 8. Advanced runs have tower damage when their content has the creatures that cause it? **Recommend yes** (3.4).
 9. Advanced runs count toward card unlocks? **Recommend yes.**
 10. Relaxed lives count half on the roguelite board? **Recommend yes**, to match the level score.
@@ -693,6 +698,7 @@ Each has the answer this file uses. Bart decides.
 13. The run card says how many minutes the offer has left? **Recommend yes.** It shows why the button comes and goes, with no surprise.
 14. The Scores button sits on the Play screen? **Recommend yes.** All four boards are about play, and the Play screen is where each mode starts.
 15. Editing a custom map clears its best? **Recommend yes.** The old score was made on a different map.
+16. Advanced runs from tier 7 on are harder than the bar of 6.3, even at the lowest strength a tier may have (1.0, as a normal run's waves)? At tiers 7 to 10 about half of the lost runs ended at the boss, mostly at the bosses of regions 1 to 9, whose percents and packs were sized for tier 5. **Recommended** a boss percent by tier. The DM decided on 2026-12-04: no percent by tier; each older boss's percent moves halfway to 100, the same at every tier (3.3). With it the bots win 26% to 42% of runs at tiers 5 to 10, inside the bar, and 17.5% and 15% at tiers 11 and 12, under it (docs/design/TUNING_R10_13.md 1.7). There most runs end in the middle waves, where the packs of regions 14 to 16 have had no pass. Fewer offers of the region 11 and 12 tower cards would need a weight per card, which no file has; with those four cards out of the pool the two tiers reach 24% and 22.5%. **Recommend** a pack pass for the Advanced run first, then a card weight (a contract change) if the two tiers are still under.
 
 ### Suggestions for Bart, outside this file's rules
 

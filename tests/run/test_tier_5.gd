@@ -58,7 +58,7 @@ func test_the_real_advanced_block_is_the_contracts() -> void:
 	})
 	var raw: Dictionary = (files["runs/run.json"] as Dictionary)["advanced"]
 	assert_eq(raw["level"], "r9_l6")
-	assert_true(RunData.scaled_strength(data.strength_start + data.strength_step * 16, int(data.advanced["strength_pct"])) <= RunData.STRENGTH_CEILING, "wave 17 stays at or below the ceiling")
+	assert_true(RunData.scaled_strength(data.strength_start + data.strength_step * 16, data.advanced_strength_pct(5)) <= RunData.STRENGTH_CEILING, "wave 17 stays at or below the ceiling")
 
 
 func test_the_creatures_that_hurt_towers_sit_above_tier_4() -> void:
@@ -211,7 +211,7 @@ func test_tier_5_packs() -> void:
 		assert_eq(String((groups[0] as Dictionary)["enemy"]), "rumblefoot", "the boss leads its wave")
 		var strength: int = int(((pack["waves"] as Array)[2] as Dictionary)["strength"])
 		assert_true(strength >= 50 and strength <= 1000)
-		assert_true(RunData.scaled_strength(strength, int(data.advanced["strength_pct"])) <= RunData.STRENGTH_CEILING)
+		assert_true(RunData.scaled_strength(strength, data.advanced_strength_pct(5)) <= RunData.STRENGTH_CEILING)
 	assert_eq(data.packs_of(6, &"rumblefoot", 4).size(), 0, "tier 4 has no Rumblefoot pack")
 	assert_true(data.boss_ids(5).has(&"rumblefoot"))
 	assert_false(data.boss_ids(4).has(&"rumblefoot"))
@@ -234,8 +234,8 @@ func test_an_advanced_level_of_tier_5_has_tower_damage_gold_and_scaled_waves() -
 		assert_eq(level.top_tier, 6)
 		assert_true(level.tower_damage, "seed %d has tower damage" % run_seed)
 		assert_eq(level.start_gold, int(data.advanced["start_gold"]))
-		assert_eq(level.waves[0].strength, RunData.scaled_strength(data.strength_start, int(data.advanced["strength_pct"])))
-		assert_eq(level.waves[16].strength, RunData.scaled_strength(data.strength_start + data.strength_step * 16, int(data.advanced["strength_pct"])))
+		assert_eq(level.waves[0].strength, RunData.scaled_strength(data.strength_start, data.advanced_strength_pct(5)))
+		assert_eq(level.waves[16].strength, RunData.scaled_strength(data.strength_start + data.strength_step * 16, data.advanced_strength_pct(5)))
 		assert_true(level.waves[17].strength >= 75 and level.waves[17].strength <= 1000)
 		assert_eq(level.waves.size(), 18)
 
@@ -342,6 +342,7 @@ func test_an_advanced_run_at_tier_12_starts_saves_and_loads() -> void:
 	var fewer: Dictionary = files.duplicate(true)
 	var run_part: Dictionary = fewer["runs/run.json"]
 	(run_part["tiers"] as Array).pop_back()
+	((run_part["advanced"] as Dictionary).get("strength_pct_by_tier", {}) as Dictionary).erase("12")
 	for band: Variant in run_part["bands"]:
 		(band as Array).erase("fluffle")
 	var gone: Array = ["tower_rooster_coop", "tower_treehouse", "early_bird", "deep_roots"]

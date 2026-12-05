@@ -300,26 +300,26 @@
    ],
    "specs": [
      {"id": "firefly_swarm", "name": "Firefly Swarm", "info": "Its spark jumps four times.",
-      "cost": 230, "reach": 300, "hits": "both", "damage": 12, "reload_ms": 1000, "jumps": 4,
+      "cost": 230, "reach": 300, "hits": "both", "damage": 10, "reload_ms": 1000, "jumps": 4,
       "jump_reach": 150, "health": 100,
       "high_tiers": [
-        {"cost": 290, "reach": 300, "hits": "both", "damage": 14, "reload_ms": 1000, "jumps": 4,
+        {"cost": 290, "reach": 300, "hits": "both", "damage": 11, "reload_ms": 1000, "jumps": 4,
          "jump_reach": 150, "health": 100},
-        {"cost": 350, "reach": 350, "hits": "both", "damage": 14, "reload_ms": 1000, "jumps": 5,
+        {"cost": 350, "reach": 350, "hits": "both", "damage": 11, "reload_ms": 1000, "jumps": 5,
          "jump_reach": 150, "health": 100},
-        {"cost": 460, "reach": 350, "hits": "both", "damage": 20, "reload_ms": 1000, "jumps": 5,
+        {"cost": 460, "reach": 350, "hits": "both", "damage": 16, "reload_ms": 1000, "jumps": 5,
          "jump_reach": 150, "health": 100}
       ]},
      {"id": "far_flicker", "name": "Far Flicker",
       "info": "A bigger spark that jumps further, even across the grass.",
-      "cost": 230, "reach": 300, "hits": "both", "damage": 14, "reload_ms": 1000, "jumps": 2,
+      "cost": 230, "reach": 300, "hits": "both", "damage": 11, "reload_ms": 1000, "jumps": 2,
       "jump_reach": 250, "health": 100,
       "high_tiers": [
-        {"cost": 290, "reach": 300, "hits": "both", "damage": 16, "reload_ms": 1000, "jumps": 2,
+        {"cost": 290, "reach": 300, "hits": "both", "damage": 13, "reload_ms": 1000, "jumps": 2,
          "jump_reach": 250, "health": 100},
-        {"cost": 350, "reach": 350, "hits": "both", "damage": 21, "reload_ms": 1000, "jumps": 2,
+        {"cost": 350, "reach": 350, "hits": "both", "damage": 17, "reload_ms": 1000, "jumps": 2,
          "jump_reach": 300, "health": 100},
-        {"cost": 460, "reach": 350, "hits": "both", "damage": 28, "reload_ms": 1000, "jumps": 2,
+        {"cost": 460, "reach": 350, "hits": "both", "damage": 22, "reload_ms": 1000, "jumps": 2,
          "jump_reach": 300, "health": 100}
       ]}
    ]},
@@ -430,9 +430,9 @@
       "high_tiers": [
         {"cost": 280, "reach": 300, "hits": "ground", "damage": 7, "reload_ms": 400, "targets": 2,
          "peck": 1, "health": 100},
-        {"cost": 330, "reach": 350, "hits": "ground", "damage": 10, "reload_ms": 400, "targets": 3,
+        {"cost": 330, "reach": 350, "hits": "ground", "damage": 7, "reload_ms": 400, "targets": 3,
          "peck": 1, "health": 100},
-        {"cost": 440, "reach": 350, "hits": "ground", "damage": 13, "reload_ms": 400, "targets": 3,
+        {"cost": 440, "reach": 350, "hits": "ground", "damage": 8, "reload_ms": 400, "targets": 3,
          "peck": 1, "health": 100}
       ]}
    ]},
@@ -544,26 +544,26 @@
    "info": "Its doves reach anywhere on the map. Hits walkers and flyers.",
    "kind": "attack",
    "tiers": [
-     {"cost": 140, "hits": "both", "damage": 22, "reload_ms": 2000, "whole_map": true, "health": 100},
-     {"cost": 150, "hits": "both", "damage": 36, "reload_ms": 2000, "whole_map": true, "health": 100}
+     {"cost": 140, "hits": "both", "damage": 13, "reload_ms": 2000, "whole_map": true, "health": 100},
+     {"cost": 150, "hits": "both", "damage": 22, "reload_ms": 2000, "whole_map": true, "health": 100}
    ],
    "specs": [
      {"id": "royal_dovecote", "name": "Royal Dovecote", "info": "One big hit.",
-      "cost": 260, "hits": "both", "damage": 90, "reload_ms": 2500, "whole_map": true, "health": 100,
+      "cost": 260, "hits": "both", "damage": 54, "reload_ms": 2500, "whole_map": true, "health": 100,
       "high_tiers": [
-        {"cost": 330, "hits": "both", "damage": 130, "reload_ms": 2500, "whole_map": true, "health": 100},
-        {"cost": 390, "hits": "both", "damage": 170, "reload_ms": 2500, "whole_map": true, "health": 100},
-        {"cost": 520, "hits": "both", "damage": 225, "reload_ms": 2500, "whole_map": true, "health": 100}
+        {"cost": 330, "hits": "both", "damage": 78, "reload_ms": 2500, "whole_map": true, "health": 100},
+        {"cost": 390, "hits": "both", "damage": 102, "reload_ms": 2500, "whole_map": true, "health": 100},
+        {"cost": 520, "hits": "both", "damage": 135, "reload_ms": 2500, "whole_map": true, "health": 100}
       ]},
      {"id": "dove_flock", "name": "Dove Flock", "info": "Hits three creatures at once.",
-      "cost": 260, "hits": "both", "damage": 32, "reload_ms": 2000, "targets": 3, "whole_map": true,
+      "cost": 260, "hits": "both", "damage": 19, "reload_ms": 2000, "targets": 3, "whole_map": true,
       "health": 100,
       "high_tiers": [
-        {"cost": 330, "hits": "both", "damage": 46, "reload_ms": 2000, "targets": 3, "whole_map": true,
+        {"cost": 330, "hits": "both", "damage": 28, "reload_ms": 2000, "targets": 3, "whole_map": true,
          "health": 100},
-        {"cost": 390, "hits": "both", "damage": 61, "reload_ms": 2000, "targets": 3, "whole_map": true,
+        {"cost": 390, "hits": "both", "damage": 37, "reload_ms": 2000, "targets": 3, "whole_map": true,
          "health": 100},
-        {"cost": 520, "hits": "both", "damage": 80, "reload_ms": 2000, "targets": 3, "whole_map": true,
+        {"cost": 520, "hits": "both", "damage": 48, "reload_ms": 2000, "targets": 3, "whole_map": true,
          "health": 100}
       ]}
    ]},

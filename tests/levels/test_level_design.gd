@@ -68,11 +68,11 @@ const PLAN: Dictionary = {
 	"r9_l4": {"gates": 2, "sockets": 4, "waves": 12, "strength": 325, "gold": 1150, "star3": ["towers_at_most", 8], "highlight": "spot"},
 	"r9_l5": {"gates": 2, "sockets": 5, "waves": 12, "strength": 330, "gold": 1200, "star3": ["gates_at_most", 1], "highlight": "spot"},
 	"r9_l6": {"gates": 2, "sockets": 5, "waves": 12, "strength": 335, "gold": 1250, "star3": ["no_lives_lost", 0], "highlight": "spot"},
-	"r10_l1": {"gates": 2, "sockets": 3, "waves": 12, "strength": 340, "gold": 1250, "star3": ["tier_at_most", 5], "highlight": "spot"},
-	"r10_l2": {"gates": 2, "sockets": 4, "waves": 12, "strength": 345, "gold": 1300, "star3": ["tower_ban", "longbow_loft"], "highlight": "spot"},
+	"r10_l1": {"gates": 2, "sockets": 3, "waves": 12, "strength": 340, "gold": 1250, "star3": ["tier_at_most", 4], "highlight": "spot"},
+	"r10_l2": {"gates": 2, "sockets": 4, "waves": 12, "strength": 345, "gold": 1300, "star3": ["gates_at_most", 0], "highlight": "spot"},
 	"r10_l3": {"gates": 2, "sockets": 4, "waves": 12, "strength": 350, "gold": 1300, "star3": ["towers_at_most", 9], "highlight": "spot"},
-	"r10_l4": {"gates": 2, "sockets": 5, "waves": 12, "strength": 355, "gold": 1350, "star3": ["kinds_at_most", 4], "highlight": "spot"},
-	"r10_l5": {"gates": 2, "sockets": 5, "waves": 12, "strength": 360, "gold": 1350, "star3": ["tier_at_most", 4], "highlight": "spot"},
+	"r10_l4": {"gates": 2, "sockets": 5, "waves": 12, "strength": 355, "gold": 1350, "star3": ["tower_ban", "sling_post"], "highlight": "spot"},
+	"r10_l5": {"gates": 2, "sockets": 5, "waves": 12, "strength": 360, "gold": 1350, "star3": ["tier_at_most", 5], "highlight": "spot"},
 	"r10_l6": {"gates": 2, "sockets": 5, "waves": 12, "strength": 365, "gold": 1400, "star3": ["towers_at_most", 10], "highlight": "spot"},
 	"r11_l1": {"gates": 2, "sockets": 4, "waves": 12, "strength": 370, "gold": 1400, "star3": ["tower_ban", "longbow_loft"], "highlight": "spot"},
 	"r11_l2": {"gates": 2, "sockets": 5, "waves": 12, "strength": 375, "gold": 1450, "star3": ["towers_at_most", 9], "highlight": "spot"},
@@ -84,11 +84,11 @@ const PLAN: Dictionary = {
 	"r12_l2": {"gates": 2, "sockets": 5, "waves": 12, "strength": 405, "gold": 1550, "star3": ["tier_at_most", 5], "highlight": "spot"},
 	"r12_l3": {"gates": 2, "sockets": 5, "waves": 12, "strength": 410, "gold": 1550, "star3": ["tower_ban", "lullaby_bell"], "highlight": "spot"},
 	"r12_l4": {"gates": 2, "sockets": 5, "waves": 12, "strength": 415, "gold": 1600, "star3": ["gates_at_most", 1], "highlight": "spot"},
-	"r12_l5": {"gates": 2, "sockets": 5, "waves": 12, "strength": 420, "gold": 1600, "star3": ["early_calls_at_least", 6], "highlight": "spot"},
-	"r12_l6": {"gates": 2, "sockets": 5, "waves": 12, "strength": 425, "gold": 1650, "star3": ["towers_at_most", 11], "highlight": "spot"},
-	"r13_l1": {"gates": 2, "sockets": 4, "waves": 12, "strength": 430, "gold": 1600, "star3": ["tier_at_most", 5], "highlight": "socket"},
+	"r12_l5": {"gates": 2, "sockets": 5, "waves": 12, "strength": 420, "gold": 1600, "star3": ["early_calls_at_least", 5], "highlight": "spot"},
+	"r12_l6": {"gates": 2, "sockets": 5, "waves": 12, "strength": 425, "gold": 1650, "star3": ["towers_at_most", 12], "highlight": "spot"},
+	"r13_l1": {"gates": 2, "sockets": 4, "waves": 12, "strength": 430, "gold": 1600, "star3": ["tower_ban", "sling_post"], "highlight": "socket"},
 	"r13_l2": {"gates": 3, "sockets": 6, "waves": 12, "strength": 435, "gold": 1650, "star3": ["gates_whole", 0], "highlight": "spot"},
-	"r13_l3": {"gates": 3, "sockets": 6, "waves": 12, "strength": 440, "gold": 1650, "star3": ["towers_at_most", 10], "highlight": "spot"},
+	"r13_l3": {"gates": 3, "sockets": 6, "waves": 12, "strength": 440, "gold": 1650, "star3": ["towers_at_most", 9], "highlight": "spot"},
 	"r13_l4": {"gates": 3, "sockets": 7, "waves": 12, "strength": 445, "gold": 1700, "star3": ["kinds_at_most", 4], "highlight": "spot"},
 	"r13_l5": {"gates": 3, "sockets": 7, "waves": 12, "strength": 450, "gold": 1700, "star3": ["gates_at_most", 2], "highlight": "none"},
 	"r13_l6": {"gates": 3, "sockets": 7, "waves": 12, "strength": 455, "gold": 1750, "star3": ["no_lives_lost", 0], "highlight": "spot"},
@@ -233,7 +233,7 @@ const TWISTS: Dictionary = {
 	"r11_l2": [{"type": "all_bubbles"}],
 	"r11_l3": [{"type": "ban_tower", "tower": "sling_post"}],
 	"r11_l4": [{"type": "armor_add", "amount": 2}],
-	"r11_l5": [{"type": "start_gold_pct", "pct": 50}],
+	"r11_l5": [{"type": "ban_tower", "tower": "longbow_loft"}],
 	"r11_l6": [{"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
 	"r12_l1": [{"type": "no_selling"}],
 	"r12_l2": [{"type": "speed_pct", "pct": 120}],
@@ -245,7 +245,7 @@ const TWISTS: Dictionary = {
 	"r13_l2": [{"type": "break_ms", "enemy": "gatecrasher", "ms": 2000}],
 	"r13_l3": [{"type": "fixed_gates", "cells": [[1, 5], [1, 10], [3, 8]]}],
 	"r13_l4": [{"type": "ban_tower", "tower": "longbow_loft"}],
-	"r13_l5": [{"type": "all_bubbles"}],
+	"r13_l5": [{"type": "tier_cap", "tier": 4}],
 	"r13_l6": [{"type": "count_pct", "pct": 200, "flyers": false, "last_wave": true}],
 	"r14_l1": [{"type": "count_pct", "pct": 200, "flyers": true, "last_wave": false}],
 	"r14_l2": [{"type": "ban_tower", "tower": "firework_tower"}],
@@ -1908,7 +1908,7 @@ func test_the_lighthouse_highlight_sits_beside_a_long_straight_road() -> void:
 
 
 ## EXPANSION2 8.4, 10-4 and 10-5: "A spot beside the road, in front of the best spots." and "A spot right beside the road."
-## 11-2 and 11-6 ask a spot beside the road for a Woodpecker.
+## 11-2 asks a spot beside the road for a Longbow, 11-6 one for a Woodpecker.
 ## The highlighted spot is right beside a road cell the walkers take with no gate. On 10-4 at least two other spots within
 ## 1.5 tiles of it stand further back from the road, so a Gingerbread House there shields them.
 const BESIDE_HIGHLIGHT: Dictionary = {"r10_l4": 2, "r10_l5": 0, "r11_l2": 0, "r11_l6": 0}

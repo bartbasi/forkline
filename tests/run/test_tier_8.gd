@@ -253,7 +253,7 @@ func test_tier_8_packs() -> void:
 		assert_eq(String((groups[0] as Dictionary)["enemy"]), "boomtum", "the boss leads its wave")
 		var strength: int = int(((pack["waves"] as Array)[2] as Dictionary)["strength"])
 		assert_true(strength >= 50 and strength <= 1000)
-		assert_true(RunData.scaled_strength(strength, int(data.advanced["strength_pct"])) <= RunData.STRENGTH_CEILING)
+		assert_true(RunData.scaled_strength(strength, data.advanced_strength_pct(8)) <= RunData.STRENGTH_CEILING)
 	assert_eq(data.packs_of(6, &"boomtum", 7).size(), 0, "tier 7 has no Boomtum pack")
 	assert_true(data.boss_ids(8).has(&"boomtum"))
 	assert_false(data.boss_ids(7).has(&"boomtum"))
@@ -277,8 +277,8 @@ func test_an_advanced_level_of_tier_8_has_tower_damage_gold_and_scaled_waves() -
 		assert_eq(level.top_tier, 6)
 		assert_true(level.tower_damage, "seed %d has tower damage" % run_seed)
 		assert_eq(level.start_gold, int(data.advanced["start_gold"]))
-		assert_eq(level.waves[0].strength, RunData.scaled_strength(data.strength_start, int(data.advanced["strength_pct"])))
-		assert_eq(level.waves[16].strength, RunData.scaled_strength(data.strength_start + data.strength_step * 16, int(data.advanced["strength_pct"])))
+		assert_eq(level.waves[0].strength, RunData.scaled_strength(data.strength_start, data.advanced_strength_pct(8)))
+		assert_eq(level.waves[16].strength, RunData.scaled_strength(data.strength_start + data.strength_step * 16, data.advanced_strength_pct(8)))
 		assert_eq(level.waves.size(), 18)
 
 

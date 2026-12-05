@@ -50,6 +50,7 @@ func _set_tiers(levels: Array) -> void:
 	data["tiers"] = list
 	var advanced: Dictionary = data["advanced"]
 	advanced.erase("boss_pct") # This copy changes the tiers; the content tier tests do not need it.
+	advanced.erase("strength_pct_by_tier") # Nor this, whose keys name tiers.
 	_put("runs/run.json", JSON.stringify(data))
 
 

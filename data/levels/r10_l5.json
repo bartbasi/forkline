@@ -26,7 +26,7 @@
   "top_tier": 6,
   "tower_damage": true,
   "towers": ["sling_post", "pumpkin_catapult", "lullaby_bell", "longbow_loft", "firework_tower", "bakery", "bramble_cottage", "scarecrow", "gingerbread_house", "firefly_jar", "tinkers_shed", "lighthouse"],
-  "star3": {"kind": "tier_at_most", "value": 4},
+  "star3": {"kind": "tier_at_most", "value": 5},
   "hint": {"text": "Only towers within 2 tiles can aim at Leafcloaks. Splash still hits them.", "cell": [2, 7]},
   "waves": [
     {"strength": 180, "groups": [{"enemy": "scamp", "count": 16, "entrance": 1, "at_ms": 0, "every_ms": 1150}, {"enemy": "lobber", "count": 4, "entrance": 2, "at_ms": 14300, "every_ms": 2000}]},
