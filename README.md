@@ -4,7 +4,7 @@ Forkline is a tower defense game for Android phones. Night creatures come down t
 
 It is free, with no ads, no in-app purchases, no accounts and no tracking. It works fully offline and asks for no permissions.
 
-Forkline is in development. Nothing here is released yet.
+Forkline is on [Google Play](https://play.google.com/store/apps/details?id=io.github.bartbasi.forkline).
 
 Copyright 2026 Play, Inc. Designed and written by Bart Basi, with assistance from Claude. Feedback is welcome at bartbasi@gmail.com.
 
