@@ -288,7 +288,7 @@ fi
 echo
 echo "== Signature =="
 jarsigner_out="$("${java_bin}jarsigner" -verify "$aab" < /dev/null 2>&1 | tr -d '\r')"
-if printf '%s\n' "$jarsigner_out" | grep -q '^jar verified'; then
+if printf '%s\n' "$jarsigner_out" | grep '^jar verified' > /dev/null; then
 	echo "OK: the signature verifies (jarsigner -verify)."
 else
 	printf '%s\n' "$jarsigner_out" | head -n 5

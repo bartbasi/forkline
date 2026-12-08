@@ -23,49 +23,48 @@ Characters: 71 of 80.
 ## Full description (4,000 characters at most)
 
 ```
-Forkline is a tower defense game for Android phones. Night creatures come down the roads of a hillside village toward your home. The roads fork. You build towers beside them, and you place gates that close one branch and send the creatures down another. Solve each map like a puzzle, then watch it play out.
+Forkline is a tower defense game for Android phones. Night creatures come down the roads of a hillside village toward your home. The roads fork. You build towers beside them, and you place gates that close one branch and send the creatures down another. Solve each map like a puzzle.
 
 HOW IT PLAYS
-Each level has a build phase and then waves of creatures. In the build phase you place and upgrade towers, place gates, and see the route the next wave will take. A line on the map shows it, and a preview shows what is coming. Then you start the wave and watch your defense work. You can pause at any time, play at 2x or 3x, and call the next wave early for a bonus.
+Each level has a build phase and then waves of creatures. In the build phase you place and upgrade towers and gates. A line on the map shows the route the next wave will take, and a preview shows what is coming. Then you start the wave and watch. You can pause, play at 2x or 3x, and call the next wave early for a bonus.
 
-TEN TOWERS
-Sling Post: quick pebbles at one target, walkers and flyers.
-Pumpkin Catapult: splash on crowds of walkers.
-Lullaby Bell: slows walkers in its ring.
-Longbow Loft: long range arrows that ignore armor.
-Firework Tower: bursts that hit flyers.
-Bakery: makes the towers around it attack faster.
-Bramble Cottage: thorns scratch every walker in its ring.
-Scarecrow: walkers in its ring take more damage from every hit.
-Snow Fort: rolls a snowball down a straight line.
-Moth Lantern: lures flyers low so every tower can hit them.
-Towers upgrade, and at the top tier each one picks one of two paths.
+26 TOWERS
+Fighters: Sling Post (quick pebbles), Pumpkin Catapult (splash), Longbow Loft (long range, ignores armor), Bramble Cottage (thorns), Snow Fort (a snowball line), Nettle Hut (stings over time), Lighthouse (builds up on one target), Fox Den (hits slowed walkers hard), Treehouse (grows), Firefly Jar (its spark jumps), Woodpecker Post (strips armor), Dovecote (reaches the whole map).
+For flyers: Firework Tower, Kite Post and Moth Lantern.
+Helpers: Lullaby Bell (slows), Bakery (faster towers), Scarecrow (more damage taken), Cuckoo Clock (holds walkers), Wishing Well (more gold), Tinker's Shed (mends towers), Gingerbread House (draws attacks), Library (stops attacks on towers), Gatehouse (tough gates), Weather Vane (turns flyers), Rooster Coop (sends a walker home).
+At tier 3 each tower picks one of two paths. In regions 9 to 16 towers climb to tier 6, creatures can damage towers, and a damaged tower costs gold to repair and sells for less.
 
 NIGHT CREATURES
-Scamps, crowds of Pips, fast Skitters, flying Flitters, armored Shellbacks, Bubblers whose bubbles block a hit, Puffballs that split, Menders that heal, Gatecrashers that break your gates, and more. Mossbuds regrow, Mistwisps hide their friends, Yawners make towers doze, and Blinkers jump ahead. Each region ends with a boss, eight in all. When a creature is beaten it puffs into sparkles. There is no blood.
+Scamps, Pips, fast Skitters, flying Flitters, armored Shellbacks, Puffballs that split, Gatecrashers that break gates, and many more. Some hurt towers, climb gates, take gold or hide. Each region ends with a boss, sixteen in all. A beaten creature puffs into sparkles. There is no blood.
 
 CAMPAIGN
-48 levels in eight regions: Lantern Hill, Millbrook, Willow Fen, Moonspire Keep, Hollow Lanes, Russet Orchards, Frostpine Ridge and Starglen. Every level teaches one idea, and later regions add tunnels, bridges, ice slides and hollow stumps to the roads. Each level has three stars to earn: win it, keep 15 lives, and meet a challenge that changes from level to level. Three stars on a level open its Twist, the same map with one rule changed.
+96 levels in 16 regions, from Lantern Hill to Dawnreach. Every level brings a new idea. Later regions add tunnels, bridges, ice slides, hollow stumps, hilltops and stepping stones. From region 9 the maps are taller and scroll. A drawn map shows your progress. Each level has three stars: win it, keep 15 lives, and meet its own challenge. Three stars open the level's Twist, the same map with one rule changed. Every win gets a score from your lives, gold and towers. Your best is kept, and the win screen shows if you did better.
 
 ROGUELITE RUNS
-One run is 18 waves on a map built from pieces. After each wave you pick a card: new towers, tower perks or risks that pay more. A run takes about 12 to 16 minutes at 1x, or 15 to 20 minutes with card picks.
+One run is 18 waves on a map built from pieces. After each wave you pick a card: new towers, tower perks or risks that pay more. A run takes about 15 to 20 minutes. Once you clear level 9-6, a run started within an hour of your last one can be an Advanced run, with the new towers, tiers up to 6 and harder waves.
 
 DAILY CHALLENGE
 One run a day, the same for every player at the same stage of the campaign. Your best result and your streak stay on your phone.
 
-Roguelite runs and the daily challenge open once you have earned 12 stars in the campaign.
+MAP MAKER
+Draw your own map, set the creatures in every wave and pick the towers you allow. Save up to 50 maps and play them again, using what you have met in the campaign.
+
+SCOREBOARDS
+Best results for the campaign, roguelite runs, the daily and your own maps, kept on your phone. There is no online leaderboard, and maps cannot be shared or imported.
+
+Roguelite runs, the daily challenge and the map maker open at 12 stars.
 
 RELAXED DIFFICULTY
-Stuck? Pick Relaxed before a level or run for more lives and more starting gold. Nothing else changes. A Relaxed win earns one star, and the daily challenge is always Normal.
+Stuck? Pick Relaxed before a level or run for more lives and more gold. Nothing else changes. A Relaxed win earns one star, and the daily is always Normal.
 
 MADE FOR PHONES AND FOLDABLES
-Forkline plays in portrait. On a foldable's inner screen it switches to a landscape layout on its own. Your game is saved the moment you leave and picks up exactly where you left off.
+Forkline plays in portrait, and switches to a landscape layout on a foldable's inner screen. Your game is saved when you leave.
 
 FREE, PRIVATE AND OFFLINE: free, and it always will be. No ads, no in-app purchases, no accounts and no tracking. Works fully offline, asks for no permissions, collects no data.
 Forkline is free software under the GNU GPL version 3. The source code is at github.com/bartbasi/forkline.
 ```
 
-Characters: 3330 of 4000.
+Characters: 3949 of 4000.
 
 ## Category and tags (up to five)
 
@@ -83,15 +82,15 @@ The website and the privacy policy are live on GitHub Pages (approved by Bart on
 
 ## Upload
 
-First upload, to Internal testing: versionCode 1, versionName 0.1 (set in export_presets.cfg). What's new: "First release." Production waits for the last QA pass.
+First upload, to Internal testing: versionCode 1, versionName 0.1 (set in export_presets.cfg). What's new was "First release." The second expansion is versionCode 2, versionName 0.2, with the What's new text below. Production waits for the last QA pass.
 
-## What's new (500 characters at most)
+## What's new in 0.2 (500 characters at most)
 
 ```
-First release.
+Regions 9 to 16: 96 levels in all, with 16 new towers, new creatures and 8 more bosses, taller maps that scroll and six upgrade tiers. Creatures can now damage towers in those regions. Every won level gets a score. Advanced roguelite runs. A map maker. Scoreboards for campaign, roguelite, daily and your own maps, kept on your phone. A drawn campaign map.
 ```
 
-Characters: 14 of 500.
+Characters: 356 of 500.
 
 ## Graphics
 
@@ -107,9 +106,9 @@ All made by code. Rerun the tools to change them (see docs/release.md).
 | Phone screenshot 4 | docs/store/graphics/screen_2_modes.png | 1080 x 2160 |
 | Phone screenshot 5 | docs/store/graphics/screen_1_front_door.png | 1080 x 2160 |
 
-The order puts the fork and the gate first, because that is what is new: the build phase with its route line (steer them with gates), the wave (watch it play out), the campaign (48 levels, three stars each), the mode screen (campaign, roguelite and daily), and the front door.
+The order puts the fork and the gate first, because that is what is new: the build phase with its route line (steer them with gates), the wave (watch it play out), the campaign (three stars each), the mode screen (campaign, roguelite and daily), and the front door.
 
-The screenshots are the real app, run in a window at phone size with its real data and the sound off. The gold on the build and wave screens was topped up so the picture shows a full defense. Screenshot 5 shows the Buy me a coffee row on the front door. Bart decided on 2026-10-27 to keep it there (see the known risk below). The build picture (slot 1) is level 1-2, The Fork, before wave 5. The wave picture (slot 2) is level 3-2, Puffball Pond, in wave 6, with five tower kinds built. It is the best frame of the wave, picked by the tool: creatures spread along the road, a Pumpkin Catapult shot with its dashed splash ring, at least two other kinds of shot in the air, and sparkles from beaten creatures.
+These screenshots were made for 0.1. They do not show the map maker, the scoreboards or the drawn campaign map. Retake them with `tools/store/make_screenshots.gd` if Bart wants those shown for 0.2. They are the real app, run in a window at phone size with its real data and the sound off. The gold on the build and wave screens was topped up so the picture shows a full defense. Screenshot 5 shows the Buy me a coffee row on the front door. Bart decided on 2026-10-27 to keep it there (see the known risk below). The build picture (slot 1) is level 1-2, The Fork, before wave 5. The wave picture (slot 2) is level 3-2, Puffball Pond, in wave 6, with five tower kinds built. It is the best frame of the wave, picked by the tool: creatures spread along the road, a Pumpkin Catapult shot with its dashed splash ring, at least two other kinds of shot in the air, and sparkles from beaten creatures.
 
 Phone screenshots are 1080 x 2160, the tallest shape Play accepts (twice as tall as wide). The app has no separate tablet layout beyond its landscape layout, so no tablet screenshots are listed. If Play Console asks for large screen screenshots, take them on the Fold5's inner screen (see docs/release.md).
 
@@ -126,8 +125,8 @@ Phone screenshots are 1080 x 2160, the tallest shape Play accepts (twice as tall
 
 Bart decided on 2026-10-27 to answer with mild fantasy violence. The answer must match what the game shows, and this does.
 
-- The violence question: yes, mild fantasy violence. Cartoon creatures are hit by towers (arrows, pebbles, pumpkins, fireworks) and puff into sparkles. There is no blood, no gore, no injury, no dead bodies, no realistic people and no violence against people or animals that look real.
-- Everything else: no. No sexual content, no nudity, no strong language, no drugs, alcohol or tobacco, no gambling or simulated gambling, no real money, no horror, no user generated content, no way for players to talk to each other, no sharing of location.
+- The violence question: yes, mild fantasy violence. Cartoon creatures are hit by towers (arrows, pebbles, pumpkins, fireworks) and puff into sparkles. In regions 9 to 16 some creatures damage towers, which show as cracked and dazed. There is no blood, no gore, no injury, no dead bodies, no realistic people and no violence against people or animals that look real.
+- Everything else: no. No sexual content, no nudity, no strong language, no drugs, alcohol or tobacco, no gambling or simulated gambling, no real money, no horror, no user generated content shared between players (players can make maps, but they stay on the phone, with no sharing, import or export), no way for players to talk to each other, no sharing of location.
 - Digital purchases: none. The app has no ads and no in-app purchases.
 - Expected result: a low rating that allows a 13 and over audience. Most likely Everyone 10+ in the ESRB, PEGI 7, USK 6 and IARC Generic 7+. Everyone and PEGI 3 are possible if the questionnaire treats the creatures as too mild to count, but do not count on it. Whatever Play Console shows is what stands. Record the actual result here after the questionnaire is done.
 - If the result is higher than expected (for example Teen), stop and ask Bart before accepting it. Check that each answer matches the list above first.
